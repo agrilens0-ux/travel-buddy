@@ -1,0 +1,47 @@
+import Foundation
+import TravelMateCore
+
+/// Making and restoring the encrypted backup file (the same file format as Android, so a backup made on either phone restores on the other).
+enum BackupService {
+    static func collect(_ s: Stores, now: Int64 = Int64(Date().timeIntervalSince1970 * 1000)) -> BackupFile {
+        var f = BackupFile()
+        f.exportedAt = now
+        f.expenses = s.expenses.expenses
+        f.events = s.plan.events
+        f.documents = s.documents.live.map { d in BackupFile.Doc(item: d, photoBase64: s.documents.photo(of: d)?.base64EncodedString() ?? "") }
+        f.packing = s.packing.items
+        f.pins = s.places.pins
+        f.clients = s.clients.clients; f.stays = s.stays.stays
+        f.medical = s.medical.card.isEmpty ? nil : s.medical.card
+        f.profile = BackupFile.Profile(userId: s.profile.profile.userId, name: s.profile.profile.name, phone: s.profile.profile.phone, email: s.profile.profile.email)
+        f.groups = s.groups.groups
+        f.passthrough = s.extras.sections
+        return f
+    }
+
+    static func export(_ s: Stores, password: String) throws -> Data {
+        guard password.count >= BackupCrypto.minPassword else { throw BackupError("Use a password of at least \(BackupCrypto.minPassword) characters.") }
+        return try BackupCrypto.encrypt(try collect(s).toJSON(), password: password)
+    }
+
+    /// Opens a backup and counts what is inside WITHOUT changing anything: proves the file and password work.
+    static func check(_ blob: Data, password: String) throws -> [(String, Int)] {
+        try BackupFile.parse(try BackupCrypto.decrypt(blob, password: password)).counts()
+    }
+
+    /// Replaces everything on this phone with the backup. The file is fully read and checked first, so a bad file changes nothing.
+    @discardableResult
+    static func restore(_ blob: Data, password: String, into s: Stores) throws -> Int {
+        let f = try BackupFile.parse(try BackupCrypto.decrypt(blob, password: password))
+        guard s.documents.replaceAll(f.documents) else { throw BackupError("The documents could not be saved. Nothing was changed.") }
+        s.expenses.replaceAll(f.expenses); s.plan.replaceAll(f.events); s.packing.replaceAll(f.packing); s.places.replaceAll(f.pins); s.clients.replaceAll(f.clients); s.stays.replaceAll(f.stays)
+        s.medical.save(f.medical ?? MedicalCard())
+        if let p = f.profile { s.profile.restore(Profile(userId: p.userId, name: p.name, phone: p.phone, email: p.email)) }
+        if let g = f.groups {                                              // an older backup without groups leaves the current groups alone
+            let me = s.profile.profile.userId
+            s.groups.replaceAll(g.map { var x = $0; x.myId = me; return x })
+        }
+        s.extras.set(f.passthrough)
+        return f.expenses.count + f.events.count + f.documents.count + f.packing.count + f.pins.count + (f.passthrough.values.compactMap { $0 as? [Any] }.reduce(0) { $0 + $1.count })
+    }
+}

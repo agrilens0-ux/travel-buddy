@@ -1,0 +1,101 @@
+{
+  "v": 1,
+  "id": "TRIP-2027-0212-SUI",
+  "title": "Swiss Alps in Winter",
+  "client": "Asha and Rohan Mehta",
+  "startDay": "2027-02-12",
+  "endDay": "2027-02-14",
+  "tz": "Europe/Zurich",
+  "travellers": ["Asha Mehta", "Rohan Mehta"],
+  "hotel": {
+    "name": "Chalet Edelweiss, Zermatt",
+    "address": "Bahnhofstrasse 41, 3920 Zermatt, Switzerland",
+    "phone": "+41 27 555 0142",
+    "lat": 46.0207,
+    "lon": 7.7491,
+    "notes": "Check-in from 15:00. Ask for the Matterhorn-view suite. Breakfast 07:30 to 10:30."
+  },
+  "contacts": [
+    { "role": "Driver", "name": "Marco Keller", "phone": "+41 79 555 0118" },
+    { "role": "Travel agent", "name": "Meera Shah", "phone": "+91 98765 43210" },
+    { "role": "Mountain guide", "name": "Anna Perren", "phone": "+41 79 555 0177" }
+  ],
+  "days": [
+    {
+      "date": "2027-02-12",
+      "title": "Arrival and the road to Zermatt",
+      "items": [
+        {
+          "time": "08:25", "kind": "FLIGHT", "title": "Arrive Zurich, Swiss LX 155",
+          "place": "Zurich Airport, Terminal 1", "lat": 47.4582, "lon": 8.5555,
+          "notes": "Flight from Mumbai. Your driver will wait in arrivals with your name on a sign.",
+          "confirmation": "LX7K4P"
+        },
+        {
+          "time": "09:30", "kind": "TRANSFER", "title": "Private car to Tasch",
+          "place": "Zurich Airport arrivals", "lat": 47.4502, "lon": 8.5618,
+          "notes": "About 3 hours 30 minutes with one coffee stop. Then the Zermatt shuttle train from Tasch.",
+          "confirmation": "TR-88213", "contactIndex": 0
+        },
+        {
+          "time": "15:30", "kind": "STAY", "title": "Check in at Chalet Edelweiss",
+          "place": "Chalet Edelweiss, Zermatt", "lat": 46.0207, "lon": 7.7491,
+          "notes": "Welcome fondue is waiting in the chalet.",
+          "confirmation": "CHL-20417"
+        },
+        {
+          "time": "19:30", "kind": "NOTE", "title": "Rest and get used to the altitude",
+          "notes": "Drink plenty of water tonight. Zermatt is 1,600 metres high."
+        }
+      ]
+    },
+    {
+      "date": "2027-02-13",
+      "title": "Snow, then a Michelin dinner",
+      "items": [
+        {
+          "time": "09:00", "kind": "ACTIVITY", "title": "Private ski and snow morning with guide",
+          "place": "Sunnegga Funicular, Zermatt", "lat": 46.0170, "lon": 7.7500,
+          "notes": "Boots and skis are fitted at the chalet at 08:30. Wear warm layers and sun cream.",
+          "confirmation": "GD-5521", "contactIndex": 2
+        },
+        {
+          "time": "13:00", "kind": "DINING", "title": "Lunch at a mountain hut",
+          "place": "Findeln, Zermatt", "lat": 46.0023, "lon": 7.7747,
+          "notes": "Table in the sun. Tell the waiter about any food allergies."
+        },
+        {
+          "time": "20:00", "kind": "DINING", "title": "Michelin-star tasting dinner",
+          "place": "Restaurant Alpenstern, Zermatt", "lat": 46.0215, "lon": 7.7470,
+          "notes": "Eight courses with wine pairing. Smart dress. Table for two, name Mehta.",
+          "confirmation": "ALP-9930"
+        }
+      ]
+    },
+    {
+      "date": "2027-02-14",
+      "title": "Glacier Express and home",
+      "items": [
+        {
+          "time": "09:02", "kind": "ACTIVITY", "title": "Glacier Express, Zermatt to St. Moritz",
+          "place": "Zermatt Railway Station", "lat": 46.0192, "lon": 7.7418,
+          "notes": "Excellence Class, seats 12A and 12B. Lunch is served at your seat. The train takes about 8 hours.",
+          "confirmation": "GEX-440218"
+        },
+        {
+          "time": "17:30", "kind": "TRANSFER", "title": "Car from St. Moritz station to Zurich Airport",
+          "place": "St. Moritz Railway Station", "lat": 46.4980, "lon": 9.8340,
+          "notes": "About 3 hours. Your driver Marco will meet you at the platform.",
+          "confirmation": "TR-88214", "contactIndex": 0
+        },
+        {
+          "time": "22:50", "kind": "FLIGHT", "title": "Swiss LX 154 to Mumbai",
+          "place": "Zurich Airport, Terminal 1", "lat": 47.4582, "lon": 8.5555,
+          "notes": "Check-in desk opens 3 hours before.",
+          "confirmation": "LX7K4P"
+        }
+      ]
+    }
+  ],
+  "notes": "All times are Swiss local time. Carry your passports and the Schengen visa copies. Call your travel agent if plans change."
+}

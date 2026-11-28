@@ -1,0 +1,990 @@
+{
+  "addOwn": [
+    {
+      "reason": "Type a phrase first.",
+      "resultCount": 0,
+      "last": null,
+      "own": [],
+      "ownCount": 0,
+      "text": "x"
+    },
+    {
+      "reason": null,
+      "resultCount": 1,
+      "last": "Where is the market",
+      "own": [],
+      "ownCount": 0,
+      "text": "  Where   is the   market  "
+    },
+    {
+      "reason": "That phrase is already in your list.",
+      "resultCount": 1,
+      "last": "My phrase",
+      "own": ["My phrase"],
+      "ownCount": 1,
+      "text": "my phrase"
+    },
+    {
+      "reason": "That phrase is already in your list.",
+      "resultCount": 0,
+      "last": null,
+      "own": [],
+      "ownCount": 0,
+      "text": "Hello"
+    },
+    {
+      "reason": "That phrase is already in your list.",
+      "resultCount": 0,
+      "last": null,
+      "own": [],
+      "ownCount": 0,
+      "text": "hello"
+    },
+    {
+      "reason": "Keep it under 140 letters.",
+      "resultCount": 0,
+      "last": null,
+      "own": [],
+      "ownCount": 0,
+      "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "reason": null,
+      "resultCount": 1,
+      "last": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "own": [],
+      "ownCount": 0,
+      "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "reason": "You can keep up to 60 of your own phrases.",
+      "resultCount": 60,
+      "last": "own 60",
+      "own": [
+        "own 1",
+        "own 2",
+        "own 3"
+      ],
+      "ownCount": 60,
+      "text": "one more"
+    },
+    {
+      "reason": null,
+      "resultCount": 1,
+      "last": "ab",
+      "own": [],
+      "ownCount": 0,
+      "text": "ab"
+    },
+    {
+      "reason": "Type a phrase first.",
+      "resultCount": 0,
+      "last": null,
+      "own": [],
+      "ownCount": 0,
+      "text": "  "
+    }
+  ],
+  "langNames": [
+    {
+      "code": "hi",
+      "name": "Hindi"
+    },
+    {
+      "code": "bn",
+      "name": "Bangla"
+    },
+    {
+      "code": "ta",
+      "name": "Tamil"
+    },
+    {
+      "code": "te",
+      "name": "Telugu"
+    },
+    {
+      "code": "mr",
+      "name": "Marathi"
+    },
+    {
+      "code": "gu",
+      "name": "Gujarati"
+    },
+    {
+      "code": "kn",
+      "name": "Kannada"
+    },
+    {
+      "code": "ur",
+      "name": "Urdu"
+    },
+    {
+      "code": "vi",
+      "name": "Vietnamese"
+    },
+    {
+      "code": "th",
+      "name": "Thai"
+    },
+    {
+      "code": "id",
+      "name": "Indonesian"
+    },
+    {
+      "code": "ms",
+      "name": "Malay"
+    },
+    {
+      "code": "zh",
+      "name": "Chinese"
+    },
+    {
+      "code": "tl",
+      "name": "Tagalog"
+    },
+    {
+      "code": "ja",
+      "name": "Japanese"
+    },
+    {
+      "code": "ko",
+      "name": "Korean"
+    },
+    {
+      "code": "fr",
+      "name": "French"
+    },
+    {
+      "code": "de",
+      "name": "German"
+    },
+    {
+      "code": "it",
+      "name": "Italian"
+    },
+    {
+      "code": "es",
+      "name": "Spanish"
+    },
+    {
+      "code": "pt",
+      "name": "Portuguese"
+    },
+    {
+      "code": "nl",
+      "name": "Dutch"
+    },
+    {
+      "code": "pl",
+      "name": "Polish"
+    },
+    {
+      "code": "cs",
+      "name": "Czech"
+    },
+    {
+      "code": "hu",
+      "name": "Hungarian"
+    },
+    {
+      "code": "ro",
+      "name": "Romanian"
+    },
+    {
+      "code": "el",
+      "name": "Greek"
+    },
+    {
+      "code": "tr",
+      "name": "Turkish"
+    },
+    {
+      "code": "ru",
+      "name": "Russian"
+    },
+    {
+      "code": "uk",
+      "name": "Ukrainian"
+    },
+    {
+      "code": "sv",
+      "name": "Swedish"
+    },
+    {
+      "code": "da",
+      "name": "Danish"
+    },
+    {
+      "code": "no",
+      "name": "Norwegian"
+    },
+    {
+      "code": "fi",
+      "name": "Finnish"
+    },
+    {
+      "code": "ar",
+      "name": "Arabic"
+    },
+    {
+      "code": "he",
+      "name": "Hebrew"
+    },
+    {
+      "code": "fa",
+      "name": "Persian"
+    },
+    {
+      "code": "sw",
+      "name": "Swahili"
+    },
+    {
+      "code": "af",
+      "name": "Afrikaans"
+    },
+    {
+      "code": "en",
+      "name": "English"
+    }
+  ],
+  "quick": [
+    {
+      "result": [
+        "Hello",
+        "Thank you",
+        "Please",
+        "Excuse me",
+        "How much is this?",
+        "Where is the bathroom?",
+        "Water, please",
+        "I need help"
+      ],
+      "starred": [],
+      "own": [],
+      "limit": 12
+    },
+    {
+      "result": [
+        "Mine",
+        "Sorry",
+        "Water, please",
+        "Hello",
+        "Thank you",
+        "Please",
+        "Excuse me",
+        "How much is this?",
+        "Where is the bathroom?",
+        "I need help"
+      ],
+      "starred": [
+        "Sorry",
+        "Water, please"
+      ],
+      "own": ["Mine"],
+      "limit": 12
+    },
+    {
+      "result": [
+        "a",
+        "b",
+        "Yes"
+      ],
+      "starred": ["Yes"],
+      "own": [
+        "a",
+        "b"
+      ],
+      "limit": 3
+    },
+    {
+      "result": [
+        "own 1",
+        "own 2",
+        "own 3",
+        "own 4",
+        "own 5",
+        "own 6",
+        "own 7",
+        "own 8",
+        "own 9",
+        "own 10",
+        "own 11",
+        "own 12"
+      ],
+      "starred": ["No"],
+      "own": [
+        "own 1",
+        "own 2",
+        "own 3",
+        "own 4",
+        "own 5",
+        "own 6",
+        "own 7",
+        "own 8",
+        "own 9",
+        "own 10",
+        "own 11",
+        "own 12",
+        "own 13",
+        "own 14",
+        "own 15",
+        "own 16",
+        "own 17",
+        "own 18",
+        "own 19",
+        "own 20"
+      ],
+      "limit": 12
+    }
+  ],
+  "idle": [
+    {
+      "reason": null,
+      "now": 0,
+      "startedAt": 0,
+      "lastActivity": 0
+    },
+    {
+      "reason": null,
+      "now": 119999,
+      "startedAt": 0,
+      "lastActivity": 0
+    },
+    {
+      "reason": "Stopped after 2 minutes of silence to save battery. Tap to listen again.",
+      "now": 120001,
+      "startedAt": 0,
+      "lastActivity": 0
+    },
+    {
+      "reason": "Stopped after 15 minutes. Tap to listen again.",
+      "now": 900001,
+      "startedAt": 0,
+      "lastActivity": 800000
+    },
+    {
+      "reason": "Stopped after 2 minutes of silence to save battery. Tap to listen again.",
+      "now": 900001,
+      "startedAt": 0,
+      "lastActivity": 0
+    },
+    {
+      "reason": "Stopped after 2 minutes of silence to save battery. Tap to listen again.",
+      "now": 1000000,
+      "startedAt": 500000,
+      "lastActivity": 450000
+    }
+  ],
+  "idleLimits": {
+    "max": 900000,
+    "silence": 120000
+  },
+  "chat": {
+    "search": [
+      {
+        "query": "",
+        "matches": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "query": "  ",
+        "matches": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      {
+        "query": "xin chao",
+        "matches": [
+          true,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "query": "ga tau",
+        "matches": [
+          false,
+          true,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "query": "train station",
+        "matches": [
+          false,
+          true,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "query": "ga station",
+        "matches": [
+          false,
+          true,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "query": "DI THANG",
+        "matches": [
+          false,
+          false,
+          true,
+          false,
+          false
+        ]
+      },
+      {
+        "query": "cafe",
+        "matches": [
+          false,
+          false,
+          false,
+          false,
+          true
+        ]
+      },
+      {
+        "query": "đi",
+        "matches": [
+          false,
+          false,
+          true,
+          false,
+          false
+        ]
+      },
+      {
+        "query": "nothing",
+        "matches": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "query": "go left",
+        "matches": [
+          false,
+          false,
+          true,
+          false,
+          false
+        ]
+      },
+      {
+        "query": "à cote",
+        "matches": [
+          false,
+          false,
+          false,
+          false,
+          true
+        ]
+      }
+    ],
+    "days": [
+      {
+        "label": "Today",
+        "day": "2027-01-15"
+      },
+      {
+        "label": "Yesterday",
+        "day": "2027-01-14"
+      },
+      {
+        "label": "13 Jan 2027",
+        "day": "2027-01-13"
+      },
+      {
+        "label": "16 Jan 2027",
+        "day": "2027-01-16"
+      },
+      {
+        "label": "31 Dec 2026",
+        "day": "2026-12-31"
+      }
+    ],
+    "exportEmpty": "",
+    "lines": [
+      {
+        "mine": false,
+        "small": "Hello",
+        "big": "Xin chào",
+        "time": 1800000000000
+      },
+      {
+        "mine": true,
+        "small": "Where is the train station?",
+        "big": "Ga tàu ở đâu?",
+        "time": 1800000060000
+      },
+      {
+        "mine": false,
+        "small": "Go straight\nthen left",
+        "big": "Đi thẳng",
+        "time": 1800086405000
+      },
+      {
+        "mine": true,
+        "small": "",
+        "big": "Cảm ơn",
+        "time": 1800172800000
+      },
+      {
+        "mine": false,
+        "small": "Cafe next door",
+        "big": "Café à côté",
+        "time": 1800259200000
+      }
+    ],
+    "dayOf": [
+      {
+        "millis": 0,
+        "day": "1970-01-01"
+      },
+      {
+        "millis": 1800000000000,
+        "day": "2027-01-15"
+      },
+      {
+        "millis": 1800072000000,
+        "day": "2027-01-16"
+      },
+      {
+        "millis": -1,
+        "day": "1969-12-31"
+      }
+    ],
+    "export": "15 Jan 2027\n[08:00] Them: Xin chào\n    Hello\n[08:01] Me: Ga tàu ở đâu?\n    Where is the train station?\n\n16 Jan 2027\n[08:00] Them: Đi thẳng\n    Go straight then left\n\n17 Jan 2027\n[08:00] Me: Cảm ơn\n\n18 Jan 2027\n[08:00] Them: Café à côté\n    Cafe next door\n"
+  },
+  "about": "Golden examples for translate-side logic. Generated by TranslateVectorsTest; do not edit by hand.",
+  "talkFilter": [
+    {
+      "usable": true,
+      "previous": null,
+      "sinceMs": 0,
+      "text": "Hello there"
+    },
+    {
+      "usable": false,
+      "previous": null,
+      "sinceMs": 0,
+      "text": ""
+    },
+    {
+      "usable": false,
+      "previous": null,
+      "sinceMs": 0,
+      "text": "  "
+    },
+    {
+      "usable": false,
+      "previous": null,
+      "sinceMs": 0,
+      "text": "ab"
+    },
+    {
+      "usable": true,
+      "previous": null,
+      "sinceMs": 0,
+      "text": "abc"
+    },
+    {
+      "usable": true,
+      "previous": null,
+      "sinceMs": 0,
+      "text": "你好"
+    },
+    {
+      "usable": false,
+      "previous": null,
+      "sinceMs": 0,
+      "text": "好"
+    },
+    {
+      "usable": false,
+      "previous": null,
+      "sinceMs": 0,
+      "text": "Um."
+    },
+    {
+      "usable": false,
+      "previous": null,
+      "sinceMs": 0,
+      "text": "UH"
+    },
+    {
+      "usable": false,
+      "previous": null,
+      "sinceMs": 0,
+      "text": "the"
+    },
+    {
+      "usable": false,
+      "previous": "thanks!",
+      "sinceMs": 5000,
+      "text": "Thanks!"
+    },
+    {
+      "usable": false,
+      "previous": "thanks!",
+      "sinceMs": 8000,
+      "text": "Thanks!"
+    },
+    {
+      "usable": true,
+      "previous": "thanks!",
+      "sinceMs": 8001,
+      "text": "Thanks!"
+    },
+    {
+      "usable": true,
+      "previous": "Other",
+      "sinceMs": 100,
+      "text": "Thanks!"
+    },
+    {
+      "usable": true,
+      "previous": "thanks!",
+      "sinceMs": -1,
+      "text": "Thanks!"
+    },
+    {
+      "usable": true,
+      "previous": null,
+      "sinceMs": 0,
+      "text": "こんにちは"
+    },
+    {
+      "usable": false,
+      "previous": null,
+      "sinceMs": 0,
+      "text": "a b"
+    },
+    {
+      "usable": true,
+      "previous": null,
+      "sinceMs": 0,
+      "text": "... ok ..."
+    }
+  ],
+  "phrasebook": {
+    "categories": [
+      {
+        "name": "Basics",
+        "phrases": [
+          "Hello",
+          "Thank you",
+          "Please",
+          "Excuse me",
+          "Sorry",
+          "Yes",
+          "No",
+          "I don't understand",
+          "Do you speak English?",
+          "Please speak slowly"
+        ]
+      },
+      {
+        "name": "Food",
+        "phrases": [
+          "A table for two, please",
+          "The menu, please",
+          "What do you recommend?",
+          "I am vegetarian",
+          "No meat, please",
+          "I am allergic to peanuts",
+          "Water, please",
+          "The bill, please",
+          "It is delicious",
+          "Is this spicy?"
+        ]
+      },
+      {
+        "name": "Getting around",
+        "phrases": [
+          "Where is the bathroom?",
+          "Where is the train station?",
+          "How much to this address?",
+          "Please use the meter",
+          "Stop here, please",
+          "Is this the right bus?",
+          "How far is it?",
+          "Can you show me on the map?",
+          "One ticket, please",
+          "Where is the airport?"
+        ]
+      },
+      {
+        "name": "Hotel",
+        "phrases": [
+          "I have a reservation",
+          "Do you have a room?",
+          "What time is check-out?",
+          "Is breakfast included?",
+          "The Wi-Fi password, please",
+          "The air conditioning is not working",
+          "I need an extra towel",
+          "Can you call a taxi?",
+          "Can I leave my luggage here?",
+          "I lost my key"
+        ]
+      },
+      {
+        "name": "Shopping",
+        "phrases": [
+          "How much is this?",
+          "That is too expensive",
+          "Can you give a discount?",
+          "I will take it",
+          "Do you take cards?",
+          "Do you have a smaller size?",
+          "Can I try this on?",
+          "Where can I find a pharmacy?",
+          "I am just looking",
+          "Can I have a bag?"
+        ]
+      },
+      {
+        "name": "Emergency",
+        "phrases": [
+          "I need help",
+          "Please call the police",
+          "Please call an ambulance",
+          "I need a doctor",
+          "I am lost",
+          "I lost my passport",
+          "I have been robbed",
+          "I feel sick",
+          "Where is the nearest hospital?",
+          "I need to go to the embassy"
+        ]
+      },
+      {
+        "name": "Health",
+        "phrases": [
+          "I have a fever",
+          "I have a headache",
+          "My stomach hurts",
+          "It hurts here",
+          "I am allergic to penicillin",
+          "I take this medicine every day",
+          "I am diabetic",
+          "I need a pharmacy",
+          "I feel dizzy",
+          "Do you have something for pain?"
+        ]
+      },
+      {
+        "name": "Business",
+        "phrases": [
+          "Nice to meet you",
+          "Here is my business card",
+          "Thank you for your time",
+          "Could you repeat that, please?",
+          "We would like to propose a meeting",
+          "What is the price per unit?",
+          "Can we sign tomorrow?",
+          "I will send you an email",
+          "Let me think about it",
+          "That works for us"
+        ]
+      }
+    ],
+    "limits": {
+      "favourites": "★ Saved",
+      "own": "My phrases",
+      "maxOwn": 60,
+      "maxLen": 140
+    }
+  },
+  "unused": [
+    {
+      "country": "vn",
+      "unused": [
+        "fr",
+        "hi"
+      ],
+      "downloaded": [
+        "en",
+        "fr",
+        "hi",
+        "vi"
+      ]
+    },
+    {
+      "country": "in",
+      "unused": [],
+      "downloaded": [
+        "bn",
+        "hi"
+      ]
+    },
+    {
+      "country": null,
+      "unused": ["fr"],
+      "downloaded": ["fr"]
+    },
+    {
+      "country": "vn",
+      "unused": [],
+      "downloaded": []
+    },
+    {
+      "country": "sg",
+      "unused": ["es"],
+      "downloaded": [
+        "es",
+        "ms",
+        "ta",
+        "zh"
+      ]
+    }
+  ],
+  "suggest": [
+    {
+      "country": "in",
+      "packs": [
+        "hi",
+        "bn",
+        "ta",
+        "te",
+        "mr",
+        "gu",
+        "kn",
+        "ur"
+      ]
+    },
+    {
+      "country": "vn",
+      "packs": ["vi"]
+    },
+    {
+      "country": "ch",
+      "packs": [
+        "de",
+        "fr",
+        "it"
+      ]
+    },
+    {
+      "country": "be",
+      "packs": [
+        "nl",
+        "fr"
+      ]
+    },
+    {
+      "country": "us",
+      "packs": []
+    },
+    {
+      "country": "gb",
+      "packs": []
+    },
+    {
+      "country": "ca",
+      "packs": []
+    },
+    {
+      "country": "xx",
+      "packs": []
+    },
+    {
+      "country": "",
+      "packs": []
+    },
+    {
+      "country": " VN ",
+      "packs": ["vi"]
+    },
+    {
+      "country": "ma",
+      "packs": [
+        "ar",
+        "fr"
+      ]
+    },
+    {
+      "country": "za",
+      "packs": ["af"]
+    },
+    {
+      "country": "ng",
+      "packs": []
+    },
+    {
+      "country": "sg",
+      "packs": [
+        "zh",
+        "ms",
+        "ta"
+      ]
+    },
+    {
+      "country": "jp",
+      "packs": ["ja"]
+    },
+    {
+      "country": null,
+      "packs": []
+    }
+  ],
+  "parseOwn": [
+    {
+      "count": 0,
+      "raw": null,
+      "list": [],
+      "encoded": ""
+    },
+    {
+      "count": 0,
+      "raw": "",
+      "list": [],
+      "encoded": ""
+    },
+    {
+      "count": 4,
+      "raw": "  a  \n\nb\nA\nb\n  \nc ",
+      "list": [
+        "a",
+        "b",
+        "A",
+        "c"
+      ],
+      "encoded": "a\nb\nA"
+    },
+    {
+      "count": 60,
+      "raw": "phrase 1\nphrase 2\nphrase 3\nphrase 4\nphrase 5\nphrase 6\nphrase 7\nphrase 8\nphrase 9\nphrase 10\nphrase 11\nphrase 12\nphrase 13\nphrase 14\nphrase 15\nphrase 16\nphrase 17\nphrase 18\nphrase 19\nphrase 20\nphrase 21\nphrase 22\nphrase 23\nphrase 24\nphrase 25\nphrase 26\nphrase 27\nphrase 28\nphrase 29\nphrase 30\nphrase 31\nphrase 32\nphrase 33\nphrase 34\nphrase 35\nphrase 36\nphrase 37\nphrase 38\nphrase 39\nphrase 40\nphrase 41\nphrase 42\nphrase 43\nphrase 44\nphrase 45\nphrase 46\nphrase 47\nphrase 48\nphrase 49\nphrase 50\nphrase 51\nphrase 52\nphrase 53\nphrase 54\nphrase 55\nphrase 56\nphrase 57\nphrase 58\nphrase 59\nphrase 60\nphrase 61\nphrase 62\nphrase 63\nphrase 64\nphrase 65\nphrase 66\nphrase 67\nphrase 68\nphrase 69\nphrase 70",
+      "list": [
+        "phrase 1",
+        "phrase 2",
+        "phrase 3",
+        "phrase 4",
+        "phrase 5"
+      ],
+      "encoded": "phrase 1\nphrase 2\nphrase 3"
+    }
+  ]
+}

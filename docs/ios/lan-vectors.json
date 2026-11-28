@@ -1,0 +1,443 @@
+{
+  "initiate": [
+    {
+      "other": "TM-0000-0000-0002",
+      "me": "TM-0000-0000-0001",
+      "connect": true
+    },
+    {
+      "other": "TM-0000-0000-0001",
+      "me": "TM-0000-0000-0002",
+      "connect": false
+    },
+    {
+      "other": "TM-0000-0000-0001",
+      "me": "TM-0000-0000-0001",
+      "connect": false
+    },
+    {
+      "other": "TM-AAAA-AAAA-AAAB",
+      "me": "TM-AAAA-AAAA-AAAA",
+      "connect": true
+    }
+  ],
+  "explain": [
+    {
+      "reason": "no-wifi",
+      "text": "This phone is not on Wi-Fi. Join the same Wi-Fi as your friends, or ask one of them to switch on a hotspot and join it."
+    },
+    {
+      "reason": "isolated",
+      "text": "No friends were found. Some hotel and airport Wi-Fi stops phones from seeing each other. Ask one friend to share a hotspot and join it."
+    },
+    {
+      "reason": "permission",
+      "text": "Allow Travel Buddy to find devices on the local network, then try again."
+    },
+    {
+      "reason": "other",
+      "text": "Sync on Wi-Fi could not start. Check that Wi-Fi is on, then try again."
+    },
+    {
+      "reason": "",
+      "text": "Sync on Wi-Fi could not start. Check that Wi-Fi is on, then try again."
+    }
+  ],
+  "txt": [
+    {
+      "txt": {
+        "t": "ea90cbe6",
+        "u": "TM-0000-0000-0001",
+        "v": "1"
+      },
+      "groups": ["G-0000000000A1"],
+      "user": "TM-0000-0000-0001"
+    },
+    {
+      "txt": {
+        "t": "ea90cbe6,ce5e213a,359fce62",
+        "u": "TM-0000-0000-0002",
+        "v": "1"
+      },
+      "groups": [
+        "G-0000000000A1",
+        "G-0000000000B2",
+        "G-ZZZZZZZZZZZZ"
+      ],
+      "user": "TM-0000-0000-0002"
+    },
+    {
+      "txt": {
+        "t": "",
+        "u": "TM-0000-0000-0003",
+        "v": "1"
+      },
+      "groups": [],
+      "user": "TM-0000-0000-0003"
+    },
+    {
+      "txt": {
+        "t": "51027eed,fecf0967,adb59bd3,51e1b6ec,9771ba21,90d48c17,c9e55810,69c4e20e,1bdd3513,59d47fcf,8276cd23,442d4396,8e83f229,c2496c44,b62c6710,b22cc70e,443307dc,32daba14,5b8a551c,59d784bf",
+        "u": "TM-0000-0000-0004",
+        "v": "1"
+      },
+      "groups": [
+        "G-000000000001",
+        "G-000000000002",
+        "G-000000000003",
+        "G-000000000004",
+        "G-000000000005",
+        "G-000000000006",
+        "G-000000000007",
+        "G-000000000008",
+        "G-000000000009",
+        "G-000000000010",
+        "G-000000000011",
+        "G-000000000012",
+        "G-000000000013",
+        "G-000000000014",
+        "G-000000000015",
+        "G-000000000016",
+        "G-000000000017",
+        "G-000000000018",
+        "G-000000000019",
+        "G-000000000020",
+        "G-000000000021",
+        "G-000000000022",
+        "G-000000000023",
+        "G-000000000024",
+        "G-000000000025"
+      ],
+      "user": "TM-0000-0000-0004"
+    },
+    {
+      "txt": {
+        "t": "ea90cbe6",
+        "u": "TM-0000-0000-0005",
+        "v": "1"
+      },
+      "groups": [
+        "G-0000000000A1",
+        "G-0000000000A1"
+      ],
+      "user": "TM-0000-0000-0005"
+    }
+  ],
+  "parseTxt": [
+    {
+      "txt": {
+        "t": "ea90cbe6",
+        "u": "TM-0000-0000-0002",
+        "v": "1"
+      },
+      "shared": ["G-0000000000A1"],
+      "ok": true,
+      "user": "TM-0000-0000-0002",
+      "tags": ["ea90cbe6"]
+    },
+    {
+      "txt": {
+        "t": "ea90cbe6,ce5e213a",
+        "u": "TM-0000-0000-0002",
+        "v": "1"
+      },
+      "shared": [
+        "G-0000000000A1",
+        "G-0000000000B2"
+      ],
+      "ok": true,
+      "user": "TM-0000-0000-0002",
+      "tags": [
+        "ea90cbe6",
+        "ce5e213a"
+      ]
+    },
+    {
+      "txt": {
+        "t": "ea90cbe6",
+        "u": "TM-0000-0000-0002",
+        "v": "2"
+      },
+      "shared": [],
+      "ok": false,
+      "user": null,
+      "tags": []
+    },
+    {
+      "txt": {
+        "t": "ea90cbe6",
+        "u": "TM-0000-0000-0002"
+      },
+      "shared": [],
+      "ok": false,
+      "user": null,
+      "tags": []
+    },
+    {
+      "txt": {
+        "t": "ea90cbe6",
+        "u": "TM-BAD",
+        "v": "1"
+      },
+      "shared": [],
+      "ok": false,
+      "user": null,
+      "tags": []
+    },
+    {
+      "txt": {
+        "t": "xyz",
+        "u": "TM-0000-0000-0002",
+        "v": "1"
+      },
+      "shared": [],
+      "ok": false,
+      "user": null,
+      "tags": []
+    },
+    {
+      "txt": {
+        "t": "",
+        "u": "TM-0000-0000-0002",
+        "v": "1"
+      },
+      "shared": [],
+      "ok": false,
+      "user": null,
+      "tags": []
+    },
+    {
+      "txt": {
+        "t": "ABCDEF12",
+        "u": "TM-0000-0000-0002",
+        "v": "1"
+      },
+      "shared": [],
+      "ok": false,
+      "user": null,
+      "tags": []
+    },
+    {
+      "txt": {
+        "u": "TM-0000-0000-0002",
+        "v": "1"
+      },
+      "shared": [],
+      "ok": false,
+      "user": null,
+      "tags": []
+    },
+    {
+      "txt": {
+        "t": "ea90cbe6",
+        "v": "1"
+      },
+      "shared": [],
+      "ok": false,
+      "user": null,
+      "tags": []
+    },
+    {
+      "txt": {
+        "t": "00000001,00000002,00000003,00000004,00000005,00000006,00000007,00000008,00000009,0000000a,0000000b,0000000c,0000000d,0000000e,0000000f,00000010,00000011,00000012,00000013,00000014,00000015",
+        "u": "TM-0000-0000-0002",
+        "v": "1"
+      },
+      "shared": [],
+      "ok": false,
+      "user": null,
+      "tags": []
+    },
+    {
+      "txt": {
+        "t": "00000001,00000002,00000003,00000004,00000005,00000006,00000007,00000008,00000009,0000000a,0000000b,0000000c,0000000d,0000000e,0000000f,00000010,00000011,00000012,00000013,00000014",
+        "u": "TM-0000-0000-0002",
+        "v": "1"
+      },
+      "shared": [],
+      "ok": true,
+      "user": "TM-0000-0000-0002",
+      "tags": [
+        "00000001",
+        "00000002",
+        "00000003",
+        "00000004",
+        "00000005",
+        "00000006",
+        "00000007",
+        "00000008",
+        "00000009",
+        "0000000a",
+        "0000000b",
+        "0000000c",
+        "0000000d",
+        "0000000e",
+        "0000000f",
+        "00000010",
+        "00000011",
+        "00000012",
+        "00000013",
+        "00000014"
+      ]
+    }
+  ],
+  "frames": [
+    {
+      "payload": "42",
+      "frame": "544d4c310000000142"
+    },
+    {
+      "payload": "544d4731472d303030303030303030304131",
+      "frame": "544d4c3100000012544d4731472d303030303030303030304131"
+    },
+    {
+      "payload": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fa000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f30",
+      "frame": "544d4c310000012c000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fa000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f30"
+    }
+  ],
+  "about": "Golden examples for Sync on Wi-Fi. Generated by LanVectorsTest; do not edit by hand.",
+  "constants": {
+    "serviceType": "_travelmate._tcp",
+    "againMs": 60000,
+    "maxTags": 20,
+    "sessionMs": 300000,
+    "maxFrame": 8388608,
+    "connectMs": 10000,
+    "readMs": 15000,
+    "header": 8,
+    "version": "1"
+  },
+  "parse": [
+    {
+      "consumed": 13,
+      "reason": null,
+      "payload": "0102030405",
+      "kind": "frame",
+      "name": "complete",
+      "missing": null,
+      "buffer": "544d4c31000000050102030405"
+    },
+    {
+      "consumed": 13,
+      "reason": null,
+      "payload": "0102030405",
+      "kind": "frame",
+      "name": "complete with extra bytes after it",
+      "missing": null,
+      "buffer": "544d4c310000000501020304050909"
+    },
+    {
+      "consumed": null,
+      "reason": null,
+      "payload": null,
+      "kind": "needMore",
+      "name": "empty buffer",
+      "missing": null,
+      "buffer": ""
+    },
+    {
+      "consumed": null,
+      "reason": null,
+      "payload": null,
+      "kind": "needMore",
+      "name": "two letters of the start",
+      "missing": null,
+      "buffer": "544d"
+    },
+    {
+      "consumed": null,
+      "reason": null,
+      "payload": null,
+      "kind": "needMore",
+      "name": "header only partly",
+      "missing": null,
+      "buffer": "544d4c310000"
+    },
+    {
+      "consumed": null,
+      "reason": null,
+      "payload": null,
+      "kind": "needMore",
+      "name": "header only",
+      "missing": 5,
+      "buffer": "544d4c3100000005"
+    },
+    {
+      "consumed": null,
+      "reason": null,
+      "payload": null,
+      "kind": "needMore",
+      "name": "header and part of the payload",
+      "missing": 3,
+      "buffer": "544d4c31000000050102"
+    },
+    {
+      "consumed": null,
+      "reason": "not a Travel Buddy Wi-Fi message",
+      "payload": null,
+      "kind": "bad",
+      "name": "wrong start",
+      "missing": null,
+      "buffer": "485454502f312e3120323030204f4b0d0a"
+    },
+    {
+      "consumed": null,
+      "reason": "not a Travel Buddy Wi-Fi message",
+      "payload": null,
+      "kind": "bad",
+      "name": "wrong second letter",
+      "missing": null,
+      "buffer": "54584c31000000050102030405"
+    },
+    {
+      "consumed": null,
+      "reason": "bad size",
+      "payload": null,
+      "kind": "bad",
+      "name": "zero length",
+      "missing": null,
+      "buffer": "544d4c3100000000"
+    },
+    {
+      "consumed": null,
+      "reason": "bad size",
+      "payload": null,
+      "kind": "bad",
+      "name": "too big",
+      "missing": null,
+      "buffer": "544d4c3100800001"
+    },
+    {
+      "consumed": null,
+      "reason": null,
+      "payload": null,
+      "kind": "needMore",
+      "name": "just the maximum",
+      "missing": 8388598,
+      "buffer": "544d4c310080000000000000000000000000"
+    },
+    {
+      "consumed": null,
+      "reason": "bad size",
+      "payload": null,
+      "kind": "bad",
+      "name": "negative looking length",
+      "missing": null,
+      "buffer": "544d4c31ffffffff"
+    }
+  ],
+  "tags": [
+    {
+      "tag": "ea90cbe6",
+      "group": "G-0000000000A1"
+    },
+    {
+      "tag": "ce5e213a",
+      "group": "G-0000000000B2"
+    },
+    {
+      "tag": "359fce62",
+      "group": "G-ZZZZZZZZZZZZ"
+    }
+  ]
+}

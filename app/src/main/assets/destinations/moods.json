@@ -1,0 +1,9 @@
+[
+ {"id": "explorer", "label": "Adventure", "description": "Mountains, trails and high-altitude discovery."},
+ {"id": "escape", "label": "Relax", "description": "Islands, beaches and slow days by the sea."},
+ {"id": "indulgence", "label": "Treat yourself", "description": "Fine dining, comfortable stays and special experiences."},
+ {"id": "romance", "label": "Romance", "description": "Quiet places and scenery for couples and honeymoons."},
+ {"id": "family", "label": "Family", "description": "Easy places with something for every age."},
+ {"id": "culture", "label": "Culture", "description": "History, palaces, museums and living traditions."},
+ {"id": "wild", "label": "Wildlife", "description": "Wild landscapes, safaris and nature reserves."}
+]

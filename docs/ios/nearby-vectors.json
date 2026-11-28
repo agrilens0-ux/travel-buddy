@@ -1,0 +1,1855 @@
+{
+  "query": [
+    "[out:json][timeout:25];(node(around:1000,21.02850,105.85420)[amenity~\"^(restaurant|cafe|fast_food|nightclub|bar|pub|hospital|clinic|pharmacy|atm|bank|police|taxi)$\"];way(around:1000,21.02850,105.85420)[amenity~\"^(restaurant|cafe|fast_food|nightclub|bar|pub)$\"];node(around:1000,21.02850,105.85420)[highway=bus_stop];node(around:1000,21.02850,105.85420)[railway~\"^(station|subway_entrance|tram_stop)$\"];);out center body 300;",
+    "[out:json][timeout:25];(node(around:500,-33.86880,151.20930)[amenity~\"^(restaurant|cafe|fast_food|nightclub|bar|pub|hospital|clinic|pharmacy|atm|bank|police|taxi)$\"];way(around:500,-33.86880,151.20930)[amenity~\"^(restaurant|cafe|fast_food|nightclub|bar|pub)$\"];node(around:500,-33.86880,151.20930)[highway=bus_stop];node(around:500,-33.86880,151.20930)[railway~\"^(station|subway_entrance|tram_stop)$\"];);out center body 300;",
+    "[out:json][timeout:25];(node(around:2000,0.00000,0.00000)[amenity~\"^(restaurant|cafe|fast_food|nightclub|bar|pub|hospital|clinic|pharmacy|atm|bank|police|taxi)$\"];way(around:2000,0.00000,0.00000)[amenity~\"^(restaurant|cafe|fast_food|nightclub|bar|pub)$\"];node(around:2000,0.00000,0.00000)[highway=bus_stop];node(around:2000,0.00000,0.00000)[railway~\"^(station|subway_entrance|tram_stop)$\"];);out center body 300;"
+  ],
+  "walkMinutes": [
+    {
+      "metres": 0,
+      "minutes": 1
+    },
+    {
+      "metres": 50,
+      "minutes": 1
+    },
+    {
+      "metres": 1000,
+      "minutes": 16
+    },
+    {
+      "metres": 2500,
+      "minutes": 39
+    }
+  ],
+  "wiki": {
+    "roundTrip": true,
+    "places": [
+      {
+        "summary": "A lake in the centre of Hanoi. It is popular.",
+        "lon": 105.8522,
+        "id": 10,
+        "title": "Hoan Kiem Lake",
+        "lat": 21.0285
+      },
+      {
+        "summary": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+        "lon": 105.8355,
+        "id": 13,
+        "title": "Temple of Literature",
+        "lat": 21.0275
+      }
+    ],
+    "sorted": [
+      {
+        "title": "Hoan Kiem Lake",
+        "meters": 207.57943213312896
+      },
+      {
+        "title": "Temple of Literature",
+        "meters": 1944.0568428052318
+      }
+    ],
+    "decodeBad": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "transit": "https://www.google.com/maps/dir/?api=1&destination=21.02850,105.85420&travelmode=transit",
+    "json": "{\"query\":{\"pages\":[\n      {\"pageid\":10,\"title\":\"Hoan Kiem Lake\",\"extract\":\"A lake in the centre of Hanoi. It is popular.\",\"coordinates\":[{\"lat\":21.0285,\"lon\":105.8522}]},\n      {\"pageid\":11,\"title\":\"No text\",\"extract\":\"\",\"coordinates\":[{\"lat\":21.0,\"lon\":105.0}]},\n      {\"pageid\":12,\"title\":\"No coords\",\"extract\":\"Something\"},\n      {\"pageid\":13,\"title\":\"Temple of Literature\",\"extract\":\"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\",\"coordinates\":[{\"lat\":21.0275,\"lon\":105.8355}]},\n      {\"pageid\":14,\"title\":\"Bad coords\",\"extract\":\"Text\",\"coordinates\":[{\"lat\":21.0}]},\n      \"junk\"]}}",
+    "pageUrl": "https://en.wikipedia.org/?curid=77",
+    "pageUrlFr": "https://fr.wikipedia.org/?curid=77",
+    "errors": [
+      "error: Wikipedia sent a reply the app could not read.",
+      "0"
+    ]
+  },
+  "buckets": [
+    "DATA|Your data",
+    "TRANSLATION|Language packs",
+    "SPEECH|Offline speech",
+    "MAPS|Offline maps",
+    "DOCUMENTS|Document photos",
+    "SNAPSHOTS|Safety copies",
+    "OTHER|Other"
+  ],
+  "reliability": [
+    {
+      "checks": [
+        {
+          "fix": "Allow notifications for Travel Buddy in the phone settings, or no reminder can show.",
+          "title": "Notifications allowed",
+          "ok": false
+        },
+        {
+          "fix": "Some phones delay or stop reminders to save battery. Set Travel Buddy to \"Unrestricted\" or \"Don't optimise\".",
+          "title": "Not limited by battery saver",
+          "ok": false
+        }
+      ],
+      "battery": false,
+      "notifications": false
+    },
+    {
+      "checks": [
+        {
+          "fix": "Allow notifications for Travel Buddy in the phone settings, or no reminder can show.",
+          "title": "Notifications allowed",
+          "ok": false
+        },
+        {
+          "fix": "Some phones delay or stop reminders to save battery. Set Travel Buddy to \"Unrestricted\" or \"Don't optimise\".",
+          "title": "Not limited by battery saver",
+          "ok": true
+        }
+      ],
+      "battery": true,
+      "notifications": false
+    },
+    {
+      "checks": [
+        {
+          "fix": "Allow notifications for Travel Buddy in the phone settings, or no reminder can show.",
+          "title": "Notifications allowed",
+          "ok": true
+        },
+        {
+          "fix": "Some phones delay or stop reminders to save battery. Set Travel Buddy to \"Unrestricted\" or \"Don't optimise\".",
+          "title": "Not limited by battery saver",
+          "ok": false
+        }
+      ],
+      "battery": false,
+      "notifications": true
+    },
+    {
+      "checks": [
+        {
+          "fix": "Allow notifications for Travel Buddy in the phone settings, or no reminder can show.",
+          "title": "Notifications allowed",
+          "ok": true
+        },
+        {
+          "fix": "Some phones delay or stop reminders to save battery. Set Travel Buddy to \"Unrestricted\" or \"Don't optimise\".",
+          "title": "Not limited by battery saver",
+          "ok": true
+        }
+      ],
+      "battery": true,
+      "notifications": true
+    }
+  ],
+  "about": "Golden examples for nearby places and the small settings logic. Generated by NearbyVectorsTest; do not edit by hand.",
+  "privacy": [
+    {
+      "score": 45,
+      "pin": false,
+      "ai": false,
+      "days": null,
+      "items": [
+        {
+          "detail": "Expenses, passwords, documents and notes are stored with AES-256 encryption.",
+          "ok": true,
+          "title": "Data is encrypted on this phone",
+          "points": 30
+        },
+        {
+          "detail": "Set an app PIN in More > Backup and security so a forced fingerprint cannot open it.",
+          "ok": false,
+          "title": "App PIN set",
+          "points": 20
+        },
+        {
+          "detail": "Optional: a second PIN that opens a decoy if you are pressured.",
+          "ok": false,
+          "title": "Duress PIN set",
+          "points": 10
+        },
+        {
+          "detail": "No backup yet. Create one in More > Backup and security in case the phone is lost.",
+          "ok": false,
+          "title": "Recent encrypted backup",
+          "points": 25
+        },
+        {
+          "detail": "The app hides its content from screenshots and the recent-apps view.",
+          "ok": true,
+          "title": "Screenshots and recents are blocked",
+          "points": 10
+        },
+        {
+          "detail": "Nothing is sent to any AI service.",
+          "ok": true,
+          "title": "AI assistant is off",
+          "points": 5
+        }
+      ],
+      "duress": false
+    },
+    {
+      "score": 45,
+      "pin": false,
+      "ai": true,
+      "days": null,
+      "items": [
+        {
+          "detail": "Expenses, passwords, documents and notes are stored with AES-256 encryption.",
+          "ok": true,
+          "title": "Data is encrypted on this phone",
+          "points": 30
+        },
+        {
+          "detail": "Set an app PIN in More > Backup and security so a forced fingerprint cannot open it.",
+          "ok": false,
+          "title": "App PIN set",
+          "points": 20
+        },
+        {
+          "detail": "Optional: a second PIN that opens a decoy if you are pressured.",
+          "ok": false,
+          "title": "Duress PIN set",
+          "points": 10
+        },
+        {
+          "detail": "No backup yet. Create one in More > Backup and security in case the phone is lost.",
+          "ok": false,
+          "title": "Recent encrypted backup",
+          "points": 25
+        },
+        {
+          "detail": "The app hides its content from screenshots and the recent-apps view.",
+          "ok": true,
+          "title": "Screenshots and recents are blocked",
+          "points": 10
+        },
+        {
+          "detail": "Only text you approve is sent, with personal details removed. Turn it off any time in Settings.",
+          "ok": false,
+          "title": "AI assistant is on",
+          "points": 5
+        }
+      ],
+      "duress": false
+    },
+    {
+      "score": 70,
+      "pin": false,
+      "ai": false,
+      "days": 5,
+      "items": [
+        {
+          "detail": "Expenses, passwords, documents and notes are stored with AES-256 encryption.",
+          "ok": true,
+          "title": "Data is encrypted on this phone",
+          "points": 30
+        },
+        {
+          "detail": "Set an app PIN in More > Backup and security so a forced fingerprint cannot open it.",
+          "ok": false,
+          "title": "App PIN set",
+          "points": 20
+        },
+        {
+          "detail": "Optional: a second PIN that opens a decoy if you are pressured.",
+          "ok": false,
+          "title": "Duress PIN set",
+          "points": 10
+        },
+        {
+          "detail": "Last backup 5 days ago.",
+          "ok": true,
+          "title": "Recent encrypted backup",
+          "points": 25
+        },
+        {
+          "detail": "The app hides its content from screenshots and the recent-apps view.",
+          "ok": true,
+          "title": "Screenshots and recents are blocked",
+          "points": 10
+        },
+        {
+          "detail": "Nothing is sent to any AI service.",
+          "ok": true,
+          "title": "AI assistant is off",
+          "points": 5
+        }
+      ],
+      "duress": false
+    },
+    {
+      "score": 70,
+      "pin": false,
+      "ai": true,
+      "days": 5,
+      "items": [
+        {
+          "detail": "Expenses, passwords, documents and notes are stored with AES-256 encryption.",
+          "ok": true,
+          "title": "Data is encrypted on this phone",
+          "points": 30
+        },
+        {
+          "detail": "Set an app PIN in More > Backup and security so a forced fingerprint cannot open it.",
+          "ok": false,
+          "title": "App PIN set",
+          "points": 20
+        },
+        {
+          "detail": "Optional: a second PIN that opens a decoy if you are pressured.",
+          "ok": false,
+          "title": "Duress PIN set",
+          "points": 10
+        },
+        {
+          "detail": "Last backup 5 days ago.",
+          "ok": true,
+          "title": "Recent encrypted backup",
+          "points": 25
+        },
+        {
+          "detail": "The app hides its content from screenshots and the recent-apps view.",
+          "ok": true,
+          "title": "Screenshots and recents are blocked",
+          "points": 10
+        },
+        {
+          "detail": "Only text you approve is sent, with personal details removed. Turn it off any time in Settings.",
+          "ok": false,
+          "title": "AI assistant is on",
+          "points": 5
+        }
+      ],
+      "duress": false
+    },
+    {
+      "score": 45,
+      "pin": false,
+      "ai": false,
+      "days": 31,
+      "items": [
+        {
+          "detail": "Expenses, passwords, documents and notes are stored with AES-256 encryption.",
+          "ok": true,
+          "title": "Data is encrypted on this phone",
+          "points": 30
+        },
+        {
+          "detail": "Set an app PIN in More > Backup and security so a forced fingerprint cannot open it.",
+          "ok": false,
+          "title": "App PIN set",
+          "points": 20
+        },
+        {
+          "detail": "Optional: a second PIN that opens a decoy if you are pressured.",
+          "ok": false,
+          "title": "Duress PIN set",
+          "points": 10
+        },
+        {
+          "detail": "Last backup was 31 days ago.",
+          "ok": false,
+          "title": "Recent encrypted backup",
+          "points": 25
+        },
+        {
+          "detail": "The app hides its content from screenshots and the recent-apps view.",
+          "ok": true,
+          "title": "Screenshots and recents are blocked",
+          "points": 10
+        },
+        {
+          "detail": "Nothing is sent to any AI service.",
+          "ok": true,
+          "title": "AI assistant is off",
+          "points": 5
+        }
+      ],
+      "duress": false
+    },
+    {
+      "score": 45,
+      "pin": false,
+      "ai": true,
+      "days": 31,
+      "items": [
+        {
+          "detail": "Expenses, passwords, documents and notes are stored with AES-256 encryption.",
+          "ok": true,
+          "title": "Data is encrypted on this phone",
+          "points": 30
+        },
+        {
+          "detail": "Set an app PIN in More > Backup and security so a forced fingerprint cannot open it.",
+          "ok": false,
+          "title": "App PIN set",
+          "points": 20
+        },
+        {
+          "detail": "Optional: a second PIN that opens a decoy if you are pressured.",
+          "ok": false,
+          "title": "Duress PIN set",
+          "points": 10
+        },
+        {
+          "detail": "Last backup was 31 days ago.",
+          "ok": false,
+          "title": "Recent encrypted backup",
+          "points": 25
+        },
+        {
+          "detail": "The app hides its content from screenshots and the recent-apps view.",
+          "ok": true,
+          "title": "Screenshots and recents are blocked",
+          "points": 10
+        },
+        {
+          "detail": "Only text you approve is sent, with personal details removed. Turn it off any time in Settings.",
+          "ok": false,
+          "title": "AI assistant is on",
+          "points": 5
+        }
+      ],
+      "duress": false
+    },
+    {
+      "score": 55,
+      "pin": false,
+      "ai": false,
+      "days": null,
+      "items": [
+        {
+          "detail": "Expenses, passwords, documents and notes are stored with AES-256 encryption.",
+          "ok": true,
+          "title": "Data is encrypted on this phone",
+          "points": 30
+        },
+        {
+          "detail": "Set an app PIN in More > Backup and security so a forced fingerprint cannot open it.",
+          "ok": false,
+          "title": "App PIN set",
+          "points": 20
+        },
+        {
+          "detail": "A second PIN opens a harmless decoy.",
+          "ok": true,
+          "title": "Duress PIN set",
+          "points": 10
+        },
+        {
+          "detail": "No backup yet. Create one in More > Backup and security in case the phone is lost.",
+          "ok": false,
+          "title": "Recent encrypted backup",
+          "points": 25
+        },
+        {
+          "detail": "The app hides its content from screenshots and the recent-apps view.",
+          "ok": true,
+          "title": "Screenshots and recents are blocked",
+          "points": 10
+        },
+        {
+          "detail": "Nothing is sent to any AI service.",
+          "ok": true,
+          "title": "AI assistant is off",
+          "points": 5
+        }
+      ],
+      "duress": true
+    },
+    {
+      "score": 55,
+      "pin": false,
+      "ai": true,
+      "days": null,
+      "items": [
+        {
+          "detail": "Expenses, passwords, documents and notes are stored with AES-256 encryption.",
+          "ok": true,
+          "title": "Data is encrypted on this phone",
+          "points": 30
+        },
+        {
+          "detail": "Set an app PIN in More > Backup and security so a forced fingerprint cannot open it.",
+          "ok": false,
+          "title": "App PIN set",
+          "points": 20
+        },
+        {
+          "detail": "A second PIN opens a harmless decoy.",
+          "ok": true,
+          "title": "Duress PIN set",
+          "points": 10
+        },
+        {
+          "detail": "No backup yet. Create one in More > Backup and security in case the phone is lost.",
+          "ok": false,
+          "title": "Recent encrypted backup",
+          "points": 25
+        },
+        {
+          "detail": "The app hides its content from screenshots and the recent-apps view.",
+          "ok": true,
+          "title": "Screenshots and recents are blocked",
+          "points": 10
+        },
+        {
+          "detail": "Only text you approve is sent, with personal details removed. Turn it off any time in Settings.",
+          "ok": false,
+          "title": "AI assistant is on",
+          "points": 5
+        }
+      ],
+      "duress": true
+    },
+    {
+      "score": 80,
+      "pin": false,
+      "ai": false,
+      "days": 5,
+      "items": [
+        {
+          "detail": "Expenses, passwords, documents and notes are stored with AES-256 encryption.",
+          "ok": true,
+          "title": "Data is encrypted on this phone",
+          "points": 30
+        },
+        {
+          "detail": "Set an app PIN in More > Backup and security so a forced fingerprint cannot open it.",
+          "ok": false,
+          "title": "App PIN set",
+          "points": 20
+        },
+        {
+          "detail": "A second PIN opens a harmless decoy.",
+          "ok": true,
+          "title": "Duress PIN set",
+          "points": 10
+        },
+        {
+          "detail": "Last backup 5 days ago.",
+          "ok": true,
+          "title": "Recent encrypted backup",
+          "points": 25
+        },
+        {
+          "detail": "The app hides its content from screenshots and the recent-apps view.",
+          "ok": true,
+          "title": "Screenshots and recents are blocked",
+          "points": 10
+        },
+        {
+          "detail": "Nothing is sent to any AI service.",
+          "ok": true,
+          "title": "AI assistant is off",
+          "points": 5
+        }
+      ],
+      "duress": true
+    },
+    {
+      "score": 80,
+      "pin": false,
+      "ai": true,
+      "days": 5,
+      "items": [
+        {
+          "detail": "Expenses, passwords, documents and notes are stored with AES-256 encryption.",
+          "ok": true,
+          "title": "Data is encrypted on this phone",
+          "points": 30
+        },
+        {
+          "detail": "Set an app PIN in More > Backup and security so a forced fingerprint cannot open it.",
+          "ok": false,
+          "title": "App PIN set",
+          "points": 20
+        },
+        {
+          "detail": "A second PIN opens a harmless decoy.",
+          "ok": true,
+          "title": "Duress PIN set",
+          "points": 10
+        },
+        {
+          "detail": "Last backup 5 days ago.",
+          "ok": true,
+          "title": "Recent encrypted backup",
+          "points": 25
+        },
+        {
+          "detail": "The app hides its content from screenshots and the recent-apps view.",
+          "ok": true,
+          "title": "Screenshots and recents are blocked",
+          "points": 10
+        },
+        {
+          "detail": "Only text you approve is sent, with personal details removed. Turn it off any time in Settings.",
+          "ok": false,
+          "title": "AI assistant is on",
+          "points": 5
+        }
+      ],
+      "duress": true
+    },
+    {
+      "score": 55,
+      "pin": false,
+      "ai": false,
+      "days": 31,
+      "items": [
+        {
+          "detail": "Expenses, passwords, documents and notes are stored with AES-256 encryption.",
+          "ok": true,
+          "title": "Data is encrypted on this phone",
+          "points": 30
+        },
+        {
+          "detail": "Set an app PIN in More > Backup and security so a forced fingerprint cannot open it.",
+          "ok": false,
+          "title": "App PIN set",
+          "points": 20
+        },
+        {
+          "detail": "A second PIN opens a harmless decoy.",
+          "ok": true,
+          "title": "Duress PIN set",
+          "points": 10
+        },
+        {
+          "detail": "Last backup was 31 days ago.",
+          "ok": false,
+          "title": "Recent encrypted backup",
+          "points": 25
+        },
+        {
+          "detail": "The app hides its content from screenshots and the recent-apps view.",
+          "ok": true,
+          "title": "Screenshots and recents are blocked",
+          "points": 10
+        },
+        {
+          "detail": "Nothing is sent to any AI service.",
+          "ok": true,
+          "title": "AI assistant is off",
+          "points": 5
+        }
+      ],
+      "duress": true
+    },
+    {
+      "score": 55,
+      "pin": false,
+      "ai": true,
+      "days": 31,
+      "items": [
+        {
+          "detail": "Expenses, passwords, documents and notes are stored with AES-256 encryption.",
+          "ok": true,
+          "title": "Data is encrypted on this phone",
+          "points": 30
+        },
+        {
+          "detail": "Set an app PIN in More > Backup and security so a forced fingerprint cannot open it.",
+          "ok": false,
+          "title": "App PIN set",
+          "points": 20
+        },
+        {
+          "detail": "A second PIN opens a harmless decoy.",
+          "ok": true,
+          "title": "Duress PIN set",
+          "points": 10
+        },
+        {
+          "detail": "Last backup was 31 days ago.",
+          "ok": false,
+          "title": "Recent encrypted backup",
+          "points": 25
+        },
+        {
+          "detail": "The app hides its content from screenshots and the recent-apps view.",
+          "ok": true,
+          "title": "Screenshots and recents are blocked",
+          "points": 10
+        },
+        {
+          "detail": "Only text you approve is sent, with personal details removed. Turn it off any time in Settings.",
+          "ok": false,
+          "title": "AI assistant is on",
+          "points": 5
+        }
+      ],
+      "duress": true
+    },
+    {
+      "score": 65,
+      "pin": true,
+      "ai": false,
+      "days": null,
+      "items": [
+        {
+          "detail": "Expenses, passwords, documents and notes are stored with AES-256 encryption.",
+          "ok": true,
+          "title": "Data is encrypted on this phone",
+          "points": 30
+        },
+        {
+          "detail": "Only your PIN opens the app.",
+          "ok": true,
+          "title": "App PIN set",
+          "points": 20
+        },
+        {
+          "detail": "Optional: a second PIN that opens a decoy if you are pressured.",
+          "ok": false,
+          "title": "Duress PIN set",
+          "points": 10
+        },
+        {
+          "detail": "No backup yet. Create one in More > Backup and security in case the phone is lost.",
+          "ok": false,
+          "title": "Recent encrypted backup",
+          "points": 25
+        },
+        {
+          "detail": "The app hides its content from screenshots and the recent-apps view.",
+          "ok": true,
+          "title": "Screenshots and recents are blocked",
+          "points": 10
+        },
+        {
+          "detail": "Nothing is sent to any AI service.",
+          "ok": true,
+          "title": "AI assistant is off",
+          "points": 5
+        }
+      ],
+      "duress": false
+    },
+    {
+      "score": 65,
+      "pin": true,
+      "ai": true,
+      "days": null,
+      "items": [
+        {
+          "detail": "Expenses, passwords, documents and notes are stored with AES-256 encryption.",
+          "ok": true,
+          "title": "Data is encrypted on this phone",
+          "points": 30
+        },
+        {
+          "detail": "Only your PIN opens the app.",
+          "ok": true,
+          "title": "App PIN set",
+          "points": 20
+        },
+        {
+          "detail": "Optional: a second PIN that opens a decoy if you are pressured.",
+          "ok": false,
+          "title": "Duress PIN set",
+          "points": 10
+        },
+        {
+          "detail": "No backup yet. Create one in More > Backup and security in case the phone is lost.",
+          "ok": false,
+          "title": "Recent encrypted backup",
+          "points": 25
+        },
+        {
+          "detail": "The app hides its content from screenshots and the recent-apps view.",
+          "ok": true,
+          "title": "Screenshots and recents are blocked",
+          "points": 10
+        },
+        {
+          "detail": "Only text you approve is sent, with personal details removed. Turn it off any time in Settings.",
+          "ok": false,
+          "title": "AI assistant is on",
+          "points": 5
+        }
+      ],
+      "duress": false
+    },
+    {
+      "score": 90,
+      "pin": true,
+      "ai": false,
+      "days": 5,
+      "items": [
+        {
+          "detail": "Expenses, passwords, documents and notes are stored with AES-256 encryption.",
+          "ok": true,
+          "title": "Data is encrypted on this phone",
+          "points": 30
+        },
+        {
+          "detail": "Only your PIN opens the app.",
+          "ok": true,
+          "title": "App PIN set",
+          "points": 20
+        },
+        {
+          "detail": "Optional: a second PIN that opens a decoy if you are pressured.",
+          "ok": false,
+          "title": "Duress PIN set",
+          "points": 10
+        },
+        {
+          "detail": "Last backup 5 days ago.",
+          "ok": true,
+          "title": "Recent encrypted backup",
+          "points": 25
+        },
+        {
+          "detail": "The app hides its content from screenshots and the recent-apps view.",
+          "ok": true,
+          "title": "Screenshots and recents are blocked",
+          "points": 10
+        },
+        {
+          "detail": "Nothing is sent to any AI service.",
+          "ok": true,
+          "title": "AI assistant is off",
+          "points": 5
+        }
+      ],
+      "duress": false
+    },
+    {
+      "score": 90,
+      "pin": true,
+      "ai": true,
+      "days": 5,
+      "items": [
+        {
+          "detail": "Expenses, passwords, documents and notes are stored with AES-256 encryption.",
+          "ok": true,
+          "title": "Data is encrypted on this phone",
+          "points": 30
+        },
+        {
+          "detail": "Only your PIN opens the app.",
+          "ok": true,
+          "title": "App PIN set",
+          "points": 20
+        },
+        {
+          "detail": "Optional: a second PIN that opens a decoy if you are pressured.",
+          "ok": false,
+          "title": "Duress PIN set",
+          "points": 10
+        },
+        {
+          "detail": "Last backup 5 days ago.",
+          "ok": true,
+          "title": "Recent encrypted backup",
+          "points": 25
+        },
+        {
+          "detail": "The app hides its content from screenshots and the recent-apps view.",
+          "ok": true,
+          "title": "Screenshots and recents are blocked",
+          "points": 10
+        },
+        {
+          "detail": "Only text you approve is sent, with personal details removed. Turn it off any time in Settings.",
+          "ok": false,
+          "title": "AI assistant is on",
+          "points": 5
+        }
+      ],
+      "duress": false
+    },
+    {
+      "score": 65,
+      "pin": true,
+      "ai": false,
+      "days": 31,
+      "items": [
+        {
+          "detail": "Expenses, passwords, documents and notes are stored with AES-256 encryption.",
+          "ok": true,
+          "title": "Data is encrypted on this phone",
+          "points": 30
+        },
+        {
+          "detail": "Only your PIN opens the app.",
+          "ok": true,
+          "title": "App PIN set",
+          "points": 20
+        },
+        {
+          "detail": "Optional: a second PIN that opens a decoy if you are pressured.",
+          "ok": false,
+          "title": "Duress PIN set",
+          "points": 10
+        },
+        {
+          "detail": "Last backup was 31 days ago.",
+          "ok": false,
+          "title": "Recent encrypted backup",
+          "points": 25
+        },
+        {
+          "detail": "The app hides its content from screenshots and the recent-apps view.",
+          "ok": true,
+          "title": "Screenshots and recents are blocked",
+          "points": 10
+        },
+        {
+          "detail": "Nothing is sent to any AI service.",
+          "ok": true,
+          "title": "AI assistant is off",
+          "points": 5
+        }
+      ],
+      "duress": false
+    },
+    {
+      "score": 65,
+      "pin": true,
+      "ai": true,
+      "days": 31,
+      "items": [
+        {
+          "detail": "Expenses, passwords, documents and notes are stored with AES-256 encryption.",
+          "ok": true,
+          "title": "Data is encrypted on this phone",
+          "points": 30
+        },
+        {
+          "detail": "Only your PIN opens the app.",
+          "ok": true,
+          "title": "App PIN set",
+          "points": 20
+        },
+        {
+          "detail": "Optional: a second PIN that opens a decoy if you are pressured.",
+          "ok": false,
+          "title": "Duress PIN set",
+          "points": 10
+        },
+        {
+          "detail": "Last backup was 31 days ago.",
+          "ok": false,
+          "title": "Recent encrypted backup",
+          "points": 25
+        },
+        {
+          "detail": "The app hides its content from screenshots and the recent-apps view.",
+          "ok": true,
+          "title": "Screenshots and recents are blocked",
+          "points": 10
+        },
+        {
+          "detail": "Only text you approve is sent, with personal details removed. Turn it off any time in Settings.",
+          "ok": false,
+          "title": "AI assistant is on",
+          "points": 5
+        }
+      ],
+      "duress": false
+    },
+    {
+      "score": 75,
+      "pin": true,
+      "ai": false,
+      "days": null,
+      "items": [
+        {
+          "detail": "Expenses, passwords, documents and notes are stored with AES-256 encryption.",
+          "ok": true,
+          "title": "Data is encrypted on this phone",
+          "points": 30
+        },
+        {
+          "detail": "Only your PIN opens the app.",
+          "ok": true,
+          "title": "App PIN set",
+          "points": 20
+        },
+        {
+          "detail": "A second PIN opens a harmless decoy.",
+          "ok": true,
+          "title": "Duress PIN set",
+          "points": 10
+        },
+        {
+          "detail": "No backup yet. Create one in More > Backup and security in case the phone is lost.",
+          "ok": false,
+          "title": "Recent encrypted backup",
+          "points": 25
+        },
+        {
+          "detail": "The app hides its content from screenshots and the recent-apps view.",
+          "ok": true,
+          "title": "Screenshots and recents are blocked",
+          "points": 10
+        },
+        {
+          "detail": "Nothing is sent to any AI service.",
+          "ok": true,
+          "title": "AI assistant is off",
+          "points": 5
+        }
+      ],
+      "duress": true
+    },
+    {
+      "score": 75,
+      "pin": true,
+      "ai": true,
+      "days": null,
+      "items": [
+        {
+          "detail": "Expenses, passwords, documents and notes are stored with AES-256 encryption.",
+          "ok": true,
+          "title": "Data is encrypted on this phone",
+          "points": 30
+        },
+        {
+          "detail": "Only your PIN opens the app.",
+          "ok": true,
+          "title": "App PIN set",
+          "points": 20
+        },
+        {
+          "detail": "A second PIN opens a harmless decoy.",
+          "ok": true,
+          "title": "Duress PIN set",
+          "points": 10
+        },
+        {
+          "detail": "No backup yet. Create one in More > Backup and security in case the phone is lost.",
+          "ok": false,
+          "title": "Recent encrypted backup",
+          "points": 25
+        },
+        {
+          "detail": "The app hides its content from screenshots and the recent-apps view.",
+          "ok": true,
+          "title": "Screenshots and recents are blocked",
+          "points": 10
+        },
+        {
+          "detail": "Only text you approve is sent, with personal details removed. Turn it off any time in Settings.",
+          "ok": false,
+          "title": "AI assistant is on",
+          "points": 5
+        }
+      ],
+      "duress": true
+    },
+    {
+      "score": 100,
+      "pin": true,
+      "ai": false,
+      "days": 5,
+      "items": [
+        {
+          "detail": "Expenses, passwords, documents and notes are stored with AES-256 encryption.",
+          "ok": true,
+          "title": "Data is encrypted on this phone",
+          "points": 30
+        },
+        {
+          "detail": "Only your PIN opens the app.",
+          "ok": true,
+          "title": "App PIN set",
+          "points": 20
+        },
+        {
+          "detail": "A second PIN opens a harmless decoy.",
+          "ok": true,
+          "title": "Duress PIN set",
+          "points": 10
+        },
+        {
+          "detail": "Last backup 5 days ago.",
+          "ok": true,
+          "title": "Recent encrypted backup",
+          "points": 25
+        },
+        {
+          "detail": "The app hides its content from screenshots and the recent-apps view.",
+          "ok": true,
+          "title": "Screenshots and recents are blocked",
+          "points": 10
+        },
+        {
+          "detail": "Nothing is sent to any AI service.",
+          "ok": true,
+          "title": "AI assistant is off",
+          "points": 5
+        }
+      ],
+      "duress": true
+    },
+    {
+      "score": 100,
+      "pin": true,
+      "ai": true,
+      "days": 5,
+      "items": [
+        {
+          "detail": "Expenses, passwords, documents and notes are stored with AES-256 encryption.",
+          "ok": true,
+          "title": "Data is encrypted on this phone",
+          "points": 30
+        },
+        {
+          "detail": "Only your PIN opens the app.",
+          "ok": true,
+          "title": "App PIN set",
+          "points": 20
+        },
+        {
+          "detail": "A second PIN opens a harmless decoy.",
+          "ok": true,
+          "title": "Duress PIN set",
+          "points": 10
+        },
+        {
+          "detail": "Last backup 5 days ago.",
+          "ok": true,
+          "title": "Recent encrypted backup",
+          "points": 25
+        },
+        {
+          "detail": "The app hides its content from screenshots and the recent-apps view.",
+          "ok": true,
+          "title": "Screenshots and recents are blocked",
+          "points": 10
+        },
+        {
+          "detail": "Only text you approve is sent, with personal details removed. Turn it off any time in Settings.",
+          "ok": false,
+          "title": "AI assistant is on",
+          "points": 5
+        }
+      ],
+      "duress": true
+    },
+    {
+      "score": 75,
+      "pin": true,
+      "ai": false,
+      "days": 31,
+      "items": [
+        {
+          "detail": "Expenses, passwords, documents and notes are stored with AES-256 encryption.",
+          "ok": true,
+          "title": "Data is encrypted on this phone",
+          "points": 30
+        },
+        {
+          "detail": "Only your PIN opens the app.",
+          "ok": true,
+          "title": "App PIN set",
+          "points": 20
+        },
+        {
+          "detail": "A second PIN opens a harmless decoy.",
+          "ok": true,
+          "title": "Duress PIN set",
+          "points": 10
+        },
+        {
+          "detail": "Last backup was 31 days ago.",
+          "ok": false,
+          "title": "Recent encrypted backup",
+          "points": 25
+        },
+        {
+          "detail": "The app hides its content from screenshots and the recent-apps view.",
+          "ok": true,
+          "title": "Screenshots and recents are blocked",
+          "points": 10
+        },
+        {
+          "detail": "Nothing is sent to any AI service.",
+          "ok": true,
+          "title": "AI assistant is off",
+          "points": 5
+        }
+      ],
+      "duress": true
+    },
+    {
+      "score": 75,
+      "pin": true,
+      "ai": true,
+      "days": 31,
+      "items": [
+        {
+          "detail": "Expenses, passwords, documents and notes are stored with AES-256 encryption.",
+          "ok": true,
+          "title": "Data is encrypted on this phone",
+          "points": 30
+        },
+        {
+          "detail": "Only your PIN opens the app.",
+          "ok": true,
+          "title": "App PIN set",
+          "points": 20
+        },
+        {
+          "detail": "A second PIN opens a harmless decoy.",
+          "ok": true,
+          "title": "Duress PIN set",
+          "points": 10
+        },
+        {
+          "detail": "Last backup was 31 days ago.",
+          "ok": false,
+          "title": "Recent encrypted backup",
+          "points": 25
+        },
+        {
+          "detail": "The app hides its content from screenshots and the recent-apps view.",
+          "ok": true,
+          "title": "Screenshots and recents are blocked",
+          "points": 10
+        },
+        {
+          "detail": "Only text you approve is sent, with personal details removed. Turn it off any time in Settings.",
+          "ok": false,
+          "title": "AI assistant is on",
+          "points": 5
+        }
+      ],
+      "duress": true
+    }
+  ],
+  "overpassErrors": [
+    "error: The places service sent a reply the app could not read.",
+    "0",
+    "0"
+  ],
+  "wikipediaRef": [
+    {
+      "tag": "en:Hoan Kiem Lake",
+      "lang": "en",
+      "title": "Hoan Kiem Lake"
+    },
+    {
+      "tag": "Hoan Kiem Lake",
+      "lang": null,
+      "title": null
+    },
+    {
+      "tag": "fr:Tour Eiffel",
+      "lang": "fr",
+      "title": "Tour Eiffel"
+    },
+    {
+      "tag": "",
+      "lang": null,
+      "title": null
+    }
+  ],
+  "storage": [
+    {
+      "bucket": "SPEECH",
+      "path": "/data/user/0/app/files/vosk/model-en/am",
+      "label": "Offline speech"
+    },
+    {
+      "bucket": "SPEECH",
+      "path": "C:\\x\\files\\Vosk\\a",
+      "label": "Offline speech"
+    },
+    {
+      "bucket": "MAPS",
+      "path": "/cache/mbgl-offline.db",
+      "label": "Offline maps"
+    },
+    {
+      "bucket": "MAPS",
+      "path": "/x/maplibre/tiles",
+      "label": "Offline maps"
+    },
+    {
+      "bucket": "TRANSLATION",
+      "path": "/x/mlkit_translate/pack",
+      "label": "Language packs"
+    },
+    {
+      "bucket": "TRANSLATION",
+      "path": "/x/translate/vi",
+      "label": "Language packs"
+    },
+    {
+      "bucket": "SNAPSHOTS",
+      "path": "/x/snapshots/week1",
+      "label": "Safety copies"
+    },
+    {
+      "bucket": "DOCUMENTS",
+      "path": "/x/docs/photo_1.bin",
+      "label": "Document photos"
+    },
+    {
+      "bucket": "DOCUMENTS",
+      "path": "/x/docs_decoy/p.bin",
+      "label": "Document photos"
+    },
+    {
+      "bucket": "DATA",
+      "path": "/data/databases/app.db",
+      "label": "Your data"
+    },
+    {
+      "bucket": "DATA",
+      "path": "/x/a.db-wal",
+      "label": "Your data"
+    },
+    {
+      "bucket": "DATA",
+      "path": "/x/b.db-shm",
+      "label": "Your data"
+    },
+    {
+      "bucket": "OTHER",
+      "path": "/x/random.txt",
+      "label": "Other"
+    },
+    {
+      "bucket": "OTHER",
+      "path": "",
+      "label": "Other"
+    }
+  ],
+  "labels": [
+    {
+      "label": "Food",
+      "key": "FOOD"
+    },
+    {
+      "label": "Vegetarian (marked on map)",
+      "key": "VEG"
+    },
+    {
+      "label": "Clubs",
+      "key": "CLUB"
+    },
+    {
+      "label": "Bars and pubs",
+      "key": "BAR"
+    },
+    {
+      "label": "Hospitals",
+      "key": "HOSPITAL"
+    },
+    {
+      "label": "Pharmacies",
+      "key": "PHARMACY"
+    },
+    {
+      "label": "ATMs and banks",
+      "key": "ATM"
+    },
+    {
+      "label": "Transport",
+      "key": "TRANSPORT"
+    },
+    {
+      "label": "Police",
+      "key": "POLICE"
+    }
+  ],
+  "vegView": {
+    "marked": [
+      20,
+      16,
+      1
+    ],
+    "unknown": [
+      2,
+      22
+    ]
+  },
+  "overpass": {
+    "places": [
+      {
+        "extra": "{\"veg\":\"OPTIONS\",\"k\":\"restaurant\"}",
+        "name": "Pho 24 English",
+        "lon": 105.8543,
+        "id": 1,
+        "category": "FOOD",
+        "lat": 21.0286
+      },
+      {
+        "extra": "{\"k\":\"restaurant\"}",
+        "name": "Restaurant",
+        "lon": 105.85,
+        "id": 2,
+        "category": "FOOD",
+        "lat": 21.03
+      },
+      {
+        "extra": "{\"k\":\"emergency\"}",
+        "name": "General Hospital",
+        "lon": 105.851,
+        "id": 3,
+        "category": "HOSPITAL",
+        "lat": 21.031
+      },
+      {
+        "extra": "{}",
+        "name": "Hospital",
+        "lon": 105.852,
+        "id": 4,
+        "category": "HOSPITAL",
+        "lat": 21.032
+      },
+      {
+        "extra": "{}",
+        "name": "Pharmacie",
+        "lon": 105.853,
+        "id": 5,
+        "category": "PHARMACY",
+        "lat": 21.033
+      },
+      {
+        "extra": "{\"k\":\"atm\"}",
+        "name": "ATM",
+        "lon": 105.854,
+        "id": 6,
+        "category": "ATM",
+        "lat": 21.034
+      },
+      {
+        "extra": "{\"k\":\"bank\"}",
+        "name": "VCB",
+        "lon": 105.855,
+        "id": 7,
+        "category": "ATM",
+        "lat": 21.035
+      },
+      {
+        "extra": "{}",
+        "name": "Police",
+        "lon": 105.856,
+        "id": 8,
+        "category": "POLICE",
+        "lat": 21.036
+      },
+      {
+        "extra": "{\"k\":\"taxi\"}",
+        "name": "Taxi stand",
+        "lon": 105.857,
+        "id": 9,
+        "category": "TRANSPORT",
+        "lat": 21.037
+      },
+      {
+        "extra": "{\"k\":\"bus\"}",
+        "name": "Bus stop",
+        "lon": 105.858,
+        "id": 10,
+        "category": "TRANSPORT",
+        "lat": 21.038
+      },
+      {
+        "extra": "{\"k\":\"rail\"}",
+        "name": "Hanoi Station",
+        "lon": 105.859,
+        "id": 11,
+        "category": "TRANSPORT",
+        "lat": 21.039
+      },
+      {
+        "extra": "{\"veg\":\"VEGAN_ONLY\",\"k\":\"cafe\"}",
+        "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "lon": 105.87,
+        "id": 16,
+        "category": "FOOD",
+        "lat": 21.05
+      },
+      {
+        "extra": "{\"web\":\"https://club22.example\",\"ph\":\"+84 24 1234 5678\",\"oh\":\"Fr,Sa 22:00-04:00\",\"k\":\"nightclub\",\"addr\":\"12 Hang Bac, Hanoi\"}",
+        "name": "Club 22",
+        "lon": 105.871,
+        "id": 17,
+        "category": "CLUB",
+        "lat": 21.051
+      },
+      {
+        "extra": "{\"os\":\"yes\",\"k\":\"bar\",\"wc\":\"yes\"}",
+        "name": "Rooftop",
+        "lon": 105.872,
+        "id": -18,
+        "category": "BAR",
+        "lat": 21.052
+      },
+      {
+        "extra": "{\"k\":\"pub\"}",
+        "name": "Pub",
+        "lon": 105.873,
+        "id": 19,
+        "category": "BAR",
+        "lat": 21.053
+      },
+      {
+        "extra": "{\"cu\":\"vietnamese, vegetarian\",\"veg\":\"ONLY\",\"wp\":\"en:Hoan Kiem Lake\",\"k\":\"restaurant\"}",
+        "name": "Quan Chay",
+        "lon": 105.874,
+        "id": 20,
+        "category": "FOOD",
+        "lat": 21.054
+      },
+      {
+        "extra": "{\"veg\":\"NO\",\"k\":\"restaurant\"}",
+        "name": "Steak",
+        "lon": 105.875,
+        "id": 21,
+        "category": "FOOD",
+        "lat": 21.055
+      },
+      {
+        "extra": "{\"cu\":\"indian\",\"k\":\"restaurant\"}",
+        "name": "Curry",
+        "lon": 105.876,
+        "id": 22,
+        "category": "FOOD",
+        "lat": 21.056
+      }
+    ],
+    "json": "{\"elements\":[\n      {\"type\":\"node\",\"id\":1,\"lat\":21.0286,\"lon\":105.8543,\"tags\":{\"amenity\":\"restaurant\",\"name\":\"Pho 24\",\"name:en\":\"Pho 24 English\",\"diet:vegetarian\":\"yes\"}},\n      {\"type\":\"node\",\"id\":2,\"lat\":21.03,\"lon\":105.85,\"tags\":{\"amenity\":\"restaurant\"}},\n      {\"type\":\"node\",\"id\":3,\"lat\":21.031,\"lon\":105.851,\"tags\":{\"amenity\":\"hospital\",\"emergency\":\"yes\",\"name\":\"General Hospital\"}},\n      {\"type\":\"node\",\"id\":4,\"lat\":21.032,\"lon\":105.852,\"tags\":{\"amenity\":\"clinic\",\"name\":\"\"}},\n      {\"type\":\"node\",\"id\":5,\"lat\":21.033,\"lon\":105.853,\"tags\":{\"amenity\":\"pharmacy\"}},\n      {\"type\":\"node\",\"id\":6,\"lat\":21.034,\"lon\":105.854,\"tags\":{\"amenity\":\"atm\"}},\n      {\"type\":\"node\",\"id\":7,\"lat\":21.035,\"lon\":105.855,\"tags\":{\"amenity\":\"bank\",\"name\":\"VCB\"}},\n      {\"type\":\"node\",\"id\":8,\"lat\":21.036,\"lon\":105.856,\"tags\":{\"amenity\":\"police\"}},\n      {\"type\":\"node\",\"id\":9,\"lat\":21.037,\"lon\":105.857,\"tags\":{\"amenity\":\"taxi\"}},\n      {\"type\":\"node\",\"id\":10,\"lat\":21.038,\"lon\":105.858,\"tags\":{\"highway\":\"bus_stop\"}},\n      {\"type\":\"node\",\"id\":11,\"lat\":21.039,\"lon\":105.859,\"tags\":{\"railway\":\"station\",\"name\":\"Hanoi Station\"}},\n      {\"type\":\"node\",\"id\":12,\"lat\":21.04,\"lon\":105.86,\"tags\":{\"amenity\":\"school\"}},\n      {\"type\":\"node\",\"id\":13,\"lon\":105.86,\"tags\":{\"amenity\":\"cafe\"}},\n      {\"type\":\"node\",\"lat\":21.04,\"lon\":105.86,\"tags\":{\"amenity\":\"cafe\"}},\n      {\"type\":\"node\",\"id\":15,\"lat\":21.04,\"lon\":105.86},\n      {\"type\":\"node\",\"id\":16,\"lat\":21.05,\"lon\":105.87,\"tags\":{\"amenity\":\"cafe\",\"name\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"diet:vegan\":\"only\"}},\n      {\"type\":\"node\",\"id\":17,\"lat\":21.051,\"lon\":105.871,\"tags\":{\"amenity\":\"nightclub\",\"name\":\"Club 22\",\"opening_hours\":\"Fr,Sa 22:00-04:00\",\"phone\":\"+84 24 1234 5678\",\"website\":\"https://club22.example\",\"addr:housenumber\":\"12\",\"addr:street\":\"Hang Bac\",\"addr:city\":\"Hanoi\"}},\n      {\"type\":\"way\",\"id\":18,\"center\":{\"lat\":21.052,\"lon\":105.872},\"tags\":{\"amenity\":\"bar\",\"name\":\"Rooftop\",\"wheelchair\":\"yes\",\"outdoor_seating\":\"yes\"}},\n      {\"type\":\"node\",\"id\":19,\"lat\":21.053,\"lon\":105.873,\"tags\":{\"amenity\":\"pub\"}},\n      {\"type\":\"node\",\"id\":20,\"lat\":21.054,\"lon\":105.874,\"tags\":{\"amenity\":\"restaurant\",\"name\":\"Quan Chay\",\"cuisine\":\"vietnamese;vegetarian\",\"wikipedia\":\"en:Hoan Kiem Lake\"}},\n      {\"type\":\"node\",\"id\":21,\"lat\":21.055,\"lon\":105.875,\"tags\":{\"amenity\":\"restaurant\",\"name\":\"Steak\",\"diet:vegetarian\":\"no\"}},\n      {\"type\":\"node\",\"id\":22,\"lat\":21.056,\"lon\":105.876,\"tags\":{\"amenity\":\"restaurant\",\"name\":\"Curry\",\"cuisine\":\"indian\"}},\n      \"junk\"]}"
+  },
+  "googleUrl": [
+    "https://www.google.com/maps/search/?api=1&query=Quan+Chay+%26+Co+21.02860%2C105.85430",
+    "https://www.google.com/maps/search/?api=1&query=Ph%E1%BB%9F+24+-33.86880%2C151.20930"
+  ],
+  "openNow": [
+    {
+      "hours": "Mo-Fr 09:00-18:00; Sa 10:00-14:00; Su off",
+      "month": 11,
+      "hour": 23,
+      "year": 2026,
+      "day": 27,
+      "open": "false",
+      "minute": 30
+    },
+    {
+      "hours": "Fr,Sa 22:00-04:00",
+      "month": 11,
+      "hour": 23,
+      "year": 2026,
+      "day": 27,
+      "open": "true",
+      "minute": 30
+    },
+    {
+      "hours": "24/7",
+      "month": 11,
+      "hour": 23,
+      "year": 2026,
+      "day": 27,
+      "open": "true",
+      "minute": 30
+    },
+    {
+      "hours": "",
+      "month": 11,
+      "hour": 23,
+      "year": 2026,
+      "day": 27,
+      "open": null,
+      "minute": 30
+    },
+    {
+      "hours": "Mo-Fr sunrise-sunset",
+      "month": 11,
+      "hour": 23,
+      "year": 2026,
+      "day": 27,
+      "open": null,
+      "minute": 30
+    },
+    {
+      "hours": "Mo-Fr 09:00-18:00; PH off",
+      "month": 11,
+      "hour": 23,
+      "year": 2026,
+      "day": 27,
+      "open": null,
+      "minute": 30
+    },
+    {
+      "hours": "Sa 22:00-04:00",
+      "month": 11,
+      "hour": 23,
+      "year": 2026,
+      "day": 27,
+      "open": "false",
+      "minute": 30
+    },
+    {
+      "hours": "Fr 18:00-24:00",
+      "month": 11,
+      "hour": 23,
+      "year": 2026,
+      "day": 27,
+      "open": "true",
+      "minute": 30
+    },
+    {
+      "hours": "Fr,Sa 22:00-04:00",
+      "month": 11,
+      "hour": 2,
+      "year": 2026,
+      "day": 28,
+      "open": "true",
+      "minute": 0
+    }
+  ],
+  "wikiUrl": [
+    {
+      "limit": 12,
+      "lon": 105.8542,
+      "radius": 1500,
+      "lang": "en",
+      "lat": 21.0285,
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=geosearch&ggscoord=21.029%7C105.854&ggsradius=1500&ggslimit=12&prop=extracts%7Ccoordinates&exintro=1&explaintext=1&exsentences=2&exlimit=max&colimit=max&format=json&formatversion=2"
+    },
+    {
+      "limit": 0,
+      "lon": 151.2093,
+      "radius": 50,
+      "lang": "fr",
+      "lat": -33.8688,
+      "url": "https://fr.wikipedia.org/w/api.php?action=query&generator=geosearch&ggscoord=-33.869%7C151.209&ggsradius=100&ggslimit=1&prop=extracts%7Ccoordinates&exintro=1&explaintext=1&exsentences=2&exlimit=max&colimit=max&format=json&formatversion=2"
+    },
+    {
+      "limit": 99,
+      "lon": 0,
+      "radius": 99999,
+      "lang": "en",
+      "lat": 0,
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=geosearch&ggscoord=0.000%7C0.000&ggsradius=10000&ggslimit=20&prop=extracts%7Ccoordinates&exintro=1&explaintext=1&exsentences=2&exlimit=max&colimit=max&format=json&formatversion=2"
+    }
+  ],
+  "storageMb": [
+    {
+      "bytes": 0,
+      "text": "0 KB"
+    },
+    {
+      "bytes": 1023,
+      "text": "1 KB"
+    },
+    {
+      "bytes": 1024,
+      "text": "1 KB"
+    },
+    {
+      "bytes": 1048575,
+      "text": "1024 KB"
+    },
+    {
+      "bytes": 1048576,
+      "text": "1.0 MB"
+    },
+    {
+      "bytes": 5242880,
+      "text": "5.0 MB"
+    },
+    {
+      "bytes": 1500000000,
+      "text": "1430.5 MB"
+    }
+  ],
+  "details": [
+    {
+      "vegLabel": "Has vegetarian options",
+      "veg": "OPTIONS",
+      "id": 1,
+      "describe": "A restaurant: has vegetarian options."
+    },
+    {
+      "vegLabel": "Vegetarian food: not marked on the map",
+      "veg": "UNKNOWN",
+      "id": 2,
+      "describe": "A restaurant."
+    },
+    {
+      "vegLabel": "Vegetarian food: not marked on the map",
+      "veg": "UNKNOWN",
+      "id": 3,
+      "describe": "A hospital with an emergency department."
+    },
+    {
+      "vegLabel": "Vegetarian food: not marked on the map",
+      "veg": "UNKNOWN",
+      "id": 4,
+      "describe": "A hospital or clinic."
+    },
+    {
+      "vegLabel": "Vegetarian food: not marked on the map",
+      "veg": "UNKNOWN",
+      "id": 5,
+      "describe": "A pharmacy."
+    },
+    {
+      "vegLabel": "Vegetarian food: not marked on the map",
+      "veg": "UNKNOWN",
+      "id": 6,
+      "describe": "A cash machine."
+    },
+    {
+      "vegLabel": "Vegetarian food: not marked on the map",
+      "veg": "UNKNOWN",
+      "id": 7,
+      "describe": "A bank."
+    },
+    {
+      "vegLabel": "Vegetarian food: not marked on the map",
+      "veg": "UNKNOWN",
+      "id": 8,
+      "describe": "A police station."
+    },
+    {
+      "vegLabel": "Vegetarian food: not marked on the map",
+      "veg": "UNKNOWN",
+      "id": 9,
+      "describe": "A taxi stand."
+    },
+    {
+      "vegLabel": "Vegetarian food: not marked on the map",
+      "veg": "UNKNOWN",
+      "id": 10,
+      "describe": "A bus stop."
+    },
+    {
+      "vegLabel": "Vegetarian food: not marked on the map",
+      "veg": "UNKNOWN",
+      "id": 11,
+      "describe": "A train or metro stop."
+    },
+    {
+      "vegLabel": "Vegan only",
+      "veg": "VEGAN_ONLY",
+      "id": 16,
+      "describe": "A cafe: vegan food only."
+    },
+    {
+      "vegLabel": "Vegetarian food: not marked on the map",
+      "veg": "UNKNOWN",
+      "id": 17,
+      "describe": "A night club."
+    },
+    {
+      "vegLabel": "Vegetarian food: not marked on the map",
+      "veg": "UNKNOWN",
+      "id": -18,
+      "describe": "A bar: outdoor seating, wheelchair accessible."
+    },
+    {
+      "vegLabel": "Vegetarian food: not marked on the map",
+      "veg": "UNKNOWN",
+      "id": 19,
+      "describe": "A pub."
+    },
+    {
+      "vegLabel": "Vegetarian only",
+      "veg": "ONLY",
+      "id": 20,
+      "describe": "A vietnamese, vegetarian restaurant: vegetarian food only."
+    },
+    {
+      "vegLabel": "Marked: no vegetarian food",
+      "veg": "NO",
+      "id": 21,
+      "describe": "A restaurant."
+    },
+    {
+      "vegLabel": "Vegetarian food: not marked on the map",
+      "veg": "UNKNOWN",
+      "id": 22,
+      "describe": "An indian restaurant."
+    }
+  ],
+  "fresh": [
+    {
+      "savedLat": 21,
+      "now": 1800000000000,
+      "savedLon": 105,
+      "savedAt": 1799996400000,
+      "lon": 105,
+      "radius": 1000,
+      "fresh": true,
+      "savedRadius": 1000,
+      "lat": 21
+    },
+    {
+      "savedLat": 21,
+      "now": 1800000000000,
+      "savedLon": 105,
+      "savedAt": 1799974800000,
+      "lon": 105,
+      "radius": 1000,
+      "fresh": false,
+      "savedRadius": 1000,
+      "lat": 21
+    },
+    {
+      "savedLat": 21,
+      "now": 1800000000000,
+      "savedLon": 105,
+      "savedAt": 1800000000000,
+      "lon": 105,
+      "radius": 1000,
+      "fresh": false,
+      "savedRadius": 500,
+      "lat": 21
+    },
+    {
+      "savedLat": 21,
+      "now": 1800000000000,
+      "savedLon": 105,
+      "savedAt": 0,
+      "lon": 105,
+      "radius": 1000,
+      "fresh": false,
+      "savedRadius": 1000,
+      "lat": 21
+    },
+    {
+      "savedLat": 21,
+      "now": 1800000000000,
+      "savedLon": 105,
+      "savedAt": 1799999999000,
+      "lon": 105,
+      "radius": 1000,
+      "fresh": true,
+      "savedRadius": 2000,
+      "lat": 21
+    },
+    {
+      "savedLat": 21.0013,
+      "now": 1800000000000,
+      "savedLon": 105,
+      "savedAt": 1799999999000,
+      "lon": 105,
+      "radius": 1000,
+      "fresh": true,
+      "savedRadius": 1000,
+      "lat": 21
+    },
+    {
+      "savedLat": 21.0014,
+      "now": 1800000000000,
+      "savedLon": 105,
+      "savedAt": 1799999999000,
+      "lon": 105,
+      "radius": 1000,
+      "fresh": false,
+      "savedRadius": 1000,
+      "lat": 21
+    }
+  ]
+}

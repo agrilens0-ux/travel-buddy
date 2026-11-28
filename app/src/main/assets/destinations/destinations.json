@@ -1,0 +1,1272 @@
+[
+ {
+  "id": "paris",
+  "moods": [
+   "indulgence",
+   "romance",
+   "culture"
+  ],
+  "name": "Paris",
+  "city": "Paris",
+  "region": "Île-de-France",
+  "country": "France",
+  "countryCode": "FR",
+  "isIndia": false,
+  "tagline": "French capital on the Seine, known for art and food",
+  "description": "Paris is France's capital, with major museums, historic boulevards and a strong cafe culture. It suits city breaks of several days.",
+  "bestSeason": "April to June and September to November, mild weather and autumn colour",
+  "months": ["April", "May", "June", "September", "October", "November"],
+  "image": "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=1800&q=85",
+  "longDescription": "Paris sits on the Seine and is home to the Eiffel Tower, the Louvre and Notre-Dame. Visitors spend their time in museums, walking between neighbourhoods such as Le Marais and Montmartre, and eating at bistros and bakeries. The metro covers most sights, and booking popular attractions ahead saves queuing. Spring and autumn are mild and less crowded than midsummer."
+ },
+ {
+  "id": "amalfi-coast",
+  "moods": [
+   "escape",
+   "indulgence",
+   "romance",
+   "culture"
+  ],
+  "name": "Amalfi Coast",
+  "city": "Positano & Ravello",
+  "region": "Campania",
+  "country": "Italy",
+  "countryCode": "IT",
+  "isIndia": false,
+  "tagline": "Steep Italian coastline with colourful cliffside towns",
+  "description": "The Amalfi Coast is a stretch of southern Italian shoreline with terraced villages above the sea. Positano and Ravello are the best-known bases.",
+  "bestSeason": "May, June, September and October for pleasant sun and thinner crowds; summer is also open but busy",
+  "months": ["May", "June", "July", "August", "September", "October"],
+  "image": "https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=1800&q=85",
+  "longDescription": "Towns such as Positano, Amalfi and Ravello cling to steep hillsides along a winding coastal road. Visitors walk the old footpaths, take ferries between towns, try local lemons and seafood, and make boat trips to Capri. Roads and ferries get busy in July and August, so shoulder months are easier. Expect many steps and little flat ground."
+ },
+ {
+  "id": "swiss-alps",
+  "moods": [
+   "explorer",
+   "escape",
+   "indulgence",
+   "romance",
+   "family"
+  ],
+  "name": "Swiss Alps",
+  "city": "Zermatt & St. Moritz",
+  "region": "Valais & Engadin",
+  "country": "Switzerland",
+  "countryCode": "CH",
+  "isIndia": false,
+  "tagline": "Alpine resorts for skiing and mountain walking",
+  "description": "The Swiss Alps offer ski resorts in winter and hiking in summer. Zermatt and St. Moritz are two popular bases.",
+  "bestSeason": "December to April for skiing, and July to September for walking and mountain trails",
+  "months": ["December", "January", "February", "March", "April", "July", "August", "September"],
+  "image": "https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?auto=format&fit=crop&w=1800&q=85",
+  "longDescription": "Zermatt lies beneath the Matterhorn and is car-free, while St. Moritz is a long-established resort in the Engadin valley. Winter visitors ski and take mountain trains; summer visitors hike, cycle and ride cable cars to viewpoints. The Swiss rail network makes scenic journeys simple, though prices are high. Snow reliability is best from December to March."
+ },
+ {
+  "id": "spain-barcelona-seville",
+  "moods": [
+   "escape",
+   "indulgence",
+   "romance",
+   "culture"
+  ],
+  "name": "Barcelona & Royal Seville",
+  "city": "Barcelona, Seville & Mallorca",
+  "region": "Catalonia, Andalusia & Balearics",
+  "country": "Spain",
+  "countryCode": "ES",
+  "isIndia": false,
+  "tagline": "Spanish city trip with Gaudi, palaces and island coves",
+  "description": "This route links Barcelona, Seville and the island of Mallorca. It combines architecture, old royal sites and beaches.",
+  "bestSeason": "April to June and September to November, warm and sunny with gentle breezes",
+  "months": ["April", "May", "June", "September", "October", "November"],
+  "image": "",
+  "longDescription": "Barcelona is known for Gaudi's buildings, the Gothic Quarter and its seafront, while Seville has the Alcazar palace, flamenco and orange-lined streets. Mallorca adds rocky coves and coastal walks for a few relaxed days. High-speed trains connect Barcelona and Seville in a few hours. Seville gets very hot in midsummer, so spring and autumn are more comfortable."
+ },
+ {
+  "id": "maldives-private-atolls",
+  "moods": [
+   "escape",
+   "indulgence",
+   "romance"
+  ],
+  "name": "Maldives Private Atolls",
+  "city": "Baa Atoll & Noonu Atoll",
+  "region": "Indian Ocean Coral Archipelago",
+  "country": "Maldives",
+  "countryCode": "MV",
+  "isIndia": false,
+  "tagline": "Island resorts on coral atolls in the Indian Ocean",
+  "description": "The Maldives are low coral atolls with one resort per island, centred on lagoons and reefs. Baa and Noonu are two northern atolls.",
+  "bestSeason": "November to April, dry northeast monsoon with clear water",
+  "months": ["November", "December", "January", "February", "March", "April"],
+  "image": "",
+  "longDescription": "Most visitors arrive by seaplane or short flight and stay on a single resort island. Days are spent snorkelling, diving, swimming and boating over clear lagoons; Baa Atoll has a protected marine reserve known for manta rays. Food and drink are mostly resort based, and prices are high. The dry northeast monsoon brings the calmest seas and best visibility."
+ },
+ {
+  "id": "ubud-royal-palace-bali",
+  "moods": [
+   "escape",
+   "indulgence",
+   "romance",
+   "culture"
+  ],
+  "name": "Ubud Royal Palace, Bali",
+  "city": "Ubud, Bali",
+  "region": "Gianyar Highlands",
+  "country": "Indonesia",
+  "countryCode": "ID",
+  "isIndia": false,
+  "tagline": "Bali's cultural town with a royal palace and rice terraces",
+  "description": "Ubud is an inland town in Bali known for dance, crafts and rice fields. Puri Saren Agung is its former royal palace.",
+  "bestSeason": "April to October, dry weather and cooler mornings",
+  "months": ["April", "May", "June", "July", "August", "September", "October"],
+  "image": "",
+  "longDescription": "Ubud sits in the hills of central Bali and is a base for temples, markets, art museums and walks through rice terraces. The palace, Puri Saren Agung, is in the centre of town and hosts traditional dance evenings. Mornings are cool and good for walking. The dry season runs roughly from April to October."
+ },
+ {
+  "id": "imperial-city-hue",
+  "moods": [
+   "explorer",
+   "romance",
+   "culture"
+  ],
+  "name": "Imperial City of Hue",
+  "city": "Huế",
+  "region": "Perfume River Valley, Central Vietnam",
+  "country": "Vietnam",
+  "countryCode": "VN",
+  "isIndia": false,
+  "tagline": "Walled citadel of the Nguyen emperors in central Vietnam",
+  "description": "Hue's Imperial City is a moated citadel beside the Perfume River. It was the capital of Vietnam under the Nguyen dynasty.",
+  "bestSeason": "January to April, mild spring weather; May is also workable",
+  "months": ["January", "February", "March", "April", "May"],
+  "image": "",
+  "longDescription": "The citadel contains gates, halls, courtyards and temples built in the nineteenth century, some restored after war damage. Visitors usually allow half a day inside, then visit royal tombs along the river by boat or bike. Hue is also known for its local cooking. Cooler, drier weather falls early in the year; autumn brings heavy rain."
+ },
+ {
+  "id": "australia-sydney-whitsundays",
+  "moods": [
+   "explorer",
+   "escape",
+   "indulgence",
+   "family"
+  ],
+  "name": "Sydney & The Whitsundays",
+  "city": "Sydney Harbour & Hamilton Island",
+  "region": "New South Wales & Great Barrier Reef",
+  "country": "Australia",
+  "countryCode": "AU",
+  "isIndia": false,
+  "tagline": "Australian harbour city plus tropical reef islands",
+  "description": "This trip pairs Sydney with the Whitsunday Islands off Queensland. It covers a big city, beaches and the Great Barrier Reef.",
+  "bestSeason": "September to May, warm weather and generally good reef visibility",
+  "months": ["September", "October", "November", "December", "January", "February", "March", "April", "May"],
+  "image": "",
+  "longDescription": "Sydney offers the Opera House, harbour ferries, the Bondi to Coogee coastal walk and the Rocks district. From Hamilton Island you can sail, snorkel and visit Whitehaven Beach. Flights link the two places. Summer is hot and humid in Queensland, with a stinger season at sea, while winter is cooler and drier."
+ },
+ {
+  "id": "new-zealand-queenstown-fiordland",
+  "moods": [
+   "explorer",
+   "indulgence",
+   "romance",
+   "wild"
+  ],
+  "name": "Queenstown & Milford Sound",
+  "city": "Queenstown, Fiordland & Auckland",
+  "region": "Southern Alps & North Island Harbours",
+  "country": "New Zealand",
+  "countryCode": "NZ",
+  "isIndia": false,
+  "tagline": "South Island lakes, fiords and adventure sports",
+  "description": "This route covers Queenstown, Milford Sound in Fiordland, and Auckland. It suits outdoor travellers and road trips.",
+  "bestSeason": "November to April for long summer days, and June to August for skiing in the Southern Alps",
+  "months": ["November", "December", "January", "February", "March", "April", "July", "August"],
+  "image": "",
+  "longDescription": "Queenstown sits on Lake Wakatipu and is known for bungy jumping, jet boating and skiing. Milford Sound is a glacier-carved fiord reached by a scenic road or by air, and cruises run daily. Auckland is the usual arrival point. Weather in Fiordland is wet and changeable at any time of year."
+ },
+ {
+  "id": "prague",
+  "moods": [
+   "explorer",
+   "romance",
+   "culture"
+  ],
+  "name": "Prague",
+  "city": "Prague",
+  "region": "Bohemia",
+  "country": "Czech Republic",
+  "countryCode": "CZ",
+  "isIndia": false,
+  "tagline": "Czech capital with a preserved medieval and baroque centre",
+  "description": "Prague is the capital of the Czech Republic. Its old town, castle and bridges are largely intact and easy to explore on foot.",
+  "bestSeason": "May, June, September and October, comfortably warm with autumn colour",
+  "months": ["May", "June", "July", "August", "September", "October"],
+  "image": "https://images.unsplash.com/photo-1541849546-216549ae216d?auto=format&fit=crop&w=1800&q=85",
+  "longDescription": "The historic centre includes the Old Town Square, Charles Bridge, the Jewish Quarter and Prague Castle above the Vltava river. Visitors tour churches, attend concerts, and drink local beer in traditional pubs. Trams and the metro are cheap and frequent. The busiest months are summer and Christmas, so early autumn or late spring are calmer."
+ },
+ {
+  "id": "hallstatt",
+  "moods": [
+   "explorer",
+   "escape",
+   "romance"
+  ],
+  "name": "Hallstatt",
+  "city": "Hallstatt",
+  "region": "Salzkammergut",
+  "country": "Austria",
+  "countryCode": "AT",
+  "isIndia": false,
+  "tagline": "Lakeside Austrian village below limestone peaks",
+  "description": "Hallstatt is a small village on the shore of Hallstatter See in Austria's Salzkammergut. It is a UNESCO World Heritage site.",
+  "bestSeason": "May to October for lakeside walking, and December to February for snowy scenery",
+  "months": ["May", "June", "July", "August", "September", "October", "December", "January"],
+  "image": "https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=1800&q=85",
+  "longDescription": "The village has a single main square, narrow lanes and a church above the water. Visitors take lake boats, ride the funicular to the salt mine and walk to viewpoints. Day trippers fill the centre in the middle of the day, so staying overnight is quieter. Winter is cold but the village stays open."
+ },
+ {
+  "id": "lake-como",
+  "moods": [
+   "escape",
+   "indulgence",
+   "romance"
+  ],
+  "name": "Lake Como",
+  "city": "Bellagio & Tremezzo",
+  "region": "Lombardy",
+  "country": "Italy",
+  "countryCode": "IT",
+  "isIndia": false,
+  "tagline": "Alpine lake in northern Italy with villas and gardens",
+  "description": "Lake Como is a long lake in Lombardy surrounded by mountains. Bellagio and Tremezzo are popular towns on its shores.",
+  "bestSeason": "April to October, warm weather and gardens in bloom",
+  "months": ["April", "May", "June", "July", "August", "September", "October"],
+  "image": "https://images.unsplash.com/photo-1586974726316-c6302de6a160?auto=format&fit=crop&w=1800&q=85",
+  "longDescription": "Ferries link lakeside towns, historic villas and gardens such as Villa Balbianello and Villa Carlotta. Visitors walk the shoreline paths, take boat trips and eat at lakeside restaurants. Milan is about an hour away by train. Many hotels and ferries reduce service in winter."
+ },
+ {
+  "id": "versailles",
+  "moods": [
+   "indulgence",
+   "romance",
+   "culture"
+  ],
+  "name": "Versailles",
+  "city": "Versailles",
+  "region": "Île-de-France",
+  "country": "France",
+  "countryCode": "FR",
+  "isIndia": false,
+  "tagline": "Former French royal palace and gardens near Paris",
+  "description": "Versailles is a palace complex about 20 km southwest of Paris. It includes the Hall of Mirrors and extensive formal gardens.",
+  "bestSeason": "April to October, gardens in leaf and fountain displays running",
+  "months": ["April", "May", "June", "July", "August", "September", "October"],
+  "image": "https://images.unsplash.com/photo-1551634979-2b11f8c946fe?auto=format&fit=crop&w=1800&q=85",
+  "longDescription": "The palace was the seat of the French court from the late seventeenth century. Visitors tour the state rooms and the Hall of Mirrors, then walk or cycle through the gardens and visit the smaller Trianon palaces. A day trip by suburban train from Paris is easy. Fountain displays run on selected days in the warm months."
+ },
+ {
+  "id": "venice",
+  "moods": [
+   "indulgence",
+   "romance",
+   "culture"
+  ],
+  "name": "Venice",
+  "city": "Venice",
+  "region": "Veneto",
+  "country": "Italy",
+  "countryCode": "IT",
+  "isIndia": false,
+  "tagline": "Italian city built on canals in a lagoon",
+  "description": "Venice is a city of islands and canals in northern Italy. It has no cars, and visitors move on foot or by boat.",
+  "bestSeason": "April, May, September and October, pleasant weather; November is also possible",
+  "months": ["April", "May", "September", "October", "November"],
+  "image": "https://images.unsplash.com/photo-1514890547357-a9ee288728e0?auto=format&fit=crop&w=1800&q=85",
+  "longDescription": "Main sights include St Mark's Square, the Doge's Palace, the Grand Canal and the Rialto Bridge. Vaporetto water buses serve the main routes, and gondola rides are offered at set prices. Quieter islands such as Burano and Torcello are short boat trips away. Winter brings fog and occasional high water, while midsummer is crowded and hot."
+ },
+ {
+  "id": "dolomites",
+  "moods": [
+   "explorer",
+   "indulgence",
+   "romance"
+  ],
+  "name": "Dolomites",
+  "city": "Cortina d'Ampezzo",
+  "region": "South Tyrol & Trentino",
+  "country": "Italy",
+  "countryCode": "IT",
+  "isIndia": false,
+  "tagline": "Italian mountain range with pale rock peaks",
+  "description": "The Dolomites are a mountain range in northeast Italy, listed by UNESCO. Cortina d'Ampezzo is a well-known base.",
+  "bestSeason": "June to September for walking and wildflowers, and December to March for skiing",
+  "months": ["June", "July", "August", "September", "December", "January", "February", "March"],
+  "image": "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1800&q=85",
+  "longDescription": "In summer the area has marked hiking trails, mountain huts and cable cars. In winter it forms a large linked ski region. The rock often turns pink and orange at sunset, an effect locals call Enrosadira. Mountain roads close or need chains in snow."
+ },
+ {
+  "id": "seychelles",
+  "moods": [
+   "escape",
+   "indulgence",
+   "romance"
+  ],
+  "name": "Seychelles",
+  "city": "Mahé & La Digue",
+  "region": "Indian Ocean Archipelago",
+  "country": "Seychelles",
+  "countryCode": "SC",
+  "isIndia": false,
+  "tagline": "Indian Ocean islands with granite boulders and beaches",
+  "description": "The Seychelles are an island group east of Africa. Mahe and La Digue are among the most visited islands.",
+  "bestSeason": "April, May, October and November when seas are calm; December and January also suit",
+  "months": ["April", "May", "October", "November", "December", "January"],
+  "image": "",
+  "longDescription": "Mahe has the capital, Victoria, and many beaches, while La Digue is small enough to explore by bicycle and has Anse Source d'Argent. Visitors snorkel, hike in the forest and take inter-island ferries or flights. Hotels are generally expensive. The sea is calmest between the monsoon seasons."
+ },
+ {
+  "id": "kandy-royal-palace",
+  "moods": [
+   "explorer",
+   "indulgence",
+   "culture"
+  ],
+  "name": "Royal Palace of Kandy",
+  "city": "Kandy & Sigiriya",
+  "region": "Central Highlands & Cultural Triangle",
+  "country": "Sri Lanka",
+  "countryCode": "LK",
+  "isIndia": false,
+  "tagline": "Hill city in Sri Lanka with the last royal palace",
+  "description": "Kandy was the final royal capital of Sri Lanka. It has a lake, a palace complex and the Temple of the Tooth.",
+  "bestSeason": "December to April for dry weather; July and August also bring a festival season",
+  "months": ["December", "January", "February", "March", "April", "July", "August"],
+  "image": "",
+  "longDescription": "The old palace stands beside the Temple of the Tooth, which draws pilgrims daily. Kandy is also a base for botanical gardens, tea country and the rock fortress at Sigiriya, about three hours away. Evenings often include cultural dance shows. The dry season in the central hills is roughly December to April."
+ },
+ {
+  "id": "grand-palace-bangkok",
+  "moods": [
+   "indulgence",
+   "romance",
+   "culture"
+  ],
+  "name": "The Grand Palace, Bangkok",
+  "city": "Bangkok",
+  "region": "Rattanakosin Island, Chao Phraya",
+  "country": "Thailand",
+  "countryCode": "TH",
+  "isIndia": false,
+  "tagline": "Royal palace complex on Bangkok's riverbank",
+  "description": "The Grand Palace is a walled complex of halls and temples beside the Chao Phraya river in Bangkok. It was founded in 1782.",
+  "bestSeason": "November to February, cooler and drier; March is also tolerable",
+  "months": ["November", "December", "January", "February", "March"],
+  "image": "",
+  "longDescription": "Visitors see ornate pavilions, gilded stupas and the Temple of the Emerald Buddha inside the grounds. Dress rules apply, with shoulders and knees covered, and queues are shortest first thing in the morning. Wat Pho and river boats are nearby. Bangkok is hot all year, with the coolest and driest weather in the cooler months."
+ },
+ {
+  "id": "forbidden-city-beijing",
+  "moods": [
+   "explorer",
+   "indulgence",
+   "culture"
+  ],
+  "name": "The Forbidden City, Beijing",
+  "city": "Beijing",
+  "region": "Imperial Central Axis, Dongcheng",
+  "country": "China",
+  "countryCode": "CN",
+  "isIndia": false,
+  "tagline": "Vast former imperial palace in central Beijing",
+  "description": "The Forbidden City is a large palace complex that housed Chinese emperors for about five centuries. It lies at the heart of Beijing.",
+  "bestSeason": "April, May, September and October, clear skies and mild weather; November also works",
+  "months": ["April", "May", "September", "October", "November"],
+  "image": "",
+  "longDescription": "The complex has hundreds of halls and courtyards arranged along a north-south axis, and today is open as the Palace Museum. Tickets are limited and usually booked online in advance. Allow a half day and wear comfortable shoes. Spring and autumn offer clearer skies than the hot summer or cold winter."
+ },
+ {
+  "id": "kyoto-imperial-palace",
+  "moods": [
+   "indulgence",
+   "romance",
+   "culture"
+  ],
+  "name": "Kyoto Imperial Palace",
+  "city": "Kyoto",
+  "region": "Kyoto Gyoen, Kamigyo Ward",
+  "country": "Japan",
+  "countryCode": "JP",
+  "isIndia": false,
+  "tagline": "Former home of Japan's emperors within a Kyoto park",
+  "description": "The Kyoto Imperial Palace is a walled compound in the middle of a large public park. It served as the imperial residence until 1868.",
+  "bestSeason": "March to May for blossom, and October to November for autumn leaves",
+  "months": ["March", "April", "May", "October", "November"],
+  "image": "",
+  "longDescription": "The grounds can be visited on free guided tours or by self-guided walk, depending on the season and booking rules. Buildings are plain wood in a traditional court style, set around gravel courtyards. The surrounding park has plum, cherry and maple trees. Spring blossom and autumn leaves are the busiest times."
+ },
+ {
+  "id": "national-palace-museum-taipei",
+  "moods": [
+   "explorer",
+   "indulgence",
+   "culture"
+  ],
+  "name": "National Palace Museum, Taipei",
+  "city": "Taipei",
+  "region": "Waishuangxi Hills, Shilin",
+  "country": "Taiwan",
+  "countryCode": "TW",
+  "isIndia": false,
+  "tagline": "Taipei museum of Chinese imperial art",
+  "description": "The National Palace Museum in Taipei holds a large collection of Chinese imperial objects, including painting, bronze and jade. It sits in the hills of the Shilin district.",
+  "bestSeason": "October to April, milder and drier weather",
+  "months": ["October", "November", "December", "January", "February", "March", "April"],
+  "image": "",
+  "longDescription": "The collection came from the former imperial palaces in Beijing and Shenyang. Visitors usually allow three to four hours, and highlights include the jadeite cabbage and carved pieces of ivory and stone. Exhibits rotate regularly, so some items are not always on view. The weather in Taipei is cooler and drier from October to April."
+ },
+ {
+  "id": "al-alam-palace-muscat",
+  "moods": [
+   "explorer",
+   "indulgence",
+   "culture"
+  ],
+  "name": "Al Alam Palace, Muscat",
+  "city": "Muscat",
+  "region": "Old Muscat Harbour, Gulf of Oman",
+  "country": "Oman",
+  "countryCode": "OM",
+  "isIndia": false,
+  "tagline": "Ceremonial palace in Muscat's old town",
+  "description": "Al Alam Palace is the ceremonial palace of the Sultan of Oman, in Old Muscat. Two sixteenth-century forts stand on either side.",
+  "bestSeason": "October to April, warm and sunny with calm seas",
+  "months": ["October", "November", "December", "January", "February", "March", "April"],
+  "image": "",
+  "longDescription": "Visitors generally view the palace's blue and gold facade from the plaza, as the interior is closed to the public. The forts of Al Jalali and Al Mirani overlook the harbour, and nearby are the Muttrah souq and the Corniche. Summer temperatures are very high, so the cooler months are better for walking."
+ },
+ {
+  "id": "bora-bora",
+  "moods": [
+   "escape",
+   "indulgence",
+   "romance"
+  ],
+  "name": "Bora Bora",
+  "city": "Vaitape",
+  "region": "Society Islands",
+  "country": "French Polynesia",
+  "countryCode": "PF",
+  "isIndia": false,
+  "tagline": "Volcanic island with a lagoon in French Polynesia",
+  "description": "Bora Bora is a small island in the Society Islands, circled by a reef and a shallow lagoon. Vaitape is the main village.",
+  "bestSeason": "May to October, drier with gentle trade winds",
+  "months": ["May", "June", "July", "August", "September", "October"],
+  "image": "https://images.unsplash.com/photo-1512100356356-de1b84283e18?auto=format&fit=crop&w=1800&q=85",
+  "longDescription": "Visitors stay in overwater bungalows or on the small islets, and spend time snorkelling, kayaking and taking lagoon tours. Mount Otemanu rises in the centre of the island and is not generally climbed. Prices are high and most food is imported. May to October is the drier season."
+ },
+ {
+  "id": "palawan",
+  "moods": [
+   "explorer",
+   "escape",
+   "wild"
+  ],
+  "name": "Palawan",
+  "city": "El Nido & Coron",
+  "region": "Mimaropa",
+  "country": "Philippines",
+  "countryCode": "PH",
+  "isIndia": false,
+  "tagline": "Philippine island group with limestone cliffs and clear water",
+  "description": "Palawan is a long island in the western Philippines. El Nido and Coron are the main bases for island trips.",
+  "bestSeason": "December to April, dry season with clear water; May is also possible",
+  "months": ["December", "January", "February", "March", "April", "May"],
+  "image": "https://images.unsplash.com/photo-1518509562904-e7ef99cdcc86?auto=format&fit=crop&w=1800&q=85",
+  "longDescription": "Boat tours visit lagoons, small beaches and snorkelling spots below steep limestone cliffs. Coron adds wreck diving and Kayangan Lake. Travel is mainly by small flights or ferries, and some places have limited electricity. The dry season gives the calmest sea."
+ },
+ {
+  "id": "algarve",
+  "moods": [
+   "explorer",
+   "escape",
+   "romance",
+   "family"
+  ],
+  "name": "Algarve",
+  "city": "Lagos & Sagres",
+  "region": "Southern Coast",
+  "country": "Portugal",
+  "countryCode": "PT",
+  "isIndia": false,
+  "tagline": "Portugal's southern coast with cliffs and sandy coves",
+  "description": "The Algarve is the southern coast of Portugal, with rock arches, beaches and fishing towns. Lagos and Sagres lie at its western end.",
+  "bestSeason": "April to October, warm and sunny",
+  "months": ["April", "May", "June", "July", "August", "September", "October"],
+  "image": "https://images.unsplash.com/photo-1507652313519-d4e9174996dd?auto=format&fit=crop&w=1800&q=85",
+  "longDescription": "Visitors swim at small coves, walk the clifftop trails, take boat trips to sea caves at Ponta da Piedade and eat grilled fish. Sagres has a fort and dramatic Atlantic views. Beaches are crowded in July and August. The Atlantic water stays cool even in summer."
+ },
+ {
+  "id": "mauritius",
+  "moods": [
+   "escape",
+   "indulgence",
+   "romance",
+   "family"
+  ],
+  "name": "Mauritius",
+  "city": "Bel Ombre & Grand Baie",
+  "region": "Mascarene Islands",
+  "country": "Mauritius",
+  "countryCode": "MU",
+  "isIndia": false,
+  "tagline": "Indian Ocean island with beaches, mountains and lagoons",
+  "description": "Mauritius is a volcanic island east of Madagascar with coral reefs and cane fields. Bel Ombre and Grand Baie are popular areas.",
+  "bestSeason": "May to December, cooler and drier with clear skies",
+  "months": ["May", "June", "July", "August", "September", "October", "November", "December"],
+  "image": "https://images.unsplash.com/photo-1543783207-ec64e4d95325?auto=format&fit=crop&w=1800&q=85",
+  "longDescription": "The island offers beach stays, snorkelling, diving, waterfalls, and hikes in Black River Gorges National Park. Bel Ombre is on the quieter south coast, and Grand Baie in the north has more shops and restaurants. Hire cars and taxis are the main way to get around. Cyclone risk is highest in the summer months."
+ },
+ {
+  "id": "annapurna",
+  "moods": [
+   "explorer",
+   "culture",
+   "wild"
+  ],
+  "name": "Annapurna",
+  "city": "Pokhara",
+  "region": "Gandaki Himalayas",
+  "country": "Nepal",
+  "countryCode": "NP",
+  "isIndia": false,
+  "tagline": "Himalayan region of Nepal with trekking routes",
+  "description": "Annapurna is a mountain area in central Nepal with several trekking circuits. Pokhara is the usual starting town.",
+  "bestSeason": "October and November for clear skies, and March and April for rhododendron flowers",
+  "months": ["October", "November", "December", "March", "April", "May"],
+  "image": "https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=1800&q=85",
+  "longDescription": "Popular routes include the Annapurna Base Camp trek and the longer Annapurna Circuit, which pass through villages, terraced fields and forest. Permits are needed and teahouses provide meals and beds. Pokhara has a lake and is reached by road or short flight from Kathmandu. Clear skies are most likely in autumn, and rhododendrons bloom in spring."
+ },
+ {
+  "id": "gulmarg",
+  "moods": [
+   "explorer",
+   "romance",
+   "wild"
+  ],
+  "name": "Gulmarg",
+  "city": "Baramulla",
+  "region": "Pir Panjal Range, Kashmir",
+  "country": "India",
+  "countryCode": "IN",
+  "isIndia": true,
+  "tagline": "Kashmir ski resort and mountain meadow",
+  "description": "Gulmarg is a hill resort in Jammu and Kashmir, India, with skiing in winter and green meadows in summer. It is in Baramulla district.",
+  "bestSeason": "December to March for snow, and May to September for green meadows",
+  "months": ["December", "January", "February", "March", "May", "June", "July", "August"],
+  "image": "https://images.unsplash.com/photo-1595815771614-ade9d652a65d?auto=format&fit=crop&w=1800&q=85",
+  "longDescription": "A high cable car carries visitors toward Apharwat Peak, and winter brings snow for skiing and snowboarding. In summer the meadows suit walks, horse rides and picnics. Check current travel advisories and road conditions before planning. Srinagar is the nearest airport, around two hours by road."
+ },
+ {
+  "id": "banff",
+  "moods": [
+   "explorer",
+   "family",
+   "wild"
+  ],
+  "name": "Banff",
+  "city": "Banff & Lake Louise",
+  "region": "Alberta Canadian Rockies",
+  "country": "Canada",
+  "countryCode": "CA",
+  "isIndia": false,
+  "tagline": "Canadian Rockies town with turquoise lakes",
+  "description": "Banff is a mountain town in Alberta's Banff National Park. Lake Louise and Moraine Lake are nearby.",
+  "bestSeason": "June to September for hiking and open lakes, and December to March for winter sports",
+  "months": ["June", "July", "August", "September", "December", "January", "February"],
+  "image": "https://images.unsplash.com/photo-1503614472-8c93d56e92ce?auto=format&fit=crop&w=1800&q=85",
+  "longDescription": "Visitors hike, canoe, ski and look for wildlife such as elk and bears from a safe distance. A park pass is required, and shuttles serve the busiest lakes. Summer is crowded, so early starts help. Lakes thaw in June, and winter brings skiing and frozen scenery."
+ },
+ {
+  "id": "austrian-alps",
+  "moods": [
+   "explorer",
+   "romance",
+   "culture"
+  ],
+  "name": "Austrian Alps",
+  "city": "Kitzbühel & Innsbruck",
+  "region": "Tyrol",
+  "country": "Austria",
+  "countryCode": "AT",
+  "isIndia": false,
+  "tagline": "Tyrol mountains with ski towns and hiking trails",
+  "description": "The Austrian Alps in Tyrol include Kitzbuhel and the city of Innsbruck. They suit both winter sports and summer walking.",
+  "bestSeason": "June to September for hiking, and December to March for skiing",
+  "months": ["June", "July", "August", "September", "December", "January", "February", "March"],
+  "image": "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1800&q=85",
+  "longDescription": "Kitzbuhel is a historic town with a famous ski race, while Innsbruck is a city with mountains rising straight behind it. Summer visitors hike, cycle and swim in lakes, and winter visitors ski. Trains and buses connect most valleys. Many guesthouses close briefly in spring and late autumn."
+ },
+ {
+  "id": "udaipur",
+  "moods": [
+   "indulgence",
+   "romance",
+   "culture"
+  ],
+  "name": "Udaipur",
+  "city": "Udaipur",
+  "region": "Mewar, Rajasthan",
+  "country": "India",
+  "countryCode": "IN",
+  "isIndia": true,
+  "tagline": "Rajasthan city with lakes and palaces",
+  "description": "Udaipur is a city in southern Rajasthan built around several lakes. It is known for the City Palace and old havelis.",
+  "bestSeason": "October to March, comfortable winter weather",
+  "months": ["October", "November", "December", "January", "February", "March"],
+  "image": "https://images.unsplash.com/photo-1615836245337-f5b9b2303f10?auto=format&fit=crop&w=1800&q=85",
+  "longDescription": "The City Palace sits above Lake Pichola, and boat rides pass the island palaces. Visitors also explore bazaars, take cooking classes and go to hilltop viewpoints. Summer is very hot, so the cooler months are best."
+ },
+ {
+  "id": "istanbul",
+  "moods": [
+   "explorer",
+   "indulgence",
+   "culture"
+  ],
+  "name": "Istanbul",
+  "city": "Sultanahmet & Bosphorus",
+  "region": "Marmara",
+  "country": "Türkiye",
+  "countryCode": "TR",
+  "isIndia": false,
+  "tagline": "Turkish city spanning Europe and Asia",
+  "description": "Istanbul sits on the Bosphorus and has been a capital for many centuries. Sultanahmet holds its main historic sights.",
+  "bestSeason": "April, May and September to November, mild weather",
+  "months": ["April", "May", "September", "October", "November"],
+  "image": "https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?auto=format&fit=crop&w=1800&q=85",
+  "longDescription": "Key sites include Hagia Sophia, the Blue Mosque and Topkapi Palace, all within walking distance. Ferries cross the Bosphorus between the European and Asian sides, and the Grand Bazaar is nearby. Dress modestly for mosques. Summer is hot and crowded, and winter can be damp."
+ },
+ {
+  "id": "kyoto",
+  "moods": [
+   "indulgence",
+   "romance",
+   "culture"
+  ],
+  "name": "Kyoto",
+  "city": "Higashiyama & Arashiyama",
+  "region": "Kansai",
+  "country": "Japan",
+  "countryCode": "JP",
+  "isIndia": false,
+  "tagline": "Japanese former capital with temples and gardens",
+  "description": "Kyoto is a city in western Japan with hundreds of temples and shrines. Higashiyama and Arashiyama are two popular districts.",
+  "bestSeason": "March to May for cherry blossom, and October to November for autumn leaves",
+  "months": ["March", "April", "May", "October", "November"],
+  "image": "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=1800&q=85",
+  "longDescription": "Visitors see Kiyomizu-dera, Fushimi Inari, the bamboo grove and wooden teahouse streets. Some people stay in a ryokan inn with a hot bath and set meals. Buses and trains reach most sights, but crowds are heavy in blossom and leaf seasons. Book accommodation early for those periods."
+ },
+ {
+  "id": "jaipur",
+  "moods": [
+   "indulgence",
+   "family",
+   "culture"
+  ],
+  "name": "Jaipur",
+  "city": "Jaipur",
+  "region": "Rajasthan",
+  "country": "India",
+  "countryCode": "IN",
+  "isIndia": true,
+  "tagline": "Rajasthan's capital, known as the Pink City",
+  "description": "Jaipur is the capital of Rajasthan, with pink-washed old city walls and several forts and palaces. It forms part of the Golden Triangle route.",
+  "bestSeason": "October to March, mild winter weather",
+  "months": ["October", "November", "December", "January", "February", "March"],
+  "image": "https://images.unsplash.com/photo-1477587458883-47145ed94245?auto=format&fit=crop&w=1800&q=85",
+  "longDescription": "Main sights include Hawa Mahal, the City Palace, Jantar Mantar and Amber Fort on a hill outside town. The bazaars sell textiles, jewellery and crafts. Auto-rickshaws and taxis are the usual transport. Summer is very hot, so winter is the preferred time."
+ },
+ {
+  "id": "sintra",
+  "moods": [
+   "explorer",
+   "romance",
+   "culture"
+  ],
+  "name": "Sintra",
+  "city": "Sintra",
+  "region": "Greater Lisbon",
+  "country": "Portugal",
+  "countryCode": "PT",
+  "isIndia": false,
+  "tagline": "Hill town near Lisbon with palaces and forest",
+  "description": "Sintra is a town in the hills northwest of Lisbon, with colourful palaces and woodland. It is a UNESCO World Heritage landscape.",
+  "bestSeason": "April to October, warm and mostly clear, with early morning mist",
+  "months": ["April", "May", "June", "July", "August", "September", "October"],
+  "image": "https://images.unsplash.com/photo-1585208798174-6cedd86e019a?auto=format&fit=crop&w=1800&q=85",
+  "longDescription": "Highlights include Pena Palace, the Moorish Castle and Quinta da Regaleira with its spiral well. A train runs from Lisbon in about 40 minutes. Hills are steep and the weather is often misty, so bring a jacket. Arrive early to avoid queues at the main palaces."
+ },
+ {
+  "id": "costa-rica",
+  "moods": [
+   "explorer",
+   "escape",
+   "family",
+   "wild"
+  ],
+  "name": "Costa Rica",
+  "city": "Manuel Antonio & Arenal",
+  "region": "Central Pacific & Alajuela",
+  "country": "Costa Rica",
+  "countryCode": "CR",
+  "isIndia": false,
+  "tagline": "Central American country of rainforest and beaches",
+  "description": "Costa Rica has national parks, volcanoes and coastlines on two oceans. Manuel Antonio and Arenal are popular stops.",
+  "bestSeason": "December to April, dry season with good wildlife viewing",
+  "months": ["December", "January", "February", "March", "April"],
+  "image": "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1800&q=85",
+  "longDescription": "Manuel Antonio combines a beach with rainforest trails where sloths and monkeys are often seen. Arenal has a volcano, hot springs and hanging bridges. Guided walks improve wildlife spotting. The dry season is easiest for travel, while the green season brings daily rain."
+ },
+ {
+  "id": "kerala-backwaters",
+  "moods": [
+   "escape",
+   "indulgence",
+   "romance",
+   "culture"
+  ],
+  "name": "Kerala Backwaters",
+  "city": "Alleppey & Kumarakom",
+  "region": "Vembanad Lagoon, Kerala",
+  "country": "India",
+  "countryCode": "IN",
+  "isIndia": true,
+  "tagline": "Inland waterways of southern India with houseboats",
+  "description": "The Kerala backwaters are a network of lagoons and canals along the coast. Alleppey and Kumarakom are common starting points.",
+  "bestSeason": "September to March for comfortable weather, and July and August for the monsoon",
+  "months": ["September", "October", "November", "December", "January", "February", "March"],
+  "image": "https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=1800&q=85",
+  "longDescription": "Visitors take houseboat cruises or smaller canoe trips past villages, rice fields and coconut palms. Meals of local fish and rice are cooked on board. Boats usually run overnight or for a day, and booking through a recognised operator is wise. Monsoon rains arrive from June, but some travellers choose that period for the green scenery."
+ },
+ {
+  "id": "amazon-rainforest",
+  "moods": [
+   "explorer",
+   "escape",
+   "wild"
+  ],
+  "name": "Amazon Rainforest",
+  "city": "Manaus & Rio Negro",
+  "region": "Amazonas Basin",
+  "country": "Brazil",
+  "countryCode": "BR",
+  "isIndia": false,
+  "tagline": "Brazilian rainforest region around Manaus",
+  "description": "The Amazon around Manaus is where the Rio Negro meets the Solimoes. It is reached by air and then by river boat.",
+  "bestSeason": "June to November at lower water for walking, and December to May at high water for canoe trips through flooded forest",
+  "months": ["June", "July", "August", "September", "October", "November"],
+  "image": "https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?auto=format&fit=crop&w=1800&q=85",
+  "longDescription": "Typical activities include river cruises, jungle walks with guides, fishing, and swimming with river dolphins. Water levels change greatly through the year, changing which trails and channels are open. Insect repellent and long sleeves are essential. Manaus has an opera house and a busy river port."
+ },
+ {
+  "id": "raja-ampat",
+  "moods": [
+   "explorer",
+   "escape",
+   "wild"
+  ],
+  "name": "Raja Ampat",
+  "city": "Misool & Waigeo",
+  "region": "West Papua Coral Triangle",
+  "country": "Indonesia",
+  "countryCode": "ID",
+  "isIndia": false,
+  "tagline": "Indonesian islands with some of the richest reefs",
+  "description": "Raja Ampat is an island group off West Papua in Indonesia. Waigeo and Misool are two of the main islands.",
+  "bestSeason": "October to April, calm seas and good underwater visibility",
+  "months": ["October", "November", "December", "January", "February", "March", "April"],
+  "image": "https://images.unsplash.com/photo-1516690561799-46d8f74f9abf?auto=format&fit=crop&w=1800&q=85",
+  "longDescription": "The area is known for diving and snorkelling, with a large variety of fish and coral. Accommodation is mostly small homestays or dive resorts, and getting there requires a flight to Sorong and then a boat. Rain can occur year round. Seas are calmest in the drier months."
+ },
+ {
+  "id": "iguazu",
+  "moods": [
+   "explorer",
+   "escape",
+   "wild"
+  ],
+  "name": "Iguazú Region",
+  "city": "Puerto Iguazú & Foz do Iguaçu",
+  "region": "Misiones & Paraná",
+  "country": "Argentina / Brazil",
+  "countryCode": "AR",
+  "isIndia": false,
+  "tagline": "Large waterfall system on the Argentina and Brazil border",
+  "description": "The Iguazu region has hundreds of waterfalls spread across a wide stretch of forest. Both Argentina and Brazil have a national park.",
+  "bestSeason": "March to May and August to October, comfortable weather and strong water flow",
+  "months": ["March", "April", "May", "August", "September", "October"],
+  "image": "https://images.unsplash.com/photo-1538703012804-b74999aa11b9?auto=format&fit=crop&w=1800&q=85",
+  "longDescription": "The Argentine side has more walkways and reaches the Devil's Throat viewpoint, while the Brazilian side gives wider panoramas. Most people visit both over two days, and boat rides go close to the falls. Water volume varies with rainfall. Summer is hot and humid."
+ },
+ {
+  "id": "borneo",
+  "moods": [
+   "explorer",
+   "wild"
+  ],
+  "name": "Borneo",
+  "city": "Sabah & Danum Valley",
+  "region": "East Malaysia",
+  "country": "Malaysia",
+  "countryCode": "MY",
+  "isIndia": false,
+  "tagline": "Malaysian rainforest island with wildlife",
+  "description": "Borneo's Malaysian state of Sabah has rainforest reserves and a long coastline. Danum Valley is a protected lowland forest area.",
+  "bestSeason": "March to October, drier season with better river wildlife sightings",
+  "months": ["March", "April", "May", "June", "July", "August", "September", "October"],
+  "image": "https://images.unsplash.com/photo-1596394516093-501ba68a0ba6?auto=format&fit=crop&w=1800&q=85",
+  "longDescription": "Visitors go for guided jungle walks, river cruises and wildlife watching, including orangutans, proboscis monkeys and sometimes elephants. Lodges in remote areas are basic to mid-range. Sabah can also be combined with a climb of Mount Kinabalu. Rain is possible all year but is lighter in the drier months."
+ },
+ {
+  "id": "wadi-rum",
+  "moods": [
+   "explorer",
+   "romance",
+   "wild"
+  ],
+  "name": "Wadi Rum",
+  "city": "Wadi Rum Village",
+  "region": "Southern Desert",
+  "country": "Jordan",
+  "countryCode": "JO",
+  "isIndia": false,
+  "tagline": "Jordanian desert valley with sandstone cliffs",
+  "description": "Wadi Rum is a protected desert area in southern Jordan with red sand and rock formations. Bedouin communities live and guide there.",
+  "bestSeason": "March to May and September to November, warm days and clear night skies",
+  "months": ["March", "April", "May", "September", "October", "November"],
+  "image": "https://images.unsplash.com/photo-1547234935-80c7145ec969?auto=format&fit=crop&w=1800&q=85",
+  "longDescription": "Visitors take jeep tours, walk or ride camels between rock arches and canyons, and sleep in desert camps. It is about five hours by road from Amman or one hour from Aqaba. Nights are cold and the stars are clear. Summer daytime heat is intense."
+ },
+ {
+  "id": "namib-desert",
+  "moods": [
+   "explorer",
+   "escape",
+   "wild"
+  ],
+  "name": "Namib Desert",
+  "city": "Sossusvlei",
+  "region": "Hardap & Namib-Naukluft",
+  "country": "Namibia",
+  "countryCode": "NA",
+  "isIndia": false,
+  "tagline": "Namibian desert with high red dunes",
+  "description": "The Namib is a coastal desert in southwest Africa. Sossusvlei is a clay pan surrounded by large dunes.",
+  "bestSeason": "May to October, cooler weather and clear night skies",
+  "months": ["May", "June", "July", "August", "September", "October"],
+  "image": "https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=1800&q=85",
+  "longDescription": "Visitors climb Big Daddy or Dune 45 at sunrise, walk to Deadvlei and look at old dead trees on the white clay floor. Lodges are spread out and are reached by gravel roads. Mornings are cold and middays hot. Cooler months give more comfortable climbing."
+ },
+ {
+  "id": "sahara-desert",
+  "moods": [
+   "explorer",
+   "romance",
+   "culture"
+  ],
+  "name": "Sahara Desert",
+  "city": "Merzouga & Erg Chebbi",
+  "region": "Drâa-Tafilalet",
+  "country": "Morocco",
+  "countryCode": "MA",
+  "isIndia": false,
+  "tagline": "Moroccan dunes near Merzouga",
+  "description": "Erg Chebbi is a large field of sand dunes near Merzouga in southeastern Morocco. It is one of the most accessible parts of the Sahara.",
+  "bestSeason": "October to April, warm days and cool nights",
+  "months": ["October", "November", "December", "January", "February", "March", "April"],
+  "image": "https://images.unsplash.com/photo-1489493887464-892be6d1daae?auto=format&fit=crop&w=1800&q=85",
+  "longDescription": "Visitors ride camels into the dunes, stay in desert camps and watch sunrise from the sand. The trip from Marrakech usually takes two days with a stop in the Draa or Dades valleys. Nights are cold in winter. Midsummer heat is extreme."
+ },
+ {
+  "id": "wahiba-sands",
+  "moods": [
+   "explorer",
+   "escape",
+   "romance"
+  ],
+  "name": "Wahiba Sands",
+  "city": "Bidiyah",
+  "region": "Ash Sharqiyah",
+  "country": "Oman",
+  "countryCode": "OM",
+  "isIndia": false,
+  "tagline": "Omani sand desert south of Muscat",
+  "description": "Wahiba Sands is a desert area in Oman with orange dunes. Bidiyah is the village at its edge.",
+  "bestSeason": "October to April, warm and sunny with cool desert breezes",
+  "months": ["October", "November", "December", "January", "February", "March", "April"],
+  "image": "https://images.unsplash.com/photo-1509233725247-49e657c54213?auto=format&fit=crop&w=1800&q=85",
+  "longDescription": "Visitors drive over dunes in 4x4 vehicles with local guides, ride camels and stay in desert camps. The area is about three hours from Muscat. Bedouin families live nearby. Summer heat is very high, so the cooler months are best."
+ },
+ {
+  "id": "atacama-desert",
+  "moods": [
+   "explorer",
+   "escape",
+   "wild"
+  ],
+  "name": "Atacama Desert",
+  "city": "San Pedro de Atacama",
+  "region": "Antofagasta",
+  "country": "Chile",
+  "countryCode": "CL",
+  "isIndia": false,
+  "tagline": "Very dry Chilean desert with salt flats and geysers",
+  "description": "The Atacama is a high desert in northern Chile. San Pedro de Atacama is the main town for visiting.",
+  "bestSeason": "Visitable year round; September to May is especially mild and good for stargazing",
+  "months": ["September", "October", "November", "December", "January", "February", "March", "April", "May"],
+  "image": "https://images.unsplash.com/photo-1438110823366-38e8409b4afe?auto=format&fit=crop&w=1800&q=85",
+  "longDescription": "Day trips go to salt lagoons with flamingos, the Moon Valley and the El Tatio geysers at dawn. Skies are very clear, and stargazing tours are widely offered. The altitude is about 2,400 m in town and higher on excursions, so take it slowly. Temperatures drop sharply at night."
+ },
+ {
+  "id": "liwa-desert",
+  "moods": [
+   "escape",
+   "indulgence",
+   "romance"
+  ],
+  "name": "Liwa Desert",
+  "city": "Liwa Oasis",
+  "region": "Al Dhafra, Abu Dhabi",
+  "country": "United Arab Emirates",
+  "countryCode": "AE",
+  "isIndia": false,
+  "tagline": "Large dune desert in Abu Dhabi emirate",
+  "description": "Liwa is an oasis region on the edge of the Rub al Khali desert in the United Arab Emirates. It has some very high dunes.",
+  "bestSeason": "November to March, sunny days and cool nights",
+  "months": ["November", "December", "January", "February", "March"],
+  "image": "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=1800&q=85",
+  "longDescription": "Visitors drive dunes, camp or stay at desert hotels, and visit local forts and date farms. Moreeb Dune is a well-known climb nearby. Roads are paved, but dune driving needs experienced guides. Summer is extremely hot."
+ },
+ {
+  "id": "bruges",
+  "moods": [
+   "escape",
+   "romance",
+   "culture"
+  ],
+  "name": "Bruges",
+  "city": "Bruges",
+  "region": "Flanders",
+  "country": "Belgium",
+  "countryCode": "BE",
+  "isIndia": false,
+  "tagline": "Belgian city of canals and medieval buildings",
+  "description": "Bruges is a compact city in Belgium with an intact medieval centre. Canals run through the old town.",
+  "bestSeason": "April to October, mild weather with spring blossom and autumn colour",
+  "months": ["April", "May", "June", "July", "August", "September", "October"],
+  "image": "https://images.unsplash.com/photo-1513581166391-887a96ddeafd?auto=format&fit=crop&w=1800&q=85",
+  "longDescription": "Visitors walk between the Markt, the Belfry and the Burg, take canal boat trips and visit chocolate shops and breweries. The centre is small, and many people see it in a day trip from Brussels. Day visitors crowd the centre in summer, so early morning and evening are quiet."
+ },
+ {
+  "id": "uk-buckingham-windsor",
+  "moods": [
+   "indulgence",
+   "romance",
+   "culture"
+  ],
+  "name": "Buckingham Palace & Windsor Castle",
+  "city": "London & Windsor",
+  "region": "London & Royal Berkshire",
+  "country": "United Kingdom",
+  "countryCode": "GB",
+  "isIndia": false,
+  "tagline": "London palace and a royal castle west of the city",
+  "description": "This trip covers Buckingham Palace in London and Windsor Castle, about 40 km to the west. Both are royal residences with public tours.",
+  "bestSeason": "May to September for summer opening and gardens; October is also acceptable",
+  "months": ["May", "June", "July", "August", "September", "October"],
+  "image": "https://images.unsplash.com/photo-1529655683826-aba9b3e77383?auto=format&fit=crop&w=1800&q=85",
+  "longDescription": "Buckingham Palace opens its state rooms in summer, and the changing of the guard takes place outside on set days. Windsor Castle is open most of the year and has St George's Chapel. Trains from London take under an hour. Check opening dates because royal duties affect access."
+ },
+ {
+  "id": "monaco-princes-palace",
+  "moods": [
+   "escape",
+   "indulgence",
+   "romance"
+  ],
+  "name": "Prince's Palace of Monaco",
+  "city": "Monaco-Ville & Monte-Carlo",
+  "region": "Le Rocher & Monte-Carlo",
+  "country": "Monaco",
+  "countryCode": "MC",
+  "isIndia": false,
+  "tagline": "Palace of Monaco's ruling family on a coastal rock",
+  "description": "The Prince's Palace stands on the rocky headland of Monaco-Ville. Monte-Carlo, with its casino, lies across the harbour.",
+  "bestSeason": "April to October, warm weather and the motor racing season",
+  "months": ["April", "May", "June", "July", "August", "September", "October"],
+  "image": "https://images.unsplash.com/photo-1533929736458-ca588d08c8be?auto=format&fit=crop&w=1800&q=85",
+  "longDescription": "Visitors watch the guard changing at the palace square, tour the state apartments in the open season and walk the old town. Monte-Carlo has the casino, gardens and the Grand Prix circuit. The country is small and easily explored on foot. Hotels are expensive during race week."
+ },
+ {
+  "id": "greece-rhodes-palace",
+  "moods": [
+   "escape",
+   "romance",
+   "culture"
+  ],
+  "name": "Palace of the Grand Master & Acropolis",
+  "city": "Rhodes Old Town & Athens",
+  "region": "Dodecanese & Attica",
+  "country": "Greece",
+  "countryCode": "GR",
+  "isIndia": false,
+  "tagline": "Medieval palace in Rhodes and the Acropolis in Athens",
+  "description": "This trip links the Palace of the Grand Master in Rhodes Old Town with the Acropolis in Athens. It covers medieval and ancient Greek history.",
+  "bestSeason": "May to October, warm and sunny with warm sea",
+  "months": ["May", "June", "July", "August", "September", "October"],
+  "image": "https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=1800&q=85",
+  "longDescription": "The Rhodes palace was built by the Knights of St John and stands near the Street of the Knights. In Athens, the Acropolis, Parthenon and its museum are the main draws. Flights connect the two cities in about an hour. Summer is hot, so early starts help."
+ },
+ {
+  "id": "egypt-abdeen-palace",
+  "moods": [
+   "explorer",
+   "indulgence",
+   "culture"
+  ],
+  "name": "Abdeen Royal Palace & Karnak",
+  "city": "Cairo & Luxor",
+  "region": "Cairo Governorate & Upper Egypt",
+  "country": "Egypt",
+  "countryCode": "EG",
+  "isIndia": false,
+  "tagline": "Cairo palace and the temples of Karnak at Luxor",
+  "description": "This route visits Abdeen Palace in Cairo and Karnak Temple in Luxor. It covers nineteenth-century royal history and ancient Egypt.",
+  "bestSeason": "October to April, mild weather for sightseeing",
+  "months": ["October", "November", "December", "January", "February", "March", "April"],
+  "image": "https://images.unsplash.com/photo-1539650116574-8efeb43e2750?auto=format&fit=crop&w=1800&q=85",
+  "longDescription": "Abdeen Palace was built under Khedive Ismail and now houses museums of weapons and gifts. Karnak is one of the largest temple complexes in Egypt, with a hall of massive columns. Flights or sleeper trains link Cairo and Luxor. Summer in Luxor is extremely hot, so winter is best."
+ },
+ {
+  "id": "bhutan-punakha-dzong",
+  "moods": [
+   "escape",
+   "indulgence",
+   "culture"
+  ],
+  "name": "Paro Taktsang & Punakha Dzong",
+  "city": "Paro & Punakha",
+  "region": "Paro & Punakha Valleys",
+  "country": "Bhutan",
+  "countryCode": "BT",
+  "isIndia": false,
+  "tagline": "Himalayan monasteries and fortresses in Bhutan",
+  "description": "This trip covers Paro Taktsang (Tiger's Nest) and Punakha Dzong in western Bhutan. Paro and Punakha are the base towns.",
+  "bestSeason": "March to May and September to November, clear skies and flowers in spring",
+  "months": ["March", "April", "May", "September", "October", "November"],
+  "image": "https://images.unsplash.com/photo-1578556881786-851d4b79cb73?auto=format&fit=crop&w=1800&q=85",
+  "longDescription": "The Tiger's Nest monastery is reached by a half-day uphill walk, while Punakha Dzong stands at the meeting of two rivers. Visitors travel with a licensed guide and pay a daily fee. Roads are winding, and travel times are long. Spring and autumn offer the clearest views."
+ },
+ {
+  "id": "south-korea-gyeongbokgung",
+  "moods": [
+   "indulgence",
+   "romance",
+   "culture"
+  ],
+  "name": "Gyeongbokgung Palace",
+  "city": "Seoul",
+  "region": "Jongno-gu, Seoul",
+  "country": "South Korea",
+  "countryCode": "KR",
+  "isIndia": false,
+  "tagline": "Main royal palace of Seoul's Joseon dynasty",
+  "description": "Gyeongbokgung is the largest of Seoul's five royal palaces, built in 1395. It sits in central Seoul near government offices.",
+  "bestSeason": "April to June and September to November, with blossom in spring and gingko leaves in autumn",
+  "months": ["April", "May", "June", "September", "October", "November"],
+  "image": "https://images.unsplash.com/photo-1538485399081-7191377e8241?auto=format&fit=crop&w=1800&q=85",
+  "longDescription": "Visitors can watch the guard changing ceremony at the main gate, see the Gyeonghoeru pavilion and visit the National Folk Museum within the grounds. Wearing hanbok traditional dress gives free entry. The palace is a short walk from a metro station. Spring blossom and autumn leaves draw crowds."
+ },
+ {
+  "id": "netherlands-royal-palace",
+  "moods": [
+   "indulgence",
+   "romance",
+   "culture"
+  ],
+  "name": "Royal Palace of Amsterdam & Het Loo",
+  "city": "Amsterdam & Apeldoorn",
+  "region": "North Holland & Gelderland",
+  "country": "Netherlands",
+  "countryCode": "NL",
+  "isIndia": false,
+  "tagline": "Amsterdam palace and a country estate in Apeldoorn",
+  "description": "This trip covers the Royal Palace on Dam Square in Amsterdam and Het Loo Palace in Apeldoorn. Both date from the Dutch Golden Age or soon after.",
+  "bestSeason": "April to October, with tulips in spring and long evenings in summer",
+  "months": ["April", "May", "June", "July", "August", "September", "October"],
+  "image": "https://images.unsplash.com/photo-1512470876302-972faa2aa9a4?auto=format&fit=crop&w=1800&q=85",
+  "longDescription": "The Amsterdam palace was built as a town hall in the seventeenth century and has large marble halls. Het Loo is a country palace with formal gardens, about an hour from Amsterdam by train. Canals and bike hire are the main ways to see the city. Tulips bloom in April and May."
+ },
+ {
+  "id": "sweden-drottningholm-palace",
+  "moods": [
+   "escape",
+   "romance",
+   "culture"
+  ],
+  "name": "Drottningholm Palace",
+  "city": "Stockholm & Lovön",
+  "region": "Stockholm Archipelago",
+  "country": "Sweden",
+  "countryCode": "SE",
+  "isIndia": false,
+  "tagline": "Royal palace on an island near Stockholm",
+  "description": "Drottningholm Palace is the home of the Swedish royal family, on Lovon island west of Stockholm. It is a UNESCO World Heritage site.",
+  "bestSeason": "May to September, mild weather and long days",
+  "months": ["May", "June", "July", "August", "September"],
+  "image": "https://images.unsplash.com/photo-1509356843151-3e7d96241e11?auto=format&fit=crop&w=1800&q=85",
+  "longDescription": "The seventeenth-century palace has gardens and a well-preserved eighteenth-century theatre. Boats run from central Stockholm in the warm season, and buses and the metro are alternatives. Parts of the palace stay closed when royals are in residence. Summer days in Sweden are long and bright."
+ },
+ {
+  "id": "denmark-frederiksborg-castle",
+  "moods": [
+   "indulgence",
+   "romance",
+   "culture"
+  ],
+  "name": "Frederiksborg Castle & Amalienborg",
+  "city": "Hillerød & Copenhagen",
+  "region": "North Zealand & Capital Region",
+  "country": "Denmark",
+  "countryCode": "DK",
+  "isIndia": false,
+  "tagline": "Danish castle at Hillerod and palace in Copenhagen",
+  "description": "This trip links Frederiksborg Castle in Hillerod with Amalienborg Palace in Copenhagen. Both are open to visitors.",
+  "bestSeason": "May to September, mild weather and gardens in bloom",
+  "months": ["May", "June", "July", "August", "September"],
+  "image": "https://images.unsplash.com/photo-1513622470522-26c3c8a854bc?auto=format&fit=crop&w=1800&q=85",
+  "longDescription": "Frederiksborg stands on three islets in a lake and houses the Museum of National History. Amalienborg is the royal family's winter home and has a changing of the guard at noon. A train from Copenhagen to Hillerod takes about 40 minutes. Gardens are at their best in summer."
+ },
+ {
+  "id": "norway-royal-palace-fjords",
+  "moods": [
+   "explorer",
+   "escape",
+   "culture"
+  ],
+  "name": "Royal Palace of Oslo & Geirangerfjord",
+  "city": "Oslo & Geiranger",
+  "region": "Eastern Norway & West Fjords",
+  "country": "Norway",
+  "countryCode": "NO",
+  "isIndia": false,
+  "tagline": "Oslo royal palace and the Geirangerfjord",
+  "description": "This trip combines the Royal Palace in Oslo with the Geirangerfjord, a fjord about 300 km northwest. Both can be reached by train and bus or by road.",
+  "bestSeason": "June to September, green valleys, long daylight and mild weather",
+  "months": ["June", "July", "August", "September"],
+  "image": "https://images.unsplash.com/photo-1507272931001-fc06c17e4f43?auto=format&fit=crop&w=1800&q=85",
+  "longDescription": "The palace stands at the end of Karl Johans gate and is surrounded by a public park. Geirangerfjord has waterfalls such as the Seven Sisters, and ferry cruises run in summer. Roads to the fjord can close in winter. Long daylight in summer helps sightseeing."
+ },
+ {
+  "id": "south-africa-cape-town",
+  "moods": [
+   "escape",
+   "indulgence",
+   "culture"
+  ],
+  "name": "Cape Town & Constantia",
+  "city": "Cape Town & Constantia",
+  "region": "Western Cape",
+  "country": "South Africa",
+  "countryCode": "ZA",
+  "isIndia": false,
+  "tagline": "Cape Town and the Constantia wine valley",
+  "description": "Cape Town sits beneath Table Mountain on the Atlantic coast. Constantia is a nearby valley with historic wine estates.",
+  "bestSeason": "November to April, dry and sunny summer with sea breezes",
+  "months": ["November", "December", "January", "February", "March", "April"],
+  "image": "https://images.unsplash.com/photo-1576485290814-1c72aa4bbb8e?auto=format&fit=crop&w=1800&q=85",
+  "longDescription": "Visitors ride the cable car up Table Mountain, visit Robben Island and drive the Cape Peninsula to Cape Point. The Constantia estates offer tastings and include Groot Constantia, founded in 1685. Wind can close the cable car. Summer is dry and sunny."
+ },
+ {
+  "id": "singapore-raffles",
+  "moods": [
+   "indulgence",
+   "romance",
+   "culture"
+  ],
+  "name": "Raffles Heritage & Istana",
+  "city": "Singapore",
+  "region": "Central Area & Orchard",
+  "country": "Singapore",
+  "countryCode": "SG",
+  "isIndia": false,
+  "tagline": "City-state with colonial buildings and gardens",
+  "description": "Singapore is a small island nation with a mix of colonial architecture, gardens and modern towers. Raffles Hotel opened in 1887.",
+  "bestSeason": "Any time of year; the climate is warm and humid throughout",
+  "months": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+  "image": "https://images.unsplash.com/photo-1525625293386-3f8f99389edd?auto=format&fit=crop&w=1800&q=85",
+  "longDescription": "Visitors walk through Gardens by the Bay and the Botanic Gardens, eat at hawker centres and see the colonial district around the Padang. The Istana is the president's office and opens to the public on selected days. The metro is clean and easy. Heat and humidity are high all year, and rain is common."
+ },
+ {
+  "id": "goa-coast",
+  "moods": [
+   "escape",
+   "indulgence",
+   "culture"
+  ],
+  "name": "Goa Coast & Heritage",
+  "city": "Panaji & South Goa",
+  "region": "Cabo de Rama & Latin Quarter",
+  "country": "Goa, India",
+  "countryCode": "IN",
+  "isIndia": true,
+  "tagline": "Indian coastal state with beaches and Portuguese-era towns",
+  "description": "Goa is a state on India's west coast, with beaches and old Portuguese churches. Panaji and South Goa are the main areas.",
+  "bestSeason": "November to April, dry and sunny with sea breezes",
+  "months": ["November", "December", "January", "February", "March", "April"],
+  "image": "https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=1800&q=85",
+  "longDescription": "Panaji's Fontainhas quarter has colourful houses and cafes, while Old Goa has large churches. South Goa has quieter beaches than the north. Scooters and taxis are the main transport. The monsoon from June to September closes many beach shacks."
+ },
+ {
+  "id": "iceland-retreat-bessastadir",
+  "moods": [
+   "escape",
+   "indulgence",
+   "culture"
+  ],
+  "name": "Bessastaðir & Volcanic Retreat",
+  "city": "Reykjavik & Grindavík",
+  "region": "Capital Region & Reykjanes Peninsula",
+  "country": "Iceland",
+  "countryCode": "IS",
+  "isIndia": false,
+  "tagline": "Icelandic president's estate and the Reykjanes lagoon area",
+  "description": "This trip links Bessastadir, the president's residence near Reykjavik, with the geothermal Reykjanes peninsula near Grindavik. Landscapes are volcanic.",
+  "bestSeason": "June to August for long daylight and milder weather, and October to March for northern lights",
+  "months": ["January", "February", "March", "June", "July", "August", "September", "October", "November", "December"],
+  "image": "https://images.unsplash.com/photo-1504893524553-b855bce32c67?auto=format&fit=crop&w=1800&q=85",
+  "longDescription": "Bessastadir stands on the Alftanes peninsula, and its grounds and church can be seen from outside. The Blue Lagoon and lava fields lie on the Reykjanes peninsula, though volcanic activity can close roads and some sites. Summer has nearly constant daylight, while winter gives a chance of aurora. Always check local warnings."
+ },
+ {
+  "id": "poland-wawel-royal-castle",
+  "moods": [
+   "indulgence",
+   "romance",
+   "culture"
+  ],
+  "name": "Wawel Royal Castle & Wilanów",
+  "city": "Kraków & Warsaw",
+  "region": "Lesser Poland & Royal Vistula",
+  "country": "Poland",
+  "countryCode": "PL",
+  "isIndia": false,
+  "tagline": "Royal castle in Krakow and Wilanow palace in Warsaw",
+  "description": "This trip covers Wawel Royal Castle in Krakow and Wilanow Palace in Warsaw. Both were royal residences.",
+  "bestSeason": "May to October, warm weather and gardens in bloom; December for Christmas markets",
+  "months": ["May", "June", "July", "August", "September", "October", "December"],
+  "image": "https://images.unsplash.com/photo-1519197924294-4ba991a11128?auto=format&fit=crop&w=1800&q=85",
+  "longDescription": "Wawel Hill has a cathedral, state rooms and a dragon legend, and Wilanow has baroque halls and large gardens. High-speed trains connect the cities in around two and a half hours. Tickets for some rooms are limited. Winter is cold and brings Christmas markets."
+ }
+]

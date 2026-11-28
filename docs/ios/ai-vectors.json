@@ -1,0 +1,911 @@
+{
+  "models": [
+    {
+      "provider": "openai",
+      "chat": [
+        "gpt-5",
+        "gpt-5-mini",
+        "gpt-4.1",
+        "gpt-4.1-mini",
+        "chatgpt-4o-latest",
+        "gpt-4o",
+        "gpt-4o-mini",
+        "o4-mini",
+        "o3"
+      ],
+      "ids": [
+        "gpt-5",
+        "gpt-5-mini",
+        "gpt-4o",
+        "gpt-4o-mini",
+        "o3",
+        "o4-mini",
+        "text-embedding-3-small",
+        "whisper-1",
+        "dall-e-3",
+        "gpt-4o-audio-preview",
+        "chatgpt-4o-latest",
+        "davinci-002",
+        "gpt-4.1",
+        "gpt-4.1-mini",
+        "gpt-5-mini"
+      ],
+      "cheap": "gpt-5-mini"
+    },
+    {
+      "provider": "gemini",
+      "chat": [
+        "gemini-3-flash-preview",
+        "gemma-3-27b",
+        "gemini-2.5-flash",
+        "gemini-2.5-flash-lite",
+        "gemini-2.5-pro",
+        "gemini-2.0-flash"
+      ],
+      "ids": [
+        "models/gemini-2.5-pro",
+        "models/gemini-2.5-flash",
+        "models/gemini-2.5-flash-lite",
+        "models/gemini-3-flash-preview",
+        "models/embedding-001",
+        "models/gemma-3-27b",
+        "models/imagen-4",
+        "models/gemini-2.0-flash"
+      ],
+      "cheap": "gemini-2.5-flash"
+    },
+    {
+      "provider": "claude",
+      "chat": [
+        "claude-haiku-5-5",
+        "claude-opus-5-5",
+        "claude-sonnet-5-5",
+        "claude-3-haiku"
+      ],
+      "ids": [
+        "claude-opus-5-5",
+        "claude-sonnet-5-5",
+        "claude-haiku-5-5",
+        "claude-3-haiku"
+      ],
+      "cheap": "claude-haiku-5-5"
+    },
+    {
+      "provider": "custom",
+      "chat": [
+        "deepseek-chat",
+        "mistral-large"
+      ],
+      "ids": [
+        "deepseek-chat",
+        "mistral-large",
+        "llama-3-guard"
+      ],
+      "cheap": null
+    }
+  ],
+  "openAiParse": [
+    {
+      "refused": false,
+      "in": 12,
+      "text": "Hello there",
+      "reply": "{\"choices\":[{\"message\":{\"content\":\"Hello there\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":12,\"completion_tokens\":5}}",
+      "out": 5
+    },
+    {
+      "refused": true,
+      "in": 3,
+      "text": "",
+      "reply": "{\"choices\":[{\"message\":{\"content\":null,\"refusal\":\"I cannot help with that\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":3,\"completion_tokens\":0}}",
+      "out": 0
+    },
+    {
+      "refused": true,
+      "in": 0,
+      "text": "",
+      "reply": "{\"choices\":[{\"message\":{\"content\":\"\"},\"finish_reason\":\"content_filter\"}]}",
+      "out": 0
+    },
+    {
+      "reply": "not json",
+      "error": "The service sent a reply the app could not read."
+    },
+    {
+      "refused": false,
+      "in": 0,
+      "text": "",
+      "reply": "{\"choices\":[]}",
+      "out": 0
+    }
+  ],
+  "failures": [
+    {
+      "body": "",
+      "message": "Your API key was rejected. Check it in Settings.",
+      "status": 401
+    },
+    {
+      "body": "",
+      "message": "Your API key was rejected. Check it in Settings.",
+      "status": 403
+    },
+    {
+      "body": "{\"error\":{\"message\":\"API key not valid. Please pass a valid API key.\"}}",
+      "message": "Your API key was rejected. Check it in Settings.",
+      "status": 400
+    },
+    {
+      "body": "",
+      "message": "That model or address was not found. Pick another model in Settings.",
+      "status": 404
+    },
+    {
+      "body": "",
+      "message": "Too many requests, or your plan's quota is used up. Wait a bit or check your plan.",
+      "status": 429
+    },
+    {
+      "body": "",
+      "message": "The AI service is having trouble right now. Try again shortly.",
+      "status": 500
+    },
+    {
+      "body": "oops",
+      "message": "The AI service is having trouble right now. Try again shortly.",
+      "status": 503
+    },
+    {
+      "body": "{\"error\":{\"message\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}}",
+      "message": "The request was refused by the service: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "status": 400
+    },
+    {
+      "body": "",
+      "message": "The request was refused by the service (418).",
+      "status": 418
+    },
+    {
+      "body": "",
+      "message": "The request was refused by the service (400).",
+      "status": 400
+    }
+  ],
+  "planRequest": [
+    {
+      "date": "2027-03-15",
+      "notes": "no stairs",
+      "pace": "relaxed",
+      "busy": "lunch with client 12:00-14:00",
+      "start": "09:00",
+      "where": "Hanoi",
+      "end": "21:00",
+      "text": "Plan my day.\nPlace: Hanoi\nDate: 2027-03-15\nDay runs from 09:00 to 21:00\nInterests: food, history\nBudget for the day: 50 USD\nPace: relaxed\nTravelling: 2 adults\nBusy and unavailable: lunch with client 12:00-14:00\nOther notes: no stairs",
+      "interests": "food, history",
+      "budget": "50 USD",
+      "group": "2 adults"
+    },
+    {
+      "date": "2027-03-15",
+      "notes": "",
+      "pace": "busy",
+      "busy": "",
+      "start": "08:00",
+      "where": "",
+      "end": "18:00",
+      "text": "Plan my day.\nPlace: not given\nDate: 2027-03-15\nDay runs from 08:00 to 18:00\nPace: busy",
+      "interests": "",
+      "budget": "",
+      "group": ""
+    }
+  ],
+  "keys": [
+    {
+      "provider": "claude",
+      "ok": true,
+      "key": "sk-ant-abcdefghijk"
+    },
+    {
+      "provider": "openai",
+      "ok": true,
+      "key": "sk-ant-abcdefghijk"
+    },
+    {
+      "provider": "gemini",
+      "ok": false,
+      "key": "sk-ant-abcdefghijk"
+    },
+    {
+      "provider": "custom",
+      "ok": true,
+      "key": "sk-ant-abcdefghijk"
+    },
+    {
+      "provider": "claude",
+      "ok": false,
+      "key": "sk-abcdefghijkl"
+    },
+    {
+      "provider": "openai",
+      "ok": true,
+      "key": "sk-abcdefghijkl"
+    },
+    {
+      "provider": "gemini",
+      "ok": false,
+      "key": "sk-abcdefghijkl"
+    },
+    {
+      "provider": "custom",
+      "ok": true,
+      "key": "sk-abcdefghijkl"
+    },
+    {
+      "provider": "claude",
+      "ok": false,
+      "key": "AIzaSyABCDEFGHIJ"
+    },
+    {
+      "provider": "openai",
+      "ok": false,
+      "key": "AIzaSyABCDEFGHIJ"
+    },
+    {
+      "provider": "gemini",
+      "ok": true,
+      "key": "AIzaSyABCDEFGHIJ"
+    },
+    {
+      "provider": "custom",
+      "ok": true,
+      "key": "AIzaSyABCDEFGHIJ"
+    },
+    {
+      "provider": "claude",
+      "ok": false,
+      "key": "short"
+    },
+    {
+      "provider": "openai",
+      "ok": false,
+      "key": "short"
+    },
+    {
+      "provider": "gemini",
+      "ok": false,
+      "key": "short"
+    },
+    {
+      "provider": "custom",
+      "ok": false,
+      "key": "short"
+    },
+    {
+      "provider": "claude",
+      "ok": false,
+      "key": "has space inside12345"
+    },
+    {
+      "provider": "openai",
+      "ok": false,
+      "key": "has space inside12345"
+    },
+    {
+      "provider": "gemini",
+      "ok": false,
+      "key": "has space inside12345"
+    },
+    {
+      "provider": "custom",
+      "ok": false,
+      "key": "has space inside12345"
+    },
+    {
+      "provider": "claude",
+      "ok": true,
+      "key": "  sk-ant-abcdefghijk  "
+    },
+    {
+      "provider": "openai",
+      "ok": true,
+      "key": "  sk-ant-abcdefghijk  "
+    },
+    {
+      "provider": "gemini",
+      "ok": false,
+      "key": "  sk-ant-abcdefghijk  "
+    },
+    {
+      "provider": "custom",
+      "ok": true,
+      "key": "  sk-ant-abcdefghijk  "
+    },
+    {
+      "provider": "claude",
+      "ok": false,
+      "key": ""
+    },
+    {
+      "provider": "openai",
+      "ok": false,
+      "key": ""
+    },
+    {
+      "provider": "gemini",
+      "ok": false,
+      "key": ""
+    },
+    {
+      "provider": "custom",
+      "ok": false,
+      "key": ""
+    },
+    {
+      "provider": "claude",
+      "ok": false,
+      "key": "xxxxxxxxxxxx"
+    },
+    {
+      "provider": "openai",
+      "ok": false,
+      "key": "xxxxxxxxxxxx"
+    },
+    {
+      "provider": "gemini",
+      "ok": false,
+      "key": "xxxxxxxxxxxx"
+    },
+    {
+      "provider": "custom",
+      "ok": true,
+      "key": "xxxxxxxxxxxx"
+    }
+  ],
+  "parsePlan": [
+    {
+      "summary": "A relaxed day",
+      "stops": [
+        {
+          "note": "Early",
+          "time": "8:15",
+          "title": "Walk"
+        },
+        {
+          "note": "Local cafe",
+          "time": "09:00",
+          "title": "Coffee"
+        },
+        {
+          "note": "Check hours",
+          "time": "13:30",
+          "title": "Lunch"
+        }
+      ],
+      "reply": "{\"summary\":\"A relaxed day\",\"stops\":[{\"time\":\"09:00\",\"title\":\"Coffee\",\"note\":\"Local cafe\"},{\"time\":\"13:30\",\"title\":\"Lunch\",\"note\":\"Check hours\"},{\"time\":\"8:15\",\"title\":\"Walk\",\"note\":\"Early\"}],\"tips\":[\"Carry water\",\"  \",\"Wear a hat\"]}",
+      "ok": true,
+      "tips": [
+        "Carry water",
+        "Wear a hat"
+      ]
+    },
+    {
+      "summary": "Day",
+      "stops": [{
+        "note": "",
+        "time": "10:00",
+        "title": "Museum"
+      }],
+      "reply": "Here is your plan:\n```json\n{\"summary\":\"Day\",\"stops\":[{\"time\":\"10:00\",\"title\":\"Museum\",\"note\":\"\"}],\"tips\":[]}\n```\nEnjoy!",
+      "ok": true,
+      "tips": []
+    },
+    {
+      "summary": null,
+      "stops": [],
+      "reply": "{\"summary\":\"x\",\"stops\":[{\"time\":\"25:99\",\"title\":\"Bad time\",\"note\":\"\"},{\"time\":\"11:00\",\"title\":\"\",\"note\":\"no title\"}]}",
+      "ok": false,
+      "tips": []
+    },
+    {
+      "summary": null,
+      "stops": [],
+      "reply": "{\"summary\":\"x\",\"stops\":[]}",
+      "ok": false,
+      "tips": []
+    },
+    {
+      "summary": null,
+      "stops": [],
+      "reply": "no json here",
+      "ok": false,
+      "tips": []
+    },
+    {
+      "summary": null,
+      "stops": [],
+      "reply": "{\"summary\":\"x\"}",
+      "ok": false,
+      "tips": []
+    },
+    {
+      "summary": null,
+      "stops": [],
+      "reply": "{broken",
+      "ok": false,
+      "tips": []
+    },
+    {
+      "summary": "A",
+      "stops": [
+        {
+          "note": "",
+          "time": "9am",
+          "title": "Start"
+        },
+        {
+          "note": "n",
+          "time": "2:30pm",
+          "title": "Tea"
+        }
+      ],
+      "reply": "{\"summary\":\"A\",\"stops\":[{\"time\":\"2:30pm\",\"title\":\"Tea\",\"note\":\"n\"},{\"time\":\"9am\",\"title\":\"Start\",\"note\":\"\"}]}",
+      "ok": true,
+      "tips": []
+    }
+  ],
+  "reasoning": [
+    {
+      "provider": "openai",
+      "reasoning": true,
+      "model": "gpt-5-mini"
+    },
+    {
+      "provider": "openai",
+      "reasoning": false,
+      "model": "gpt-4o"
+    },
+    {
+      "provider": "openai",
+      "reasoning": true,
+      "model": "o3"
+    },
+    {
+      "provider": "gemini",
+      "reasoning": true,
+      "model": "gemini-2.5-flash"
+    },
+    {
+      "provider": "gemini",
+      "reasoning": false,
+      "model": "gemini-2.0-flash"
+    },
+    {
+      "provider": "gemini",
+      "reasoning": true,
+      "model": "gemini-3-pro"
+    },
+    {
+      "provider": "claude",
+      "reasoning": false,
+      "model": "claude-opus-5-5"
+    },
+    {
+      "provider": "custom",
+      "reasoning": false,
+      "model": "o1"
+    }
+  ],
+  "about": "Golden examples for the AI logic. Generated by AiVectorsTest; do not edit by hand.",
+  "scrub": [
+    {
+      "input": "Where can I eat near my hotel?",
+      "removed": [],
+      "text": "Where can I eat near my hotel?"
+    },
+    {
+      "input": "My email is asha.rao@example.com and my phone is +91 98765 43210, please help",
+      "removed": [
+        "email address",
+        "phone number"
+      ],
+      "text": "My email is [email removed] and my phone is [phone number removed], please help"
+    },
+    {
+      "input": "Card 4111 1111 1111 1111 expires soon",
+      "removed": ["card number"],
+      "text": "Card [card number removed] expires soon"
+    },
+    {
+      "input": "Card 4111 1111 1111 1112 is not a real number",
+      "removed": ["phone number"],
+      "text": "Card [phone number removed] is not a real number"
+    },
+    {
+      "input": "Order 1234 5678 9012 3456 shipped",
+      "removed": ["phone number"],
+      "text": "Order [phone number removed] shipped"
+    },
+    {
+      "input": "Passport J1234567 and ID AB123456789 and short A12345",
+      "removed": ["passport or ID number x2"],
+      "text": "Passport [ID number removed] and ID [ID number removed] and short A12345"
+    },
+    {
+      "input": "my password is hunter2 and pin: 4821 also CVV 123",
+      "removed": ["password or PIN x3"],
+      "text": "my password is [removed] and pin: [removed] also CVV [removed]"
+    },
+    {
+      "input": "PASSWORD=Secret!x, otp 998877",
+      "removed": ["password or PIN x2"],
+      "text": "PASSWORD=[removed] otp [removed]"
+    },
+    {
+      "input": "key sk-abcdefghijklmnop12345 and sk-ant-api03-ABCDEFGHIJKLMNOPQRST",
+      "removed": ["API key x2"],
+      "text": "key [key removed] and [key removed]"
+    },
+    {
+      "input": "Call 555-123-4567 or (020) 7946 0958 now",
+      "removed": ["phone number x2"],
+      "text": "Call [phone number removed] or ([phone number removed] now"
+    },
+    {
+      "input": "Meet on 2027-03-15 or 15/03/2027 or 15-03-27 at 9",
+      "removed": [],
+      "text": "Meet on 2027-03-15 or 15/03/2027 or 15-03-27 at 9"
+    },
+    {
+      "input": "Account 123456789012 and ref 12345678",
+      "removed": ["phone number"],
+      "text": "Account [phone number removed] and ref 12345678"
+    },
+    {
+      "input": "I paid 12.50 USD for 3 taxis and 2 coffees",
+      "removed": [],
+      "text": "I paid 12.50 USD for 3 taxis and 2 coffees"
+    },
+    {
+      "input": "Two emails a@b.co and c.d@e-f.org.uk done",
+      "removed": ["email address x2"],
+      "text": "Two emails [email removed] and [email removed] done"
+    },
+    {
+      "input": "",
+      "removed": [],
+      "text": ""
+    },
+    {
+      "input": "   ",
+      "removed": [],
+      "text": "   "
+    },
+    {
+      "input": "+1 (555) 010-9999 call me; +84 90 123 4567",
+      "removed": ["phone number x2"],
+      "text": "[phone number removed] call me; [phone number removed]"
+    }
+  ],
+  "fromId": [
+    {
+      "provider": "claude",
+      "id": "claude"
+    },
+    {
+      "provider": "openai",
+      "id": "openai"
+    },
+    {
+      "provider": "gemini",
+      "id": "gemini"
+    },
+    {
+      "provider": "custom",
+      "id": "custom"
+    },
+    {
+      "provider": "claude",
+      "id": "bogus"
+    },
+    {
+      "provider": "claude",
+      "id": ""
+    },
+    {
+      "provider": "claude",
+      "id": null
+    }
+  ],
+  "bases": [
+    {
+      "valid": true,
+      "url": "https://api.example.com/v1"
+    },
+    {
+      "valid": false,
+      "url": "https://x.io"
+    },
+    {
+      "valid": false,
+      "url": "http://example.com"
+    },
+    {
+      "valid": true,
+      "url": "http://127.0.0.1:8080"
+    },
+    {
+      "valid": true,
+      "url": "http://localhost:1234/v1"
+    },
+    {
+      "valid": false,
+      "url": "https://has space.com/x"
+    },
+    {
+      "valid": true,
+      "url": "https://short"
+    },
+    {
+      "valid": true,
+      "url": "  https://api.example.com/v1/  "
+    },
+    {
+      "valid": false,
+      "url": ""
+    }
+  ],
+  "geminiParse": [
+    {
+      "refused": false,
+      "in": 10,
+      "text": "Hi there",
+      "reply": "{\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"Hi \"},{\"text\":\"there\"}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":10,\"candidatesTokenCount\":4,\"thoughtsTokenCount\":20}}",
+      "out": 24
+    },
+    {
+      "refused": true,
+      "in": 0,
+      "text": "",
+      "reply": "{\"promptFeedback\":{\"blockReason\":\"SAFETY\"}}",
+      "out": 0
+    },
+    {
+      "refused": true,
+      "in": 0,
+      "text": "x",
+      "reply": "{\"candidates\":[{\"finishReason\":\"SAFETY\",\"content\":{\"parts\":[{\"text\":\"x\"}]}}]}",
+      "out": 0
+    },
+    {
+      "reply": "nope",
+      "error": "The service sent a reply the app could not read."
+    },
+    {
+      "refused": false,
+      "in": 0,
+      "text": "",
+      "reply": "{\"candidates\":[]}",
+      "out": 0
+    }
+  ],
+  "prompts": {
+    "insight": "You help a traveller understand something a person said to them. You get the original words and a machine translation, which can contain mistakes.\nReply in plain text with exactly these short parts:\nMeaning: one sentence on the literal meaning.\nTone: warm, formal, hesitant, firm, joking, and so on, and how polite it is.\nMight imply: what the words could suggest in context. Say clearly when you are unsure. Never present a guess as a fact.\nCultural note: one sentence, only if it genuinely helps.\nGood reply: one natural reply in English.\nKeep it under 130 words. Base everything only on the words and normal customs. Do not speculate about the person's hidden motives, character, or private life.",
+    "insightMax": 6000,
+    "planMax": 12000,
+    "guideMax": 8000,
+    "plan": "You plan one day of a trip for a traveller. You know only what the request says.\nReply with ONLY a JSON object, no other text, in exactly this shape:\n{\"summary\": \"one sentence\", \"stops\": [{\"time\": \"HH:MM\", \"title\": \"short title\", \"note\": \"one practical sentence\"}], \"tips\": [\"short tip\"]}\nRules: 24-hour times in ascending order; 5 to 9 stops; include meals and rest; leave realistic travel time between stops; keep to the stated start and end times, budget, pace and interests; never schedule anything inside a busy window the user lists; mention in a note when opening hours should be double-checked.",
+    "guide": "You are the pocket guide inside a private travel app. The user asks general questions about customs, etiquette, safety, transport, food, language and everyday practicalities abroad.\nYou know only what the user typed; you do not know who they are, and you must not ask for personal details.\nKeep answers short and practical (under 150 words unless asked for more). Use plain language.\nSay when you are unsure. Remind the user to confirm opening hours, prices and rules locally, because your information can be out of date.\nFor anything urgent or dangerous, tell them to call the local emergency number first.\nDecline requests to help with anything illegal or harmful, briefly and politely."
+  },
+  "providers": [
+    {
+      "help": "Create a key at console.anthropic.com",
+      "note": "Careful, accurate answers.",
+      "prefix": "sk-ant-",
+      "id": "claude",
+      "label": "Claude (Anthropic)",
+      "base": "https://api.anthropic.com"
+    },
+    {
+      "help": "Create a key at platform.openai.com/api-keys",
+      "note": "Widely used, many model sizes.",
+      "prefix": "sk-",
+      "id": "openai",
+      "label": "ChatGPT (OpenAI)",
+      "base": "https://api.openai.com/v1"
+    },
+    {
+      "help": "Create a key at aistudio.google.com/apikey",
+      "note": "Fast, has a free tier in many regions.",
+      "prefix": "AIza",
+      "id": "gemini",
+      "label": "Gemini (Google)",
+      "base": "https://generativelanguage.googleapis.com/v1beta"
+    },
+    {
+      "help": "Any service that speaks the OpenAI chat format: DeepSeek, Mistral, Groq, OpenRouter, a server on your own network",
+      "note": "Enter its web address and model name.",
+      "prefix": null,
+      "id": "custom",
+      "label": "Other (OpenAI-compatible)",
+      "base": ""
+    }
+  ],
+  "pricing": {
+    "models": [
+      {
+        "note": "Smartest. Default.",
+        "fallbacks": true,
+        "in": 4,
+        "id": "claude-opus-5-5",
+        "label": "Claude Opus 5.5",
+        "out": 20
+      },
+      {
+        "note": "Faster, half the price.",
+        "fallbacks": true,
+        "in": 2,
+        "id": "claude-sonnet-5-5",
+        "label": "Claude Sonnet 5.5",
+        "out": 10
+      },
+      {
+        "note": "Cheapest, simple answers.",
+        "fallbacks": false,
+        "in": 0.1,
+        "id": "claude-haiku-5-5",
+        "label": "Claude Haiku 5.5",
+        "out": 0.5
+      }
+    ],
+    "default": "claude-opus-5-5",
+    "cost": [
+      {
+        "cost": 0.014,
+        "in": 1000,
+        "model": "claude-opus-5-5",
+        "out": 500
+      },
+      {
+        "cost": 0.6,
+        "in": 1000000,
+        "model": "claude-haiku-5-5",
+        "out": 1000000
+      },
+      {
+        "cost": 0.0024000000000000002,
+        "in": 100,
+        "model": "unknown-model",
+        "out": 100
+      },
+      {
+        "cost": 0,
+        "in": 0,
+        "model": "claude-sonnet-5-5",
+        "out": 0
+      }
+    ],
+    "tokens": [
+      {
+        "tokens": 1,
+        "text": ""
+      },
+      {
+        "tokens": 1,
+        "text": "a"
+      },
+      {
+        "tokens": 2,
+        "text": "abc"
+      },
+      {
+        "tokens": 3,
+        "text": "abcdef"
+      },
+      {
+        "tokens": 334,
+        "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      {
+        "tokens": 5,
+        "text": "héllo wörld 你好"
+      }
+    ],
+    "worst": [
+      {
+        "max": 1500,
+        "model": "claude-opus-5-5",
+        "worst": 0.034004,
+        "chars": 3000
+      },
+      {
+        "max": 64,
+        "model": "claude-haiku-5-5",
+        "worst": 3.21E-5,
+        "chars": 0
+      }
+    ]
+  },
+  "gateway": {
+    "economyCap": [
+      {
+        "cap": 1500,
+        "kind": "GUIDE"
+      },
+      {
+        "cap": 1200,
+        "kind": "INSIGHT"
+      },
+      {
+        "cap": 3500,
+        "kind": "PLAN"
+      },
+      {
+        "cap": 64,
+        "kind": "TEST"
+      }
+    ],
+    "hash": [
+      {
+        "system": "sys",
+        "provider": "claude",
+        "model": "claude-haiku-5-5",
+        "user": "hello",
+        "hash": "fcf99f12375ef84c74156a710b0a57f8c0125d77f889127309ae4c675e67f9ae"
+      },
+      {
+        "system": "sys\nBe brief.",
+        "provider": "openai",
+        "model": "gpt-5-mini",
+        "user": "Où est la gare ?",
+        "hash": "51b135de50da85972a7aa24c81d1e1be092a66e593ba05ac45e84f2de990017e"
+      }
+    ]
+  },
+  "budget": {
+    "monthKey": [
+      {
+        "date": "2027-01-05",
+        "key": "2027-01"
+      },
+      {
+        "date": "2026-12-31",
+        "key": "2026-12"
+      },
+      {
+        "date": "2027-10-01",
+        "key": "2027-10"
+      }
+    ],
+    "allowed": [
+      {
+        "cap": 2,
+        "worst": 1,
+        "used": 0,
+        "ok": true
+      },
+      {
+        "cap": 2,
+        "worst": 0.5,
+        "used": 1.5,
+        "ok": true
+      },
+      {
+        "cap": 2,
+        "worst": 0.5000001,
+        "used": 1.5,
+        "ok": false
+      },
+      {
+        "cap": 2,
+        "worst": 0,
+        "used": 2,
+        "ok": true
+      },
+      {
+        "cap": 2,
+        "worst": 0.01,
+        "used": 2,
+        "ok": false
+      }
+    ]
+  }
+}

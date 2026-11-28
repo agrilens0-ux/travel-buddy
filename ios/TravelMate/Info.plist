@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_travelmate._tcp</string>
+	</array>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>TravelMate finds friends of your group on the same Wi-Fi, to swap the group's encrypted update with them. Nothing goes over the internet.</string>
+</dict>
+</plist>

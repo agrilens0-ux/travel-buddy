@@ -1,0 +1,56 @@
+name: TravelMate
+options:
+  bundleIdPrefix: dev.manicule
+  deploymentTarget:
+    iOS: "17.0"
+packages:
+  TravelMateCore:
+    path: TravelMateCore
+  MapLibre:
+    url: https://github.com/maplibre/maplibre-gl-native-distribution
+    from: 6.0.0
+targets:
+  TravelMate:
+    type: application
+    platform: iOS
+    sources: [TravelMate]
+    dependencies:
+      - package: TravelMateCore
+      - package: MapLibre
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.manicule.travelmate
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_FILE: TravelMate/Info.plist
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_CFBundleDisplayName: TravelMate
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: "TravelMate listens only between your two taps in Talk, so it can translate what is said."
+        INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: "TravelMate turns what you or the other person says into text so it can be translated. It stays on the phone when the phone can do it."
+        INFOPLIST_KEY_NSCameraUsageDescription: "TravelMate uses the camera only to scan a group invitation QR code. Nothing is saved or sent."
+        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: "TravelMate uses your position only when you ask: SOS, a check-in message, directions and nearby places. It stays on your phone."
+        CODE_SIGNING_ALLOWED: YES
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGN_IDENTITY: "-"
+        CODE_SIGN_STYLE: Manual
+  TravelMateTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    dependencies:
+      - target: TravelMate
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGNING_ALLOWED: NO
+  TravelMateUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: TravelMate
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGNING_ALLOWED: NO

@@ -1,0 +1,56 @@
+package com.travelmate.app.diag
+
+import android.app.Application
+import android.content.Context
+import android.os.Build
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+/**
+ * Saves the technical details of a crash on the phone, so a problem can be diagnosed without the traveller having a computer.
+ * The report never leaves the phone by itself; the traveller can look at it, copy it or share it, and delete it.
+ * It holds only the app version, phone model, Android version and the error's stack trace, not your data.
+ */
+object CrashLog {
+    private const val FILE = "last_crash.txt"
+    private const val MAX_CHARS = 9000
+
+    fun install(app: Application) {
+        val previous = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, error ->
+            runCatching { write(app, thread, error) }
+            previous?.uncaughtException(thread, error)       // let Android close the app as usual
+        }
+    }
+
+    internal fun format(version: String, thread: String, error: Throwable, nowMillis: Long = System.currentTimeMillis()): String {
+        val whenText = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date(nowMillis))
+        val head = "Travel Buddy crash report\nTime: $whenText\nApp: $version\nPhone: ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})\nThread: $thread\n\n"
+        val trace = java.io.StringWriter().also { error.printStackTrace(java.io.PrintWriter(it)) }.toString()
+        return (head + trace).take(MAX_CHARS)
+    }
+
+    private fun version(ctx: Context): String = runCatching {
+        val p = ctx.packageManager.getPackageInfo(ctx.packageName, 0)
+        "${p.versionName} (code ${if (Build.VERSION.SDK_INT >= 28) p.longVersionCode else @Suppress("DEPRECATION") p.versionCode})"
+    }.getOrDefault("unknown")
+
+    private fun write(ctx: Context, thread: Thread, error: Throwable) {
+        File(ctx.filesDir, FILE).writeText(format(version(ctx), thread.name, error))
+    }
+
+    /** The saved report, or null if the app has not crashed since it was last cleared. */
+    fun read(ctx: Context): String? = File(ctx.filesDir, FILE).takeIf { it.isFile && it.length() > 0 }?.let { runCatching { it.readText() }.getOrNull() }
+
+    fun clear(ctx: Context) { File(ctx.filesDir, FILE).delete() }
+}
+
+/** Installs the crash reporter before anything else runs. */
+class TravelMateApp : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        CrashLog.install(this)
+    }
+}

@@ -1,0 +1,159 @@
+{
+  "backup": {
+    "blobBase64": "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",
+    "password": "correct horse battery",
+    "minPassword": 8,
+    "counts": {
+      "Plans": 1,
+      "Contacts": 1,
+      "Checklist items": 1,
+      "Expenses": 2,
+      "Business contacts": 1,
+      "Groups": 1,
+      "Passwords": 1,
+      "Documents": 1,
+      "Group expenses": 1,
+      "Stays": 1,
+      "Places": 1
+    },
+    "plaintext": "{\"settings\":{\"mode\":\"BUSINESS\",\"home\":\"USD\"},\"medical\":{\"allergies\":\"Penicillin\",\"insurance\":\"\",\"bloodGroup\":\"O+\",\"medications\":\"\",\"fullName\":\"Asha Rao\",\"embassy\":\"\",\"conditions\":\"\"},\"clients\":[{\"role\":\"Director\",\"notes\":\"\",\"phone\":\"+84 90\",\"name\":\"Mr Tran\",\"company\":\"Tran Ltd\",\"id\":7,\"email\":\"t@x.vn\",\"metMillis\":1799000000000,\"tags\":\"vip\"}],\"documents\":[{\"number\":\"P1234567\",\"notes\":\"\",\"photo\":\"cGhvdG8tYnl0ZXM=\",\"holder\":\"Asha\",\"id\":1,\"expiryDay\":21000,\"type\":\"Passport\",\"title\":\"My passport\"}],\"profile\":{\"phone\":\"+91 98\",\"name\":\"Asha\",\"userId\":\"TM-0000-0000-0001\",\"email\":\"a@b.c\"},\"groups\":[{\"createdAt\":1799000000000,\"max\":12,\"groupId\":\"G-0000000000A1\",\"name\":\"Vietnam\",\"lastImportAt\":0,\"sharePhone\":true,\"nextSeq\":3,\"lastExportAt\":0,\"key\":\"AwoRGB8mLTQ7QklQV15lbHN6gYiPlp2kq7K5wMfO1dw\",\"leaderId\":\"TM-0000-0000-0001\"}],\"pins\":[{\"note\":\"Near the lake\",\"kind\":\"hotel\",\"name\":\"Hotel\",\"lon\":105.8542,\"id\":1,\"lat\":21.0285,\"home\":true}],\"packing\":[{\"kind\":\"pack\",\"id\":1,\"text\":\"Sanitiser\",\"category\":\"Health\",\"done\":true}],\"version\":7,\"gexpenses\":[{\"p\":\"TM-0000-0000-0001\",\"a\":9000,\"c\":\"USD\",\"s\":\"TM-0000-0000-0001\",\"d\":1799500000000,\"t\":1799500000000,\"ti\":\"Dinner\",\"g\":\"G-0000000000A1\",\"x\":false,\"i\":\"TM-0000-0000-0001/1\",\"ca\":\"Food\",\"o\":\"TM-0000-0000-0001\"}],\"stays\":[{\"country\":\"vn\",\"note\":\"\",\"auto\":false,\"startDay\":20780,\"endDay\":20790,\"id\":1}],\"gnotices\":[],\"gmembers\":[{\"p\":null,\"rb\":null,\"r\":false,\"t\":1799000000000,\"u\":\"TM-0000-0000-0001\",\"f\":\"\",\"g\":\"G-0000000000A1\",\"ls\":0,\"j\":1799000000000,\"n\":\"Asha\"}],\"exportedAt\":1800000000000,\"events\":[{\"notes\":\"Bring cards\",\"clientId\":7,\"lon\":105.8542,\"id\":1,\"title\":\"Client dinner\",\"placeName\":\"Pho 24\",\"timeMillis\":1800100000000,\"lat\":21.0285}],\"vault\":[{\"notes\":\"\",\"id\":1,\"secret\":\"s3cret\",\"title\":\"Wifi\",\"username\":\"guest\"}],\"contacts\":[{\"note\":\"\",\"phone\":\"+91 98 1234\",\"name\":\"Mum\",\"id\":1}],\"expenses\":[{\"business\":false,\"paidBy\":\"Me\",\"homeMinor\":1000,\"currency\":\"VND\",\"payment\":\"Cash\",\"id\":1,\"title\":\"Phở\",\"category\":\"Food\",\"amountMinor\":250000,\"participants\":\"Me, Ben\",\"dateMillis\":1799990000000,\"homeCurrency\":\"USD\"},{\"business\":true,\"paidBy\":\"Me\",\"homeMinor\":null,\"currency\":\"EUR\",\"payment\":\"\",\"id\":2,\"title\":\"Taxi\",\"category\":\"\",\"amountMinor\":700,\"participants\":\"\",\"dateMillis\":1799991000000,\"homeCurrency\":\"\"}]}"
+  },
+  "pinHash": [
+    {
+      "hashBase64": "zZxDtOI200gGFLNC4vlFDMDFj8316j7K3usbqbymBQM=",
+      "pin": "1234",
+      "matches": true,
+      "wrongMatches": false,
+      "saltBase64": "AQQHCg0QExYZHB8iJSgrLg=="
+    },
+    {
+      "hashBase64": "MhhlCtWQQozMkg68+V3tlWkQ0CDL1HlVLtbOtTlECq4=",
+      "pin": "0000",
+      "matches": true,
+      "wrongMatches": false,
+      "saltBase64": "AQQHCg0QExYZHB8iJSgrLg=="
+    },
+    {
+      "hashBase64": "E03ejDiLuIi6RW22KV1AU8V9cyJnsFDE2nyAi6cO0IY=",
+      "pin": "987654321098",
+      "matches": true,
+      "wrongMatches": false,
+      "saltBase64": "AQQHCg0QExYZHB8iJSgrLg=="
+    }
+  ],
+  "pinValid": [
+    {
+      "valid": true,
+      "pin": "1234"
+    },
+    {
+      "valid": false,
+      "pin": "123"
+    },
+    {
+      "valid": false,
+      "pin": "1234567890123"
+    },
+    {
+      "valid": true,
+      "pin": "123456789012"
+    },
+    {
+      "valid": false,
+      "pin": "12a4"
+    },
+    {
+      "valid": false,
+      "pin": ""
+    },
+    {
+      "valid": true,
+      "pin": "000000"
+    },
+    {
+      "valid": true,
+      "pin": "١٢٣٤"
+    },
+    {
+      "valid": false,
+      "pin": " 1234"
+    }
+  ],
+  "about": "Golden examples for PIN rules, lock grace and the encrypted backup. Generated by SecurityVectorsTest; do not edit by hand.",
+  "grace": {
+    "normal": 30000,
+    "external": 300000,
+    "cases": [
+      {
+        "external": false,
+        "awayMs": 0,
+        "lock": false
+      },
+      {
+        "external": true,
+        "awayMs": 0,
+        "lock": false
+      },
+      {
+        "external": false,
+        "awayMs": 29999,
+        "lock": false
+      },
+      {
+        "external": true,
+        "awayMs": 29999,
+        "lock": false
+      },
+      {
+        "external": false,
+        "awayMs": 30000,
+        "lock": false
+      },
+      {
+        "external": true,
+        "awayMs": 30000,
+        "lock": false
+      },
+      {
+        "external": false,
+        "awayMs": 30001,
+        "lock": true
+      },
+      {
+        "external": true,
+        "awayMs": 30001,
+        "lock": false
+      },
+      {
+        "external": false,
+        "awayMs": 299999,
+        "lock": true
+      },
+      {
+        "external": true,
+        "awayMs": 299999,
+        "lock": false
+      },
+      {
+        "external": false,
+        "awayMs": 300000,
+        "lock": true
+      },
+      {
+        "external": true,
+        "awayMs": 300000,
+        "lock": false
+      },
+      {
+        "external": false,
+        "awayMs": 300001,
+        "lock": true
+      },
+      {
+        "external": true,
+        "awayMs": 300001,
+        "lock": true
+      }
+    ]
+  }
+}

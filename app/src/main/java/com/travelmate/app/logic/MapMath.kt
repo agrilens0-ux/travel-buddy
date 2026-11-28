@@ -1,0 +1,74 @@
+package com.travelmate.app.logic
+
+import kotlin.math.PI
+import kotlin.math.floor
+import kotlin.math.ln
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.tan
+
+/**
+ * Keeps every offline download inside the map provider's rules:
+ * at most 3,000 tiles and 50 MB per download, each started by the user.
+ */
+object MapMath {
+    /** OpenFreeMap limits per user-started download. We stay safely under the tile cap. */
+    const val PROVIDER_TILE_LIMIT = 3000L
+    const val SAFE_TILE_LIMIT = 2400L
+    const val MAX_BYTES = 50L * 1024 * 1024
+
+    /** Most detailed zoom we ever save. Beyond this the tiles add storage but little for travel use. */
+    const val MAX_ZOOM = 15
+    const val MIN_ZOOM = 0
+
+    private fun tileX(lon: Double, z: Int): Int =
+        floor((lon + 180.0) / 360.0 * (1 shl z)).toInt().coerceIn(0, (1 shl z) - 1)
+
+    private fun tileY(lat: Double, z: Int): Int {
+        val l = lat.coerceIn(-85.0511, 85.0511) * PI / 180.0
+        val y = (1.0 - ln(tan(l) + 1.0 / kotlin.math.cos(l)) / PI) / 2.0 * (1 shl z)
+        return floor(y).toInt().coerceIn(0, (1 shl z) - 1)
+    }
+
+    /** Number of map tiles needed to cover a box from minZoom to maxZoom (web-mercator tiles). */
+    fun tileCount(west: Double, south: Double, east: Double, north: Double, minZoom: Int, maxZoom: Int): Long {
+        var total = 0L
+        for (z in minZoom..maxZoom) {
+            val x0 = tileX(west, z); val x1 = tileX(east, z)
+            val y0 = tileY(north, z); val y1 = tileY(south, z)
+            total += (abs(x1 - x0) + 1L) * (abs(y1 - y0) + 1L)
+        }
+        return total
+    }
+
+    private fun abs(v: Int) = if (v < 0) -v else v
+
+    /**
+     * Highest zoom level (up to MAX_ZOOM) whose tile count fits the safe limit, or null if even
+     * the lowest useful zoom is too big (the user must pick a smaller area).
+     */
+    fun bestMaxZoom(west: Double, south: Double, east: Double, north: Double, floorZoom: Int = 8): Int? {
+        var best: Int? = null
+        for (z in max(MIN_ZOOM, floorZoom)..MAX_ZOOM) {
+            if (tileCount(west, south, east, north, MIN_ZOOM, z) <= SAFE_TILE_LIMIT) best = z else break
+        }
+        return best
+    }
+
+    /** Whole degrees box -> true if the area is small enough to be a "city-sized" download at all. */
+    fun fitsAtAll(west: Double, south: Double, east: Double, north: Double): Boolean =
+        bestMaxZoom(west, south, east, north) != null
+
+    /** A box of roughly [radiusKm] around a point: west, south, east, north. Used to save "the area around my hotel". */
+    fun boxAround(lat: Double, lon: Double, radiusKm: Double): List<Double> {
+        val la = lat.coerceIn(-85.0, 85.0)              // the map ends at 85 degrees; a box must never end up upside down
+        val dLat = radiusKm / 111.32
+        val dLon = radiusKm / (111.32 * kotlin.math.cos(Math.toRadians(la.coerceIn(-80.0, 80.0))))
+        return listOf((lon - dLon).coerceAtLeast(-180.0), (la - dLat).coerceIn(-85.0, 85.0), (lon + dLon).coerceAtMost(180.0), (la + dLat).coerceIn(-85.0, 85.0))
+    }
+
+    fun mb(bytes: Long): String = "%.1f MB".format(bytes / 1048576.0)
+
+    /** Keep the most recent minZoom in range for the value the map camera is showing. */
+    fun clampZoom(z: Double): Int = min(MAX_ZOOM, max(MIN_ZOOM, floor(z).toInt()))
+}

@@ -1,0 +1,4034 @@
+{
+  "modes": [
+    {
+      "tiles": [
+        {
+          "sub": "Talk",
+          "label": "Talk",
+          "key": "chat",
+          "group": "Translate"
+        },
+        {
+          "sub": "Meetings",
+          "label": "Meetings",
+          "key": "meet",
+          "group": "Trip"
+        },
+        {
+          "sub": "Clients",
+          "label": "Clients",
+          "key": "clients",
+          "group": "Trip"
+        },
+        {
+          "sub": "Expenses",
+          "label": "Expenses",
+          "key": "expenses",
+          "group": "More"
+        },
+        {
+          "sub": "Docs",
+          "label": "Documents",
+          "key": "docs",
+          "group": "Trip"
+        },
+        {
+          "sub": "Currency",
+          "label": "Currency",
+          "key": "currency",
+          "group": "More"
+        }
+      ],
+      "name": "BUSINESS",
+      "scale": 1,
+      "label": "Business",
+      "blurb": "Meetings, clients, expenses and time at home.",
+      "tips": [
+        "Scan a business card in Clients: it saves the name, phone and email.",
+        "Mark expenses as business to export them for your company.",
+        "Check Time for the hours when a call home suits both of you."
+      ]
+    },
+    {
+      "tiles": [
+        {
+          "sub": "Camera",
+          "label": "Camera",
+          "key": "camera",
+          "group": "Translate"
+        },
+        {
+          "sub": "Nearby",
+          "label": "Nearby",
+          "key": "nearby",
+          "group": "Trip"
+        },
+        {
+          "sub": "Maps",
+          "label": "Maps",
+          "key": "maps",
+          "group": "Trip"
+        },
+        {
+          "sub": "Plan",
+          "label": "My plan",
+          "key": "plan",
+          "group": "Trip"
+        },
+        {
+          "sub": "Phrases",
+          "label": "Phrases",
+          "key": "phrases",
+          "group": "Translate"
+        },
+        {
+          "sub": "Expenses",
+          "label": "Expenses",
+          "key": "expenses",
+          "group": "More"
+        }
+      ],
+      "name": "HOLIDAY",
+      "scale": 1,
+      "label": "Holiday",
+      "blurb": "Sights, food, maps and a relaxed plan.",
+      "tips": [
+        "Point the camera at a menu or sign to read it.",
+        "Ask the AI guide to plan a day around your hotel.",
+        "Save your hotel on the map once, then Take me back works with no signal."
+      ]
+    },
+    {
+      "tiles": [
+        {
+          "sub": "Back",
+          "label": "Take me back",
+          "key": "back",
+          "group": "Trip"
+        },
+        {
+          "sub": "Nearby",
+          "label": "Nearby",
+          "key": "nearby",
+          "group": "Trip"
+        },
+        {
+          "sub": "Phrases",
+          "label": "Phrases",
+          "key": "phrases",
+          "group": "Translate"
+        },
+        {
+          "sub": "SOS",
+          "label": "SOS",
+          "key": "sos",
+          "group": "More"
+        },
+        {
+          "sub": "Expenses",
+          "label": "Split costs",
+          "key": "expenses",
+          "group": "More"
+        },
+        {
+          "sub": "Docs",
+          "label": "Documents",
+          "key": "docs",
+          "group": "Trip"
+        }
+      ],
+      "name": "FAMILY",
+      "scale": 1,
+      "label": "Family",
+      "blurb": "Keeping everyone together, safe and fed.",
+      "tips": [
+        "Add every family member's passport in Documents so the expiry reminders cover everyone.",
+        "Fill in the medical card for allergies and conditions.",
+        "Save a meeting point as a Safe place, so anyone who is separated can find it."
+      ]
+    },
+    {
+      "tiles": [
+        {
+          "sub": "Back",
+          "label": "Take me back",
+          "key": "back",
+          "group": "Trip"
+        },
+        {
+          "sub": "SOS",
+          "label": "SOS",
+          "key": "sos",
+          "group": "More"
+        },
+        {
+          "sub": "Nearby",
+          "label": "Nearby",
+          "key": "nearby",
+          "group": "Trip"
+        },
+        {
+          "sub": "Maps",
+          "label": "Maps",
+          "key": "maps",
+          "group": "Trip"
+        },
+        {
+          "sub": "Speak",
+          "label": "Translate",
+          "key": "chat",
+          "group": "Translate"
+        },
+        {
+          "sub": "Expenses",
+          "label": "Expenses",
+          "key": "expenses",
+          "group": "More"
+        }
+      ],
+      "name": "SOLO",
+      "scale": 1,
+      "label": "Solo",
+      "blurb": "Independent, careful and easy to reach.",
+      "tips": [
+        "Add a trusted contact in More > Backup and security, then SOS can text your location in one tap.",
+        "Share your location from Take me back when you meet someone new.",
+        "Back up your data before you travel."
+      ]
+    },
+    {
+      "tiles": [
+        {
+          "sub": "Back",
+          "label": "Take me back",
+          "key": "back",
+          "group": "Trip"
+        },
+        {
+          "sub": "SOS",
+          "label": "SOS",
+          "key": "sos",
+          "group": "More"
+        },
+        {
+          "sub": "Speak",
+          "label": "Translate",
+          "key": "chat",
+          "group": "Translate"
+        },
+        {
+          "sub": "Assistant",
+          "label": "Ask for help",
+          "key": "ask",
+          "group": "AI"
+        },
+        {
+          "sub": "Docs",
+          "label": "Documents",
+          "key": "docs",
+          "group": "Trip"
+        },
+        {
+          "sub": "Nearby",
+          "label": "Nearby",
+          "key": "nearby",
+          "group": "Trip"
+        }
+      ],
+      "name": "SENIOR",
+      "scale": 1.2999999523162842,
+      "label": "Senior and accessible",
+      "blurb": "Larger text and the simplest shortcuts.",
+      "tips": [
+        "Text is larger in this mode.",
+        "Fill in the medical card so a doctor can read it for you.",
+        "Ask Travel Buddy in plain words, for example \"take me to my hotel\"."
+      ]
+    }
+  ],
+  "cities": [
+    {
+      "zone": "Asia/Ho_Chi_Minh",
+      "city": "Ho Chi Minh"
+    },
+    {
+      "zone": "Asia/Calcutta",
+      "city": "Kolkata"
+    },
+    {
+      "zone": "Asia/Saigon",
+      "city": "Ho Chi Minh"
+    },
+    {
+      "zone": "Europe/Kiev",
+      "city": "Kyiv"
+    },
+    {
+      "zone": "America/Argentina/Buenos_Aires",
+      "city": "Argentina/Buenos Aires"
+    },
+    {
+      "zone": "UTC",
+      "city": "UTC"
+    },
+    {
+      "zone": "Asia/Katmandu",
+      "city": "Kathmandu"
+    }
+  ],
+  "modeFrom": [
+    {
+      "mode": "BUSINESS",
+      "name": "BUSINESS"
+    },
+    {
+      "mode": "SOLO",
+      "name": "SOLO"
+    },
+    {
+      "mode": "HOLIDAY",
+      "name": "bogus"
+    },
+    {
+      "mode": "HOLIDAY",
+      "name": ""
+    },
+    {
+      "mode": "HOLIDAY",
+      "name": null
+    }
+  ],
+  "about": "Golden examples for the essentials. Generated by EssentialsVectorsTest; do not edit by hand.",
+  "cleanZones": [
+    "Asia/Kolkata",
+    "Asia/Ho_Chi_Minh",
+    "Europe/Kyiv",
+    "America/New_York",
+    "Asia/Kathmandu"
+  ],
+  "allowance": {
+    "overDaysOff": [],
+    "status_Asia/Ho_Chi_Minh": [
+      {
+        "over": true,
+        "overCaps": [
+          {
+            "cap": 25,
+            "cat": "Food",
+            "value": 30
+          },
+          {
+            "cap": 15,
+            "cat": "Transport",
+            "value": 16
+          }
+        ],
+        "left": 14,
+        "overDaily": false,
+        "spent": 46,
+        "limit": 60,
+        "day": "2026-11-26"
+      },
+      {
+        "over": false,
+        "overCaps": [],
+        "left": 4.444444444444443,
+        "overDaily": false,
+        "spent": 55.55555555555556,
+        "limit": 60,
+        "day": "2026-11-27"
+      },
+      {
+        "over": false,
+        "overCaps": [],
+        "left": 60,
+        "overDaily": false,
+        "spent": 0,
+        "limit": 60,
+        "day": "2026-11-28"
+      },
+      {
+        "over": false,
+        "overCaps": [],
+        "left": 40,
+        "overDaily": false,
+        "spent": 20,
+        "limit": 60,
+        "day": "2026-11-29"
+      }
+    ],
+    "overDays_Asia/Ho_Chi_Minh": ["2026-11-26"],
+    "rates": {
+      "VND": 25000,
+      "USD": 1,
+      "EUR": 0.9
+    },
+    "daily": 60,
+    "status_UTC": [
+      {
+        "over": true,
+        "overCaps": [
+          {
+            "cap": 25,
+            "cat": "Food",
+            "value": 30
+          },
+          {
+            "cap": 15,
+            "cat": "Transport",
+            "value": 16
+          }
+        ],
+        "left": -26,
+        "overDaily": true,
+        "spent": 86,
+        "limit": 60,
+        "day": "2026-11-26"
+      },
+      {
+        "over": false,
+        "overCaps": [],
+        "left": 44.44444444444444,
+        "overDaily": false,
+        "spent": 15.555555555555555,
+        "limit": 60,
+        "day": "2026-11-27"
+      },
+      {
+        "over": false,
+        "overCaps": [],
+        "left": 40,
+        "overDaily": false,
+        "spent": 20,
+        "limit": 60,
+        "day": "2026-11-28"
+      },
+      {
+        "over": false,
+        "overCaps": [],
+        "left": 60,
+        "overDaily": false,
+        "spent": 0,
+        "limit": 60,
+        "day": "2026-11-29"
+      }
+    ],
+    "overDays_UTC": ["2026-11-26"],
+    "decode": [
+      {
+        "daily": 60,
+        "raw": "daily=60.00;Food=25.00;Transport=15.50",
+        "enabled": true,
+        "caps": [
+          {
+            "cat": "Food",
+            "value": 25
+          },
+          {
+            "cat": "Transport",
+            "value": 15.5
+          }
+        ],
+        "encoded": "daily=60.00;Food=25.00;Transport=15.50"
+      },
+      {
+        "daily": 0,
+        "raw": "",
+        "enabled": false,
+        "caps": [],
+        "encoded": "daily=0.00"
+      },
+      {
+        "daily": 0,
+        "raw": "daily=abc",
+        "enabled": false,
+        "caps": [],
+        "encoded": "daily=0.00"
+      },
+      {
+        "daily": 0,
+        "raw": "daily=-5;Food=0",
+        "enabled": false,
+        "caps": [],
+        "encoded": "daily=0.00"
+      },
+      {
+        "daily": 0,
+        "raw": "Food=10",
+        "enabled": true,
+        "caps": [{
+          "cat": "Food",
+          "value": 10
+        }],
+        "encoded": "daily=0.00;Food=10.00"
+      },
+      {
+        "daily": 100,
+        "raw": "daily=1e2",
+        "enabled": true,
+        "caps": [],
+        "encoded": "daily=100.00"
+      },
+      {
+        "daily": 0,
+        "raw": "daily=NaN",
+        "enabled": false,
+        "caps": [],
+        "encoded": "daily=0.00"
+      },
+      {
+        "daily": 0,
+        "raw": "daily=Infinity",
+        "enabled": false,
+        "caps": [],
+        "encoded": "daily=0.00"
+      },
+      {
+        "daily": 7,
+        "raw": "Bogus=5;daily=7",
+        "enabled": true,
+        "caps": [],
+        "encoded": "daily=7.00"
+      },
+      {
+        "daily": 60,
+        "raw": "daily=60;Food=25;food=30",
+        "enabled": true,
+        "caps": [{
+          "cat": "Food",
+          "value": 30
+        }],
+        "encoded": "daily=60.00;Food=30.00"
+      },
+      {
+        "daily": 0,
+        "raw": "garbage",
+        "enabled": false,
+        "caps": [],
+        "encoded": "daily=0.00"
+      }
+    ],
+    "expenses": [
+      {
+        "homeMinor": null,
+        "currency": "USD",
+        "title": "Lunch",
+        "category": "Food",
+        "amountMinor": 3000,
+        "dateMillis": 1795669200000,
+        "homeCurrency": ""
+      },
+      {
+        "homeMinor": null,
+        "currency": "USD",
+        "title": "Taxi",
+        "category": "Transport",
+        "amountMinor": 1600,
+        "dateMillis": 1795687200000,
+        "homeCurrency": ""
+      },
+      {
+        "homeMinor": null,
+        "currency": "USD",
+        "title": "Hotel",
+        "category": "Stay",
+        "amountMinor": 4000,
+        "dateMillis": 1795723200000,
+        "homeCurrency": ""
+      },
+      {
+        "homeMinor": 1000,
+        "currency": "VND",
+        "title": "Pho",
+        "category": "Food",
+        "amountMinor": 250000,
+        "dateMillis": 1795755600000,
+        "homeCurrency": "USD"
+      },
+      {
+        "homeMinor": null,
+        "currency": "EUR",
+        "title": "Coffee",
+        "category": "Food",
+        "amountMinor": 500,
+        "dateMillis": 1795759200000,
+        "homeCurrency": ""
+      },
+      {
+        "homeMinor": null,
+        "currency": "USD",
+        "title": "Paid back",
+        "category": "Settlement",
+        "amountMinor": 9999,
+        "dateMillis": 1795762800000,
+        "homeCurrency": ""
+      },
+      {
+        "homeMinor": null,
+        "currency": "USD",
+        "title": "Dinner",
+        "category": "",
+        "amountMinor": 2000,
+        "dateMillis": 1795908600000,
+        "homeCurrency": ""
+      }
+    ],
+    "caps": {
+      "Transport": 15,
+      "Food": 25
+    }
+  },
+  "homeValue": [
+    {
+      "homeMinor": null,
+      "currency": "USD",
+      "amountMinor": 1000,
+      "value": 10,
+      "homeCurrency": ""
+    },
+    {
+      "homeMinor": 100,
+      "currency": "VND",
+      "amountMinor": 2500000,
+      "value": 1,
+      "homeCurrency": "USD"
+    },
+    {
+      "homeMinor": null,
+      "currency": "EUR",
+      "amountMinor": 9000,
+      "value": 100,
+      "homeCurrency": ""
+    },
+    {
+      "homeMinor": null,
+      "currency": "XYZ",
+      "amountMinor": 5,
+      "value": null,
+      "homeCurrency": ""
+    },
+    {
+      "homeMinor": 5,
+      "currency": "VND",
+      "amountMinor": 1,
+      "value": 4.0E-7,
+      "homeCurrency": "EUR"
+    }
+  ],
+  "packing": [
+    {
+      "mode": "BUSINESS",
+      "pack": [
+        {
+          "category": "Documents and money",
+          "items": [
+            "Passport",
+            "Visa or entry permit, if needed",
+            "Tickets and booking confirmations",
+            "Travel insurance details",
+            "Bank cards",
+            "Some cash in local currency"
+          ]
+        },
+        {
+          "category": "Phone and power",
+          "items": [
+            "Phone and charger",
+            "Power bank",
+            "Travel plug adapter",
+            "Headphones"
+          ]
+        },
+        {
+          "category": "Health",
+          "items": [
+            "Regular medicines, in their original box",
+            "Pain relief and stomach tablets",
+            "Hand sanitiser",
+            "Glasses or contact lenses"
+          ]
+        },
+        {
+          "category": "Clothes and washing",
+          "items": [
+            "Underwear and socks",
+            "Comfortable shoes",
+            "Toothbrush and toothpaste",
+            "Soap and shampoo",
+            "Light towel"
+          ]
+        },
+        {
+          "category": "Work",
+          "items": [
+            "Business cards",
+            "Laptop and charger",
+            "Formal clothes",
+            "Presentation files, saved offline",
+            "Notebook and pen",
+            "Company ID or invitation letter"
+          ]
+        }
+      ],
+      "home": [
+        {
+          "category": "Documents",
+          "items": [
+            "Check your passport is valid for at least 6 months",
+            "Check visa and entry rules",
+            "Buy travel insurance",
+            "Print or save copies of tickets and bookings"
+          ]
+        },
+        {
+          "category": "Money",
+          "items": [
+            "Tell your bank you are travelling",
+            "Get some local cash",
+            "Check your cards work abroad"
+          ]
+        },
+        {
+          "category": "Phone",
+          "items": [
+            "Download the language pack",
+            "Save an offline map of your hotel area",
+            "Back up your phone",
+            "Charge phone and power bank"
+          ]
+        },
+        {
+          "category": "Home",
+          "items": [
+            "Lock windows and doors",
+            "Switch off water and gas, unplug appliances",
+            "Ask a neighbour to look after post and plants",
+            "Take out the rubbish"
+          ]
+        },
+        {
+          "category": "People",
+          "items": [
+            "Share your itinerary with someone you trust",
+            "Save an emergency contact in the app"
+          ]
+        },
+        {
+          "category": "Work",
+          "items": [
+            "Set an out-of-office reply",
+            "Hand over urgent work",
+            "Confirm meeting times and addresses",
+            "Load documents for the meetings"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "HOLIDAY",
+      "pack": [
+        {
+          "category": "Documents and money",
+          "items": [
+            "Passport",
+            "Visa or entry permit, if needed",
+            "Tickets and booking confirmations",
+            "Travel insurance details",
+            "Bank cards",
+            "Some cash in local currency"
+          ]
+        },
+        {
+          "category": "Phone and power",
+          "items": [
+            "Phone and charger",
+            "Power bank",
+            "Travel plug adapter",
+            "Headphones"
+          ]
+        },
+        {
+          "category": "Health",
+          "items": [
+            "Regular medicines, in their original box",
+            "Pain relief and stomach tablets",
+            "Hand sanitiser",
+            "Glasses or contact lenses"
+          ]
+        },
+        {
+          "category": "Clothes and washing",
+          "items": [
+            "Underwear and socks",
+            "Comfortable shoes",
+            "Toothbrush and toothpaste",
+            "Soap and shampoo",
+            "Light towel"
+          ]
+        },
+        {
+          "category": "Holiday",
+          "items": [
+            "Sunglasses",
+            "Day bag",
+            "Camera",
+            "Swimwear",
+            "Reusable water bottle"
+          ]
+        }
+      ],
+      "home": [
+        {
+          "category": "Documents",
+          "items": [
+            "Check your passport is valid for at least 6 months",
+            "Check visa and entry rules",
+            "Buy travel insurance",
+            "Print or save copies of tickets and bookings"
+          ]
+        },
+        {
+          "category": "Money",
+          "items": [
+            "Tell your bank you are travelling",
+            "Get some local cash",
+            "Check your cards work abroad"
+          ]
+        },
+        {
+          "category": "Phone",
+          "items": [
+            "Download the language pack",
+            "Save an offline map of your hotel area",
+            "Back up your phone",
+            "Charge phone and power bank"
+          ]
+        },
+        {
+          "category": "Home",
+          "items": [
+            "Lock windows and doors",
+            "Switch off water and gas, unplug appliances",
+            "Ask a neighbour to look after post and plants",
+            "Take out the rubbish"
+          ]
+        },
+        {
+          "category": "People",
+          "items": [
+            "Share your itinerary with someone you trust",
+            "Save an emergency contact in the app"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "FAMILY",
+      "pack": [
+        {
+          "category": "Documents and money",
+          "items": [
+            "Passport",
+            "Visa or entry permit, if needed",
+            "Tickets and booking confirmations",
+            "Travel insurance details",
+            "Bank cards",
+            "Some cash in local currency"
+          ]
+        },
+        {
+          "category": "Phone and power",
+          "items": [
+            "Phone and charger",
+            "Power bank",
+            "Travel plug adapter",
+            "Headphones"
+          ]
+        },
+        {
+          "category": "Health",
+          "items": [
+            "Regular medicines, in their original box",
+            "Pain relief and stomach tablets",
+            "Hand sanitiser",
+            "Glasses or contact lenses"
+          ]
+        },
+        {
+          "category": "Clothes and washing",
+          "items": [
+            "Underwear and socks",
+            "Comfortable shoes",
+            "Toothbrush and toothpaste",
+            "Soap and shampoo",
+            "Light towel"
+          ]
+        },
+        {
+          "category": "Family",
+          "items": [
+            "Copies of every family member's passport",
+            "Children's medicines",
+            "Snacks and games for the journey",
+            "Spare clothes for the children",
+            "Wet wipes"
+          ]
+        }
+      ],
+      "home": [
+        {
+          "category": "Documents",
+          "items": [
+            "Check your passport is valid for at least 6 months",
+            "Check visa and entry rules",
+            "Buy travel insurance",
+            "Print or save copies of tickets and bookings"
+          ]
+        },
+        {
+          "category": "Money",
+          "items": [
+            "Tell your bank you are travelling",
+            "Get some local cash",
+            "Check your cards work abroad"
+          ]
+        },
+        {
+          "category": "Phone",
+          "items": [
+            "Download the language pack",
+            "Save an offline map of your hotel area",
+            "Back up your phone",
+            "Charge phone and power bank"
+          ]
+        },
+        {
+          "category": "Home",
+          "items": [
+            "Lock windows and doors",
+            "Switch off water and gas, unplug appliances",
+            "Ask a neighbour to look after post and plants",
+            "Take out the rubbish"
+          ]
+        },
+        {
+          "category": "People",
+          "items": [
+            "Share your itinerary with someone you trust",
+            "Save an emergency contact in the app"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "SOLO",
+      "pack": [
+        {
+          "category": "Documents and money",
+          "items": [
+            "Passport",
+            "Visa or entry permit, if needed",
+            "Tickets and booking confirmations",
+            "Travel insurance details",
+            "Bank cards",
+            "Some cash in local currency"
+          ]
+        },
+        {
+          "category": "Phone and power",
+          "items": [
+            "Phone and charger",
+            "Power bank",
+            "Travel plug adapter",
+            "Headphones"
+          ]
+        },
+        {
+          "category": "Health",
+          "items": [
+            "Regular medicines, in their original box",
+            "Pain relief and stomach tablets",
+            "Hand sanitiser",
+            "Glasses or contact lenses"
+          ]
+        },
+        {
+          "category": "Clothes and washing",
+          "items": [
+            "Underwear and socks",
+            "Comfortable shoes",
+            "Toothbrush and toothpaste",
+            "Soap and shampoo",
+            "Light towel"
+          ]
+        },
+        {
+          "category": "Solo and safety",
+          "items": [
+            "Paper and phone copies of your documents",
+            "Small padlock",
+            "Whistle or personal alarm",
+            "Offline maps downloaded",
+            "Itinerary shared with someone you trust"
+          ]
+        }
+      ],
+      "home": [
+        {
+          "category": "Documents",
+          "items": [
+            "Check your passport is valid for at least 6 months",
+            "Check visa and entry rules",
+            "Buy travel insurance",
+            "Print or save copies of tickets and bookings"
+          ]
+        },
+        {
+          "category": "Money",
+          "items": [
+            "Tell your bank you are travelling",
+            "Get some local cash",
+            "Check your cards work abroad"
+          ]
+        },
+        {
+          "category": "Phone",
+          "items": [
+            "Download the language pack",
+            "Save an offline map of your hotel area",
+            "Back up your phone",
+            "Charge phone and power bank"
+          ]
+        },
+        {
+          "category": "Home",
+          "items": [
+            "Lock windows and doors",
+            "Switch off water and gas, unplug appliances",
+            "Ask a neighbour to look after post and plants",
+            "Take out the rubbish"
+          ]
+        },
+        {
+          "category": "People",
+          "items": [
+            "Share your itinerary with someone you trust",
+            "Save an emergency contact in the app"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "SENIOR",
+      "pack": [
+        {
+          "category": "Documents and money",
+          "items": [
+            "Passport",
+            "Visa or entry permit, if needed",
+            "Tickets and booking confirmations",
+            "Travel insurance details",
+            "Bank cards",
+            "Some cash in local currency"
+          ]
+        },
+        {
+          "category": "Phone and power",
+          "items": [
+            "Phone and charger",
+            "Power bank",
+            "Travel plug adapter",
+            "Headphones"
+          ]
+        },
+        {
+          "category": "Health",
+          "items": [
+            "Regular medicines, in their original box",
+            "Pain relief and stomach tablets",
+            "Hand sanitiser",
+            "Glasses or contact lenses"
+          ]
+        },
+        {
+          "category": "Clothes and washing",
+          "items": [
+            "Underwear and socks",
+            "Comfortable shoes",
+            "Toothbrush and toothpaste",
+            "Soap and shampoo",
+            "Light towel"
+          ]
+        },
+        {
+          "category": "Comfort and care",
+          "items": [
+            "Prescriptions and a doctor's letter",
+            "Spare glasses",
+            "Pill organiser",
+            "Comfortable walking shoes",
+            "Walking stick, if you use one"
+          ]
+        }
+      ],
+      "home": [
+        {
+          "category": "Documents",
+          "items": [
+            "Check your passport is valid for at least 6 months",
+            "Check visa and entry rules",
+            "Buy travel insurance",
+            "Print or save copies of tickets and bookings"
+          ]
+        },
+        {
+          "category": "Money",
+          "items": [
+            "Tell your bank you are travelling",
+            "Get some local cash",
+            "Check your cards work abroad"
+          ]
+        },
+        {
+          "category": "Phone",
+          "items": [
+            "Download the language pack",
+            "Save an offline map of your hotel area",
+            "Back up your phone",
+            "Charge phone and power bank"
+          ]
+        },
+        {
+          "category": "Home",
+          "items": [
+            "Lock windows and doors",
+            "Switch off water and gas, unplug appliances",
+            "Ask a neighbour to look after post and plants",
+            "Take out the rubbish"
+          ]
+        },
+        {
+          "category": "People",
+          "items": [
+            "Share your itinerary with someone you trust",
+            "Save an emergency contact in the app"
+          ]
+        }
+      ]
+    }
+  ],
+  "hereZone": [
+    {
+      "result": "Asia/Kolkata",
+      "country": ["Asia/Kolkata"],
+      "phone": "Asia/Kolkata"
+    },
+    {
+      "result": "Asia/Kolkata",
+      "country": ["Asia/Kolkata"],
+      "phone": "UTC"
+    },
+    {
+      "result": "Asia/Kolkata",
+      "country": [
+        "Asia/Kolkata",
+        "Asia/Calcutta"
+      ],
+      "phone": "Asia/Kolkata"
+    },
+    {
+      "result": "UTC",
+      "country": [
+        "America/New_York",
+        "America/Chicago"
+      ],
+      "phone": "UTC"
+    },
+    {
+      "result": "Asia/Ho_Chi_Minh",
+      "country": ["nonsense"],
+      "phone": "Asia/Ho_Chi_Minh"
+    },
+    {
+      "result": "UTC",
+      "country": [],
+      "phone": "UTC"
+    }
+  ],
+  "clocks": [
+    {
+      "here": "UTC",
+      "time12": "6:40 PM",
+      "time24": "18:40",
+      "now": "2026-11-26T18:40:00Z",
+      "difference": "same time as home",
+      "day": "Thu 26 Nov",
+      "dayNote": "same day",
+      "home": "UTC"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "1:40 AM",
+      "time24": "01:40",
+      "now": "2026-11-26T18:40:00Z",
+      "difference": "7 h ahead of home",
+      "day": "Fri 27 Nov",
+      "dayNote": "yesterday",
+      "home": "UTC"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "1:40 PM",
+      "time24": "13:40",
+      "now": "2026-11-26T18:40:00Z",
+      "difference": "5 h behind home",
+      "day": "Thu 26 Nov",
+      "dayNote": "same day",
+      "home": "UTC"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "12:10 AM",
+      "time24": "00:10",
+      "now": "2026-11-26T18:40:00Z",
+      "difference": "5.5 h ahead of home",
+      "day": "Fri 27 Nov",
+      "dayNote": "yesterday",
+      "home": "UTC"
+    },
+    {
+      "here": "UTC",
+      "time12": "6:40 PM",
+      "time24": "18:40",
+      "now": "2026-11-26T18:40:00Z",
+      "difference": "7 h behind home",
+      "day": "Thu 26 Nov",
+      "dayNote": "tomorrow",
+      "home": "Asia/Ho_Chi_Minh"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "1:40 AM",
+      "time24": "01:40",
+      "now": "2026-11-26T18:40:00Z",
+      "difference": "same time as home",
+      "day": "Fri 27 Nov",
+      "dayNote": "same day",
+      "home": "Asia/Ho_Chi_Minh"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "1:40 PM",
+      "time24": "13:40",
+      "now": "2026-11-26T18:40:00Z",
+      "difference": "12 h behind home",
+      "day": "Thu 26 Nov",
+      "dayNote": "tomorrow",
+      "home": "Asia/Ho_Chi_Minh"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "12:10 AM",
+      "time24": "00:10",
+      "now": "2026-11-26T18:40:00Z",
+      "difference": "1.5 h behind home",
+      "day": "Fri 27 Nov",
+      "dayNote": "same day",
+      "home": "Asia/Ho_Chi_Minh"
+    },
+    {
+      "here": "UTC",
+      "time12": "6:40 PM",
+      "time24": "18:40",
+      "now": "2026-11-26T18:40:00Z",
+      "difference": "5.5 h behind home",
+      "day": "Thu 26 Nov",
+      "dayNote": "tomorrow",
+      "home": "Asia/Kolkata"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "1:40 AM",
+      "time24": "01:40",
+      "now": "2026-11-26T18:40:00Z",
+      "difference": "1.5 h ahead of home",
+      "day": "Fri 27 Nov",
+      "dayNote": "same day",
+      "home": "Asia/Kolkata"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "1:40 PM",
+      "time24": "13:40",
+      "now": "2026-11-26T18:40:00Z",
+      "difference": "10.5 h behind home",
+      "day": "Thu 26 Nov",
+      "dayNote": "tomorrow",
+      "home": "Asia/Kolkata"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "12:10 AM",
+      "time24": "00:10",
+      "now": "2026-11-26T18:40:00Z",
+      "difference": "same time as home",
+      "day": "Fri 27 Nov",
+      "dayNote": "same day",
+      "home": "Asia/Kolkata"
+    },
+    {
+      "here": "UTC",
+      "time12": "6:40 PM",
+      "time24": "18:40",
+      "now": "2026-11-26T18:40:00Z",
+      "difference": "5 h 45 min behind home",
+      "day": "Thu 26 Nov",
+      "dayNote": "tomorrow",
+      "home": "Asia/Kathmandu"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "1:40 AM",
+      "time24": "01:40",
+      "now": "2026-11-26T18:40:00Z",
+      "difference": "1 h 15 min ahead of home",
+      "day": "Fri 27 Nov",
+      "dayNote": "same day",
+      "home": "Asia/Kathmandu"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "1:40 PM",
+      "time24": "13:40",
+      "now": "2026-11-26T18:40:00Z",
+      "difference": "10 h 45 min behind home",
+      "day": "Thu 26 Nov",
+      "dayNote": "tomorrow",
+      "home": "Asia/Kathmandu"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "12:10 AM",
+      "time24": "00:10",
+      "now": "2026-11-26T18:40:00Z",
+      "difference": "15 min behind home",
+      "day": "Fri 27 Nov",
+      "dayNote": "same day",
+      "home": "Asia/Kathmandu"
+    },
+    {
+      "here": "UTC",
+      "time12": "6:40 PM",
+      "time24": "18:40",
+      "now": "2026-11-26T18:40:00Z",
+      "difference": "5 h ahead of home",
+      "day": "Thu 26 Nov",
+      "dayNote": "same day",
+      "home": "America/New_York"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "1:40 AM",
+      "time24": "01:40",
+      "now": "2026-11-26T18:40:00Z",
+      "difference": "12 h ahead of home",
+      "day": "Fri 27 Nov",
+      "dayNote": "yesterday",
+      "home": "America/New_York"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "1:40 PM",
+      "time24": "13:40",
+      "now": "2026-11-26T18:40:00Z",
+      "difference": "same time as home",
+      "day": "Thu 26 Nov",
+      "dayNote": "same day",
+      "home": "America/New_York"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "12:10 AM",
+      "time24": "00:10",
+      "now": "2026-11-26T18:40:00Z",
+      "difference": "10.5 h ahead of home",
+      "day": "Fri 27 Nov",
+      "dayNote": "yesterday",
+      "home": "America/New_York"
+    },
+    {
+      "here": "UTC",
+      "time12": "6:40 PM",
+      "time24": "18:40",
+      "now": "2026-11-26T18:40:00Z",
+      "difference": "same time as home",
+      "day": "Thu 26 Nov",
+      "dayNote": "same day",
+      "home": "Europe/London"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "1:40 AM",
+      "time24": "01:40",
+      "now": "2026-11-26T18:40:00Z",
+      "difference": "7 h ahead of home",
+      "day": "Fri 27 Nov",
+      "dayNote": "yesterday",
+      "home": "Europe/London"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "1:40 PM",
+      "time24": "13:40",
+      "now": "2026-11-26T18:40:00Z",
+      "difference": "5 h behind home",
+      "day": "Thu 26 Nov",
+      "dayNote": "same day",
+      "home": "Europe/London"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "12:10 AM",
+      "time24": "00:10",
+      "now": "2026-11-26T18:40:00Z",
+      "difference": "5.5 h ahead of home",
+      "day": "Fri 27 Nov",
+      "dayNote": "yesterday",
+      "home": "Europe/London"
+    },
+    {
+      "here": "UTC",
+      "time12": "6:40 PM",
+      "time24": "18:40",
+      "now": "2026-11-26T18:40:00Z",
+      "difference": "10.5 h behind home",
+      "day": "Thu 26 Nov",
+      "dayNote": "tomorrow",
+      "home": "Australia/Adelaide"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "1:40 AM",
+      "time24": "01:40",
+      "now": "2026-11-26T18:40:00Z",
+      "difference": "3.5 h behind home",
+      "day": "Fri 27 Nov",
+      "dayNote": "same day",
+      "home": "Australia/Adelaide"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "1:40 PM",
+      "time24": "13:40",
+      "now": "2026-11-26T18:40:00Z",
+      "difference": "15.5 h behind home",
+      "day": "Thu 26 Nov",
+      "dayNote": "tomorrow",
+      "home": "Australia/Adelaide"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "12:10 AM",
+      "time24": "00:10",
+      "now": "2026-11-26T18:40:00Z",
+      "difference": "5 h behind home",
+      "day": "Fri 27 Nov",
+      "dayNote": "same day",
+      "home": "Australia/Adelaide"
+    },
+    {
+      "here": "UTC",
+      "time12": "6:40 PM",
+      "time24": "18:40",
+      "now": "2026-11-26T18:40:00Z",
+      "difference": "13 h behind home",
+      "day": "Thu 26 Nov",
+      "dayNote": "tomorrow",
+      "home": "Pacific/Auckland"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "1:40 AM",
+      "time24": "01:40",
+      "now": "2026-11-26T18:40:00Z",
+      "difference": "6 h behind home",
+      "day": "Fri 27 Nov",
+      "dayNote": "same day",
+      "home": "Pacific/Auckland"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "1:40 PM",
+      "time24": "13:40",
+      "now": "2026-11-26T18:40:00Z",
+      "difference": "18 h behind home",
+      "day": "Thu 26 Nov",
+      "dayNote": "tomorrow",
+      "home": "Pacific/Auckland"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "12:10 AM",
+      "time24": "00:10",
+      "now": "2026-11-26T18:40:00Z",
+      "difference": "7.5 h behind home",
+      "day": "Fri 27 Nov",
+      "dayNote": "same day",
+      "home": "Pacific/Auckland"
+    },
+    {
+      "here": "UTC",
+      "time12": "6:40 PM",
+      "time24": "18:40",
+      "now": "2026-11-26T18:40:00Z",
+      "difference": "3.5 h ahead of home",
+      "day": "Thu 26 Nov",
+      "dayNote": "same day",
+      "home": "America/St_Johns"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "1:40 AM",
+      "time24": "01:40",
+      "now": "2026-11-26T18:40:00Z",
+      "difference": "10.5 h ahead of home",
+      "day": "Fri 27 Nov",
+      "dayNote": "yesterday",
+      "home": "America/St_Johns"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "1:40 PM",
+      "time24": "13:40",
+      "now": "2026-11-26T18:40:00Z",
+      "difference": "1.5 h behind home",
+      "day": "Thu 26 Nov",
+      "dayNote": "same day",
+      "home": "America/St_Johns"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "12:10 AM",
+      "time24": "00:10",
+      "now": "2026-11-26T18:40:00Z",
+      "difference": "9 h ahead of home",
+      "day": "Fri 27 Nov",
+      "dayNote": "yesterday",
+      "home": "America/St_Johns"
+    },
+    {
+      "here": "UTC",
+      "time12": "11:30 PM",
+      "time24": "23:30",
+      "now": "2026-11-26T23:30:00Z",
+      "difference": "same time as home",
+      "day": "Thu 26 Nov",
+      "dayNote": "same day",
+      "home": "UTC"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "6:30 AM",
+      "time24": "06:30",
+      "now": "2026-11-26T23:30:00Z",
+      "difference": "7 h ahead of home",
+      "day": "Fri 27 Nov",
+      "dayNote": "yesterday",
+      "home": "UTC"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "6:30 PM",
+      "time24": "18:30",
+      "now": "2026-11-26T23:30:00Z",
+      "difference": "5 h behind home",
+      "day": "Thu 26 Nov",
+      "dayNote": "same day",
+      "home": "UTC"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "5:00 AM",
+      "time24": "05:00",
+      "now": "2026-11-26T23:30:00Z",
+      "difference": "5.5 h ahead of home",
+      "day": "Fri 27 Nov",
+      "dayNote": "yesterday",
+      "home": "UTC"
+    },
+    {
+      "here": "UTC",
+      "time12": "11:30 PM",
+      "time24": "23:30",
+      "now": "2026-11-26T23:30:00Z",
+      "difference": "7 h behind home",
+      "day": "Thu 26 Nov",
+      "dayNote": "tomorrow",
+      "home": "Asia/Ho_Chi_Minh"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "6:30 AM",
+      "time24": "06:30",
+      "now": "2026-11-26T23:30:00Z",
+      "difference": "same time as home",
+      "day": "Fri 27 Nov",
+      "dayNote": "same day",
+      "home": "Asia/Ho_Chi_Minh"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "6:30 PM",
+      "time24": "18:30",
+      "now": "2026-11-26T23:30:00Z",
+      "difference": "12 h behind home",
+      "day": "Thu 26 Nov",
+      "dayNote": "tomorrow",
+      "home": "Asia/Ho_Chi_Minh"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "5:00 AM",
+      "time24": "05:00",
+      "now": "2026-11-26T23:30:00Z",
+      "difference": "1.5 h behind home",
+      "day": "Fri 27 Nov",
+      "dayNote": "same day",
+      "home": "Asia/Ho_Chi_Minh"
+    },
+    {
+      "here": "UTC",
+      "time12": "11:30 PM",
+      "time24": "23:30",
+      "now": "2026-11-26T23:30:00Z",
+      "difference": "5.5 h behind home",
+      "day": "Thu 26 Nov",
+      "dayNote": "tomorrow",
+      "home": "Asia/Kolkata"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "6:30 AM",
+      "time24": "06:30",
+      "now": "2026-11-26T23:30:00Z",
+      "difference": "1.5 h ahead of home",
+      "day": "Fri 27 Nov",
+      "dayNote": "same day",
+      "home": "Asia/Kolkata"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "6:30 PM",
+      "time24": "18:30",
+      "now": "2026-11-26T23:30:00Z",
+      "difference": "10.5 h behind home",
+      "day": "Thu 26 Nov",
+      "dayNote": "tomorrow",
+      "home": "Asia/Kolkata"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "5:00 AM",
+      "time24": "05:00",
+      "now": "2026-11-26T23:30:00Z",
+      "difference": "same time as home",
+      "day": "Fri 27 Nov",
+      "dayNote": "same day",
+      "home": "Asia/Kolkata"
+    },
+    {
+      "here": "UTC",
+      "time12": "11:30 PM",
+      "time24": "23:30",
+      "now": "2026-11-26T23:30:00Z",
+      "difference": "5 h 45 min behind home",
+      "day": "Thu 26 Nov",
+      "dayNote": "tomorrow",
+      "home": "Asia/Kathmandu"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "6:30 AM",
+      "time24": "06:30",
+      "now": "2026-11-26T23:30:00Z",
+      "difference": "1 h 15 min ahead of home",
+      "day": "Fri 27 Nov",
+      "dayNote": "same day",
+      "home": "Asia/Kathmandu"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "6:30 PM",
+      "time24": "18:30",
+      "now": "2026-11-26T23:30:00Z",
+      "difference": "10 h 45 min behind home",
+      "day": "Thu 26 Nov",
+      "dayNote": "tomorrow",
+      "home": "Asia/Kathmandu"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "5:00 AM",
+      "time24": "05:00",
+      "now": "2026-11-26T23:30:00Z",
+      "difference": "15 min behind home",
+      "day": "Fri 27 Nov",
+      "dayNote": "same day",
+      "home": "Asia/Kathmandu"
+    },
+    {
+      "here": "UTC",
+      "time12": "11:30 PM",
+      "time24": "23:30",
+      "now": "2026-11-26T23:30:00Z",
+      "difference": "5 h ahead of home",
+      "day": "Thu 26 Nov",
+      "dayNote": "same day",
+      "home": "America/New_York"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "6:30 AM",
+      "time24": "06:30",
+      "now": "2026-11-26T23:30:00Z",
+      "difference": "12 h ahead of home",
+      "day": "Fri 27 Nov",
+      "dayNote": "yesterday",
+      "home": "America/New_York"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "6:30 PM",
+      "time24": "18:30",
+      "now": "2026-11-26T23:30:00Z",
+      "difference": "same time as home",
+      "day": "Thu 26 Nov",
+      "dayNote": "same day",
+      "home": "America/New_York"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "5:00 AM",
+      "time24": "05:00",
+      "now": "2026-11-26T23:30:00Z",
+      "difference": "10.5 h ahead of home",
+      "day": "Fri 27 Nov",
+      "dayNote": "yesterday",
+      "home": "America/New_York"
+    },
+    {
+      "here": "UTC",
+      "time12": "11:30 PM",
+      "time24": "23:30",
+      "now": "2026-11-26T23:30:00Z",
+      "difference": "same time as home",
+      "day": "Thu 26 Nov",
+      "dayNote": "same day",
+      "home": "Europe/London"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "6:30 AM",
+      "time24": "06:30",
+      "now": "2026-11-26T23:30:00Z",
+      "difference": "7 h ahead of home",
+      "day": "Fri 27 Nov",
+      "dayNote": "yesterday",
+      "home": "Europe/London"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "6:30 PM",
+      "time24": "18:30",
+      "now": "2026-11-26T23:30:00Z",
+      "difference": "5 h behind home",
+      "day": "Thu 26 Nov",
+      "dayNote": "same day",
+      "home": "Europe/London"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "5:00 AM",
+      "time24": "05:00",
+      "now": "2026-11-26T23:30:00Z",
+      "difference": "5.5 h ahead of home",
+      "day": "Fri 27 Nov",
+      "dayNote": "yesterday",
+      "home": "Europe/London"
+    },
+    {
+      "here": "UTC",
+      "time12": "11:30 PM",
+      "time24": "23:30",
+      "now": "2026-11-26T23:30:00Z",
+      "difference": "10.5 h behind home",
+      "day": "Thu 26 Nov",
+      "dayNote": "tomorrow",
+      "home": "Australia/Adelaide"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "6:30 AM",
+      "time24": "06:30",
+      "now": "2026-11-26T23:30:00Z",
+      "difference": "3.5 h behind home",
+      "day": "Fri 27 Nov",
+      "dayNote": "same day",
+      "home": "Australia/Adelaide"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "6:30 PM",
+      "time24": "18:30",
+      "now": "2026-11-26T23:30:00Z",
+      "difference": "15.5 h behind home",
+      "day": "Thu 26 Nov",
+      "dayNote": "tomorrow",
+      "home": "Australia/Adelaide"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "5:00 AM",
+      "time24": "05:00",
+      "now": "2026-11-26T23:30:00Z",
+      "difference": "5 h behind home",
+      "day": "Fri 27 Nov",
+      "dayNote": "same day",
+      "home": "Australia/Adelaide"
+    },
+    {
+      "here": "UTC",
+      "time12": "11:30 PM",
+      "time24": "23:30",
+      "now": "2026-11-26T23:30:00Z",
+      "difference": "13 h behind home",
+      "day": "Thu 26 Nov",
+      "dayNote": "tomorrow",
+      "home": "Pacific/Auckland"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "6:30 AM",
+      "time24": "06:30",
+      "now": "2026-11-26T23:30:00Z",
+      "difference": "6 h behind home",
+      "day": "Fri 27 Nov",
+      "dayNote": "same day",
+      "home": "Pacific/Auckland"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "6:30 PM",
+      "time24": "18:30",
+      "now": "2026-11-26T23:30:00Z",
+      "difference": "18 h behind home",
+      "day": "Thu 26 Nov",
+      "dayNote": "tomorrow",
+      "home": "Pacific/Auckland"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "5:00 AM",
+      "time24": "05:00",
+      "now": "2026-11-26T23:30:00Z",
+      "difference": "7.5 h behind home",
+      "day": "Fri 27 Nov",
+      "dayNote": "same day",
+      "home": "Pacific/Auckland"
+    },
+    {
+      "here": "UTC",
+      "time12": "11:30 PM",
+      "time24": "23:30",
+      "now": "2026-11-26T23:30:00Z",
+      "difference": "3.5 h ahead of home",
+      "day": "Thu 26 Nov",
+      "dayNote": "same day",
+      "home": "America/St_Johns"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "6:30 AM",
+      "time24": "06:30",
+      "now": "2026-11-26T23:30:00Z",
+      "difference": "10.5 h ahead of home",
+      "day": "Fri 27 Nov",
+      "dayNote": "yesterday",
+      "home": "America/St_Johns"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "6:30 PM",
+      "time24": "18:30",
+      "now": "2026-11-26T23:30:00Z",
+      "difference": "1.5 h behind home",
+      "day": "Thu 26 Nov",
+      "dayNote": "same day",
+      "home": "America/St_Johns"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "5:00 AM",
+      "time24": "05:00",
+      "now": "2026-11-26T23:30:00Z",
+      "difference": "9 h ahead of home",
+      "day": "Fri 27 Nov",
+      "dayNote": "yesterday",
+      "home": "America/St_Johns"
+    },
+    {
+      "here": "UTC",
+      "time12": "12:00 PM",
+      "time24": "12:00",
+      "now": "2026-07-01T12:00:00Z",
+      "difference": "same time as home",
+      "day": "Wed 1 Jul",
+      "dayNote": "same day",
+      "home": "UTC"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "7:00 PM",
+      "time24": "19:00",
+      "now": "2026-07-01T12:00:00Z",
+      "difference": "7 h ahead of home",
+      "day": "Wed 1 Jul",
+      "dayNote": "same day",
+      "home": "UTC"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "8:00 AM",
+      "time24": "08:00",
+      "now": "2026-07-01T12:00:00Z",
+      "difference": "4 h behind home",
+      "day": "Wed 1 Jul",
+      "dayNote": "same day",
+      "home": "UTC"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "5:30 PM",
+      "time24": "17:30",
+      "now": "2026-07-01T12:00:00Z",
+      "difference": "5.5 h ahead of home",
+      "day": "Wed 1 Jul",
+      "dayNote": "same day",
+      "home": "UTC"
+    },
+    {
+      "here": "UTC",
+      "time12": "12:00 PM",
+      "time24": "12:00",
+      "now": "2026-07-01T12:00:00Z",
+      "difference": "7 h behind home",
+      "day": "Wed 1 Jul",
+      "dayNote": "same day",
+      "home": "Asia/Ho_Chi_Minh"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "7:00 PM",
+      "time24": "19:00",
+      "now": "2026-07-01T12:00:00Z",
+      "difference": "same time as home",
+      "day": "Wed 1 Jul",
+      "dayNote": "same day",
+      "home": "Asia/Ho_Chi_Minh"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "8:00 AM",
+      "time24": "08:00",
+      "now": "2026-07-01T12:00:00Z",
+      "difference": "11 h behind home",
+      "day": "Wed 1 Jul",
+      "dayNote": "same day",
+      "home": "Asia/Ho_Chi_Minh"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "5:30 PM",
+      "time24": "17:30",
+      "now": "2026-07-01T12:00:00Z",
+      "difference": "1.5 h behind home",
+      "day": "Wed 1 Jul",
+      "dayNote": "same day",
+      "home": "Asia/Ho_Chi_Minh"
+    },
+    {
+      "here": "UTC",
+      "time12": "12:00 PM",
+      "time24": "12:00",
+      "now": "2026-07-01T12:00:00Z",
+      "difference": "5.5 h behind home",
+      "day": "Wed 1 Jul",
+      "dayNote": "same day",
+      "home": "Asia/Kolkata"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "7:00 PM",
+      "time24": "19:00",
+      "now": "2026-07-01T12:00:00Z",
+      "difference": "1.5 h ahead of home",
+      "day": "Wed 1 Jul",
+      "dayNote": "same day",
+      "home": "Asia/Kolkata"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "8:00 AM",
+      "time24": "08:00",
+      "now": "2026-07-01T12:00:00Z",
+      "difference": "9.5 h behind home",
+      "day": "Wed 1 Jul",
+      "dayNote": "same day",
+      "home": "Asia/Kolkata"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "5:30 PM",
+      "time24": "17:30",
+      "now": "2026-07-01T12:00:00Z",
+      "difference": "same time as home",
+      "day": "Wed 1 Jul",
+      "dayNote": "same day",
+      "home": "Asia/Kolkata"
+    },
+    {
+      "here": "UTC",
+      "time12": "12:00 PM",
+      "time24": "12:00",
+      "now": "2026-07-01T12:00:00Z",
+      "difference": "5 h 45 min behind home",
+      "day": "Wed 1 Jul",
+      "dayNote": "same day",
+      "home": "Asia/Kathmandu"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "7:00 PM",
+      "time24": "19:00",
+      "now": "2026-07-01T12:00:00Z",
+      "difference": "1 h 15 min ahead of home",
+      "day": "Wed 1 Jul",
+      "dayNote": "same day",
+      "home": "Asia/Kathmandu"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "8:00 AM",
+      "time24": "08:00",
+      "now": "2026-07-01T12:00:00Z",
+      "difference": "9 h 45 min behind home",
+      "day": "Wed 1 Jul",
+      "dayNote": "same day",
+      "home": "Asia/Kathmandu"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "5:30 PM",
+      "time24": "17:30",
+      "now": "2026-07-01T12:00:00Z",
+      "difference": "15 min behind home",
+      "day": "Wed 1 Jul",
+      "dayNote": "same day",
+      "home": "Asia/Kathmandu"
+    },
+    {
+      "here": "UTC",
+      "time12": "12:00 PM",
+      "time24": "12:00",
+      "now": "2026-07-01T12:00:00Z",
+      "difference": "4 h ahead of home",
+      "day": "Wed 1 Jul",
+      "dayNote": "same day",
+      "home": "America/New_York"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "7:00 PM",
+      "time24": "19:00",
+      "now": "2026-07-01T12:00:00Z",
+      "difference": "11 h ahead of home",
+      "day": "Wed 1 Jul",
+      "dayNote": "same day",
+      "home": "America/New_York"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "8:00 AM",
+      "time24": "08:00",
+      "now": "2026-07-01T12:00:00Z",
+      "difference": "same time as home",
+      "day": "Wed 1 Jul",
+      "dayNote": "same day",
+      "home": "America/New_York"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "5:30 PM",
+      "time24": "17:30",
+      "now": "2026-07-01T12:00:00Z",
+      "difference": "9.5 h ahead of home",
+      "day": "Wed 1 Jul",
+      "dayNote": "same day",
+      "home": "America/New_York"
+    },
+    {
+      "here": "UTC",
+      "time12": "12:00 PM",
+      "time24": "12:00",
+      "now": "2026-07-01T12:00:00Z",
+      "difference": "1 h behind home",
+      "day": "Wed 1 Jul",
+      "dayNote": "same day",
+      "home": "Europe/London"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "7:00 PM",
+      "time24": "19:00",
+      "now": "2026-07-01T12:00:00Z",
+      "difference": "6 h ahead of home",
+      "day": "Wed 1 Jul",
+      "dayNote": "same day",
+      "home": "Europe/London"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "8:00 AM",
+      "time24": "08:00",
+      "now": "2026-07-01T12:00:00Z",
+      "difference": "5 h behind home",
+      "day": "Wed 1 Jul",
+      "dayNote": "same day",
+      "home": "Europe/London"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "5:30 PM",
+      "time24": "17:30",
+      "now": "2026-07-01T12:00:00Z",
+      "difference": "4.5 h ahead of home",
+      "day": "Wed 1 Jul",
+      "dayNote": "same day",
+      "home": "Europe/London"
+    },
+    {
+      "here": "UTC",
+      "time12": "12:00 PM",
+      "time24": "12:00",
+      "now": "2026-07-01T12:00:00Z",
+      "difference": "9.5 h behind home",
+      "day": "Wed 1 Jul",
+      "dayNote": "same day",
+      "home": "Australia/Adelaide"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "7:00 PM",
+      "time24": "19:00",
+      "now": "2026-07-01T12:00:00Z",
+      "difference": "2.5 h behind home",
+      "day": "Wed 1 Jul",
+      "dayNote": "same day",
+      "home": "Australia/Adelaide"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "8:00 AM",
+      "time24": "08:00",
+      "now": "2026-07-01T12:00:00Z",
+      "difference": "13.5 h behind home",
+      "day": "Wed 1 Jul",
+      "dayNote": "same day",
+      "home": "Australia/Adelaide"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "5:30 PM",
+      "time24": "17:30",
+      "now": "2026-07-01T12:00:00Z",
+      "difference": "4 h behind home",
+      "day": "Wed 1 Jul",
+      "dayNote": "same day",
+      "home": "Australia/Adelaide"
+    },
+    {
+      "here": "UTC",
+      "time12": "12:00 PM",
+      "time24": "12:00",
+      "now": "2026-07-01T12:00:00Z",
+      "difference": "12 h behind home",
+      "day": "Wed 1 Jul",
+      "dayNote": "tomorrow",
+      "home": "Pacific/Auckland"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "7:00 PM",
+      "time24": "19:00",
+      "now": "2026-07-01T12:00:00Z",
+      "difference": "5 h behind home",
+      "day": "Wed 1 Jul",
+      "dayNote": "tomorrow",
+      "home": "Pacific/Auckland"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "8:00 AM",
+      "time24": "08:00",
+      "now": "2026-07-01T12:00:00Z",
+      "difference": "16 h behind home",
+      "day": "Wed 1 Jul",
+      "dayNote": "tomorrow",
+      "home": "Pacific/Auckland"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "5:30 PM",
+      "time24": "17:30",
+      "now": "2026-07-01T12:00:00Z",
+      "difference": "6.5 h behind home",
+      "day": "Wed 1 Jul",
+      "dayNote": "tomorrow",
+      "home": "Pacific/Auckland"
+    },
+    {
+      "here": "UTC",
+      "time12": "12:00 PM",
+      "time24": "12:00",
+      "now": "2026-07-01T12:00:00Z",
+      "difference": "2.5 h ahead of home",
+      "day": "Wed 1 Jul",
+      "dayNote": "same day",
+      "home": "America/St_Johns"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "7:00 PM",
+      "time24": "19:00",
+      "now": "2026-07-01T12:00:00Z",
+      "difference": "9.5 h ahead of home",
+      "day": "Wed 1 Jul",
+      "dayNote": "same day",
+      "home": "America/St_Johns"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "8:00 AM",
+      "time24": "08:00",
+      "now": "2026-07-01T12:00:00Z",
+      "difference": "1.5 h behind home",
+      "day": "Wed 1 Jul",
+      "dayNote": "same day",
+      "home": "America/St_Johns"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "5:30 PM",
+      "time24": "17:30",
+      "now": "2026-07-01T12:00:00Z",
+      "difference": "8 h ahead of home",
+      "day": "Wed 1 Jul",
+      "dayNote": "same day",
+      "home": "America/St_Johns"
+    },
+    {
+      "here": "UTC",
+      "time12": "1:30 AM",
+      "time24": "01:30",
+      "now": "2026-03-29T01:30:00Z",
+      "difference": "same time as home",
+      "day": "Sun 29 Mar",
+      "dayNote": "same day",
+      "home": "UTC"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "8:30 AM",
+      "time24": "08:30",
+      "now": "2026-03-29T01:30:00Z",
+      "difference": "7 h ahead of home",
+      "day": "Sun 29 Mar",
+      "dayNote": "same day",
+      "home": "UTC"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "9:30 PM",
+      "time24": "21:30",
+      "now": "2026-03-29T01:30:00Z",
+      "difference": "4 h behind home",
+      "day": "Sat 28 Mar",
+      "dayNote": "tomorrow",
+      "home": "UTC"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "7:00 AM",
+      "time24": "07:00",
+      "now": "2026-03-29T01:30:00Z",
+      "difference": "5.5 h ahead of home",
+      "day": "Sun 29 Mar",
+      "dayNote": "same day",
+      "home": "UTC"
+    },
+    {
+      "here": "UTC",
+      "time12": "1:30 AM",
+      "time24": "01:30",
+      "now": "2026-03-29T01:30:00Z",
+      "difference": "7 h behind home",
+      "day": "Sun 29 Mar",
+      "dayNote": "same day",
+      "home": "Asia/Ho_Chi_Minh"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "8:30 AM",
+      "time24": "08:30",
+      "now": "2026-03-29T01:30:00Z",
+      "difference": "same time as home",
+      "day": "Sun 29 Mar",
+      "dayNote": "same day",
+      "home": "Asia/Ho_Chi_Minh"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "9:30 PM",
+      "time24": "21:30",
+      "now": "2026-03-29T01:30:00Z",
+      "difference": "11 h behind home",
+      "day": "Sat 28 Mar",
+      "dayNote": "tomorrow",
+      "home": "Asia/Ho_Chi_Minh"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "7:00 AM",
+      "time24": "07:00",
+      "now": "2026-03-29T01:30:00Z",
+      "difference": "1.5 h behind home",
+      "day": "Sun 29 Mar",
+      "dayNote": "same day",
+      "home": "Asia/Ho_Chi_Minh"
+    },
+    {
+      "here": "UTC",
+      "time12": "1:30 AM",
+      "time24": "01:30",
+      "now": "2026-03-29T01:30:00Z",
+      "difference": "5.5 h behind home",
+      "day": "Sun 29 Mar",
+      "dayNote": "same day",
+      "home": "Asia/Kolkata"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "8:30 AM",
+      "time24": "08:30",
+      "now": "2026-03-29T01:30:00Z",
+      "difference": "1.5 h ahead of home",
+      "day": "Sun 29 Mar",
+      "dayNote": "same day",
+      "home": "Asia/Kolkata"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "9:30 PM",
+      "time24": "21:30",
+      "now": "2026-03-29T01:30:00Z",
+      "difference": "9.5 h behind home",
+      "day": "Sat 28 Mar",
+      "dayNote": "tomorrow",
+      "home": "Asia/Kolkata"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "7:00 AM",
+      "time24": "07:00",
+      "now": "2026-03-29T01:30:00Z",
+      "difference": "same time as home",
+      "day": "Sun 29 Mar",
+      "dayNote": "same day",
+      "home": "Asia/Kolkata"
+    },
+    {
+      "here": "UTC",
+      "time12": "1:30 AM",
+      "time24": "01:30",
+      "now": "2026-03-29T01:30:00Z",
+      "difference": "5 h 45 min behind home",
+      "day": "Sun 29 Mar",
+      "dayNote": "same day",
+      "home": "Asia/Kathmandu"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "8:30 AM",
+      "time24": "08:30",
+      "now": "2026-03-29T01:30:00Z",
+      "difference": "1 h 15 min ahead of home",
+      "day": "Sun 29 Mar",
+      "dayNote": "same day",
+      "home": "Asia/Kathmandu"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "9:30 PM",
+      "time24": "21:30",
+      "now": "2026-03-29T01:30:00Z",
+      "difference": "9 h 45 min behind home",
+      "day": "Sat 28 Mar",
+      "dayNote": "tomorrow",
+      "home": "Asia/Kathmandu"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "7:00 AM",
+      "time24": "07:00",
+      "now": "2026-03-29T01:30:00Z",
+      "difference": "15 min behind home",
+      "day": "Sun 29 Mar",
+      "dayNote": "same day",
+      "home": "Asia/Kathmandu"
+    },
+    {
+      "here": "UTC",
+      "time12": "1:30 AM",
+      "time24": "01:30",
+      "now": "2026-03-29T01:30:00Z",
+      "difference": "4 h ahead of home",
+      "day": "Sun 29 Mar",
+      "dayNote": "yesterday",
+      "home": "America/New_York"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "8:30 AM",
+      "time24": "08:30",
+      "now": "2026-03-29T01:30:00Z",
+      "difference": "11 h ahead of home",
+      "day": "Sun 29 Mar",
+      "dayNote": "yesterday",
+      "home": "America/New_York"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "9:30 PM",
+      "time24": "21:30",
+      "now": "2026-03-29T01:30:00Z",
+      "difference": "same time as home",
+      "day": "Sat 28 Mar",
+      "dayNote": "same day",
+      "home": "America/New_York"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "7:00 AM",
+      "time24": "07:00",
+      "now": "2026-03-29T01:30:00Z",
+      "difference": "9.5 h ahead of home",
+      "day": "Sun 29 Mar",
+      "dayNote": "yesterday",
+      "home": "America/New_York"
+    },
+    {
+      "here": "UTC",
+      "time12": "1:30 AM",
+      "time24": "01:30",
+      "now": "2026-03-29T01:30:00Z",
+      "difference": "1 h behind home",
+      "day": "Sun 29 Mar",
+      "dayNote": "same day",
+      "home": "Europe/London"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "8:30 AM",
+      "time24": "08:30",
+      "now": "2026-03-29T01:30:00Z",
+      "difference": "6 h ahead of home",
+      "day": "Sun 29 Mar",
+      "dayNote": "same day",
+      "home": "Europe/London"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "9:30 PM",
+      "time24": "21:30",
+      "now": "2026-03-29T01:30:00Z",
+      "difference": "5 h behind home",
+      "day": "Sat 28 Mar",
+      "dayNote": "tomorrow",
+      "home": "Europe/London"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "7:00 AM",
+      "time24": "07:00",
+      "now": "2026-03-29T01:30:00Z",
+      "difference": "4.5 h ahead of home",
+      "day": "Sun 29 Mar",
+      "dayNote": "same day",
+      "home": "Europe/London"
+    },
+    {
+      "here": "UTC",
+      "time12": "1:30 AM",
+      "time24": "01:30",
+      "now": "2026-03-29T01:30:00Z",
+      "difference": "10.5 h behind home",
+      "day": "Sun 29 Mar",
+      "dayNote": "same day",
+      "home": "Australia/Adelaide"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "8:30 AM",
+      "time24": "08:30",
+      "now": "2026-03-29T01:30:00Z",
+      "difference": "3.5 h behind home",
+      "day": "Sun 29 Mar",
+      "dayNote": "same day",
+      "home": "Australia/Adelaide"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "9:30 PM",
+      "time24": "21:30",
+      "now": "2026-03-29T01:30:00Z",
+      "difference": "14.5 h behind home",
+      "day": "Sat 28 Mar",
+      "dayNote": "tomorrow",
+      "home": "Australia/Adelaide"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "7:00 AM",
+      "time24": "07:00",
+      "now": "2026-03-29T01:30:00Z",
+      "difference": "5 h behind home",
+      "day": "Sun 29 Mar",
+      "dayNote": "same day",
+      "home": "Australia/Adelaide"
+    },
+    {
+      "here": "UTC",
+      "time12": "1:30 AM",
+      "time24": "01:30",
+      "now": "2026-03-29T01:30:00Z",
+      "difference": "13 h behind home",
+      "day": "Sun 29 Mar",
+      "dayNote": "same day",
+      "home": "Pacific/Auckland"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "8:30 AM",
+      "time24": "08:30",
+      "now": "2026-03-29T01:30:00Z",
+      "difference": "6 h behind home",
+      "day": "Sun 29 Mar",
+      "dayNote": "same day",
+      "home": "Pacific/Auckland"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "9:30 PM",
+      "time24": "21:30",
+      "now": "2026-03-29T01:30:00Z",
+      "difference": "17 h behind home",
+      "day": "Sat 28 Mar",
+      "dayNote": "tomorrow",
+      "home": "Pacific/Auckland"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "7:00 AM",
+      "time24": "07:00",
+      "now": "2026-03-29T01:30:00Z",
+      "difference": "7.5 h behind home",
+      "day": "Sun 29 Mar",
+      "dayNote": "same day",
+      "home": "Pacific/Auckland"
+    },
+    {
+      "here": "UTC",
+      "time12": "1:30 AM",
+      "time24": "01:30",
+      "now": "2026-03-29T01:30:00Z",
+      "difference": "2.5 h ahead of home",
+      "day": "Sun 29 Mar",
+      "dayNote": "yesterday",
+      "home": "America/St_Johns"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "8:30 AM",
+      "time24": "08:30",
+      "now": "2026-03-29T01:30:00Z",
+      "difference": "9.5 h ahead of home",
+      "day": "Sun 29 Mar",
+      "dayNote": "yesterday",
+      "home": "America/St_Johns"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "9:30 PM",
+      "time24": "21:30",
+      "now": "2026-03-29T01:30:00Z",
+      "difference": "1.5 h behind home",
+      "day": "Sat 28 Mar",
+      "dayNote": "same day",
+      "home": "America/St_Johns"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "7:00 AM",
+      "time24": "07:00",
+      "now": "2026-03-29T01:30:00Z",
+      "difference": "8 h ahead of home",
+      "day": "Sun 29 Mar",
+      "dayNote": "yesterday",
+      "home": "America/St_Johns"
+    },
+    {
+      "here": "UTC",
+      "time12": "11:59 PM",
+      "time24": "23:59",
+      "now": "2026-12-31T23:59:00Z",
+      "difference": "same time as home",
+      "day": "Thu 31 Dec",
+      "dayNote": "same day",
+      "home": "UTC"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "6:59 AM",
+      "time24": "06:59",
+      "now": "2026-12-31T23:59:00Z",
+      "difference": "7 h ahead of home",
+      "day": "Fri 1 Jan",
+      "dayNote": "yesterday",
+      "home": "UTC"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "6:59 PM",
+      "time24": "18:59",
+      "now": "2026-12-31T23:59:00Z",
+      "difference": "5 h behind home",
+      "day": "Thu 31 Dec",
+      "dayNote": "same day",
+      "home": "UTC"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "5:29 AM",
+      "time24": "05:29",
+      "now": "2026-12-31T23:59:00Z",
+      "difference": "5.5 h ahead of home",
+      "day": "Fri 1 Jan",
+      "dayNote": "yesterday",
+      "home": "UTC"
+    },
+    {
+      "here": "UTC",
+      "time12": "11:59 PM",
+      "time24": "23:59",
+      "now": "2026-12-31T23:59:00Z",
+      "difference": "7 h behind home",
+      "day": "Thu 31 Dec",
+      "dayNote": "tomorrow",
+      "home": "Asia/Ho_Chi_Minh"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "6:59 AM",
+      "time24": "06:59",
+      "now": "2026-12-31T23:59:00Z",
+      "difference": "same time as home",
+      "day": "Fri 1 Jan",
+      "dayNote": "same day",
+      "home": "Asia/Ho_Chi_Minh"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "6:59 PM",
+      "time24": "18:59",
+      "now": "2026-12-31T23:59:00Z",
+      "difference": "12 h behind home",
+      "day": "Thu 31 Dec",
+      "dayNote": "tomorrow",
+      "home": "Asia/Ho_Chi_Minh"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "5:29 AM",
+      "time24": "05:29",
+      "now": "2026-12-31T23:59:00Z",
+      "difference": "1.5 h behind home",
+      "day": "Fri 1 Jan",
+      "dayNote": "same day",
+      "home": "Asia/Ho_Chi_Minh"
+    },
+    {
+      "here": "UTC",
+      "time12": "11:59 PM",
+      "time24": "23:59",
+      "now": "2026-12-31T23:59:00Z",
+      "difference": "5.5 h behind home",
+      "day": "Thu 31 Dec",
+      "dayNote": "tomorrow",
+      "home": "Asia/Kolkata"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "6:59 AM",
+      "time24": "06:59",
+      "now": "2026-12-31T23:59:00Z",
+      "difference": "1.5 h ahead of home",
+      "day": "Fri 1 Jan",
+      "dayNote": "same day",
+      "home": "Asia/Kolkata"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "6:59 PM",
+      "time24": "18:59",
+      "now": "2026-12-31T23:59:00Z",
+      "difference": "10.5 h behind home",
+      "day": "Thu 31 Dec",
+      "dayNote": "tomorrow",
+      "home": "Asia/Kolkata"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "5:29 AM",
+      "time24": "05:29",
+      "now": "2026-12-31T23:59:00Z",
+      "difference": "same time as home",
+      "day": "Fri 1 Jan",
+      "dayNote": "same day",
+      "home": "Asia/Kolkata"
+    },
+    {
+      "here": "UTC",
+      "time12": "11:59 PM",
+      "time24": "23:59",
+      "now": "2026-12-31T23:59:00Z",
+      "difference": "5 h 45 min behind home",
+      "day": "Thu 31 Dec",
+      "dayNote": "tomorrow",
+      "home": "Asia/Kathmandu"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "6:59 AM",
+      "time24": "06:59",
+      "now": "2026-12-31T23:59:00Z",
+      "difference": "1 h 15 min ahead of home",
+      "day": "Fri 1 Jan",
+      "dayNote": "same day",
+      "home": "Asia/Kathmandu"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "6:59 PM",
+      "time24": "18:59",
+      "now": "2026-12-31T23:59:00Z",
+      "difference": "10 h 45 min behind home",
+      "day": "Thu 31 Dec",
+      "dayNote": "tomorrow",
+      "home": "Asia/Kathmandu"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "5:29 AM",
+      "time24": "05:29",
+      "now": "2026-12-31T23:59:00Z",
+      "difference": "15 min behind home",
+      "day": "Fri 1 Jan",
+      "dayNote": "same day",
+      "home": "Asia/Kathmandu"
+    },
+    {
+      "here": "UTC",
+      "time12": "11:59 PM",
+      "time24": "23:59",
+      "now": "2026-12-31T23:59:00Z",
+      "difference": "5 h ahead of home",
+      "day": "Thu 31 Dec",
+      "dayNote": "same day",
+      "home": "America/New_York"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "6:59 AM",
+      "time24": "06:59",
+      "now": "2026-12-31T23:59:00Z",
+      "difference": "12 h ahead of home",
+      "day": "Fri 1 Jan",
+      "dayNote": "yesterday",
+      "home": "America/New_York"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "6:59 PM",
+      "time24": "18:59",
+      "now": "2026-12-31T23:59:00Z",
+      "difference": "same time as home",
+      "day": "Thu 31 Dec",
+      "dayNote": "same day",
+      "home": "America/New_York"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "5:29 AM",
+      "time24": "05:29",
+      "now": "2026-12-31T23:59:00Z",
+      "difference": "10.5 h ahead of home",
+      "day": "Fri 1 Jan",
+      "dayNote": "yesterday",
+      "home": "America/New_York"
+    },
+    {
+      "here": "UTC",
+      "time12": "11:59 PM",
+      "time24": "23:59",
+      "now": "2026-12-31T23:59:00Z",
+      "difference": "same time as home",
+      "day": "Thu 31 Dec",
+      "dayNote": "same day",
+      "home": "Europe/London"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "6:59 AM",
+      "time24": "06:59",
+      "now": "2026-12-31T23:59:00Z",
+      "difference": "7 h ahead of home",
+      "day": "Fri 1 Jan",
+      "dayNote": "yesterday",
+      "home": "Europe/London"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "6:59 PM",
+      "time24": "18:59",
+      "now": "2026-12-31T23:59:00Z",
+      "difference": "5 h behind home",
+      "day": "Thu 31 Dec",
+      "dayNote": "same day",
+      "home": "Europe/London"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "5:29 AM",
+      "time24": "05:29",
+      "now": "2026-12-31T23:59:00Z",
+      "difference": "5.5 h ahead of home",
+      "day": "Fri 1 Jan",
+      "dayNote": "yesterday",
+      "home": "Europe/London"
+    },
+    {
+      "here": "UTC",
+      "time12": "11:59 PM",
+      "time24": "23:59",
+      "now": "2026-12-31T23:59:00Z",
+      "difference": "10.5 h behind home",
+      "day": "Thu 31 Dec",
+      "dayNote": "tomorrow",
+      "home": "Australia/Adelaide"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "6:59 AM",
+      "time24": "06:59",
+      "now": "2026-12-31T23:59:00Z",
+      "difference": "3.5 h behind home",
+      "day": "Fri 1 Jan",
+      "dayNote": "same day",
+      "home": "Australia/Adelaide"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "6:59 PM",
+      "time24": "18:59",
+      "now": "2026-12-31T23:59:00Z",
+      "difference": "15.5 h behind home",
+      "day": "Thu 31 Dec",
+      "dayNote": "tomorrow",
+      "home": "Australia/Adelaide"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "5:29 AM",
+      "time24": "05:29",
+      "now": "2026-12-31T23:59:00Z",
+      "difference": "5 h behind home",
+      "day": "Fri 1 Jan",
+      "dayNote": "same day",
+      "home": "Australia/Adelaide"
+    },
+    {
+      "here": "UTC",
+      "time12": "11:59 PM",
+      "time24": "23:59",
+      "now": "2026-12-31T23:59:00Z",
+      "difference": "13 h behind home",
+      "day": "Thu 31 Dec",
+      "dayNote": "tomorrow",
+      "home": "Pacific/Auckland"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "6:59 AM",
+      "time24": "06:59",
+      "now": "2026-12-31T23:59:00Z",
+      "difference": "6 h behind home",
+      "day": "Fri 1 Jan",
+      "dayNote": "same day",
+      "home": "Pacific/Auckland"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "6:59 PM",
+      "time24": "18:59",
+      "now": "2026-12-31T23:59:00Z",
+      "difference": "18 h behind home",
+      "day": "Thu 31 Dec",
+      "dayNote": "tomorrow",
+      "home": "Pacific/Auckland"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "5:29 AM",
+      "time24": "05:29",
+      "now": "2026-12-31T23:59:00Z",
+      "difference": "7.5 h behind home",
+      "day": "Fri 1 Jan",
+      "dayNote": "same day",
+      "home": "Pacific/Auckland"
+    },
+    {
+      "here": "UTC",
+      "time12": "11:59 PM",
+      "time24": "23:59",
+      "now": "2026-12-31T23:59:00Z",
+      "difference": "3.5 h ahead of home",
+      "day": "Thu 31 Dec",
+      "dayNote": "same day",
+      "home": "America/St_Johns"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "6:59 AM",
+      "time24": "06:59",
+      "now": "2026-12-31T23:59:00Z",
+      "difference": "10.5 h ahead of home",
+      "day": "Fri 1 Jan",
+      "dayNote": "yesterday",
+      "home": "America/St_Johns"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "6:59 PM",
+      "time24": "18:59",
+      "now": "2026-12-31T23:59:00Z",
+      "difference": "1.5 h behind home",
+      "day": "Thu 31 Dec",
+      "dayNote": "same day",
+      "home": "America/St_Johns"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "5:29 AM",
+      "time24": "05:29",
+      "now": "2026-12-31T23:59:00Z",
+      "difference": "9 h ahead of home",
+      "day": "Fri 1 Jan",
+      "dayNote": "yesterday",
+      "home": "America/St_Johns"
+    },
+    {
+      "here": "UTC",
+      "time12": "12:00 AM",
+      "time24": "00:00",
+      "now": "2027-01-01T00:00:00Z",
+      "difference": "same time as home",
+      "day": "Fri 1 Jan",
+      "dayNote": "same day",
+      "home": "UTC"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "7:00 AM",
+      "time24": "07:00",
+      "now": "2027-01-01T00:00:00Z",
+      "difference": "7 h ahead of home",
+      "day": "Fri 1 Jan",
+      "dayNote": "same day",
+      "home": "UTC"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "7:00 PM",
+      "time24": "19:00",
+      "now": "2027-01-01T00:00:00Z",
+      "difference": "5 h behind home",
+      "day": "Thu 31 Dec",
+      "dayNote": "tomorrow",
+      "home": "UTC"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "5:30 AM",
+      "time24": "05:30",
+      "now": "2027-01-01T00:00:00Z",
+      "difference": "5.5 h ahead of home",
+      "day": "Fri 1 Jan",
+      "dayNote": "same day",
+      "home": "UTC"
+    },
+    {
+      "here": "UTC",
+      "time12": "12:00 AM",
+      "time24": "00:00",
+      "now": "2027-01-01T00:00:00Z",
+      "difference": "7 h behind home",
+      "day": "Fri 1 Jan",
+      "dayNote": "same day",
+      "home": "Asia/Ho_Chi_Minh"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "7:00 AM",
+      "time24": "07:00",
+      "now": "2027-01-01T00:00:00Z",
+      "difference": "same time as home",
+      "day": "Fri 1 Jan",
+      "dayNote": "same day",
+      "home": "Asia/Ho_Chi_Minh"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "7:00 PM",
+      "time24": "19:00",
+      "now": "2027-01-01T00:00:00Z",
+      "difference": "12 h behind home",
+      "day": "Thu 31 Dec",
+      "dayNote": "tomorrow",
+      "home": "Asia/Ho_Chi_Minh"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "5:30 AM",
+      "time24": "05:30",
+      "now": "2027-01-01T00:00:00Z",
+      "difference": "1.5 h behind home",
+      "day": "Fri 1 Jan",
+      "dayNote": "same day",
+      "home": "Asia/Ho_Chi_Minh"
+    },
+    {
+      "here": "UTC",
+      "time12": "12:00 AM",
+      "time24": "00:00",
+      "now": "2027-01-01T00:00:00Z",
+      "difference": "5.5 h behind home",
+      "day": "Fri 1 Jan",
+      "dayNote": "same day",
+      "home": "Asia/Kolkata"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "7:00 AM",
+      "time24": "07:00",
+      "now": "2027-01-01T00:00:00Z",
+      "difference": "1.5 h ahead of home",
+      "day": "Fri 1 Jan",
+      "dayNote": "same day",
+      "home": "Asia/Kolkata"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "7:00 PM",
+      "time24": "19:00",
+      "now": "2027-01-01T00:00:00Z",
+      "difference": "10.5 h behind home",
+      "day": "Thu 31 Dec",
+      "dayNote": "tomorrow",
+      "home": "Asia/Kolkata"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "5:30 AM",
+      "time24": "05:30",
+      "now": "2027-01-01T00:00:00Z",
+      "difference": "same time as home",
+      "day": "Fri 1 Jan",
+      "dayNote": "same day",
+      "home": "Asia/Kolkata"
+    },
+    {
+      "here": "UTC",
+      "time12": "12:00 AM",
+      "time24": "00:00",
+      "now": "2027-01-01T00:00:00Z",
+      "difference": "5 h 45 min behind home",
+      "day": "Fri 1 Jan",
+      "dayNote": "same day",
+      "home": "Asia/Kathmandu"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "7:00 AM",
+      "time24": "07:00",
+      "now": "2027-01-01T00:00:00Z",
+      "difference": "1 h 15 min ahead of home",
+      "day": "Fri 1 Jan",
+      "dayNote": "same day",
+      "home": "Asia/Kathmandu"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "7:00 PM",
+      "time24": "19:00",
+      "now": "2027-01-01T00:00:00Z",
+      "difference": "10 h 45 min behind home",
+      "day": "Thu 31 Dec",
+      "dayNote": "tomorrow",
+      "home": "Asia/Kathmandu"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "5:30 AM",
+      "time24": "05:30",
+      "now": "2027-01-01T00:00:00Z",
+      "difference": "15 min behind home",
+      "day": "Fri 1 Jan",
+      "dayNote": "same day",
+      "home": "Asia/Kathmandu"
+    },
+    {
+      "here": "UTC",
+      "time12": "12:00 AM",
+      "time24": "00:00",
+      "now": "2027-01-01T00:00:00Z",
+      "difference": "5 h ahead of home",
+      "day": "Fri 1 Jan",
+      "dayNote": "yesterday",
+      "home": "America/New_York"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "7:00 AM",
+      "time24": "07:00",
+      "now": "2027-01-01T00:00:00Z",
+      "difference": "12 h ahead of home",
+      "day": "Fri 1 Jan",
+      "dayNote": "yesterday",
+      "home": "America/New_York"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "7:00 PM",
+      "time24": "19:00",
+      "now": "2027-01-01T00:00:00Z",
+      "difference": "same time as home",
+      "day": "Thu 31 Dec",
+      "dayNote": "same day",
+      "home": "America/New_York"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "5:30 AM",
+      "time24": "05:30",
+      "now": "2027-01-01T00:00:00Z",
+      "difference": "10.5 h ahead of home",
+      "day": "Fri 1 Jan",
+      "dayNote": "yesterday",
+      "home": "America/New_York"
+    },
+    {
+      "here": "UTC",
+      "time12": "12:00 AM",
+      "time24": "00:00",
+      "now": "2027-01-01T00:00:00Z",
+      "difference": "same time as home",
+      "day": "Fri 1 Jan",
+      "dayNote": "same day",
+      "home": "Europe/London"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "7:00 AM",
+      "time24": "07:00",
+      "now": "2027-01-01T00:00:00Z",
+      "difference": "7 h ahead of home",
+      "day": "Fri 1 Jan",
+      "dayNote": "same day",
+      "home": "Europe/London"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "7:00 PM",
+      "time24": "19:00",
+      "now": "2027-01-01T00:00:00Z",
+      "difference": "5 h behind home",
+      "day": "Thu 31 Dec",
+      "dayNote": "tomorrow",
+      "home": "Europe/London"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "5:30 AM",
+      "time24": "05:30",
+      "now": "2027-01-01T00:00:00Z",
+      "difference": "5.5 h ahead of home",
+      "day": "Fri 1 Jan",
+      "dayNote": "same day",
+      "home": "Europe/London"
+    },
+    {
+      "here": "UTC",
+      "time12": "12:00 AM",
+      "time24": "00:00",
+      "now": "2027-01-01T00:00:00Z",
+      "difference": "10.5 h behind home",
+      "day": "Fri 1 Jan",
+      "dayNote": "same day",
+      "home": "Australia/Adelaide"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "7:00 AM",
+      "time24": "07:00",
+      "now": "2027-01-01T00:00:00Z",
+      "difference": "3.5 h behind home",
+      "day": "Fri 1 Jan",
+      "dayNote": "same day",
+      "home": "Australia/Adelaide"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "7:00 PM",
+      "time24": "19:00",
+      "now": "2027-01-01T00:00:00Z",
+      "difference": "15.5 h behind home",
+      "day": "Thu 31 Dec",
+      "dayNote": "tomorrow",
+      "home": "Australia/Adelaide"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "5:30 AM",
+      "time24": "05:30",
+      "now": "2027-01-01T00:00:00Z",
+      "difference": "5 h behind home",
+      "day": "Fri 1 Jan",
+      "dayNote": "same day",
+      "home": "Australia/Adelaide"
+    },
+    {
+      "here": "UTC",
+      "time12": "12:00 AM",
+      "time24": "00:00",
+      "now": "2027-01-01T00:00:00Z",
+      "difference": "13 h behind home",
+      "day": "Fri 1 Jan",
+      "dayNote": "same day",
+      "home": "Pacific/Auckland"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "7:00 AM",
+      "time24": "07:00",
+      "now": "2027-01-01T00:00:00Z",
+      "difference": "6 h behind home",
+      "day": "Fri 1 Jan",
+      "dayNote": "same day",
+      "home": "Pacific/Auckland"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "7:00 PM",
+      "time24": "19:00",
+      "now": "2027-01-01T00:00:00Z",
+      "difference": "18 h behind home",
+      "day": "Thu 31 Dec",
+      "dayNote": "tomorrow",
+      "home": "Pacific/Auckland"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "5:30 AM",
+      "time24": "05:30",
+      "now": "2027-01-01T00:00:00Z",
+      "difference": "7.5 h behind home",
+      "day": "Fri 1 Jan",
+      "dayNote": "same day",
+      "home": "Pacific/Auckland"
+    },
+    {
+      "here": "UTC",
+      "time12": "12:00 AM",
+      "time24": "00:00",
+      "now": "2027-01-01T00:00:00Z",
+      "difference": "3.5 h ahead of home",
+      "day": "Fri 1 Jan",
+      "dayNote": "yesterday",
+      "home": "America/St_Johns"
+    },
+    {
+      "here": "Asia/Ho_Chi_Minh",
+      "time12": "7:00 AM",
+      "time24": "07:00",
+      "now": "2027-01-01T00:00:00Z",
+      "difference": "10.5 h ahead of home",
+      "day": "Fri 1 Jan",
+      "dayNote": "yesterday",
+      "home": "America/St_Johns"
+    },
+    {
+      "here": "America/New_York",
+      "time12": "7:00 PM",
+      "time24": "19:00",
+      "now": "2027-01-01T00:00:00Z",
+      "difference": "1.5 h behind home",
+      "day": "Thu 31 Dec",
+      "dayNote": "same day",
+      "home": "America/St_Johns"
+    },
+    {
+      "here": "Asia/Kolkata",
+      "time12": "5:30 AM",
+      "time24": "05:30",
+      "now": "2027-01-01T00:00:00Z",
+      "difference": "9 h ahead of home",
+      "day": "Fri 1 Jan",
+      "dayNote": "yesterday",
+      "home": "America/St_Johns"
+    }
+  ],
+  "world": {
+    "add": [
+      {
+        "result": [
+          "Europe/London",
+          "Asia/Dubai",
+          "Asia/Seoul",
+          "Europe/Paris",
+          "Asia/Kolkata",
+          "Asia/Tokyo"
+        ],
+        "id": "Asia/Tokyo",
+        "list": [
+          "Asia/Tokyo",
+          "Europe/London",
+          "Asia/Dubai",
+          "Asia/Seoul",
+          "Europe/Paris",
+          "Asia/Kolkata"
+        ]
+      },
+      {
+        "result": [
+          "Europe/London",
+          "Asia/Dubai",
+          "Asia/Seoul",
+          "Europe/Paris",
+          "Asia/Kolkata",
+          "Asia/Manila"
+        ],
+        "id": "Asia/Manila",
+        "list": [
+          "Asia/Tokyo",
+          "Europe/London",
+          "Asia/Dubai",
+          "Asia/Seoul",
+          "Europe/Paris",
+          "Asia/Kolkata"
+        ]
+      },
+      {
+        "result": [
+          "Asia/Tokyo",
+          "Europe/London",
+          "Asia/Dubai",
+          "Asia/Seoul",
+          "Europe/Paris",
+          "Asia/Kolkata"
+        ],
+        "id": "bad",
+        "list": [
+          "Asia/Tokyo",
+          "Europe/London",
+          "Asia/Dubai",
+          "Asia/Seoul",
+          "Europe/Paris",
+          "Asia/Kolkata"
+        ]
+      },
+      {
+        "result": [
+          "Asia/Tokyo",
+          "Europe/London",
+          "Asia/Dubai",
+          "Asia/Seoul",
+          "Europe/Paris",
+          "Asia/Kolkata"
+        ],
+        "id": "UTC",
+        "list": [
+          "Asia/Tokyo",
+          "Europe/London",
+          "Asia/Dubai",
+          "Asia/Seoul",
+          "Europe/Paris",
+          "Asia/Kolkata"
+        ]
+      }
+    ],
+    "city": [
+      {
+        "city": "New York",
+        "id": "America/New_York"
+      },
+      {
+        "city": "Ho Chi Minh",
+        "id": "Asia/Ho_Chi_Minh"
+      },
+      {
+        "city": "UTC",
+        "id": "UTC"
+      }
+    ],
+    "working": [
+      {
+        "zone": "UTC",
+        "now": "2026-11-26T18:40:00Z",
+        "working": false,
+        "dayNote": "yesterday"
+      },
+      {
+        "zone": "Asia/Ho_Chi_Minh",
+        "now": "2026-11-26T18:40:00Z",
+        "working": false,
+        "dayNote": "same day"
+      },
+      {
+        "zone": "Asia/Kolkata",
+        "now": "2026-11-26T18:40:00Z",
+        "working": false,
+        "dayNote": "same day"
+      },
+      {
+        "zone": "Asia/Kathmandu",
+        "now": "2026-11-26T18:40:00Z",
+        "working": false,
+        "dayNote": "same day"
+      },
+      {
+        "zone": "America/New_York",
+        "now": "2026-11-26T18:40:00Z",
+        "working": true,
+        "dayNote": "yesterday"
+      },
+      {
+        "zone": "Europe/London",
+        "now": "2026-11-26T18:40:00Z",
+        "working": false,
+        "dayNote": "yesterday"
+      },
+      {
+        "zone": "Australia/Adelaide",
+        "now": "2026-11-26T18:40:00Z",
+        "working": false,
+        "dayNote": "same day"
+      },
+      {
+        "zone": "Pacific/Auckland",
+        "now": "2026-11-26T18:40:00Z",
+        "working": false,
+        "dayNote": "same day"
+      },
+      {
+        "zone": "America/St_Johns",
+        "now": "2026-11-26T18:40:00Z",
+        "working": true,
+        "dayNote": "yesterday"
+      },
+      {
+        "zone": "UTC",
+        "now": "2026-11-26T23:30:00Z",
+        "working": false,
+        "dayNote": "yesterday"
+      },
+      {
+        "zone": "Asia/Ho_Chi_Minh",
+        "now": "2026-11-26T23:30:00Z",
+        "working": false,
+        "dayNote": "same day"
+      },
+      {
+        "zone": "Asia/Kolkata",
+        "now": "2026-11-26T23:30:00Z",
+        "working": false,
+        "dayNote": "same day"
+      },
+      {
+        "zone": "Asia/Kathmandu",
+        "now": "2026-11-26T23:30:00Z",
+        "working": false,
+        "dayNote": "same day"
+      },
+      {
+        "zone": "America/New_York",
+        "now": "2026-11-26T23:30:00Z",
+        "working": false,
+        "dayNote": "yesterday"
+      },
+      {
+        "zone": "Europe/London",
+        "now": "2026-11-26T23:30:00Z",
+        "working": false,
+        "dayNote": "yesterday"
+      },
+      {
+        "zone": "Australia/Adelaide",
+        "now": "2026-11-26T23:30:00Z",
+        "working": true,
+        "dayNote": "same day"
+      },
+      {
+        "zone": "Pacific/Auckland",
+        "now": "2026-11-26T23:30:00Z",
+        "working": true,
+        "dayNote": "same day"
+      },
+      {
+        "zone": "America/St_Johns",
+        "now": "2026-11-26T23:30:00Z",
+        "working": false,
+        "dayNote": "yesterday"
+      },
+      {
+        "zone": "UTC",
+        "now": "2026-07-01T12:00:00Z",
+        "working": true,
+        "dayNote": "same day"
+      },
+      {
+        "zone": "Asia/Ho_Chi_Minh",
+        "now": "2026-07-01T12:00:00Z",
+        "working": false,
+        "dayNote": "same day"
+      },
+      {
+        "zone": "Asia/Kolkata",
+        "now": "2026-07-01T12:00:00Z",
+        "working": true,
+        "dayNote": "same day"
+      },
+      {
+        "zone": "Asia/Kathmandu",
+        "now": "2026-07-01T12:00:00Z",
+        "working": true,
+        "dayNote": "same day"
+      },
+      {
+        "zone": "America/New_York",
+        "now": "2026-07-01T12:00:00Z",
+        "working": false,
+        "dayNote": "same day"
+      },
+      {
+        "zone": "Europe/London",
+        "now": "2026-07-01T12:00:00Z",
+        "working": true,
+        "dayNote": "same day"
+      },
+      {
+        "zone": "Australia/Adelaide",
+        "now": "2026-07-01T12:00:00Z",
+        "working": false,
+        "dayNote": "same day"
+      },
+      {
+        "zone": "Pacific/Auckland",
+        "now": "2026-07-01T12:00:00Z",
+        "working": false,
+        "dayNote": "tomorrow"
+      },
+      {
+        "zone": "America/St_Johns",
+        "now": "2026-07-01T12:00:00Z",
+        "working": true,
+        "dayNote": "same day"
+      },
+      {
+        "zone": "UTC",
+        "now": "2026-03-29T01:30:00Z",
+        "working": false,
+        "dayNote": "same day"
+      },
+      {
+        "zone": "Asia/Ho_Chi_Minh",
+        "now": "2026-03-29T01:30:00Z",
+        "working": false,
+        "dayNote": "same day"
+      },
+      {
+        "zone": "Asia/Kolkata",
+        "now": "2026-03-29T01:30:00Z",
+        "working": false,
+        "dayNote": "same day"
+      },
+      {
+        "zone": "Asia/Kathmandu",
+        "now": "2026-03-29T01:30:00Z",
+        "working": false,
+        "dayNote": "same day"
+      },
+      {
+        "zone": "America/New_York",
+        "now": "2026-03-29T01:30:00Z",
+        "working": false,
+        "dayNote": "yesterday"
+      },
+      {
+        "zone": "Europe/London",
+        "now": "2026-03-29T01:30:00Z",
+        "working": false,
+        "dayNote": "same day"
+      },
+      {
+        "zone": "Australia/Adelaide",
+        "now": "2026-03-29T01:30:00Z",
+        "working": true,
+        "dayNote": "same day"
+      },
+      {
+        "zone": "Pacific/Auckland",
+        "now": "2026-03-29T01:30:00Z",
+        "working": true,
+        "dayNote": "same day"
+      },
+      {
+        "zone": "America/St_Johns",
+        "now": "2026-03-29T01:30:00Z",
+        "working": false,
+        "dayNote": "yesterday"
+      },
+      {
+        "zone": "UTC",
+        "now": "2026-12-31T23:59:00Z",
+        "working": false,
+        "dayNote": "yesterday"
+      },
+      {
+        "zone": "Asia/Ho_Chi_Minh",
+        "now": "2026-12-31T23:59:00Z",
+        "working": false,
+        "dayNote": "same day"
+      },
+      {
+        "zone": "Asia/Kolkata",
+        "now": "2026-12-31T23:59:00Z",
+        "working": false,
+        "dayNote": "same day"
+      },
+      {
+        "zone": "Asia/Kathmandu",
+        "now": "2026-12-31T23:59:00Z",
+        "working": false,
+        "dayNote": "same day"
+      },
+      {
+        "zone": "America/New_York",
+        "now": "2026-12-31T23:59:00Z",
+        "working": false,
+        "dayNote": "yesterday"
+      },
+      {
+        "zone": "Europe/London",
+        "now": "2026-12-31T23:59:00Z",
+        "working": false,
+        "dayNote": "yesterday"
+      },
+      {
+        "zone": "Australia/Adelaide",
+        "now": "2026-12-31T23:59:00Z",
+        "working": true,
+        "dayNote": "same day"
+      },
+      {
+        "zone": "Pacific/Auckland",
+        "now": "2026-12-31T23:59:00Z",
+        "working": true,
+        "dayNote": "same day"
+      },
+      {
+        "zone": "America/St_Johns",
+        "now": "2026-12-31T23:59:00Z",
+        "working": false,
+        "dayNote": "yesterday"
+      },
+      {
+        "zone": "UTC",
+        "now": "2027-01-01T00:00:00Z",
+        "working": false,
+        "dayNote": "same day"
+      },
+      {
+        "zone": "Asia/Ho_Chi_Minh",
+        "now": "2027-01-01T00:00:00Z",
+        "working": false,
+        "dayNote": "same day"
+      },
+      {
+        "zone": "Asia/Kolkata",
+        "now": "2027-01-01T00:00:00Z",
+        "working": false,
+        "dayNote": "same day"
+      },
+      {
+        "zone": "Asia/Kathmandu",
+        "now": "2027-01-01T00:00:00Z",
+        "working": false,
+        "dayNote": "same day"
+      },
+      {
+        "zone": "America/New_York",
+        "now": "2027-01-01T00:00:00Z",
+        "working": false,
+        "dayNote": "yesterday"
+      },
+      {
+        "zone": "Europe/London",
+        "now": "2027-01-01T00:00:00Z",
+        "working": false,
+        "dayNote": "same day"
+      },
+      {
+        "zone": "Australia/Adelaide",
+        "now": "2027-01-01T00:00:00Z",
+        "working": true,
+        "dayNote": "same day"
+      },
+      {
+        "zone": "Pacific/Auckland",
+        "now": "2027-01-01T00:00:00Z",
+        "working": true,
+        "dayNote": "same day"
+      },
+      {
+        "zone": "America/St_Johns",
+        "now": "2027-01-01T00:00:00Z",
+        "working": false,
+        "dayNote": "yesterday"
+      }
+    ],
+    "parse": [
+      {
+        "result": [
+          "Asia/Tokyo",
+          "Europe/London",
+          "Asia/Ho_Chi_Minh",
+          "America/New_York",
+          "Asia/Kolkata",
+          "Asia/Dubai"
+        ],
+        "raw": "Asia/Tokyo, Europe/London,Europe/London, bad, UTC, Asia/Ho_Chi_Minh,America/New_York,Asia/Kolkata,Asia/Dubai,Europe/Paris,Asia/Seoul"
+      },
+      {
+        "result": [],
+        "raw": ""
+      },
+      {
+        "result": [],
+        "raw": "x/y"
+      }
+    ]
+  },
+  "freeze": [
+    {
+      "result": 1000,
+      "currency": "USD",
+      "amountMinor": 1000,
+      "home": "USD"
+    },
+    {
+      "result": 4,
+      "currency": "VND",
+      "amountMinor": 100000,
+      "home": "USD"
+    },
+    {
+      "result": 1110,
+      "currency": "EUR",
+      "amountMinor": 999,
+      "home": "USD"
+    },
+    {
+      "result": null,
+      "currency": "XYZ",
+      "amountMinor": 5,
+      "home": "USD"
+    },
+    {
+      "result": 0,
+      "currency": "VND",
+      "amountMinor": 1,
+      "home": "USD"
+    }
+  ],
+  "sos": {
+    "sms": [
+      {
+        "acc": 12.699999809265137,
+        "name": "Asha",
+        "lon": 105.8542,
+        "text": "I need help. This is Asha. My location: https://www.openstreetmap.org/?mlat=21.02850&mlon=105.85420#map=17/21.02850/105.85420 (21.02850, 105.85420, accurate to about 12 m). Sent from Travel Buddy.",
+        "lat": 21.0285,
+        "age": 3
+      },
+      {
+        "acc": null,
+        "name": "Asha",
+        "lon": 105.8542,
+        "text": "I need help. This is Asha. My location: https://www.openstreetmap.org/?mlat=21.02850&mlon=105.85420#map=17/21.02850/105.85420 (21.02850, 105.85420) (position from 47 minutes ago). Sent from Travel Buddy.",
+        "lat": 21.0285,
+        "age": 47
+      },
+      {
+        "acc": 12.699999809265137,
+        "name": "",
+        "lon": 151.2093,
+        "text": "I need help. My location: https://www.openstreetmap.org/?mlat=-33.86880&mlon=151.20930#map=17/-33.86880/151.20930 (-33.86880, 151.20930, accurate to about 12 m). Sent from Travel Buddy.",
+        "lat": -33.8688,
+        "age": 3
+      },
+      {
+        "acc": null,
+        "name": "",
+        "lon": 151.2093,
+        "text": "I need help. My location: https://www.openstreetmap.org/?mlat=-33.86880&mlon=151.20930#map=17/-33.86880/151.20930 (-33.86880, 151.20930) (position from 47 minutes ago). Sent from Travel Buddy.",
+        "lat": -33.8688,
+        "age": 47
+      }
+    ],
+    "lostPassportSteps": [
+      "Report it to the local police and ask for a written report.",
+      "Contact your embassy or consulate for an emergency travel document.",
+      "Bring your passport copy or photo (check Documents) and passport photos.",
+      "Tell your hotel, and your airline if you fly soon.",
+      "If a visa was inside it, ask the embassy how to replace that too."
+    ],
+    "card": [
+      {
+        "allergies": "",
+        "insurance": "",
+        "bloodGroup": "",
+        "medications": "",
+        "isEmpty": true,
+        "fullName": "",
+        "embassy": "",
+        "conditions": "",
+        "lines": []
+      },
+      {
+        "allergies": "  ",
+        "insurance": "",
+        "bloodGroup": "O+",
+        "medications": "",
+        "isEmpty": false,
+        "fullName": "Asha Rao",
+        "embassy": "Indian Embassy, Hanoi",
+        "conditions": "Asthma",
+        "lines": [
+          [
+            "Name",
+            "Asha Rao"
+          ],
+          [
+            "Blood group",
+            "O+"
+          ],
+          [
+            "Conditions",
+            "Asthma"
+          ],
+          [
+            "Embassy",
+            "Indian Embassy, Hanoi"
+          ]
+        ]
+      }
+    ],
+    "target": [
+      {
+        "phone": "+84 90 123-4567",
+        "target": "smsto:+84901234567"
+      },
+      {
+        "phone": "(555) 010 999",
+        "target": "smsto:555010999"
+      },
+      {
+        "phone": "abc",
+        "target": "smsto:"
+      },
+      {
+        "phone": "",
+        "target": "smsto:"
+      }
+    ]
+  },
+  "packItems": [
+    {
+      "kind": "pack",
+      "text": "Visa or entry permit, if needed",
+      "category": "Documents and money"
+    },
+    {
+      "kind": "pack",
+      "text": "Tickets and booking confirmations",
+      "category": "Documents and money"
+    },
+    {
+      "kind": "pack",
+      "text": "Travel insurance details",
+      "category": "Documents and money"
+    },
+    {
+      "kind": "pack",
+      "text": "Bank cards",
+      "category": "Documents and money"
+    },
+    {
+      "kind": "pack",
+      "text": "Some cash in local currency",
+      "category": "Documents and money"
+    },
+    {
+      "kind": "pack",
+      "text": "Phone and charger",
+      "category": "Phone and power"
+    },
+    {
+      "kind": "pack",
+      "text": "Travel plug adapter",
+      "category": "Phone and power"
+    },
+    {
+      "kind": "pack",
+      "text": "Headphones",
+      "category": "Phone and power"
+    },
+    {
+      "kind": "pack",
+      "text": "Regular medicines, in their original box",
+      "category": "Health"
+    },
+    {
+      "kind": "pack",
+      "text": "Pain relief and stomach tablets",
+      "category": "Health"
+    },
+    {
+      "kind": "pack",
+      "text": "Hand sanitiser",
+      "category": "Health"
+    },
+    {
+      "kind": "pack",
+      "text": "Glasses or contact lenses",
+      "category": "Health"
+    },
+    {
+      "kind": "pack",
+      "text": "Underwear and socks",
+      "category": "Clothes and washing"
+    },
+    {
+      "kind": "pack",
+      "text": "Comfortable shoes",
+      "category": "Clothes and washing"
+    },
+    {
+      "kind": "pack",
+      "text": "Toothbrush and toothpaste",
+      "category": "Clothes and washing"
+    },
+    {
+      "kind": "pack",
+      "text": "Soap and shampoo",
+      "category": "Clothes and washing"
+    },
+    {
+      "kind": "pack",
+      "text": "Light towel",
+      "category": "Clothes and washing"
+    },
+    {
+      "kind": "pack",
+      "text": "Business cards",
+      "category": "Work"
+    },
+    {
+      "kind": "pack",
+      "text": "Laptop and charger",
+      "category": "Work"
+    },
+    {
+      "kind": "pack",
+      "text": "Formal clothes",
+      "category": "Work"
+    },
+    {
+      "kind": "pack",
+      "text": "Presentation files, saved offline",
+      "category": "Work"
+    },
+    {
+      "kind": "pack",
+      "text": "Notebook and pen",
+      "category": "Work"
+    },
+    {
+      "kind": "pack",
+      "text": "Company ID or invitation letter",
+      "category": "Work"
+    }
+  ],
+  "parseZone": [
+    {
+      "valid": true,
+      "id": "Asia/Kolkata"
+    },
+    {
+      "valid": false,
+      "id": "UTC"
+    },
+    {
+      "valid": false,
+      "id": "nonsense"
+    },
+    {
+      "valid": false,
+      "id": ""
+    },
+    {
+      "valid": true,
+      "id": "Etc/GMT+5"
+    }
+  ]
+}

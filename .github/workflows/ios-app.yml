@@ -1,0 +1,23 @@
+name: iOS app
+on:
+  push:
+    paths: ["ios/**", ".github/workflows/ios-app.yml"]
+  workflow_dispatch:
+jobs:
+  app:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: xcodegen generate
+        working-directory: ios
+      - name: Build and test on a simulated iPhone
+        working-directory: ios
+        run: |
+          DEST=$(xcrun simctl list devices available | grep -m1 "iPhone" | sed -E 's/^ *(.*) \(([0-9A-F-]{36})\).*/\2/')
+          echo "Simulator: $DEST"
+          set +e
+          xcodebuild test -project TravelMate.xcodeproj -scheme TravelMate -destination "id=$DEST" -skip-testing:TravelMateUITests > build.log 2>&1
+          CODE=$?
+          grep -E "error:|Executed [0-9]+ tests|TEST (SUCCEEDED|FAILED)" build.log | sort -u | head -40
+          exit $CODE

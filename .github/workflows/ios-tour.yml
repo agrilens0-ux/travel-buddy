@@ -1,0 +1,27 @@
+name: iOS screen tour
+on:
+  push:
+    paths: ["ios/**", ".github/workflows/ios-tour.yml"]
+  workflow_dispatch:
+jobs:
+  tour:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: xcodegen generate
+        working-directory: ios
+      - name: Open every screen on a simulated iPhone
+        working-directory: ios
+        run: |
+          DEST=$(xcrun simctl list devices available | grep -m1 "iPhone" | sed -E 's/^ *(.*) \(([0-9A-F-]{36})\).*/\2/')
+          xcrun simctl boot $DEST || true
+          set +e
+          xcodebuild test -project TravelMate.xcodeproj -scheme TravelMate -destination "id=$DEST" -only-testing:TravelMateUITests > tour.log 2>&1
+          CODE=$?
+          grep -E "error:|Executed [0-9]+ tests|TEST (SUCCEEDED|FAILED)|failed" tour.log | sort -u | head -40
+          cat /tmp/tm-shots/tour.txt || true
+          exit $CODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: ios-screens, path: /tmp/tm-shots }

@@ -1,0 +1,330 @@
+package com.travelmate.app.ui
+
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.travelmate.app.backup.Backup
+import com.travelmate.app.backup.BackupCrypto
+import com.travelmate.app.backup.BackupException
+import com.travelmate.app.data.AppDb
+import com.travelmate.app.data.DocStore
+import com.travelmate.app.data.EmergencyContact
+import com.travelmate.app.lang.LangData
+import com.travelmate.app.lang.LangManager
+import com.travelmate.app.logic.EmergencyData
+import com.travelmate.app.security.PinStore
+import kotlinx.coroutines.launch
+
+private fun dial(ctx: Context, number: String) {
+    Launch.dial(ctx, number)
+}
+
+/** [decoy] hides backup and security settings, so the decoy session cannot reach or change real data. */
+@Composable
+fun SafetyScreen(db: AppDb, lang: LangManager, pins: PinStore, country: String?, decoy: Boolean) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val contacts by db.contacts().all().collectAsState(initial = emptyList())
+    val numbers = EmergencyData.forCountry(country)
+    var packs by remember { mutableStateOf(setOf<String>()) }
+    var helpText by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var msg by remember { mutableStateOf("") }
+
+    // contacts form
+    var cName by remember { mutableStateOf("") }
+    var cPhone by remember { mutableStateOf("") }
+    var cNote by remember { mutableStateOf("") }
+
+    // backup
+    var backupPass by remember { mutableStateOf("") }
+    var pendingRestore by remember { mutableStateOf<ByteArray?>(null) }
+    var restorePass by remember { mutableStateOf("") }
+    var backupMsg by remember { mutableStateOf("") }
+
+    // security
+    var curPin by remember { mutableStateOf("") }
+    var newPin by remember { mutableStateOf("") }
+    var newPin2 by remember { mutableStateOf("") }
+    var duressPin by remember { mutableStateOf("") }
+    var secMsg by remember { mutableStateOf("") }
+    var hasMain by remember { mutableStateOf(pins.hasMain()) }
+    var hasDuress by remember { mutableStateOf(pins.hasDuress()) }
+    var wipeLimit by remember { mutableIntStateOf(pins.wipeLimit) }
+
+    LaunchedEffect(Unit) { packs = runCatching { lang.downloaded() }.getOrDefault(emptySet()) }
+    val helpLang = LangData.suggest(country).firstOrNull { it in packs }
+
+    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
+        if (uri != null) scope.launch {
+            backupMsg = runCatching {
+                val bytes = Backup.export(db, backupPass.toCharArray(), DocStore(ctx, decoy = false), ctx)
+                ctx.contentResolver.openOutputStream(uri)!!.use { it.write(bytes) }
+                com.travelmate.app.backup.BackupInfo.mark(ctx)
+                backupPass = ""
+                "Backup saved (${bytes.size / 1024} KB). Keep the password safe: without it the file cannot be opened."
+            }.getOrElse { "Backup failed: ${it.message}" }
+        }
+    }
+    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) runCatching {
+            pendingRestore = ctx.contentResolver.openInputStream(uri)!!.use { it.readBytes() }
+        }.onFailure { backupMsg = "Could not read that file." }
+    }
+
+    if (helpText != null) AlertDialog(
+        onDismissRequest = { helpText = null },
+        confirmButton = { TextButton(onClick = { helpText = null }) { Text("Close") } },
+        text = {
+            Column {
+                Text(helpText!!.second, fontSize = 30.sp, lineHeight = 38.sp)
+                Text(helpText!!.first, modifier = Modifier.padding(top = 16.dp), style = MaterialTheme.typography.bodySmall)
+            }
+        },
+    )
+
+    if (pendingRestore != null) AlertDialog(
+        onDismissRequest = { pendingRestore = null; restorePass = "" },
+        title = { Text("Restore backup") },
+        text = {
+            Column {
+                Text("This REPLACES all expenses, schedule items, passwords and contacts in the app with the backup.")
+                OutlinedTextField(restorePass, { restorePass = it }, label = { Text("Backup password") },
+                    visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                val blob = pendingRestore!!
+                scope.launch {
+                    com.travelmate.app.backup.Snapshots.take(ctx, db)      // a way back if this was the wrong file
+                    backupMsg = try {
+                        val n = Backup.restore(db, blob, restorePass.toCharArray(), DocStore(ctx, decoy = false), ctx)
+                        ModeBus.mode.value = TripState(ctx).mode          // a restored travel mode (and its text size) shows at once
+                        pendingRestore = null; restorePass = ""
+                        "Restored $n items."
+                    } catch (e: BackupException) { e.message ?: "Restore failed." }
+                    catch (e: Exception) { "Restore failed: ${e.message}" }
+                }
+            }) { Text("Replace my data") }
+        },
+        dismissButton = { TextButton(onClick = { pendingRestore = null; restorePass = "" }) { Text("Cancel") } },
+    )
+
+    LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item { com.travelmate.app.ui.theme.ScreenHeader("Backup and security", "Backup, safety copies, PIN and emergency contacts", com.travelmate.app.ui.theme.PageIcons.Safety) }
+        // ---------------- emergency numbers ----------------
+        item {
+            com.travelmate.app.ui.theme.AppCard(title = "Emergency numbers") {
+                Text(
+                    if (country.isNullOrBlank()) "Country not detected."
+                    else "For ${LangData.countryName(country)}" + if (EmergencyData.isKnown(country)) "." else " (not in the list, showing the common number).",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                numbers.forEach { n ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Text("${n.label}: ${n.number}", Modifier.weight(1f))
+                        Button(onClick = { dial(ctx, n.number) }) { Text("Call") }
+                    }
+                }
+                com.travelmate.app.ui.theme.HintText("Numbers can change. Confirm with your hotel or embassy when you arrive.")
+            }
+        }
+
+        if (!decoy) item { CrashReportCard() }
+        if (!decoy) item { ReminderCheckCard(db) }
+        if (!decoy) item { BackupCheckCard() }
+
+        // ---------------- help card ----------------
+        item {
+          com.travelmate.app.ui.theme.AppCard(title = "Help card") {
+            if (helpLang == null) {
+                com.travelmate.app.ui.theme.HintText("Download this country's language pack in More > Language packs to show help messages in the local language.")
+            } else {
+                com.travelmate.app.ui.theme.HintText("Tap a message to show it full-screen in ${LangData.name(helpLang)}.")
+            }
+            EmergencyData.helpPhrases.forEach { phrase ->
+                TextButton(onClick = {
+                    if (helpLang == null) msg = "Download the language pack first."
+                    else scope.launch {
+                        helpText = runCatching { phrase to lang.translate(phrase, "en", helpLang) }
+                            .getOrElse { phrase to "Could not translate: ${it.message}" }
+                    }
+                }) { Text(phrase) }
+            }
+            if (msg.isNotEmpty()) Text(msg, style = MaterialTheme.typography.bodySmall)
+          }
+        }
+
+        // ---------------- my contacts ----------------
+        item {
+          com.travelmate.app.ui.theme.AppCard(title = "My emergency contacts and medical notes") {
+            OutlinedTextField(cName, { cName = it }, label = { Text("Name (or 'Medical')") }, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(cPhone, { cPhone = it }, label = { Text("Phone (optional for notes)") }, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(cNote, { cNote = it }, label = { Text("Note, e.g. blood group, allergies, embassy") }, modifier = Modifier.fillMaxWidth())
+            Button(onClick = {
+                if (cName.isNotBlank()) {
+                    scope.launch { db.contacts().insert(EmergencyContact(name = cName.trim(), phone = cPhone.trim(), note = cNote.trim())) }
+                    cName = ""; cPhone = ""; cNote = ""
+                }
+            }) { Text("Save") }
+          }
+        }
+        items(contacts, key = { it.id }) { c ->
+            com.travelmate.app.ui.theme.AppCard {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(c.name, style = MaterialTheme.typography.titleSmall)
+                        if (c.phone.isNotEmpty()) Text(c.phone, style = MaterialTheme.typography.bodySmall)
+                        if (c.note.isNotEmpty()) Text(c.note, style = MaterialTheme.typography.bodySmall)
+                    }
+                    if (c.phone.isNotEmpty()) TextButton(onClick = { dial(ctx, c.phone) }) { Text("Call") }
+                    TextButton(onClick = { scope.launch { db.contacts().delete(c) } }) { Text("Delete") }
+                }
+            }
+        }
+
+        if (!decoy) {
+            // ---------------- backup ----------------
+            item {
+              com.travelmate.app.ui.theme.AppCard(title = "Encrypted backup") {
+                com.travelmate.app.ui.theme.HintText(
+                    "Saves expenses, schedule, passwords and contacts into one password-protected file that you keep " +
+                        "(USB stick, another device). If your phone is lost, restore it on a new phone. Nothing is sent online.",
+                )
+                var remind by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(com.travelmate.app.backup.BackupInfo.remindersOn(ctx)) }
+                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    Text("Remind me to back up (after a week with no backup, then every two weeks)", style = androidx.compose.material3.MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                    androidx.compose.material3.Switch(checked = remind, onCheckedChange = { remind = it; com.travelmate.app.backup.BackupInfo.setRemindersOn(ctx, it) })
+                }
+                OutlinedTextField(backupPass, { backupPass = it }, label = { Text("Backup password (min ${BackupCrypto.MIN_PASSWORD} characters)") },
+                    visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = {
+                        if (backupPass.length < BackupCrypto.MIN_PASSWORD) backupMsg = "Password must be at least ${BackupCrypto.MIN_PASSWORD} characters."
+                        else exportLauncher.launchExternal("travelmate-backup.tmb")
+                    }) { Text("Create backup") }
+                    Button(onClick = { importLauncher.launchExternal(arrayOf("*/*")) }) { Text("Restore backup") }
+                }
+                if (backupMsg.isNotEmpty()) Text(backupMsg, style = MaterialTheme.typography.bodySmall)
+              }
+            }
+
+            // ---------------- automatic safety copies ----------------
+            item {
+                var snaps by remember { mutableStateOf(com.travelmate.app.backup.Snapshots.list(ctx)) }
+                var snapMsg by remember { mutableStateOf("") }
+                var confirm by remember { mutableStateOf<com.travelmate.app.backup.Snapshots.Item?>(null) }
+                val fmt = remember { java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT) }
+              com.travelmate.app.ui.theme.AppCard(title = "Safety copies on this phone") {
+                com.travelmate.app.ui.theme.HintText("A copy is saved automatically about once a week (when you open the app) and before any restore. The last ${com.travelmate.app.backup.Snapshots.KEEP} are kept. " +
+                    "They can undo a mistake, but they stay on this phone, so they do not replace a backup file.")
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = { scope.launch { snapMsg = if (com.travelmate.app.backup.Snapshots.take(ctx, db)) "Saved." else "Could not save a copy."; snaps = com.travelmate.app.backup.Snapshots.list(ctx) } }) { Text("Save a copy now") }
+                }
+                snaps.forEach { s ->
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(fmt.format(java.util.Date(s.at)), style = MaterialTheme.typography.bodySmall)
+                        TextButton(onClick = { confirm = s }) { Text("Go back to this") }
+                    }
+                }
+                if (snapMsg.isNotEmpty()) Text(snapMsg, style = MaterialTheme.typography.bodySmall)
+              }
+                confirm?.let { s ->
+                    AlertDialog(
+                        onDismissRequest = { confirm = null },
+                        title = { Text("Go back to this copy?") },
+                        text = { Text("This replaces what is in the app now with the copy from ${fmt.format(java.util.Date(s.at))}. A copy of what you have now is saved first.") },
+                        confirmButton = { TextButton(onClick = { confirm = null; scope.launch { snapMsg = runCatching { "Restored ${com.travelmate.app.backup.Snapshots.restore(ctx, db, s).also { ModeBus.mode.value = TripState(ctx).mode }} items." }.getOrElse { "Could not restore: ${it.message}" }; snaps = com.travelmate.app.backup.Snapshots.list(ctx) } }) { Text("Replace my data") } },
+                        dismissButton = { TextButton(onClick = { confirm = null }) { Text("Cancel") } },
+                    )
+                }
+            }
+
+            // ---------------- app PIN / duress PIN ----------------
+            item {
+              com.travelmate.app.ui.theme.AppCard(title = "App PIN and duress PIN") {
+                com.travelmate.app.ui.theme.HintText(
+                    "With an app PIN, Travel Buddy opens only with that PIN (fingerprint is switched off, because it can be forced). " +
+                        "A second, duress PIN opens a harmless decoy version of the app instead, with none of your real data, " +
+                        "and nothing on screen shows that it is a decoy.",
+                )
+                if (hasMain) OutlinedTextField(curPin, { curPin = it.filter(Char::isDigit) }, label = { Text("Current app PIN") },
+                    visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(newPin, { newPin = it.filter(Char::isDigit) }, label = { Text(if (hasMain) "New app PIN (4-12 digits)" else "App PIN (4-12 digits)") },
+                    visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(newPin2, { newPin2 = it.filter(Char::isDigit) }, label = { Text("Repeat PIN") },
+                    visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = {
+                        secMsg = when {
+                            hasMain && pins.check(curPin) != com.travelmate.app.security.PinResult.MAIN -> "Current PIN is wrong."
+                            newPin != newPin2 -> "The two PINs do not match."
+                            !com.travelmate.app.security.PinLogic.isValid(newPin) -> "Use 4 to 12 digits."
+                            !pins.setMain(newPin) -> "That PIN is already your duress PIN. Choose a different one."
+                            else -> { hasMain = true; curPin = ""; newPin = ""; newPin2 = ""; "App PIN saved. It is needed next time you open the app." }
+                        }
+                    }) { Text(if (hasMain) "Change PIN" else "Set PIN") }
+                    if (hasMain) TextButton(onClick = {
+                        secMsg = if (pins.check(curPin) == com.travelmate.app.security.PinResult.MAIN) {
+                            pins.removeMain(); hasMain = false; hasDuress = false; wipeLimit = 0; curPin = ""
+                            "App PIN removed (and the duress PIN with it)."
+                        } else "Enter the current PIN to remove it."
+                    }) { Text("Remove PIN") }
+                }
+
+                if (hasMain) {
+                    OutlinedTextField(duressPin, { duressPin = it.filter(Char::isDigit) }, label = { Text("Duress PIN (4-12 digits, different from app PIN)") },
+                        visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = {
+                            secMsg = if (pins.setDuress(duressPin)) { hasDuress = true; duressPin = ""; "Duress PIN saved." }
+                            else "Use 4-12 digits that differ from your app PIN."
+                        }) { Text(if (hasDuress) "Change duress PIN" else "Set duress PIN") }
+                        if (hasDuress) TextButton(onClick = { pins.removeDuress(); hasDuress = false; secMsg = "Duress PIN removed." }) { Text("Remove") }
+                    }
+
+                    Text("Erase real data after wrong PINs in a row", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
+                    Text("Off by default. If on, the real data is erased permanently and cannot be recovered except from your backup file.",
+                        style = MaterialTheme.typography.bodySmall)
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        listOf(0 to "Off", 5 to "5", 10 to "10").forEach { (v, label) ->
+                            TextButton(onClick = { pins.wipeLimit = v; wipeLimit = v }) { Text(if (wipeLimit == v) "● $label" else label) }
+                        }
+                    }
+                }
+                if (secMsg.isNotEmpty()) Text(secMsg, style = MaterialTheme.typography.bodySmall)
+              }
+            }
+        }
+    }
+}

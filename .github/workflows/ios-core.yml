@@ -1,0 +1,20 @@
+name: iOS core tests
+on:
+  push:
+    paths: ["ios/**", "docs/ios/**", "docs/GROUP_FORMAT.md", ".github/workflows/ios-core.yml"]
+  workflow_dispatch:
+jobs:
+  core:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Swift tests (golden vectors made by the Android app)
+        working-directory: ios/TravelMateCore
+        env:
+          TM_SWIFT_VECTORS_OUT: ${{ github.workspace }}/swift-vectors.json
+        run: swift test
+      - name: Keep the files the Swift code made, so the Android tests can open them
+        uses: actions/upload-artifact@v4
+        with:
+          name: swift-vectors
+          path: swift-vectors.json

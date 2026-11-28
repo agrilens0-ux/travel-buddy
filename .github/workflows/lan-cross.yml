@@ -1,0 +1,39 @@
+name: Android and iPhone talk over Wi-Fi sync
+on:
+  push:
+    paths: ["ios/TravelMateCore/**", "app/src/main/java/com/travelmate/app/logic/Lan*.kt", "app/src/main/java/com/travelmate/app/logic/GroupLan.kt", "app/src/main/java/com/travelmate/app/logic/Group*.kt", "app/src/test/java/com/travelmate/app/LanCrossTest.kt", "docs/ios/**", "docs/LAN_SYNC.md", ".github/workflows/lan-cross.yml"]
+  workflow_dispatch:
+jobs:
+  cross:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - run: chmod +x gradlew
+      - name: Accept Android licences
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+      - name: Warm up Swift and Gradle builds
+        run: |
+          (cd ios/TravelMateCore && swift build --build-tests) &
+          ./gradlew --no-daemon :app:compileDebugUnitTestKotlin -q
+          wait
+      - name: Android client talks to the Swift server, then the Swift client talks to the Android server
+        env:
+          TM_LAN_DIR: ${{ runner.temp }}/lan
+        run: |
+          mkdir -p "$TM_LAN_DIR"
+          echo "== direction 1: Swift serves, Android asks"
+          (cd ios/TravelMateCore && swift test --filter LanCrossTests/testSwiftServesTheAndroidClient > "$TM_LAN_DIR/swift-serve.log" 2>&1) &
+          SW=$!
+          ./gradlew --no-daemon testDebugUnitTest --tests "com.travelmate.app.LanCrossTest.androidAsksTheSwiftServer" -q || { cat "$TM_LAN_DIR/swift-serve.log"; exit 1; }
+          wait $SW || { cat "$TM_LAN_DIR/swift-serve.log"; exit 1; }
+          echo "== direction 2: Android serves, Swift asks"
+          ./gradlew --no-daemon testDebugUnitTest --tests "com.travelmate.app.LanCrossTest.androidServesTheSwiftClient" -q &
+          GR=$!
+          (cd ios/TravelMateCore && swift test --filter LanCrossTests/testSwiftAsksTheAndroidServer) || { kill $GR; exit 1; }
+          wait $GR
+          ls "$TM_LAN_DIR"
+          for f in swift-server-ok android-client-ok android-server-ok swift-client-ok; do test -f "$TM_LAN_DIR/$f.txt" || { echo "missing $f"; exit 1; }; done
+          echo "BOTH DIRECTIONS OK"

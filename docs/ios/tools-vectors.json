@@ -1,0 +1,3560 @@
+{
+  "tippingChecked": [
+    "cn",
+    "es",
+    "fr",
+    "in",
+    "it",
+    "jp",
+    "kr",
+    "mx",
+    "my",
+    "pk",
+    "ru",
+    "tr",
+    "us"
+  ],
+  "tippingCheckedOn": "2026-11-27",
+  "tickets": [
+    {
+      "reference": "AB12CD",
+      "date": "2027-03-12",
+      "notes": "Reference AB12CD.",
+      "lines": [
+        "BOARDING PASS",
+        "Flight VN 123",
+        "Departure 12 Mar 2027",
+        "Booking ref: AB12CD",
+        "Gate 4 Seat 12A"
+      ],
+      "type": "Ticket",
+      "title": "Flight VN123 2027-03-12"
+    },
+    {
+      "reference": "5551234",
+      "date": "2027-03-15",
+      "notes": "Check-in 2027-03-12, check-out 2027-03-15. Reference 5551234.",
+      "lines": [
+        "Hotel Lotus Hanoi",
+        "Reservation 5551234",
+        "Check-in 2027-03-12",
+        "Check-out 2027-03-15",
+        "2 nights"
+      ],
+      "type": "Hotel",
+      "title": "Hotel: Hotel Lotus Hanoi"
+    },
+    {
+      "reference": null,
+      "date": "2028-03-15",
+      "notes": "",
+      "lines": [
+        "VISA",
+        "Valid until 15/03/2028"
+      ],
+      "type": "Visa",
+      "title": null
+    },
+    {
+      "reference": null,
+      "date": "2027-03-12",
+      "notes": "",
+      "lines": [
+        "Insurance policy",
+        "Policy no. XY99887766",
+        "Ends March 12, 2027"
+      ],
+      "type": "Insurance",
+      "title": null
+    },
+    {
+      "reference": null,
+      "date": "2031-02-01",
+      "notes": "",
+      "lines": [
+        "Passport",
+        "Expires 01.02.2031"
+      ],
+      "type": "Passport",
+      "title": null
+    },
+    {
+      "reference": null,
+      "date": null,
+      "notes": "",
+      "lines": ["just text"],
+      "type": null,
+      "title": null
+    },
+    {
+      "reference": null,
+      "date": null,
+      "notes": "",
+      "lines": [],
+      "type": null,
+      "title": null
+    },
+    {
+      "reference": null,
+      "date": "2027-03-12",
+      "notes": "Dates 2027-03-12, 2027-03-20.",
+      "lines": [
+        "E-ticket",
+        "Confirmation code: reference",
+        "Dates: 2027-03-12 and 2027-03-20"
+      ],
+      "type": "Ticket",
+      "title": "Flight 2027-03-12"
+    }
+  ],
+  "clients": {
+    "filter": [
+      {
+        "query": "",
+        "ids": [
+          1,
+          2,
+          3
+        ],
+        "tag": null
+      },
+      {
+        "query": "tran",
+        "ids": [1],
+        "tag": null
+      },
+      {
+        "query": "TEA coffee",
+        "ids": [1],
+        "tag": null
+      },
+      {
+        "query": "hanoi",
+        "ids": [
+          1,
+          2
+        ],
+        "tag": null
+      },
+      {
+        "query": "x",
+        "ids": [
+          1,
+          2
+        ],
+        "tag": null
+      },
+      {
+        "query": "",
+        "ids": [
+          1,
+          3
+        ],
+        "tag": "supplier"
+      },
+      {
+        "query": "lee",
+        "ids": [2],
+        "tag": "BUYER"
+      },
+      {
+        "query": "zzz",
+        "ids": [],
+        "tag": null
+      },
+      {
+        "query": "  ",
+        "ids": [2],
+        "tag": "vip"
+      },
+      {
+        "query": "91 98765",
+        "ids": [3],
+        "tag": null
+      }
+    ],
+    "data": [
+      {
+        "role": "Director",
+        "notes": "Likes tea, coffee\nPrefers mornings",
+        "phone": "+84 90 123 4567",
+        "name": "Mr Tran",
+        "company": "Tran Ltd",
+        "id": 1,
+        "email": "tran@x.vn",
+        "metMillis": 1799000000000,
+        "tags": "supplier, Hanoi"
+      },
+      {
+        "role": "Buyer",
+        "notes": "",
+        "phone": "=1+1",
+        "name": "Ms Lee",
+        "company": "Lee & Co; Partners",
+        "id": 2,
+        "email": "lee@x.com",
+        "metMillis": 0,
+        "tags": "buyer, hanoi, VIP"
+      },
+      {
+        "role": "",
+        "notes": "@important",
+        "phone": "00 91 98765",
+        "name": "Dev",
+        "company": "",
+        "id": 3,
+        "email": "",
+        "metMillis": 5,
+        "tags": "supplier"
+      }
+    ],
+    "csv": "name,company,role,phone,email,tags,notes\r\nMr Tran,Tran Ltd,Director,+84 90 123 4567,tran@x.vn,\"supplier, Hanoi\",\"Likes tea, coffee Prefers mornings\"\r\nMs Lee,Lee & Co; Partners,Buyer,'=1+1,lee@x.com,\"buyer, hanoi, VIP\",\r\nDev,,,00 91 98765,,supplier,'@important\r\n",
+    "vcardEmpty": "",
+    "allTags": [
+      "Hanoi",
+      "supplier",
+      "buyer",
+      "VIP"
+    ],
+    "vcard": "BEGIN:VCARD\r\nVERSION:3.0\r\nFN:Mr Tran\r\nN:Mr Tran;;;;\r\nORG:Tran Ltd\r\nTITLE:Director\r\nTEL;TYPE=WORK:+84 90 123 4567\r\nEMAIL;TYPE=WORK:tran@x.vn\r\nNOTE:Likes tea\\, coffee\\nPrefers mornings\\nTags: supplier\\, Hanoi\r\nEND:VCARD\r\nBEGIN:VCARD\r\nVERSION:3.0\r\nFN:Ms Lee\r\nN:Ms Lee;;;;\r\nORG:Lee & Co\\; Partners\r\nTITLE:Buyer\r\nTEL;TYPE=WORK:=1+1\r\nEMAIL;TYPE=WORK:lee@x.com\r\nNOTE:Tags: buyer\\, hanoi\\, VIP\r\nEND:VCARD\r\nBEGIN:VCARD\r\nVERSION:3.0\r\nFN:Dev\r\nN:Dev;;;;\r\nTEL;TYPE=WORK:00 91 98765\r\nNOTE:@important\\nTags: supplier\r\nEND:VCARD\r\n",
+    "csvEmpty": "name,company,role,phone,email,tags,notes\r\n",
+    "tags": [
+      {
+        "raw": "supplier, hanoi",
+        "tags": [
+          "supplier",
+          "hanoi"
+        ],
+        "encoded": "supplier, hanoi"
+      },
+      {
+        "raw": "a;b;A;  ;c",
+        "tags": [
+          "a",
+          "b",
+          "c"
+        ],
+        "encoded": "a, b, c"
+      },
+      {
+        "raw": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx, y",
+        "tags": [
+          "xxxxxxxxxxxxxxxxxxxxxxxx",
+          "y"
+        ],
+        "encoded": "xxxxxxxxxxxxxxxxxxxxxxxx, y"
+      },
+      {
+        "raw": "1,2,3,4,5,6,7,8,9,10",
+        "tags": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8"
+        ],
+        "encoded": "1, 2, 3, 4, 5, 6, 7, 8"
+      },
+      {
+        "raw": "",
+        "tags": [],
+        "encoded": ""
+      }
+    ]
+  },
+  "cards": [
+    {
+      "role": "Director",
+      "phone": "+84 90 123 4567",
+      "name": "Tran Van An",
+      "company": "Tran Trading Co., Ltd",
+      "lines": [
+        "Tran Van An",
+        "Director",
+        "Tran Trading Co., Ltd",
+        "+84 90 123 4567",
+        "an.tran@tran.vn",
+        "www.tran.vn"
+      ],
+      "email": "an.tran@tran.vn"
+    },
+    {
+      "role": "Sales Manager",
+      "phone": "0044 20 7946 0958",
+      "name": "Jane O'Neil-Smith",
+      "company": "Acme Corp",
+      "lines": [
+        "Jane O'Neil-Smith",
+        "Sales Manager",
+        "Acme Corp",
+        "Tel 0044 20 7946 0958",
+        "jane@acme.com"
+      ],
+      "email": "jane@acme.com"
+    },
+    {
+      "role": "",
+      "phone": "",
+      "name": "only a name",
+      "company": "",
+      "lines": ["only a name"],
+      "email": ""
+    },
+    {
+      "role": "",
+      "phone": "",
+      "name": "",
+      "company": "",
+      "lines": [],
+      "email": ""
+    },
+    {
+      "role": "Founder",
+      "phone": "",
+      "name": "",
+      "company": "",
+      "lines": [
+        "12345",
+        "a@b",
+        "Founder"
+      ],
+      "email": ""
+    }
+  ],
+  "readiness": [
+    {
+      "percent": 37,
+      "items": [
+        {
+          "fixGroup": "Translate",
+          "fixSub": "Languages",
+          "detail": "English is widely used here, no pack needed.",
+          "ok": true,
+          "title": "Language pack"
+        },
+        {
+          "fixGroup": "Translate",
+          "fixSub": "Languages",
+          "detail": "Not needed, or no offline model exists for this language (the phone's speech service is used).",
+          "ok": true,
+          "title": "Offline speech"
+        },
+        {
+          "fixGroup": "Trip",
+          "fixSub": "Maps",
+          "detail": "Save the city or the area around your hotel so you can navigate with no signal.",
+          "ok": false,
+          "title": "Offline map"
+        },
+        {
+          "fixGroup": "Money",
+          "fixSub": "Currency",
+          "detail": "Same currency as home.",
+          "ok": true,
+          "title": "Exchange rates"
+        },
+        {
+          "fixGroup": "Trip",
+          "fixSub": "Docs",
+          "detail": "No passport saved. Add it in More > Documents, with its expiry date.",
+          "ok": false,
+          "title": "Passport valid for 6+ months"
+        },
+        {
+          "fixGroup": "More",
+          "fixSub": "Safety",
+          "detail": "Add a contact, blood group and allergies in More > Backup and security.",
+          "ok": false,
+          "title": "Emergency contact and medical note"
+        },
+        {
+          "fixGroup": "More",
+          "fixSub": "Safety",
+          "detail": "No backup yet. If the phone is lost, you would lose everything.",
+          "ok": false,
+          "title": "Encrypted backup"
+        },
+        {
+          "fixGroup": "System",
+          "fixSub": "Notifications",
+          "detail": "Turn notifications on in phone Settings so reminders can reach you.",
+          "ok": false,
+          "title": "Notifications allowed"
+        }
+      ]
+    },
+    {
+      "percent": 100,
+      "items": [
+        {
+          "fixGroup": "Translate",
+          "fixSub": "Languages",
+          "detail": "Downloaded. Translation works offline.",
+          "ok": true,
+          "title": "Language pack"
+        },
+        {
+          "fixGroup": "Translate",
+          "fixSub": "Languages",
+          "detail": "Installed. Speak and Talk can listen with no internet.",
+          "ok": true,
+          "title": "Offline speech"
+        },
+        {
+          "fixGroup": "Trip",
+          "fixSub": "Maps",
+          "detail": "An area is saved for this country.",
+          "ok": true,
+          "title": "Offline map"
+        },
+        {
+          "fixGroup": "Money",
+          "fixSub": "Currency",
+          "detail": "Fresh (0 days old).",
+          "ok": true,
+          "title": "Exchange rates"
+        },
+        {
+          "fixGroup": "Trip",
+          "fixSub": "Docs",
+          "detail": "Valid for 13 more months.",
+          "ok": true,
+          "title": "Passport valid for 6+ months"
+        },
+        {
+          "fixGroup": "More",
+          "fixSub": "Safety",
+          "detail": "2 saved.",
+          "ok": true,
+          "title": "Emergency contact and medical note"
+        },
+        {
+          "fixGroup": "More",
+          "fixSub": "Safety",
+          "detail": "Last backup 5 days ago.",
+          "ok": true,
+          "title": "Encrypted backup"
+        },
+        {
+          "fixGroup": "System",
+          "fixSub": "Notifications",
+          "detail": "Plan and document reminders will reach you.",
+          "ok": true,
+          "title": "Notifications allowed"
+        }
+      ]
+    },
+    {
+      "percent": 12,
+      "items": [
+        {
+          "fixGroup": "Translate",
+          "fixSub": "Languages",
+          "detail": "Download the language so translation works with no signal.",
+          "ok": false,
+          "title": "Language pack"
+        },
+        {
+          "fixGroup": "Translate",
+          "fixSub": "Languages",
+          "detail": "Download it so Speak and Talk work with no internet.",
+          "ok": false,
+          "title": "Offline speech"
+        },
+        {
+          "fixGroup": "Trip",
+          "fixSub": "Maps",
+          "detail": "Save the city or the area around your hotel so you can navigate with no signal.",
+          "ok": false,
+          "title": "Offline map"
+        },
+        {
+          "fixGroup": "Money",
+          "fixSub": "Currency",
+          "detail": "Saved 5 days ago. Update while online.",
+          "ok": false,
+          "title": "Exchange rates"
+        },
+        {
+          "fixGroup": "Trip",
+          "fixSub": "Docs",
+          "detail": "Only 100 days left. Many countries refuse entry under 6 months.",
+          "ok": false,
+          "title": "Passport valid for 6+ months"
+        },
+        {
+          "fixGroup": "More",
+          "fixSub": "Safety",
+          "detail": "Add a contact, blood group and allergies in More > Backup and security.",
+          "ok": false,
+          "title": "Emergency contact and medical note"
+        },
+        {
+          "fixGroup": "More",
+          "fixSub": "Safety",
+          "detail": "Last backup was 45 days ago.",
+          "ok": false,
+          "title": "Encrypted backup"
+        },
+        {
+          "fixGroup": "System",
+          "fixSub": "Notifications",
+          "detail": "Plan and document reminders will reach you.",
+          "ok": true,
+          "title": "Notifications allowed"
+        }
+      ]
+    },
+    {
+      "percent": 87,
+      "items": [
+        {
+          "fixGroup": "Translate",
+          "fixSub": "Languages",
+          "detail": "Downloaded. Translation works offline.",
+          "ok": true,
+          "title": "Language pack"
+        },
+        {
+          "fixGroup": "Translate",
+          "fixSub": "Languages",
+          "detail": "Not needed, or no offline model exists for this language (the phone's speech service is used).",
+          "ok": true,
+          "title": "Offline speech"
+        },
+        {
+          "fixGroup": "Trip",
+          "fixSub": "Maps",
+          "detail": "An area is saved for this country.",
+          "ok": true,
+          "title": "Offline map"
+        },
+        {
+          "fixGroup": "Money",
+          "fixSub": "Currency",
+          "detail": "Fresh (2 days old).",
+          "ok": true,
+          "title": "Exchange rates"
+        },
+        {
+          "fixGroup": "Trip",
+          "fixSub": "Docs",
+          "detail": "Your passport has expired.",
+          "ok": false,
+          "title": "Passport valid for 6+ months"
+        },
+        {
+          "fixGroup": "More",
+          "fixSub": "Safety",
+          "detail": "1 saved.",
+          "ok": true,
+          "title": "Emergency contact and medical note"
+        },
+        {
+          "fixGroup": "More",
+          "fixSub": "Safety",
+          "detail": "Last backup 30 days ago.",
+          "ok": true,
+          "title": "Encrypted backup"
+        },
+        {
+          "fixGroup": "System",
+          "fixSub": "Notifications",
+          "detail": "Plan and document reminders will reach you.",
+          "ok": true,
+          "title": "Notifications allowed"
+        }
+      ]
+    },
+    {
+      "percent": 62,
+      "items": [
+        {
+          "fixGroup": "Translate",
+          "fixSub": "Languages",
+          "detail": "English is widely used here, no pack needed.",
+          "ok": true,
+          "title": "Language pack"
+        },
+        {
+          "fixGroup": "Translate",
+          "fixSub": "Languages",
+          "detail": "Not needed, or no offline model exists for this language (the phone's speech service is used).",
+          "ok": true,
+          "title": "Offline speech"
+        },
+        {
+          "fixGroup": "Trip",
+          "fixSub": "Maps",
+          "detail": "An area is saved for this country.",
+          "ok": true,
+          "title": "Offline map"
+        },
+        {
+          "fixGroup": "Money",
+          "fixSub": "Currency",
+          "detail": "Fresh (1 day old).",
+          "ok": true,
+          "title": "Exchange rates"
+        },
+        {
+          "fixGroup": "Trip",
+          "fixSub": "Docs",
+          "detail": "Your passport has expired.",
+          "ok": false,
+          "title": "Passport valid for 6+ months"
+        },
+        {
+          "fixGroup": "More",
+          "fixSub": "Safety",
+          "detail": "1 saved.",
+          "ok": true,
+          "title": "Emergency contact and medical note"
+        },
+        {
+          "fixGroup": "More",
+          "fixSub": "Safety",
+          "detail": "Last backup was 31 days ago.",
+          "ok": false,
+          "title": "Encrypted backup"
+        },
+        {
+          "fixGroup": "System",
+          "fixSub": "Notifications",
+          "detail": "Turn notifications on in phone Settings so reminders can reach you.",
+          "ok": false,
+          "title": "Notifications allowed"
+        }
+      ]
+    },
+    {
+      "percent": 62,
+      "items": [
+        {
+          "fixGroup": "Translate",
+          "fixSub": "Languages",
+          "detail": "English is widely used here, no pack needed.",
+          "ok": true,
+          "title": "Language pack"
+        },
+        {
+          "fixGroup": "Translate",
+          "fixSub": "Languages",
+          "detail": "Not needed, or no offline model exists for this language (the phone's speech service is used).",
+          "ok": true,
+          "title": "Offline speech"
+        },
+        {
+          "fixGroup": "Trip",
+          "fixSub": "Maps",
+          "detail": "An area is saved for this country.",
+          "ok": true,
+          "title": "Offline map"
+        },
+        {
+          "fixGroup": "Money",
+          "fixSub": "Currency",
+          "detail": "Fresh (1 day old).",
+          "ok": true,
+          "title": "Exchange rates"
+        },
+        {
+          "fixGroup": "Trip",
+          "fixSub": "Docs",
+          "detail": "Only 183 days left. Many countries refuse entry under 6 months.",
+          "ok": false,
+          "title": "Passport valid for 6+ months"
+        },
+        {
+          "fixGroup": "More",
+          "fixSub": "Safety",
+          "detail": "1 saved.",
+          "ok": true,
+          "title": "Emergency contact and medical note"
+        },
+        {
+          "fixGroup": "More",
+          "fixSub": "Safety",
+          "detail": "Last backup was 31 days ago.",
+          "ok": false,
+          "title": "Encrypted backup"
+        },
+        {
+          "fixGroup": "System",
+          "fixSub": "Notifications",
+          "detail": "Turn notifications on in phone Settings so reminders can reach you.",
+          "ok": false,
+          "title": "Notifications allowed"
+        }
+      ]
+    }
+  ],
+  "about": "Golden examples for the trip tools. Generated by ToolsVectorsTest; do not edit by hand.",
+  "holidays": {
+    "bad": [],
+    "json": "[{\"date\":\"2027-01-01\",\"localName\":\"Tet\",\"name\":\"New Year's Day\",\"global\":true},{\"date\":\"2027-01-01\",\"localName\":\"Tet\",\"name\":\"New Year's Day\",\"global\":true},{\"date\":\"2027-02-06\",\"name\":\"Regional\",\"global\":false},{\"date\":\"2027-05-01\",\"localName\":\"Labour\",\"name\":\"\"},{\"date\":\"bad\",\"name\":\"X\"},{\"date\":\"2027-04-30\",\"name\":\"Reunification Day\"},\"junk\"]",
+    "parsed": [
+      "2027-01-01|New Year's Day",
+      "2027-04-30|Reunification Day",
+      "2027-05-01|Labour"
+    ],
+    "upcoming1": ["2027-01-01"],
+    "upcoming": [
+      "2027-04-30|Reunification Day",
+      "2027-05-01|Labour"
+    ]
+  },
+  "lowPowerLabels": [
+    "Auto",
+    "On",
+    "Off",
+    ""
+  ],
+  "normalize": [
+    {
+      "result": "1234.56",
+      "raw": "1,234.56"
+    },
+    {
+      "result": "1234.56",
+      "raw": "1.234,56"
+    },
+    {
+      "result": "135000",
+      "raw": "135.000"
+    },
+    {
+      "result": "12.50",
+      "raw": "12,50"
+    },
+    {
+      "result": "45000",
+      "raw": "45000"
+    },
+    {
+      "result": null,
+      "raw": "0"
+    },
+    {
+      "result": null,
+      "raw": "abc"
+    },
+    {
+      "result": null,
+      "raw": ""
+    },
+    {
+      "result": "1234",
+      "raw": " 1 234 "
+    },
+    {
+      "result": "12.50",
+      "raw": "12.5"
+    },
+    {
+      "result": "12345",
+      "raw": "12,345"
+    },
+    {
+      "result": "1.50",
+      "raw": "1.5"
+    },
+    {
+      "result": null,
+      "raw": "0.00"
+    },
+    {
+      "result": "1.20",
+      "raw": "1,2"
+    },
+    {
+      "result": "99999999999999",
+      "raw": "99999999999999"
+    },
+    {
+      "result": "1000000",
+      "raw": "1.000.000"
+    },
+    {
+      "result": "3.50",
+      "raw": "3,50"
+    }
+  ],
+  "weather": {
+    "summary": "-2 to 31 °C, rain likely on 1 of 3 days.",
+    "extrasEmpty": [],
+    "stale": [
+      {
+        "hours": 6,
+        "stale": true,
+        "now": 1000,
+        "fetched": 0
+      },
+      {
+        "hours": 6,
+        "stale": false,
+        "now": 21601000,
+        "fetched": 1000
+      },
+      {
+        "hours": 6,
+        "stale": true,
+        "now": 21601001,
+        "fetched": 1000
+      },
+      {
+        "hours": 1,
+        "stale": false,
+        "now": 3600005,
+        "fetched": 5
+      }
+    ],
+    "bad": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "json": "{\"daily\":{\"time\":[\"2027-01-15\",\"2027-01-16\",\"2027-01-17\",\"2027-01-18\"],\"temperature_2m_max\":[31.2,29.0,null,12.0],\"temperature_2m_min\":[24.0,23.5,20.0,-2.0],\"precipitation_sum\":[0.0,12.5,null,1.0],\"precipitation_probability_max\":[10,80,null,null],\"weather_code\":[1,63,3,73]}}",
+    "days": [
+      {
+        "date": "2027-01-15",
+        "minC": 24,
+        "code": 1,
+        "rainMm": 0,
+        "label": "Fri 15 Jan",
+        "maxC": 31.2,
+        "rainChance": 10
+      },
+      {
+        "date": "2027-01-16",
+        "minC": 23.5,
+        "code": 63,
+        "rainMm": 12.5,
+        "label": "Sat 16 Jan",
+        "maxC": 29,
+        "rainChance": 80
+      },
+      {
+        "date": "2027-01-18",
+        "minC": -2,
+        "code": 73,
+        "rainMm": 1,
+        "label": "Mon 18 Jan",
+        "maxC": 12,
+        "rainChance": 0
+      }
+    ],
+    "extras": [
+      "Umbrella or rain jacket",
+      "Waterproof cover for your bag",
+      "Sunscreen",
+      "Hat and sunglasses",
+      "Water bottle",
+      "Warm jacket",
+      "Gloves and a hat",
+      "Thermal layers",
+      "Layers for big temperature changes",
+      "Waterproof shoes for snow"
+    ],
+    "dayLabelBad": "soon",
+    "summaryEmpty": "",
+    "describe": [
+      {
+        "code": 0,
+        "text": "Clear sky"
+      },
+      {
+        "code": 1,
+        "text": "Mostly clear"
+      },
+      {
+        "code": 2,
+        "text": "Partly cloudy"
+      },
+      {
+        "code": 3,
+        "text": "Overcast"
+      },
+      {
+        "code": 45,
+        "text": "Fog"
+      },
+      {
+        "code": 51,
+        "text": "Drizzle"
+      },
+      {
+        "code": 56,
+        "text": "Freezing drizzle"
+      },
+      {
+        "code": 61,
+        "text": "Light rain"
+      },
+      {
+        "code": 63,
+        "text": "Rain"
+      },
+      {
+        "code": 65,
+        "text": "Heavy rain"
+      },
+      {
+        "code": 66,
+        "text": "Freezing rain"
+      },
+      {
+        "code": 71,
+        "text": "Snow"
+      },
+      {
+        "code": 80,
+        "text": "Rain showers"
+      },
+      {
+        "code": 85,
+        "text": "Snow showers"
+      },
+      {
+        "code": 95,
+        "text": "Thunderstorm"
+      },
+      {
+        "code": 99,
+        "text": "Thunderstorm with hail"
+      },
+      {
+        "code": 7,
+        "text": "Unknown"
+      },
+      {
+        "code": -1,
+        "text": "Unknown"
+      }
+    ],
+    "url": [
+      "https://api.open-meteo.com/v1/forecast?latitude=21.03&longitude=105.85&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max&timezone=auto&forecast_days=7",
+      "https://api.open-meteo.com/v1/forecast?latitude=-33.87&longitude=151.21&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max&timezone=auto&forecast_days=7",
+      "https://api.open-meteo.com/v1/forecast?latitude=0.01&longitude=-0.01&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max&timezone=auto&forecast_days=7"
+    ]
+  },
+  "essentials": [
+    {
+      "volts": 230,
+      "country": "ae",
+      "hz": 50,
+      "tipping": "10-15% if no service charge is added",
+      "plugs": "C, D, G",
+      "drive": "Right",
+      "dial": "+971"
+    },
+    {
+      "volts": 230,
+      "country": "au",
+      "hz": 50,
+      "tipping": "Not expected. Round up for good service",
+      "plugs": "I",
+      "drive": "Left",
+      "dial": "+61"
+    },
+    {
+      "volts": 220,
+      "country": "bd",
+      "hz": 50,
+      "tipping": "5-10%",
+      "plugs": "A, C, D, G, K",
+      "drive": "Left",
+      "dial": "+880"
+    },
+    {
+      "volts": 127,
+      "country": "br",
+      "hz": 60,
+      "tipping": "10% is often added to the bill",
+      "plugs": "C, N",
+      "drive": "Right",
+      "dial": "+55"
+    },
+    {
+      "volts": 120,
+      "country": "ca",
+      "hz": 60,
+      "tipping": "15-20% in restaurants",
+      "plugs": "A, B",
+      "drive": "Right",
+      "dial": "+1"
+    },
+    {
+      "volts": 230,
+      "country": "ch",
+      "hz": 50,
+      "tipping": "Service is included. Rounding up is common",
+      "plugs": "C, J",
+      "drive": "Right",
+      "dial": "+41"
+    },
+    {
+      "volts": 220,
+      "country": "cn",
+      "hz": 50,
+      "tipping": "Not expected",
+      "plugs": "A, C, I",
+      "drive": "Right",
+      "dial": "+86"
+    },
+    {
+      "volts": 230,
+      "country": "de",
+      "hz": 50,
+      "tipping": "Round up or add about 5-10%",
+      "plugs": "C, F",
+      "drive": "Right",
+      "dial": "+49"
+    },
+    {
+      "volts": 220,
+      "country": "eg",
+      "hz": 50,
+      "tipping": "10-15%, and small tips for many services",
+      "plugs": "C, F",
+      "drive": "Right",
+      "dial": "+20"
+    },
+    {
+      "volts": 230,
+      "country": "es",
+      "hz": 50,
+      "tipping": "Small change is enough",
+      "plugs": "C, F",
+      "drive": "Right",
+      "dial": "+34"
+    },
+    {
+      "volts": 230,
+      "country": "fr",
+      "hz": 50,
+      "tipping": "Service is included. A little extra is optional",
+      "plugs": "C, E",
+      "drive": "Right",
+      "dial": "+33"
+    },
+    {
+      "volts": 230,
+      "country": "gb",
+      "hz": 50,
+      "tipping": "10-12.5% if service is not included",
+      "plugs": "G",
+      "drive": "Left",
+      "dial": "+44"
+    },
+    {
+      "volts": 230,
+      "country": "gr",
+      "hz": 50,
+      "tipping": "About 5-10%",
+      "plugs": "C, F",
+      "drive": "Right",
+      "dial": "+30"
+    },
+    {
+      "volts": 220,
+      "country": "hk",
+      "hz": 50,
+      "tipping": "Often a 10% service charge is already added",
+      "plugs": "G",
+      "drive": "Left",
+      "dial": "+852"
+    },
+    {
+      "volts": 230,
+      "country": "id",
+      "hz": 50,
+      "tipping": "5-10% if no service charge is added",
+      "plugs": "C, F",
+      "drive": "Left",
+      "dial": "+62"
+    },
+    {
+      "volts": 230,
+      "country": "ie",
+      "hz": 50,
+      "tipping": "10-15% for good service",
+      "plugs": "G",
+      "drive": "Left",
+      "dial": "+353"
+    },
+    {
+      "volts": 230,
+      "country": "in",
+      "hz": 50,
+      "tipping": "Not usual in hotels and restaurants, but appreciated. Round up the bill or add 5-10%",
+      "plugs": "C, D, M",
+      "drive": "Left",
+      "dial": "+91"
+    },
+    {
+      "volts": 230,
+      "country": "it",
+      "hz": 50,
+      "tipping": "A cover charge is common. Extra tip is optional",
+      "plugs": "C, F, L",
+      "drive": "Right",
+      "dial": "+39"
+    },
+    {
+      "volts": 100,
+      "country": "jp",
+      "hz": 50,
+      "tipping": "Do not tip. It can cause confusion",
+      "plugs": "A, B",
+      "drive": "Left",
+      "dial": "+81"
+    },
+    {
+      "volts": 240,
+      "country": "ke",
+      "hz": 50,
+      "tipping": "About 10% if no service charge is added",
+      "plugs": "G",
+      "drive": "Left",
+      "dial": "+254"
+    },
+    {
+      "volts": 220,
+      "country": "kr",
+      "hz": 60,
+      "tipping": "Not expected",
+      "plugs": "C, F",
+      "drive": "Right",
+      "dial": "+82"
+    },
+    {
+      "volts": 230,
+      "country": "lk",
+      "hz": 50,
+      "tipping": "10% service charge is usually added",
+      "plugs": "D, G, M",
+      "drive": "Left",
+      "dial": "+94"
+    },
+    {
+      "volts": 127,
+      "country": "mx",
+      "hz": 60,
+      "tipping": "10-15%",
+      "plugs": "A, B",
+      "drive": "Right",
+      "dial": "+52"
+    },
+    {
+      "volts": 230,
+      "country": "my",
+      "hz": 50,
+      "tipping": "Not expected",
+      "plugs": "G",
+      "drive": "Left",
+      "dial": "+60"
+    },
+    {
+      "volts": 230,
+      "country": "nl",
+      "hz": 50,
+      "tipping": "Round up or about 5-10%",
+      "plugs": "C, F",
+      "drive": "Right",
+      "dial": "+31"
+    },
+    {
+      "volts": 230,
+      "country": "nz",
+      "hz": 50,
+      "tipping": "Not expected",
+      "plugs": "I",
+      "drive": "Left",
+      "dial": "+64"
+    },
+    {
+      "volts": 220,
+      "country": "ph",
+      "hz": 60,
+      "tipping": "About 10% if no service charge is added",
+      "plugs": "A, B, C",
+      "drive": "Right",
+      "dial": "+63"
+    },
+    {
+      "volts": 230,
+      "country": "pk",
+      "hz": 50,
+      "tipping": "Round up the bill. A 10% service charge is common in formal restaurants",
+      "plugs": "C, D, G, M",
+      "drive": "Left",
+      "dial": "+92"
+    },
+    {
+      "volts": 230,
+      "country": "pt",
+      "hz": 50,
+      "tipping": "About 5-10%",
+      "plugs": "C, F",
+      "drive": "Right",
+      "dial": "+351"
+    },
+    {
+      "volts": 230,
+      "country": "ru",
+      "hz": 50,
+      "tipping": "About 10%",
+      "plugs": "C, F",
+      "drive": "Right",
+      "dial": "+7"
+    },
+    {
+      "volts": 230,
+      "country": "sa",
+      "hz": 60,
+      "tipping": "About 10%",
+      "plugs": "G",
+      "drive": "Right",
+      "dial": "+966"
+    },
+    {
+      "volts": 230,
+      "country": "sg",
+      "hz": 50,
+      "tipping": "Not expected, service charge is usually included",
+      "plugs": "G",
+      "drive": "Left",
+      "dial": "+65"
+    },
+    {
+      "volts": 230,
+      "country": "th",
+      "hz": 50,
+      "tipping": "Small tips (20-50 baht) appreciated, not required",
+      "plugs": "A, B, C, F, O",
+      "drive": "Left",
+      "dial": "+66"
+    },
+    {
+      "volts": 230,
+      "country": "tr",
+      "hz": 50,
+      "tipping": "5-10% is appreciated in restaurants",
+      "plugs": "C, F",
+      "drive": "Right",
+      "dial": "+90"
+    },
+    {
+      "volts": 110,
+      "country": "tw",
+      "hz": 60,
+      "tipping": "Not expected",
+      "plugs": "A, B",
+      "drive": "Right",
+      "dial": "+886"
+    },
+    {
+      "volts": 120,
+      "country": "us",
+      "hz": 60,
+      "tipping": "15-20% in restaurants. Tipping is expected",
+      "plugs": "A, B",
+      "drive": "Right",
+      "dial": "+1"
+    },
+    {
+      "volts": 220,
+      "country": "vn",
+      "hz": 50,
+      "tipping": "Not expected. Rounding up is appreciated",
+      "plugs": "A, C, F",
+      "drive": "Right",
+      "dial": "+84"
+    },
+    {
+      "volts": 230,
+      "country": "za",
+      "hz": 50,
+      "tipping": "10-15%",
+      "plugs": "C, M, N",
+      "drive": "Left",
+      "dial": "+27"
+    }
+  ],
+  "prep": [
+    {
+      "client": 1,
+      "lines": [
+        "Mr Tran · Director · Tran Ltd",
+        "Phone: +84 90 123 4567",
+        "About them: Likes tea, coffee\nPrefers mornings",
+        "Last notes (14 Jan 2027): We agreed on 500 units. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "2 more planned with them after this."
+      ],
+      "meeting": 10
+    },
+    {
+      "client": 2,
+      "lines": [
+        "Ms Lee · Buyer · Lee & Co; Partners",
+        "Phone: =1+1",
+        "First recorded meeting with them."
+      ],
+      "meeting": 20
+    },
+    {
+      "client": null,
+      "lines": ["No client linked. Choose one when you plan the meeting to see their notes here."],
+      "meeting": 10
+    },
+    {
+      "client": 3,
+      "lines": [
+        "Dev",
+        "Phone: 00 91 98765",
+        "About them: @important",
+        "First recorded meeting with them."
+      ],
+      "meeting": 30
+    }
+  ],
+  "payment": [
+    {
+      "amount": 500000,
+      "options": [
+        {
+          "note": "Pay in VND. If asked to pay in USD instead, say no: that rate is usually worse.",
+          "total": 20.6,
+          "extra": 0.6,
+          "name": "Card"
+        },
+        {
+          "note": "Airport and hotel desks are usually the most expensive.",
+          "total": 21.6,
+          "extra": 1.6,
+          "name": "Cash from an exchange desk"
+        },
+        {
+          "note": "Take out larger amounts less often, to pay the flat fee fewer times.",
+          "total": 22.44,
+          "extra": 2.4400000000000013,
+          "name": "Cash from an ATM"
+        }
+      ],
+      "ok": true,
+      "local": "VND",
+      "home": "USD"
+    },
+    {
+      "amount": 100,
+      "options": [
+        {
+          "note": "Pay in EUR. If asked to pay in USD instead, say no: that rate is usually worse.",
+          "total": 114.44444444444446,
+          "extra": 3.333333333333334,
+          "name": "Card"
+        },
+        {
+          "note": "Airport and hotel desks are usually the most expensive.",
+          "total": 120.00000000000001,
+          "extra": 8.88888888888889,
+          "name": "Cash from an exchange desk"
+        },
+        {
+          "note": "Take out larger amounts less often, to pay the flat fee fewer times.",
+          "total": 56780,
+          "extra": 56668.88888888889,
+          "name": "Cash from an ATM"
+        }
+      ],
+      "ok": true,
+      "local": "EUR",
+      "home": "USD"
+    },
+    {
+      "amount": 100,
+      "options": [],
+      "ok": false,
+      "local": "XXX",
+      "home": "USD"
+    }
+  ],
+  "prices": [
+    {
+      "amounts2": [
+        65000,
+        5000
+      ],
+      "amounts": [
+        65000,
+        5000
+      ],
+      "converted": [
+        {
+          "original": 65000,
+          "inHome": 2.6
+        },
+        {
+          "original": 5000,
+          "inHome": 0.2
+        }
+      ],
+      "noRate": 0,
+      "text": "Pho bo 65.000 Tra da 5.000"
+    },
+    {
+      "amounts2": [120000],
+      "amounts": [120000],
+      "converted": [{
+        "original": 120000,
+        "inHome": 4.8
+      }],
+      "noRate": 0,
+      "text": "Combo 2 120,000"
+    },
+    {
+      "amounts2": [],
+      "amounts": [],
+      "converted": [],
+      "noRate": 0,
+      "text": "12:30 lunch 45%"
+    },
+    {
+      "amounts2": [65000],
+      "amounts": [65000],
+      "converted": [{
+        "original": 65000,
+        "inHome": 2.6
+      }],
+      "noRate": 0,
+      "text": "Call 0912345678 or 65000"
+    },
+    {
+      "amounts2": [1234567],
+      "amounts": [1234567],
+      "converted": [{
+        "original": 1234567,
+        "inHome": 49.38268
+      }],
+      "noRate": 0,
+      "text": "1 234 567 total"
+    },
+    {
+      "amounts2": [
+        10,
+        2.5
+      ],
+      "amounts": [
+        10,
+        2.5,
+        99
+      ],
+      "converted": [
+        {
+          "original": 10,
+          "inHome": 4.0E-4
+        },
+        {
+          "original": 2.5,
+          "inHome": 1.0E-4
+        },
+        {
+          "original": 99,
+          "inHome": 0.00396
+        }
+      ],
+      "noRate": 0,
+      "text": "10 items 2.5 and 99"
+    },
+    {
+      "amounts2": [],
+      "amounts": [],
+      "converted": [],
+      "noRate": 0,
+      "text": ""
+    },
+    {
+      "amounts2": [
+        25000,
+        30000
+      ],
+      "amounts": [
+        25000,
+        30000,
+        10000,
+        15000
+      ],
+      "converted": [
+        {
+          "original": 25000,
+          "inHome": 1
+        },
+        {
+          "original": 30000,
+          "inHome": 1.2
+        },
+        {
+          "original": 10000,
+          "inHome": 0.4
+        },
+        {
+          "original": 15000,
+          "inHome": 0.6
+        }
+      ],
+      "noRate": 0,
+      "text": "Beer 25,000 Coffee 30.000 Water 10.000 Rice 15.000 Tea 12.000"
+    },
+    {
+      "amounts2": [12],
+      "amounts": [12],
+      "converted": [{
+        "original": 12,
+        "inHome": 4.8E-4
+      }],
+      "noRate": 0,
+      "text": "3 4 5 12"
+    }
+  ],
+  "essentialsLookup": [
+    {
+      "found": true,
+      "iso": "vn"
+    },
+    {
+      "found": true,
+      "iso": " VN "
+    },
+    {
+      "found": false,
+      "iso": "zz"
+    },
+    {
+      "found": false,
+      "iso": ""
+    },
+    {
+      "found": false,
+      "iso": null
+    }
+  ],
+  "jetLag": [
+    {
+      "days": 0,
+      "diff": 0
+    },
+    {
+      "days": 0,
+      "diff": 1.9
+    },
+    {
+      "days": 2,
+      "diff": 2
+    },
+    {
+      "days": 6,
+      "diff": 5.5
+    },
+    {
+      "days": 4,
+      "diff": -5.5
+    },
+    {
+      "days": 12,
+      "diff": 12
+    },
+    {
+      "days": 9,
+      "diff": -12
+    },
+    {
+      "days": 0,
+      "diff": 0.5
+    }
+  ],
+  "readinessEmpty": 0,
+  "rates": {
+    "add": [
+      {
+        "result": [
+          "USD>VND",
+          "EUR>INR",
+          "GBP>JPY",
+          "AUD>CAD",
+          "CHF>SEK",
+          "NOK>DKK"
+        ],
+        "pair": "USD>VND"
+      },
+      {
+        "result": [
+          "TRY>RUB",
+          "USD>VND",
+          "EUR>INR",
+          "GBP>JPY",
+          "AUD>CAD",
+          "CHF>SEK"
+        ],
+        "pair": "TRY>RUB"
+      },
+      {
+        "result": [
+          "USD>VND",
+          "EUR>INR",
+          "GBP>JPY",
+          "AUD>CAD",
+          "CHF>SEK",
+          "NOK>DKK"
+        ],
+        "pair": "USD>USD"
+      }
+    ],
+    "unit": [
+      {
+        "unit": 1,
+        "one": null
+      },
+      {
+        "unit": 1,
+        "one": 1
+      },
+      {
+        "unit": 10,
+        "one": 0.04
+      },
+      {
+        "unit": 10000,
+        "one": 4.0E-5
+      },
+      {
+        "unit": 1,
+        "one": 1.0E-7
+      },
+      {
+        "unit": 1,
+        "one": 25000
+      },
+      {
+        "unit": 1,
+        "one": 0.1
+      },
+      {
+        "unit": 10,
+        "one": 0.099
+      }
+    ],
+    "widget": [
+      {
+        "from": "USD",
+        "to": "VND",
+        "line2": "Rates up to date",
+        "age": 0,
+        "line1": "1.00 USD = 25,000 VND"
+      },
+      {
+        "from": null,
+        "to": "VND",
+        "line2": "Currency tab: Save a pair",
+        "age": 0,
+        "line1": "Save a pair"
+      },
+      {
+        "from": "USD",
+        "to": "XXX",
+        "line2": "Rate not found",
+        "age": 2,
+        "line1": "USD to XXX"
+      },
+      {
+        "from": "VND",
+        "to": "USD",
+        "line2": "Rates 10 days old: update when online",
+        "age": 10,
+        "line1": "10,000 VND = 0.40 USD"
+      },
+      {
+        "from": "EUR",
+        "to": "USD",
+        "line2": "No rates yet",
+        "age": null,
+        "line1": "1.00 EUR = 1.11 USD"
+      },
+      {
+        "from": "USD",
+        "to": "VND",
+        "line2": "Open the app and tap Update rates",
+        "age": null,
+        "line1": "No rates yet",
+        "empty": true
+      }
+    ],
+    "favs": [
+      {
+        "raw": "USD>VND,EUR>INR",
+        "parsed": [
+          "USD>VND",
+          "EUR>INR"
+        ],
+        "encoded": "USD>VND,EUR>INR"
+      },
+      {
+        "raw": "USD>USD,bad,usd>VND",
+        "parsed": [],
+        "encoded": ""
+      },
+      {
+        "raw": "A>B,AAA>BBB,AAA>BBB",
+        "parsed": ["AAA>BBB"],
+        "encoded": "AAA>BBB"
+      },
+      {
+        "raw": "AAB>BBB,AAC>BBB,AAD>BBB,AAE>BBB,AAF>BBB,AAG>BBB,AAH>BBB,AAI>BBB,AAJ>BBB",
+        "parsed": [
+          "AAB>BBB",
+          "AAC>BBB",
+          "AAD>BBB",
+          "AAE>BBB",
+          "AAF>BBB",
+          "AAG>BBB"
+        ],
+        "encoded": "AAB>BBB,AAC>BBB,AAD>BBB,AAE>BBB,AAF>BBB,AAG>BBB"
+      },
+      {
+        "raw": "",
+        "parsed": [],
+        "encoded": ""
+      },
+      {
+        "raw": null,
+        "parsed": [],
+        "encoded": ""
+      }
+    ],
+    "change": [
+      {
+        "pct": 10,
+        "series": [
+          100,
+          110
+        ],
+        "text": "Up 10.0% over the saved days."
+      },
+      {
+        "pct": -10,
+        "series": [
+          100,
+          90
+        ],
+        "text": "Down 10.0% over the saved days."
+      },
+      {
+        "pct": 0.04999999999999716,
+        "series": [
+          100,
+          100.05
+        ],
+        "text": "Steady over the saved days."
+      },
+      {
+        "pct": null,
+        "series": [
+          0,
+          5
+        ],
+        "text": "Trend needs a few days of saved rates."
+      },
+      {
+        "pct": null,
+        "series": [5],
+        "text": "Trend needs a few days of saved rates."
+      },
+      {
+        "pct": null,
+        "series": [],
+        "text": "Trend needs a few days of saved rates."
+      }
+    ],
+    "history": {
+      "round": true,
+      "bad": 0,
+      "series": [25500],
+      "change": null,
+      "h0": "{\"20780\":{\"EUR\":0.9,\"VND\":25000}}",
+      "h1": "{\"20781\":{\"EUR\":0.91,\"USD\":1,\"VND\":25500},\"20780\":{\"EUR\":0.9,\"VND\":25000}}",
+      "h2": "{\"20821\":{\"VND\":25000}}",
+      "seriesNone": [],
+      "empty": 0
+    },
+    "fresh": [
+      {
+        "badge": "Rates up to date",
+        "has": true,
+        "freshness": "FRESH",
+        "age": 0
+      },
+      {
+        "badge": "Rates up to date",
+        "has": true,
+        "freshness": "FRESH",
+        "age": 1
+      },
+      {
+        "badge": "Rates 2 days old",
+        "has": true,
+        "freshness": "OKAY",
+        "age": 2
+      },
+      {
+        "badge": "Rates 7 days old",
+        "has": true,
+        "freshness": "OKAY",
+        "age": 7
+      },
+      {
+        "badge": "Rates 8 days old: update when online",
+        "has": true,
+        "freshness": "OLD",
+        "age": 8
+      },
+      {
+        "badge": "No rates yet",
+        "has": true,
+        "freshness": "NONE",
+        "age": null
+      },
+      {
+        "badge": "No rates yet",
+        "has": false,
+        "freshness": "NONE",
+        "age": 0
+      }
+    ]
+  },
+  "dates": [
+    {
+      "dates": ["2027-03-12"],
+      "text": "2027-03-12 and 12/03/2027"
+    },
+    {
+      "dates": [
+        "2027-03-12",
+        "2028-04-03"
+      ],
+      "text": "12 Mar 2027 / Mar 12, 2027 / 3rd Apr 2028"
+    },
+    {
+      "dates": [],
+      "text": "31/02/2027 is not real"
+    },
+    {
+      "dates": [],
+      "text": "no date"
+    },
+    {
+      "dates": ["2030-01-01"],
+      "text": "1st January 2030, 2030-01-01"
+    }
+  ],
+  "powerAdvice": [
+    {
+      "advice": "Your plugs should fit here. The voltage is similar (230V and 230V).",
+      "dest": "in",
+      "home": "in"
+    },
+    {
+      "advice": "You will probably need a plug adapter (here: type A, B). The voltage is very different (230V at home, 120V here). Check each device's label for 100-240V. Phone and laptop chargers usually accept both. Hair dryers and shavers may not.",
+      "dest": "us",
+      "home": "in"
+    },
+    {
+      "advice": "You will probably need a plug adapter (here: type G). The voltage is similar (230V and 230V).",
+      "dest": "gb",
+      "home": "in"
+    },
+    {
+      "advice": "You will probably need a plug adapter (here: type A, B). The voltage is very different (230V at home, 100V here). Check each device's label for 100-240V. Phone and laptop chargers usually accept both. Hair dryers and shavers may not.",
+      "dest": "jp",
+      "home": "in"
+    },
+    {
+      "advice": "Your plugs should fit here. The voltage is similar (230V and 220V).",
+      "dest": "vn",
+      "home": "in"
+    },
+    {
+      "advice": "You will probably need a plug adapter (here: type I). The voltage is similar (230V and 230V).",
+      "dest": "au",
+      "home": "in"
+    },
+    {
+      "advice": "You will probably need a plug adapter (here: type C, D, M). The voltage is very different (120V at home, 230V here). Check each device's label for 100-240V. Phone and laptop chargers usually accept both. Hair dryers and shavers may not.",
+      "dest": "in",
+      "home": "us"
+    },
+    {
+      "advice": "Your plugs should fit here. The voltage is similar (120V and 120V).",
+      "dest": "us",
+      "home": "us"
+    },
+    {
+      "advice": "You will probably need a plug adapter (here: type G). The voltage is very different (120V at home, 230V here). Check each device's label for 100-240V. Phone and laptop chargers usually accept both. Hair dryers and shavers may not.",
+      "dest": "gb",
+      "home": "us"
+    },
+    {
+      "advice": "Your plugs should fit here. The voltage is similar (120V and 100V).",
+      "dest": "jp",
+      "home": "us"
+    },
+    {
+      "advice": "Your plugs should fit here. The voltage is very different (120V at home, 220V here). Check each device's label for 100-240V. Phone and laptop chargers usually accept both. Hair dryers and shavers may not.",
+      "dest": "vn",
+      "home": "us"
+    },
+    {
+      "advice": "You will probably need a plug adapter (here: type I). The voltage is very different (120V at home, 230V here). Check each device's label for 100-240V. Phone and laptop chargers usually accept both. Hair dryers and shavers may not.",
+      "dest": "au",
+      "home": "us"
+    },
+    {
+      "advice": "You will probably need a plug adapter (here: type C, D, M). The voltage is similar (230V and 230V).",
+      "dest": "in",
+      "home": "gb"
+    },
+    {
+      "advice": "You will probably need a plug adapter (here: type A, B). The voltage is very different (230V at home, 120V here). Check each device's label for 100-240V. Phone and laptop chargers usually accept both. Hair dryers and shavers may not.",
+      "dest": "us",
+      "home": "gb"
+    },
+    {
+      "advice": "Your plugs should fit here. The voltage is similar (230V and 230V).",
+      "dest": "gb",
+      "home": "gb"
+    },
+    {
+      "advice": "You will probably need a plug adapter (here: type A, B). The voltage is very different (230V at home, 100V here). Check each device's label for 100-240V. Phone and laptop chargers usually accept both. Hair dryers and shavers may not.",
+      "dest": "jp",
+      "home": "gb"
+    },
+    {
+      "advice": "You will probably need a plug adapter (here: type A, C, F). The voltage is similar (230V and 220V).",
+      "dest": "vn",
+      "home": "gb"
+    },
+    {
+      "advice": "You will probably need a plug adapter (here: type I). The voltage is similar (230V and 230V).",
+      "dest": "au",
+      "home": "gb"
+    },
+    {
+      "advice": "You will probably need a plug adapter (here: type C, D, M). The voltage is very different (100V at home, 230V here). Check each device's label for 100-240V. Phone and laptop chargers usually accept both. Hair dryers and shavers may not.",
+      "dest": "in",
+      "home": "jp"
+    },
+    {
+      "advice": "Your plugs should fit here. The voltage is similar (100V and 120V).",
+      "dest": "us",
+      "home": "jp"
+    },
+    {
+      "advice": "You will probably need a plug adapter (here: type G). The voltage is very different (100V at home, 230V here). Check each device's label for 100-240V. Phone and laptop chargers usually accept both. Hair dryers and shavers may not.",
+      "dest": "gb",
+      "home": "jp"
+    },
+    {
+      "advice": "Your plugs should fit here. The voltage is similar (100V and 100V).",
+      "dest": "jp",
+      "home": "jp"
+    },
+    {
+      "advice": "Your plugs should fit here. The voltage is very different (100V at home, 220V here). Check each device's label for 100-240V. Phone and laptop chargers usually accept both. Hair dryers and shavers may not.",
+      "dest": "vn",
+      "home": "jp"
+    },
+    {
+      "advice": "You will probably need a plug adapter (here: type I). The voltage is very different (100V at home, 230V here). Check each device's label for 100-240V. Phone and laptop chargers usually accept both. Hair dryers and shavers may not.",
+      "dest": "au",
+      "home": "jp"
+    },
+    {
+      "advice": "Your plugs should fit here. The voltage is similar (220V and 230V).",
+      "dest": "in",
+      "home": "vn"
+    },
+    {
+      "advice": "Your plugs should fit here. The voltage is very different (220V at home, 120V here). Check each device's label for 100-240V. Phone and laptop chargers usually accept both. Hair dryers and shavers may not.",
+      "dest": "us",
+      "home": "vn"
+    },
+    {
+      "advice": "You will probably need a plug adapter (here: type G). The voltage is similar (220V and 230V).",
+      "dest": "gb",
+      "home": "vn"
+    },
+    {
+      "advice": "Your plugs should fit here. The voltage is very different (220V at home, 100V here). Check each device's label for 100-240V. Phone and laptop chargers usually accept both. Hair dryers and shavers may not.",
+      "dest": "jp",
+      "home": "vn"
+    },
+    {
+      "advice": "Your plugs should fit here. The voltage is similar (220V and 220V).",
+      "dest": "vn",
+      "home": "vn"
+    },
+    {
+      "advice": "You will probably need a plug adapter (here: type I). The voltage is similar (220V and 230V).",
+      "dest": "au",
+      "home": "vn"
+    },
+    {
+      "advice": "You will probably need a plug adapter (here: type C, D, M). The voltage is similar (230V and 230V).",
+      "dest": "in",
+      "home": "au"
+    },
+    {
+      "advice": "You will probably need a plug adapter (here: type A, B). The voltage is very different (230V at home, 120V here). Check each device's label for 100-240V. Phone and laptop chargers usually accept both. Hair dryers and shavers may not.",
+      "dest": "us",
+      "home": "au"
+    },
+    {
+      "advice": "You will probably need a plug adapter (here: type G). The voltage is similar (230V and 230V).",
+      "dest": "gb",
+      "home": "au"
+    },
+    {
+      "advice": "You will probably need a plug adapter (here: type A, B). The voltage is very different (230V at home, 100V here). Check each device's label for 100-240V. Phone and laptop chargers usually accept both. Hair dryers and shavers may not.",
+      "dest": "jp",
+      "home": "au"
+    },
+    {
+      "advice": "You will probably need a plug adapter (here: type A, C, F). The voltage is similar (230V and 220V).",
+      "dest": "vn",
+      "home": "au"
+    },
+    {
+      "advice": "Your plugs should fit here. The voltage is similar (230V and 230V).",
+      "dest": "au",
+      "home": "au"
+    }
+  ],
+  "prepNow": 1800000000000,
+  "intel": {
+    "bundled": [
+      {
+        "country": "vn",
+        "languages": ["vi"],
+        "records": [
+          {
+            "lastVerified": "2026-11-25",
+            "source": "Bundled in the app; cross-checked on 2026-11-25 against Wikipedia (a secondary source, not an official one)",
+            "validity": "Check with your hotel or an official source; can change",
+            "category": "Emergency",
+            "title": "Emergency numbers",
+            "body": "Police: 113\nFire: 114\nAmbulance: 115",
+            "live": false
+          },
+          {
+            "lastVerified": "2026-11-25",
+            "source": "Bundled in the app; cross-checked on 2026-11-25 against Wikipedia (a secondary source, not an official one)",
+            "validity": "Check with your hotel or an official source; can change",
+            "category": "Power and plugs",
+            "title": "Plugs and voltage",
+            "body": "Plug types A, C, F (the list may be incomplete). 220V, 50Hz.",
+            "live": false
+          },
+          {
+            "lastVerified": "2026-11-25",
+            "source": "Bundled in the app; cross-checked on 2026-11-25 against Wikipedia (a secondary source, not an official one)",
+            "validity": "Rarely changes",
+            "category": "Transport",
+            "title": "Driving side",
+            "body": "They drive on the right.",
+            "live": false
+          },
+          {
+            "lastVerified": null,
+            "source": "Bundled in the app (compiled from public information); not checked against any source",
+            "validity": "Check with your hotel or an official source; can change",
+            "category": "Money and tipping",
+            "title": "Tipping",
+            "body": "Not expected. Rounding up is appreciated\nCurrency: VND.",
+            "live": false
+          },
+          {
+            "lastVerified": "2026-11-25",
+            "source": "Bundled in the app; cross-checked on 2026-11-25 against Wikipedia (a secondary source, not an official one)",
+            "validity": "Rarely changes",
+            "category": "Phone and connectivity",
+            "title": "Calling code",
+            "body": "Dial code +84.",
+            "live": false
+          },
+          {
+            "lastVerified": null,
+            "source": "Bundled in the app (compiled from public information); not checked against any source",
+            "validity": "Rarely changes",
+            "category": "Language",
+            "title": "Languages to prepare",
+            "body": "vi",
+            "live": false
+          }
+        ],
+        "currency": "VND"
+      },
+      {
+        "country": "jp",
+        "languages": [],
+        "records": [
+          {
+            "lastVerified": "2026-11-25",
+            "source": "Bundled in the app; cross-checked on 2026-11-25 against Wikipedia (a secondary source, not an official one)",
+            "validity": "Check with your hotel or an official source; can change",
+            "category": "Emergency",
+            "title": "Emergency numbers",
+            "body": "Police: 110\nAmbulance / Fire: 119",
+            "live": false
+          },
+          {
+            "lastVerified": "2026-11-25",
+            "source": "Bundled in the app; cross-checked on 2026-11-25 against Wikipedia (a secondary source, not an official one)",
+            "validity": "Check with your hotel or an official source; can change",
+            "category": "Power and plugs",
+            "title": "Plugs and voltage",
+            "body": "Plug types A, B (the list may be incomplete). 100V, 50 Hz in eastern Japan, 60 Hz in western Japan.",
+            "live": false
+          },
+          {
+            "lastVerified": "2026-11-25",
+            "source": "Bundled in the app; cross-checked on 2026-11-25 against Wikipedia (a secondary source, not an official one)",
+            "validity": "Rarely changes",
+            "category": "Transport",
+            "title": "Driving side",
+            "body": "They drive on the left.",
+            "live": false
+          },
+          {
+            "lastVerified": "2026-11-27",
+            "source": "Bundled in the app; cross-checked on 2026-11-27 against Wikipedia's list of tipping customs (a secondary source, not an official one)",
+            "validity": "Check with your hotel or an official source; can change",
+            "category": "Money and tipping",
+            "title": "Tipping",
+            "body": "Do not tip. It can cause confusion",
+            "live": false
+          },
+          {
+            "lastVerified": "2026-11-25",
+            "source": "Bundled in the app; cross-checked on 2026-11-25 against Wikipedia (a secondary source, not an official one)",
+            "validity": "Rarely changes",
+            "category": "Phone and connectivity",
+            "title": "Calling code",
+            "body": "Dial code +81.",
+            "live": false
+          }
+        ],
+        "currency": null
+      },
+      {
+        "country": "us",
+        "languages": ["en"],
+        "records": [
+          {
+            "lastVerified": "2026-11-25",
+            "source": "Bundled in the app; cross-checked on 2026-11-25 against Wikipedia (a secondary source, not an official one)",
+            "validity": "Check with your hotel or an official source; can change",
+            "category": "Emergency",
+            "title": "Emergency numbers",
+            "body": "Police / Ambulance / Fire: 911",
+            "live": false
+          },
+          {
+            "lastVerified": "2026-11-25",
+            "source": "Bundled in the app; cross-checked on 2026-11-25 against Wikipedia (a secondary source, not an official one)",
+            "validity": "Check with your hotel or an official source; can change",
+            "category": "Power and plugs",
+            "title": "Plugs and voltage",
+            "body": "Plug types A, B (the list may be incomplete). 120V, 60Hz.",
+            "live": false
+          },
+          {
+            "lastVerified": "2026-11-25",
+            "source": "Bundled in the app; cross-checked on 2026-11-25 against Wikipedia (a secondary source, not an official one)",
+            "validity": "Rarely changes",
+            "category": "Transport",
+            "title": "Driving side",
+            "body": "They drive on the right.",
+            "live": false
+          },
+          {
+            "lastVerified": "2026-11-27",
+            "source": "Bundled in the app; cross-checked on 2026-11-27 against Wikipedia's list of tipping customs (a secondary source, not an official one)",
+            "validity": "Check with your hotel or an official source; can change",
+            "category": "Money and tipping",
+            "title": "Tipping",
+            "body": "15-20% in restaurants. Tipping is expected\nCurrency: USD.",
+            "live": false
+          },
+          {
+            "lastVerified": "2026-11-25",
+            "source": "Bundled in the app; cross-checked on 2026-11-25 against Wikipedia (a secondary source, not an official one)",
+            "validity": "Rarely changes",
+            "category": "Phone and connectivity",
+            "title": "Calling code",
+            "body": "Dial code +1.",
+            "live": false
+          },
+          {
+            "lastVerified": null,
+            "source": "Bundled in the app (compiled from public information); not checked against any source",
+            "validity": "Rarely changes",
+            "category": "Language",
+            "title": "Languages to prepare",
+            "body": "en",
+            "live": false
+          }
+        ],
+        "currency": "USD"
+      },
+      {
+        "country": "zz",
+        "languages": ["xx"],
+        "records": [
+          {
+            "lastVerified": "2026-11-25",
+            "source": "Bundled in the app; cross-checked on 2026-11-25 against Wikipedia (a secondary source, not an official one)",
+            "validity": "Check with your hotel or an official source; can change",
+            "category": "Emergency",
+            "title": "Emergency numbers",
+            "body": "General emergency (works on most mobile networks): 112",
+            "live": false
+          },
+          {
+            "lastVerified": null,
+            "source": "Bundled in the app (compiled from public information); not checked against any source",
+            "validity": "Rarely changes",
+            "category": "Language",
+            "title": "Languages to prepare",
+            "body": "xx",
+            "live": false
+          }
+        ],
+        "currency": "ZZZ"
+      },
+      {
+        "country": null,
+        "languages": [],
+        "records": [],
+        "currency": null
+      },
+      {
+        "country": "in",
+        "languages": [
+          "hi",
+          "bn"
+        ],
+        "records": [
+          {
+            "lastVerified": "2026-11-25",
+            "source": "Bundled in the app; cross-checked on 2026-11-25 against Wikipedia (a secondary source, not an official one)",
+            "validity": "Check with your hotel or an official source; can change",
+            "category": "Emergency",
+            "title": "Emergency numbers",
+            "body": "Emergency (all services): 112\nPolice: 100\nFire: 101\nAmbulance: 102\nAmbulance (most states): 108",
+            "live": false
+          },
+          {
+            "lastVerified": "2026-11-25",
+            "source": "Bundled in the app; cross-checked on 2026-11-25 against Wikipedia (a secondary source, not an official one)",
+            "validity": "Check with your hotel or an official source; can change",
+            "category": "Power and plugs",
+            "title": "Plugs and voltage",
+            "body": "Plug types C, D, M (the list may be incomplete). 230V, 50Hz.",
+            "live": false
+          },
+          {
+            "lastVerified": "2026-11-25",
+            "source": "Bundled in the app; cross-checked on 2026-11-25 against Wikipedia (a secondary source, not an official one)",
+            "validity": "Rarely changes",
+            "category": "Transport",
+            "title": "Driving side",
+            "body": "They drive on the left.",
+            "live": false
+          },
+          {
+            "lastVerified": "2026-11-27",
+            "source": "Bundled in the app; cross-checked on 2026-11-27 against Wikipedia's list of tipping customs (a secondary source, not an official one)",
+            "validity": "Check with your hotel or an official source; can change",
+            "category": "Money and tipping",
+            "title": "Tipping",
+            "body": "Not usual in hotels and restaurants, but appreciated. Round up the bill or add 5-10%\nCurrency: INR.",
+            "live": false
+          },
+          {
+            "lastVerified": "2026-11-25",
+            "source": "Bundled in the app; cross-checked on 2026-11-25 against Wikipedia (a secondary source, not an official one)",
+            "validity": "Rarely changes",
+            "category": "Phone and connectivity",
+            "title": "Calling code",
+            "body": "Dial code +91.",
+            "live": false
+          },
+          {
+            "lastVerified": null,
+            "source": "Bundled in the app (compiled from public information); not checked against any source",
+            "validity": "Rarely changes",
+            "category": "Language",
+            "title": "Languages to prepare",
+            "body": "hi, bn",
+            "live": false
+          }
+        ],
+        "currency": "INR"
+      }
+    ],
+    "links": [
+      "UK government: foreign travel advice|https://www.gov.uk/foreign-travel-advice",
+      "US State Department: travel advisories|https://travel.state.gov/content/travel/en/traveladvisories/traveladvisories.html",
+      "World Health Organization: travel and health|https://www.who.int/travel-advice"
+    ],
+    "categories": [
+      "Emergency",
+      "Official travel advice",
+      "Entry and visa",
+      "Health",
+      "Safe and unsafe areas",
+      "Common scams",
+      "Money and tipping",
+      "Transport",
+      "Phone and connectivity",
+      "Power and plugs",
+      "Language",
+      "Etiquette and culture",
+      "Business customs",
+      "Food and water",
+      "Weather and seasons",
+      "Public holidays"
+    ],
+    "checkedOn": "2026-11-25"
+  },
+  "tripSheet": {
+    "minimal": [
+      {
+        "title": "Emergency numbers",
+        "lines": ["General emergency (works on most mobile networks): 112"]
+      },
+      {
+        "title": "Notes",
+        "lines": [
+          "________________________________________________________________",
+          "________________________________________________________________"
+        ]
+      }
+    ],
+    "docs": [
+      {
+        "id": 1,
+        "expiryDay": 100,
+        "type": "Passport",
+        "title": "My passport"
+      },
+      {
+        "id": 2,
+        "expiryDay": 100000,
+        "type": "Visa",
+        "title": "Vietnam visa"
+      },
+      {
+        "id": 3,
+        "expiryDay": null,
+        "type": "Ticket",
+        "title": "Flight"
+      }
+    ],
+    "wrap": [
+      {
+        "width": 10,
+        "text": "",
+        "lines": [""]
+      },
+      {
+        "width": 10,
+        "text": "hello world foo bar",
+        "lines": [
+          "hello",
+          "world foo",
+          "bar"
+        ]
+      },
+      {
+        "width": 8,
+        "text": "abcdefghijklmnopqrstuvwxyz",
+        "lines": [
+          "abcdefgh",
+          "ijklmnop",
+          "qrstuvwx",
+          "yz"
+        ]
+      },
+      {
+        "width": 5,
+        "text": "one\ntwo three",
+        "lines": [
+          "one",
+          "two",
+          "three"
+        ]
+      },
+      {
+        "width": 1,
+        "text": "a b c",
+        "lines": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      {
+        "width": 8,
+        "text": "  leading and  double  spaces ",
+        "lines": [
+          "leading",
+          "and ",
+          "double ",
+          "spaces "
+        ]
+      }
+    ],
+    "full": [
+      {
+        "title": "Where I am staying",
+        "lines": [
+          "Hotel Lotus",
+          "12 Lake St",
+          "Phone: +84 24 111"
+        ]
+      },
+      {
+        "title": "My plans",
+        "lines": [
+          "Fri 15 Jan",
+          "  09:00  Dinner (Table by window)",
+          "Sat 16 Jan",
+          "  09:00  Flight (xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx)"
+        ]
+      },
+      {
+        "title": "Emergency numbers (Vietnam)",
+        "lines": [
+          "Police: 113",
+          "Fire: 114",
+          "Ambulance: 115"
+        ]
+      },
+      {
+        "title": "My emergency contacts",
+        "lines": [
+          "Mum: +91 98 (home)",
+          "Dad: +91 99"
+        ]
+      },
+      {
+        "title": "My documents (numbers not printed)",
+        "lines": [
+          "Passport: My passport, expires 1970-04-11 (EXPIRED)",
+          "Visa: Vietnam visa, expires 2243-10-17",
+          "Ticket: Flight"
+        ]
+      },
+      {
+        "title": "Notes",
+        "lines": [
+          "________________________________________________________________",
+          "________________________________________________________________",
+          "________________________________________________________________"
+        ]
+      }
+    ]
+  },
+  "lowPower": [
+    {
+      "mode": "auto",
+      "level": 100,
+      "charging": false,
+      "on": false
+    },
+    {
+      "mode": "auto",
+      "level": 100,
+      "charging": true,
+      "on": false
+    },
+    {
+      "mode": "auto",
+      "level": 21,
+      "charging": false,
+      "on": false
+    },
+    {
+      "mode": "auto",
+      "level": 21,
+      "charging": true,
+      "on": false
+    },
+    {
+      "mode": "auto",
+      "level": 20,
+      "charging": false,
+      "on": true
+    },
+    {
+      "mode": "auto",
+      "level": 20,
+      "charging": true,
+      "on": false
+    },
+    {
+      "mode": "auto",
+      "level": 5,
+      "charging": false,
+      "on": true
+    },
+    {
+      "mode": "auto",
+      "level": 5,
+      "charging": true,
+      "on": false
+    },
+    {
+      "mode": "auto",
+      "level": 0,
+      "charging": false,
+      "on": true
+    },
+    {
+      "mode": "auto",
+      "level": 0,
+      "charging": true,
+      "on": false
+    },
+    {
+      "mode": "auto",
+      "level": -1,
+      "charging": false,
+      "on": false
+    },
+    {
+      "mode": "auto",
+      "level": -1,
+      "charging": true,
+      "on": false
+    },
+    {
+      "mode": "on",
+      "level": 100,
+      "charging": false,
+      "on": true
+    },
+    {
+      "mode": "on",
+      "level": 100,
+      "charging": true,
+      "on": true
+    },
+    {
+      "mode": "on",
+      "level": 21,
+      "charging": false,
+      "on": true
+    },
+    {
+      "mode": "on",
+      "level": 21,
+      "charging": true,
+      "on": true
+    },
+    {
+      "mode": "on",
+      "level": 20,
+      "charging": false,
+      "on": true
+    },
+    {
+      "mode": "on",
+      "level": 20,
+      "charging": true,
+      "on": true
+    },
+    {
+      "mode": "on",
+      "level": 5,
+      "charging": false,
+      "on": true
+    },
+    {
+      "mode": "on",
+      "level": 5,
+      "charging": true,
+      "on": true
+    },
+    {
+      "mode": "on",
+      "level": 0,
+      "charging": false,
+      "on": true
+    },
+    {
+      "mode": "on",
+      "level": 0,
+      "charging": true,
+      "on": true
+    },
+    {
+      "mode": "on",
+      "level": -1,
+      "charging": false,
+      "on": true
+    },
+    {
+      "mode": "on",
+      "level": -1,
+      "charging": true,
+      "on": true
+    },
+    {
+      "mode": "off",
+      "level": 100,
+      "charging": false,
+      "on": false
+    },
+    {
+      "mode": "off",
+      "level": 100,
+      "charging": true,
+      "on": false
+    },
+    {
+      "mode": "off",
+      "level": 21,
+      "charging": false,
+      "on": false
+    },
+    {
+      "mode": "off",
+      "level": 21,
+      "charging": true,
+      "on": false
+    },
+    {
+      "mode": "off",
+      "level": 20,
+      "charging": false,
+      "on": false
+    },
+    {
+      "mode": "off",
+      "level": 20,
+      "charging": true,
+      "on": false
+    },
+    {
+      "mode": "off",
+      "level": 5,
+      "charging": false,
+      "on": false
+    },
+    {
+      "mode": "off",
+      "level": 5,
+      "charging": true,
+      "on": false
+    },
+    {
+      "mode": "off",
+      "level": 0,
+      "charging": false,
+      "on": false
+    },
+    {
+      "mode": "off",
+      "level": 0,
+      "charging": true,
+      "on": false
+    },
+    {
+      "mode": "off",
+      "level": -1,
+      "charging": false,
+      "on": false
+    },
+    {
+      "mode": "off",
+      "level": -1,
+      "charging": true,
+      "on": false
+    },
+    {
+      "mode": "weird",
+      "level": 100,
+      "charging": false,
+      "on": false
+    },
+    {
+      "mode": "weird",
+      "level": 100,
+      "charging": true,
+      "on": false
+    },
+    {
+      "mode": "weird",
+      "level": 21,
+      "charging": false,
+      "on": false
+    },
+    {
+      "mode": "weird",
+      "level": 21,
+      "charging": true,
+      "on": false
+    },
+    {
+      "mode": "weird",
+      "level": 20,
+      "charging": false,
+      "on": true
+    },
+    {
+      "mode": "weird",
+      "level": 20,
+      "charging": true,
+      "on": false
+    },
+    {
+      "mode": "weird",
+      "level": 5,
+      "charging": false,
+      "on": true
+    },
+    {
+      "mode": "weird",
+      "level": 5,
+      "charging": true,
+      "on": false
+    },
+    {
+      "mode": "weird",
+      "level": 0,
+      "charging": false,
+      "on": true
+    },
+    {
+      "mode": "weird",
+      "level": 0,
+      "charging": true,
+      "on": false
+    },
+    {
+      "mode": "weird",
+      "level": -1,
+      "charging": false,
+      "on": false
+    },
+    {
+      "mode": "weird",
+      "level": -1,
+      "charging": true,
+      "on": false
+    }
+  ],
+  "receipts": [
+    {
+      "total": "70000",
+      "merchant": null,
+      "currency": "VND",
+      "lines": [
+        "Pho 24",
+        "Pho bo 65.000",
+        "Tra da 5.000",
+        "TỔNG CỘNG 70.000 đ"
+      ]
+    },
+    {
+      "total": "4.86",
+      "merchant": "COFFEE HOUSE",
+      "currency": null,
+      "lines": [
+        "COFFEE HOUSE",
+        "Latte 4.50",
+        "Sub total 4.50",
+        "Tax 0.36",
+        "Total 4.86",
+        "Cash 10.00",
+        "Change 5.14"
+      ]
+    },
+    {
+      "total": "1320000",
+      "merchant": "Hotel Lotus",
+      "currency": "VND",
+      "lines": [
+        "Hotel Lotus",
+        "Room 1,200,000",
+        "VAT 120,000",
+        "Grand Total 1,320,000 VND"
+      ]
+    },
+    {
+      "total": "12.50",
+      "merchant": "Café",
+      "currency": "EUR",
+      "lines": [
+        "Café",
+        "Menü 12,50",
+        "Summe 12,50 \u20ac"
+      ]
+    },
+    {
+      "total": "1135000",
+      "merchant": "Shop",
+      "currency": null,
+      "lines": [
+        "Shop",
+        "Item 1 135.000",
+        "Item 2 45000"
+      ]
+    },
+    {
+      "total": null,
+      "merchant": "no numbers here",
+      "currency": null,
+      "lines": ["no numbers here"]
+    },
+    {
+      "total": null,
+      "merchant": null,
+      "currency": null,
+      "lines": []
+    },
+    {
+      "total": "99",
+      "merchant": null,
+      "currency": null,
+      "lines": [
+        "Total",
+        "99.00"
+      ]
+    },
+    {
+      "total": "250",
+      "merchant": "Taxi",
+      "currency": "THB",
+      "lines": [
+        "Taxi",
+        "Fare 250.00 thb",
+        "tip 20"
+      ]
+    },
+    {
+      "total": "1234.56",
+      "merchant": "Thank you",
+      "currency": "USD",
+      "lines": [
+        "Amount due $1,234.56",
+        "Thank you"
+      ]
+    },
+    {
+      "total": "1234.56",
+      "merchant": "Dinner",
+      "currency": null,
+      "lines": [
+        "Dinner",
+        "Balance due",
+        "1.234,56"
+      ]
+    },
+    {
+      "total": "3200",
+      "merchant": null,
+      "currency": null,
+      "lines": ["合計 3,200 円"]
+    }
+  ],
+  "travels": {
+    "stays": [
+      {
+        "country": "fr",
+        "start": 100,
+        "end": 120
+      },
+      {
+        "country": "de",
+        "start": 121,
+        "end": 130
+      },
+      {
+        "country": "vn",
+        "start": 131,
+        "end": 200
+      },
+      {
+        "country": "fr",
+        "start": 250,
+        "end": 260
+      },
+      {
+        "country": "in",
+        "start": 261,
+        "end": 300
+      },
+      {
+        "country": "es",
+        "start": 301,
+        "end": 305
+      }
+    ],
+    "abroad": [
+      {
+        "days": 117,
+        "daysNarrow": 31,
+        "home": "in"
+      },
+      {
+        "days": 125,
+        "daysNarrow": 20,
+        "home": "fr"
+      },
+      {
+        "days": 157,
+        "daysNarrow": 31,
+        "home": null
+      },
+      {
+        "days": 157,
+        "daysNarrow": 31,
+        "home": ""
+      }
+    ],
+    "schengen": [
+      {
+        "left": 89,
+        "today": 100,
+        "used": 1,
+        "relief": 280
+      },
+      {
+        "left": 59,
+        "today": 130,
+        "used": 31,
+        "relief": 280
+      },
+      {
+        "left": 59,
+        "today": 200,
+        "used": 31,
+        "relief": 280
+      },
+      {
+        "left": 48,
+        "today": 262,
+        "used": 42,
+        "relief": 280
+      },
+      {
+        "left": 69,
+        "today": 305,
+        "used": 21,
+        "relief": 306
+      },
+      {
+        "left": 74,
+        "today": 400,
+        "used": 16,
+        "relief": 430
+      },
+      {
+        "left": 90,
+        "today": 500,
+        "used": 0,
+        "relief": null
+      }
+    ],
+    "schengenSet": [
+      "at",
+      "be",
+      "bg",
+      "ch",
+      "cz",
+      "de",
+      "dk",
+      "ee",
+      "es",
+      "fi",
+      "fr",
+      "gr",
+      "hr",
+      "hu",
+      "is",
+      "it",
+      "li",
+      "lt",
+      "lu",
+      "lv",
+      "mt",
+      "nl",
+      "no",
+      "pl",
+      "pt",
+      "ro",
+      "se",
+      "si",
+      "sk"
+    ],
+    "none": {
+      "left": 90,
+      "used": 0,
+      "relief": null
+    },
+    "history": [
+      {
+        "country": "es",
+        "visits": 1,
+        "last": 305,
+        "days": 5
+      },
+      {
+        "country": "in",
+        "visits": 1,
+        "last": 300,
+        "days": 40
+      },
+      {
+        "country": "fr",
+        "visits": 2,
+        "last": 260,
+        "days": 32
+      },
+      {
+        "country": "vn",
+        "visits": 1,
+        "last": 200,
+        "days": 70
+      },
+      {
+        "country": "de",
+        "visits": 1,
+        "last": 130,
+        "days": 10
+      }
+    ],
+    "plan": [
+      {
+        "country": "fr",
+        "last": {
+          "country": "fr",
+          "start": 10,
+          "end": 20
+        },
+        "kind": "extend",
+        "today": 21,
+        "toDay": 21,
+        "create": null
+      },
+      {
+        "country": "FR",
+        "last": {
+          "country": "fr",
+          "start": 10,
+          "end": 20
+        },
+        "kind": "nothing",
+        "today": 20,
+        "toDay": null,
+        "create": null
+      },
+      {
+        "country": "fr",
+        "last": {
+          "country": "fr",
+          "start": 10,
+          "end": 20
+        },
+        "kind": "create",
+        "today": 60,
+        "toDay": null,
+        "create": {
+          "country": "fr",
+          "auto": true,
+          "start": 60,
+          "end": 60
+        }
+      },
+      {
+        "country": "fr",
+        "last": {
+          "country": "fr",
+          "start": 10,
+          "end": 20
+        },
+        "kind": "create",
+        "today": 51,
+        "toDay": null,
+        "create": {
+          "country": "fr",
+          "auto": true,
+          "start": 51,
+          "end": 51
+        }
+      },
+      {
+        "country": "de",
+        "last": {
+          "country": "fr",
+          "start": 10,
+          "end": 20
+        },
+        "kind": "create",
+        "today": 21,
+        "toDay": null,
+        "create": {
+          "country": "de",
+          "auto": true,
+          "start": 21,
+          "end": 21
+        }
+      },
+      {
+        "country": "vn",
+        "last": null,
+        "kind": "create",
+        "today": 5,
+        "toDay": null,
+        "create": {
+          "country": "vn",
+          "auto": true,
+          "start": 5,
+          "end": 5
+        }
+      },
+      {
+        "country": "vnn",
+        "last": null,
+        "kind": "nothing",
+        "today": 5,
+        "toDay": null,
+        "create": null
+      },
+      {
+        "country": null,
+        "last": null,
+        "kind": "nothing",
+        "today": 5,
+        "toDay": null,
+        "create": null
+      },
+      {
+        "country": " Fr ",
+        "last": {
+          "country": "fr",
+          "start": 10,
+          "end": 20
+        },
+        "kind": "nothing",
+        "today": 19,
+        "toDay": null,
+        "create": null
+      }
+    ]
+  },
+  "time": [
+    {
+      "away": "Asia/Ho_Chi_Minh",
+      "overlap": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "overlap8": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false
+      ],
+      "diff": 1.5,
+      "jetLag": 0
+    },
+    {
+      "away": "America/New_York",
+      "overlap": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "overlap8": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "diff": -10.5,
+      "jetLag": 8
+    },
+    {
+      "away": "Europe/London",
+      "overlap": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "overlap8": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "diff": -5.5,
+      "jetLag": 4
+    },
+    {
+      "away": "Australia/Sydney",
+      "overlap": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "overlap8": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false
+      ],
+      "diff": 5.5,
+      "jetLag": 6
+    },
+    {
+      "away": "Asia/Kolkata",
+      "overlap": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "overlap8": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false
+      ],
+      "diff": 0,
+      "jetLag": 0
+    },
+    {
+      "away": "Pacific/Auckland",
+      "overlap": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "overlap8": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false
+      ],
+      "diff": 7.5,
+      "jetLag": 8
+    }
+  ],
+  "prepEvents": [
+    {
+      "notes": "",
+      "clientId": 1,
+      "id": 10,
+      "title": "Meeting",
+      "timeMillis": 1800086400000
+    },
+    {
+      "notes": "We agreed on 500 units. xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "clientId": 1,
+      "id": 11,
+      "title": "Earlier",
+      "timeMillis": 1799913600000
+    },
+    {
+      "notes": "",
+      "clientId": 1,
+      "id": 12,
+      "title": "Even earlier",
+      "timeMillis": 1799740800000
+    },
+    {
+      "notes": "",
+      "clientId": 1,
+      "id": 13,
+      "title": "Later",
+      "timeMillis": 1800432000000
+    },
+    {
+      "notes": "hi",
+      "clientId": 2,
+      "id": 14,
+      "title": "Other client",
+      "timeMillis": 1799913600000
+    },
+    {
+      "notes": "",
+      "clientId": 1,
+      "id": 15,
+      "title": "Before-first",
+      "timeMillis": 1800172800000
+    }
+  ]
+}

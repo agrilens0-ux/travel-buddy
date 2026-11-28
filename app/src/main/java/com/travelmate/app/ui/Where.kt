@@ -1,0 +1,157 @@
+package com.travelmate.app.ui
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.hardware.GeomagneticField
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
+import android.location.Location
+import android.location.LocationListener
+import android.location.LocationManager
+import android.net.Uri
+import android.os.Bundle
+import android.os.Looper
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
+import com.travelmate.app.logic.Geo
+import com.travelmate.app.logic.LatLon
+import kotlin.math.abs
+
+/** One position reading. GPS works with no internet and no mobile signal, and the position never leaves the phone. */
+data class Fix(val lat: Double, val lon: Double, val accuracyM: Float?, val timeMillis: Long, val altitudeM: Double = 0.0) {
+    val point get() = LatLon(lat, lon)
+}
+
+object Where {
+    fun hasPermission(ctx: Context) =
+        ContextCompat.checkSelfPermission(ctx, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+            ContextCompat.checkSelfPermission(ctx, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+
+    private fun toFix(l: Location) = Fix(l.latitude, l.longitude, if (l.hasAccuracy()) l.accuracy else null, l.time, if (l.hasAltitude()) l.altitude else 0.0)
+
+    /** The most recent position the phone knows, even if it is old. Null if there is none or permission is missing. */
+    @SuppressLint("MissingPermission")
+    fun lastKnown(ctx: Context): Fix? {
+        if (!hasPermission(ctx)) return null
+        val lm = ctx.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+        return listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER, LocationManager.PASSIVE_PROVIDER)
+            .mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }.maxByOrNull { it.time }?.let(::toFix)
+    }
+
+    fun gpsEnabled(ctx: Context): Boolean = runCatching { (ctx.getSystemService(Context.LOCATION_SERVICE) as LocationManager).isProviderEnabled(LocationManager.GPS_PROVIDER) }.getOrDefault(false)
+
+    internal fun toFixPublic(l: Location) = toFix(l)
+}
+
+class LocationState(val fix: State<Fix?>, val granted: State<Boolean>, val request: () -> Unit)
+
+/** Live position while [active]. Asks for permission when the user actually needs it. Starts from the last known position. */
+@Composable
+fun rememberFix(active: Boolean): LocationState {
+    val ctx = LocalContext.current
+    val granted = remember { mutableStateOf(Where.hasPermission(ctx)) }
+    val fix = remember { mutableStateOf(Where.lastKnown(ctx)) }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
+        granted.value = r[Manifest.permission.ACCESS_FINE_LOCATION] == true || r[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+    }
+    DisposableEffect(active, granted.value) {
+        val lm = ctx.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+        val l = object : LocationListener {
+            override fun onLocationChanged(location: Location) { fix.value = Where.toFixPublic(location) }
+            @Deprecated("old callback") override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
+            override fun onProviderEnabled(provider: String) {}
+            override fun onProviderDisabled(provider: String) {}
+        }
+        var started = false
+        if (active && granted.value) {
+            @SuppressLint("MissingPermission")
+            fun start(p: String) { if (runCatching { lm.isProviderEnabled(p) }.getOrDefault(false)) { runCatching { lm.requestLocationUpdates(p, 2000L, 0f, l, Looper.getMainLooper()); started = true } } }
+            start(LocationManager.GPS_PROVIDER); start(LocationManager.NETWORK_PROVIDER)
+            Where.lastKnown(ctx)?.let { if (fix.value == null || it.timeMillis > (fix.value?.timeMillis ?: 0)) fix.value = it }
+        }
+        onDispose { if (started) runCatching { lm.removeUpdates(l) } }
+    }
+    return remember { LocationState(fix, granted) { launcher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) } }
+}
+
+/** The direction the phone is facing, in degrees from true north, or null if the phone has no compass. */
+@Composable
+fun rememberHeading(active: Boolean, around: Fix?): State<Float?> {
+    val ctx = LocalContext.current
+    val heading = remember { mutableStateOf<Float?>(null) }
+    val position = androidx.compose.runtime.rememberUpdatedState(around)      // the listener must see the NEWEST position, not the one at start
+    DisposableEffect(active) {
+        val sm = ctx.getSystemService(Context.SENSOR_SERVICE) as SensorManager
+        val sensor = sm.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
+        val l = object : SensorEventListener {
+            override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+            override fun onSensorChanged(e: SensorEvent) {
+                val r = FloatArray(9); SensorManager.getRotationMatrixFromVector(r, e.values)
+                val o = FloatArray(3); SensorManager.getOrientation(r, o)
+                // held upright while walking (not flat on a table): measure from the back of the phone
+                val upright = abs(Math.toDegrees(o[1].toDouble())) > 45 || abs(Math.toDegrees(o[2].toDouble())) > 60
+                val az = if (upright) { val r2 = FloatArray(9); SensorManager.remapCoordinateSystem(r, SensorManager.AXIS_X, SensorManager.AXIS_Z, r2); val o2 = FloatArray(3); SensorManager.getOrientation(r2, o2); o2[0] } else o[0]
+                var deg = (Math.toDegrees(az.toDouble()) + 360.0) % 360.0
+                position.value?.let { deg = (deg + GeomagneticField(it.lat.toFloat(), it.lon.toFloat(), it.altitudeM.toFloat(), System.currentTimeMillis()).declination + 360.0) % 360.0 }
+                val prev = heading.value
+                heading.value = if (prev == null) deg.toFloat() else {      // smooth the jitter
+                    var d = deg - prev; if (d > 180) d -= 360; if (d < -180) d += 360
+                    ((prev + 0.2 * d + 360.0) % 360.0).toFloat()
+                }
+            }
+        }
+        if (active && sensor != null) sm.registerListener(l, sensor, SensorManager.SENSOR_DELAY_UI)
+        onDispose { runCatching { sm.unregisterListener(l) } }
+    }
+    return heading
+}
+
+/** Starts a picker or camera and keeps the app unlocked while you are away, so the result has somewhere to land. */
+fun <I> androidx.activity.result.ActivityResultLauncher<I>.launchExternal(input: I) {
+    com.travelmate.app.security.LockGrace.expectExternal()
+    launch(input)
+}
+
+/** Starts another app (dialer, messages, email, maps) without ever crashing if the phone has none. Returns a plain message on failure, or null. */
+object Launch {
+    fun start(ctx: Context, intent: Intent, missing: String): String? = try {
+        com.travelmate.app.security.LockGrace.expectExternal()
+        ctx.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); null
+    } catch (e: ActivityNotFoundException) { missing } catch (e: SecurityException) { missing }
+
+    fun dial(ctx: Context, number: String): String? =
+        start(ctx, Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + number.filter { it.isDigit() || it == '+' })), "This phone has no app to place calls. Dial ${number.trim()} on another phone.")
+
+    fun hasTelephony(ctx: Context) = ctx.packageManager.hasSystemFeature(PackageManager.FEATURE_TELEPHONY)
+}
+
+/** Opens directions in whichever maps app is installed. An offline one such as Organic Maps gives turn-by-turn with no internet. */
+object Directions {
+    /** Returns a message if it could not open anything, or null on success. */
+    fun open(ctx: Context, p: LatLon, name: String): String? = try {
+        com.travelmate.app.security.LockGrace.expectExternal()
+        ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Geo.geoUri(p.lat, p.lon, name))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); null
+    } catch (e: ActivityNotFoundException) { "No maps app is installed to give directions. Install an offline one, such as Organic Maps." }
+
+    /** Opens the store page of an offline navigation app (Organic Maps, which is free and open source). */
+    fun getOfflineApp(ctx: Context): String? = try {
+        com.travelmate.app.security.LockGrace.expectExternal()
+        ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=app.organicmaps")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); null
+    } catch (e: ActivityNotFoundException) {
+        try { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://organicmaps.app")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); null }
+        catch (e2: ActivityNotFoundException) { "Open organicmaps.app in a browser to get it." }
+    }
+}

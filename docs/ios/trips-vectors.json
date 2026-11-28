@@ -1,0 +1,119 @@
+{
+  "verdicts": [
+    {
+      "result": "Valid",
+      "input": "{\n  \"v\": 1,\n  \"id\": \"TRIP-2027-0212-SUI\",\n  \"title\": \"Swiss Alps in Winter\",\n  \"client\": \"Asha and Rohan Mehta\",\n  \"startDay\": \"2027-02-12\",\n  \"endDay\": \"2027-02-14\",\n  \"tz\": \"Europe/Zurich\",\n  \"travellers\": [\"Asha Mehta\", \"Rohan Mehta\"],\n  \"hotel\": {\n    \"name\": \"Chalet Edelweiss, Zermatt\",\n    \"address\": \"Bahnhofstrasse 41, 3920 Zermatt, Switzerland\",\n    \"phone\": \"+41 27 555 0142\",\n    \"lat\": 46.0207,\n    \"lon\": 7.7491,\n    \"notes\": \"Check-in from 15:00. Ask for the Matterhorn-view suite. Breakfast 07:30 to 10:30.\"\n  },\n  \"contacts\": [\n    { \"role\": \"Driver\", \"name\": \"Marco Keller\", \"phone\": \"+41 79 555 0118\" },\n    { \"role\": \"Travel agent\", \"name\": \"Meera Shah\", \"phone\": \"+91 98765 43210\" },\n    { \"role\": \"Mountain guide\", \"name\": \"Anna Perren\", \"phone\": \"+41 79 555 0177\" }\n  ],\n  \"days\": [\n    {\n      \"date\": \"2027-02-12\",\n      \"title\": \"Arrival and the road to Zermatt\",\n      \"items\": [\n        {\n          \"time\": \"08:25\", \"kind\": \"FLIGHT\", \"title\": \"Arrive Zurich, Swiss LX 155\",\n          \"place\": \"Zurich Airport, Terminal 1\", \"lat\": 47.4582, \"lon\": 8.5555,\n          \"notes\": \"Flight from Mumbai. Your driver will wait in arrivals with your name on a sign.\",\n          \"confirmation\": \"LX7K4P\"\n        },\n        {\n          \"time\": \"09:30\", \"kind\": \"TRANSFER\", \"title\": \"Private car to Tasch\",\n          \"place\": \"Zurich Airport arrivals\", \"lat\": 47.4502, \"lon\": 8.5618,\n          \"notes\": \"About 3 hours 30 minutes with one coffee stop. Then the Zermatt shuttle train from Tasch.\",\n          \"confirmation\": \"TR-88213\", \"contactIndex\": 0\n        },\n        {\n          \"time\": \"15:30\", \"kind\": \"STAY\", \"title\": \"Check in at Chalet Edelweiss\",\n          \"place\": \"Chalet Edelweiss, Zermatt\", \"lat\": 46.0207, \"lon\": 7.7491,\n          \"notes\": \"Welcome fondue is waiting in the chalet.\",\n          \"confirmation\": \"CHL-20417\"\n        },\n        {\n          \"time\": \"19:30\", \"kind\": \"NOTE\", \"title\": \"Rest and get used to the altitude\",\n          \"notes\": \"Drink plenty of water tonight. Zermatt is 1,600 metres high.\"\n        }\n      ]\n    },\n    {\n      \"date\": \"2027-02-13\",\n      \"title\": \"Snow, then a Michelin dinner\",\n      \"items\": [\n        {\n          \"time\": \"09:00\", \"kind\": \"ACTIVITY\", \"title\": \"Private ski and snow morning with guide\",\n          \"place\": \"Sunnegga Funicular, Zermatt\", \"lat\": 46.0170, \"lon\": 7.7500,\n          \"notes\": \"Boots and skis are fitted at the chalet at 08:30. Wear warm layers and sun cream.\",\n          \"confirmation\": \"GD-5521\", \"contactIndex\": 2\n        },\n        {\n          \"time\": \"13:00\", \"kind\": \"DINING\", \"title\": \"Lunch at a mountain hut\",\n          \"place\": \"Findeln, Zermatt\", \"lat\": 46.0023, \"lon\": 7.7747,\n          \"notes\": \"Table in the sun. Tell the waiter about any food allergies.\"\n        },\n        {\n          \"time\": \"20:00\", \"kind\": \"DINING\", \"title\": \"Michelin-star tasting dinner\",\n          \"place\": \"Restaurant Alpenstern, Zermatt\", \"lat\": 46.0215, \"lon\": 7.7470,\n          \"notes\": \"Eight courses with wine pairing. Smart dress. Table for two, name Mehta.\",\n          \"confirmation\": \"ALP-9930\"\n        }\n      ]\n    },\n    {\n      \"date\": \"2027-02-14\",\n      \"title\": \"Glacier Express and home\",\n      \"items\": [\n        {\n          \"time\": \"09:02\", \"kind\": \"ACTIVITY\", \"title\": \"Glacier Express, Zermatt to St. Moritz\",\n          \"place\": \"Zermatt Railway Station\", \"lat\": 46.0192, \"lon\": 7.7418,\n          \"notes\": \"Excellence Class, seats 12A and 12B. Lunch is served at your seat. The train takes about 8 hours.\",\n          \"confirmation\": \"GEX-440218\"\n        },\n        {\n          \"time\": \"17:30\", \"kind\": \"TRANSFER\", \"title\": \"Car from St. Moritz station to Zurich Airport\",\n          \"place\": \"St. Moritz Railway Station\", \"lat\": 46.4980, \"lon\": 9.8340,\n          \"notes\": \"About 3 hours. Your driver Marco will meet you at the platform.\",\n          \"confirmation\": \"TR-88214\", \"contactIndex\": 0\n        },\n        {\n          \"time\": \"22:50\", \"kind\": \"FLIGHT\", \"title\": \"Swiss LX 154 to Mumbai\",\n          \"place\": \"Zurich Airport, Terminal 1\", \"lat\": 47.4582, \"lon\": 8.5555,\n          \"notes\": \"Check-in desk opens 3 hours before.\",\n          \"confirmation\": \"LX7K4P\"\n        }\n      ]\n    }\n  ],\n  \"notes\": \"All times are Swiss local time. Carry your passports and the Schengen visa copies. Call your travel agent if plans change.\"\n}"
+    },
+    {
+      "result": "Malformed",
+      "input": "XPT1-abc.def"
+    },
+    {
+      "result": "Malformed",
+      "input": ""
+    },
+    {
+      "result": "Malformed",
+      "input": "hello"
+    }
+  ],
+  "geo": "geo:46.0207,7.7491?q=46.0207,7.7491(Chalet%20Edelweiss,%20Zermatt)",
+  "trip": "{\n  \"v\": 1,\n  \"id\": \"TRIP-2027-0212-SUI\",\n  \"title\": \"Swiss Alps in Winter\",\n  \"client\": \"Asha and Rohan Mehta\",\n  \"startDay\": \"2027-02-12\",\n  \"endDay\": \"2027-02-14\",\n  \"tz\": \"Europe/Zurich\",\n  \"travellers\": [\"Asha Mehta\", \"Rohan Mehta\"],\n  \"hotel\": {\n    \"name\": \"Chalet Edelweiss, Zermatt\",\n    \"address\": \"Bahnhofstrasse 41, 3920 Zermatt, Switzerland\",\n    \"phone\": \"+41 27 555 0142\",\n    \"lat\": 46.0207,\n    \"lon\": 7.7491,\n    \"notes\": \"Check-in from 15:00. Ask for the Matterhorn-view suite. Breakfast 07:30 to 10:30.\"\n  },\n  \"contacts\": [\n    { \"role\": \"Driver\", \"name\": \"Marco Keller\", \"phone\": \"+41 79 555 0118\" },\n    { \"role\": \"Travel agent\", \"name\": \"Meera Shah\", \"phone\": \"+91 98765 43210\" },\n    { \"role\": \"Mountain guide\", \"name\": \"Anna Perren\", \"phone\": \"+41 79 555 0177\" }\n  ],\n  \"days\": [\n    {\n      \"date\": \"2027-02-12\",\n      \"title\": \"Arrival and the road to Zermatt\",\n      \"items\": [\n        {\n          \"time\": \"08:25\", \"kind\": \"FLIGHT\", \"title\": \"Arrive Zurich, Swiss LX 155\",\n          \"place\": \"Zurich Airport, Terminal 1\", \"lat\": 47.4582, \"lon\": 8.5555,\n          \"notes\": \"Flight from Mumbai. Your driver will wait in arrivals with your name on a sign.\",\n          \"confirmation\": \"LX7K4P\"\n        },\n        {\n          \"time\": \"09:30\", \"kind\": \"TRANSFER\", \"title\": \"Private car to Tasch\",\n          \"place\": \"Zurich Airport arrivals\", \"lat\": 47.4502, \"lon\": 8.5618,\n          \"notes\": \"About 3 hours 30 minutes with one coffee stop. Then the Zermatt shuttle train from Tasch.\",\n          \"confirmation\": \"TR-88213\", \"contactIndex\": 0\n        },\n        {\n          \"time\": \"15:30\", \"kind\": \"STAY\", \"title\": \"Check in at Chalet Edelweiss\",\n          \"place\": \"Chalet Edelweiss, Zermatt\", \"lat\": 46.0207, \"lon\": 7.7491,\n          \"notes\": \"Welcome fondue is waiting in the chalet.\",\n          \"confirmation\": \"CHL-20417\"\n        },\n        {\n          \"time\": \"19:30\", \"kind\": \"NOTE\", \"title\": \"Rest and get used to the altitude\",\n          \"notes\": \"Drink plenty of water tonight. Zermatt is 1,600 metres high.\"\n        }\n      ]\n    },\n    {\n      \"date\": \"2027-02-13\",\n      \"title\": \"Snow, then a Michelin dinner\",\n      \"items\": [\n        {\n          \"time\": \"09:00\", \"kind\": \"ACTIVITY\", \"title\": \"Private ski and snow morning with guide\",\n          \"place\": \"Sunnegga Funicular, Zermatt\", \"lat\": 46.0170, \"lon\": 7.7500,\n          \"notes\": \"Boots and skis are fitted at the chalet at 08:30. Wear warm layers and sun cream.\",\n          \"confirmation\": \"GD-5521\", \"contactIndex\": 2\n        },\n        {\n          \"time\": \"13:00\", \"kind\": \"DINING\", \"title\": \"Lunch at a mountain hut\",\n          \"place\": \"Findeln, Zermatt\", \"lat\": 46.0023, \"lon\": 7.7747,\n          \"notes\": \"Table in the sun. Tell the waiter about any food allergies.\"\n        },\n        {\n          \"time\": \"20:00\", \"kind\": \"DINING\", \"title\": \"Michelin-star tasting dinner\",\n          \"place\": \"Restaurant Alpenstern, Zermatt\", \"lat\": 46.0215, \"lon\": 7.7470,\n          \"notes\": \"Eight courses with wine pairing. Smart dress. Table for two, name Mehta.\",\n          \"confirmation\": \"ALP-9930\"\n        }\n      ]\n    },\n    {\n      \"date\": \"2027-02-14\",\n      \"title\": \"Glacier Express and home\",\n      \"items\": [\n        {\n          \"time\": \"09:02\", \"kind\": \"ACTIVITY\", \"title\": \"Glacier Express, Zermatt to St. Moritz\",\n          \"place\": \"Zermatt Railway Station\", \"lat\": 46.0192, \"lon\": 7.7418,\n          \"notes\": \"Excellence Class, seats 12A and 12B. Lunch is served at your seat. The train takes about 8 hours.\",\n          \"confirmation\": \"GEX-440218\"\n        },\n        {\n          \"time\": \"17:30\", \"kind\": \"TRANSFER\", \"title\": \"Car from St. Moritz station to Zurich Airport\",\n          \"place\": \"St. Moritz Railway Station\", \"lat\": 46.4980, \"lon\": 9.8340,\n          \"notes\": \"About 3 hours. Your driver Marco will meet you at the platform.\",\n          \"confirmation\": \"TR-88214\", \"contactIndex\": 0\n        },\n        {\n          \"time\": \"22:50\", \"kind\": \"FLIGHT\", \"title\": \"Swiss LX 154 to Mumbai\",\n          \"place\": \"Zurich Airport, Terminal 1\", \"lat\": 47.4582, \"lon\": 8.5555,\n          \"notes\": \"Check-in desk opens 3 hours before.\",\n          \"confirmation\": \"LX7K4P\"\n        }\n      ]\n    }\n  ],\n  \"notes\": \"All times are Swiss local time. Carry your passports and the Schengen visa copies. Call your travel agent if plans change.\"\n}",
+  "today": "2027-02-01",
+  "days": 3,
+  "title": "Swiss Alps in Winter",
+  "events": [
+    {
+      "notes": "Swiss Alps in Winter · Arrival and the road to Zermatt\nPlace: Zurich Airport, Terminal 1\nConfirmation: LX7K4P\nFlight from Mumbai. Your driver will wait in arrivals with your name on a sign.",
+      "lon": 8.5555,
+      "title": "Arrive Zurich, Swiss LX 155",
+      "timeMillis": 1802417100000,
+      "lat": 47.4582
+    },
+    {
+      "notes": "Swiss Alps in Winter · Arrival and the road to Zermatt\nPlace: Zurich Airport arrivals\nConfirmation: TR-88213\nContact: Marco Keller +41 79 555 0118\nAbout 3 hours 30 minutes with one coffee stop. Then the Zermatt shuttle train from Tasch.",
+      "lon": 8.5618,
+      "title": "Private car to Tasch",
+      "timeMillis": 1802421000000,
+      "lat": 47.4502
+    },
+    {
+      "notes": "Swiss Alps in Winter · Arrival and the road to Zermatt\nPlace: Chalet Edelweiss, Zermatt\nConfirmation: CHL-20417\nWelcome fondue is waiting in the chalet.",
+      "lon": 7.7491,
+      "title": "Check in at Chalet Edelweiss",
+      "timeMillis": 1802442600000,
+      "lat": 46.0207
+    },
+    {
+      "notes": "Swiss Alps in Winter · Arrival and the road to Zermatt\nDrink plenty of water tonight. Zermatt is 1,600 metres high.",
+      "lon": null,
+      "title": "Rest and get used to the altitude",
+      "timeMillis": 1802457000000,
+      "lat": null
+    },
+    {
+      "notes": "Swiss Alps in Winter · Snow, then a Michelin dinner\nPlace: Sunnegga Funicular, Zermatt\nConfirmation: GD-5521\nContact: Anna Perren +41 79 555 0177\nBoots and skis are fitted at the chalet at 08:30. Wear warm layers and sun cream.",
+      "lon": 7.75,
+      "title": "Private ski and snow morning with guide",
+      "timeMillis": 1802505600000,
+      "lat": 46.017
+    },
+    {
+      "notes": "Swiss Alps in Winter · Snow, then a Michelin dinner\nPlace: Findeln, Zermatt\nTable in the sun. Tell the waiter about any food allergies.",
+      "lon": 7.7747,
+      "title": "Lunch at a mountain hut",
+      "timeMillis": 1802520000000,
+      "lat": 46.0023
+    },
+    {
+      "notes": "Swiss Alps in Winter · Snow, then a Michelin dinner\nPlace: Restaurant Alpenstern, Zermatt\nConfirmation: ALP-9930\nEight courses with wine pairing. Smart dress. Table for two, name Mehta.",
+      "lon": 7.747,
+      "title": "Michelin-star tasting dinner",
+      "timeMillis": 1802545200000,
+      "lat": 46.0215
+    },
+    {
+      "notes": "Swiss Alps in Winter · Glacier Express and home\nPlace: Zermatt Railway Station\nConfirmation: GEX-440218\nExcellence Class, seats 12A and 12B. Lunch is served at your seat. The train takes about 8 hours.",
+      "lon": 7.7418,
+      "title": "Glacier Express, Zermatt to St. Moritz",
+      "timeMillis": 1802592120000,
+      "lat": 46.0192
+    },
+    {
+      "notes": "Swiss Alps in Winter · Glacier Express and home\nPlace: St. Moritz Railway Station\nConfirmation: TR-88214\nContact: Marco Keller +41 79 555 0118\nAbout 3 hours. Your driver Marco will meet you at the platform.",
+      "lon": 9.834,
+      "title": "Car from St. Moritz station to Zurich Airport",
+      "timeMillis": 1802622600000,
+      "lat": 46.498
+    },
+    {
+      "notes": "Swiss Alps in Winter · Glacier Express and home\nPlace: Zurich Airport, Terminal 1\nConfirmation: LX7K4P\nCheck-in desk opens 3 hours before.",
+      "lon": 8.5555,
+      "title": "Swiss LX 154 to Mumbai",
+      "timeMillis": 1802641800000,
+      "lat": 47.4582
+    }
+  ],
+  "status": [
+    {
+      "today": "2027-01-31",
+      "text": "12 days to go"
+    },
+    {
+      "today": "2027-02-11",
+      "text": "Starts tomorrow"
+    },
+    {
+      "today": "2027-02-12",
+      "text": "Day 1 of 3"
+    },
+    {
+      "today": "2027-02-14",
+      "text": "Day 3 of 3"
+    },
+    {
+      "today": "2027-02-15",
+      "text": "Trip completed"
+    }
+  ]
+}

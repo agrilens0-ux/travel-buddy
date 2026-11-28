@@ -1,0 +1,2331 @@
+{
+  "classify": [
+    {
+      "text": "I lost my passport",
+      "intent": "LOST_PASSPORT",
+      "nearby": null
+    },
+    {
+      "text": "somebody stole my wallet",
+      "intent": "THEFT",
+      "nearby": null
+    },
+    {
+      "text": "HELP",
+      "intent": "EMERGENCY",
+      "nearby": null
+    },
+    {
+      "text": "help me please",
+      "intent": "EMERGENCY",
+      "nearby": null
+    },
+    {
+      "text": "there is an emergency",
+      "intent": "EMERGENCY",
+      "nearby": null
+    },
+    {
+      "text": "I feel sick",
+      "intent": "MEDICAL",
+      "nearby": null
+    },
+    {
+      "text": "I have chest pain",
+      "intent": "MEDICAL",
+      "nearby": null
+    },
+    {
+      "text": "no internet here",
+      "intent": "NO_INTERNET",
+      "nearby": null
+    },
+    {
+      "text": "I need a taxi",
+      "intent": "TAXI",
+      "nearby": "TRANSPORT"
+    },
+    {
+      "text": "show the driver my hotel",
+      "intent": "TAXI",
+      "nearby": null
+    },
+    {
+      "text": "what should I pack",
+      "intent": "PACKING",
+      "nearby": null
+    },
+    {
+      "text": "how many days have I spent in Schengen",
+      "intent": "TRAVELS",
+      "nearby": null
+    },
+    {
+      "text": "what does this sign say",
+      "intent": "SIGN_OR_MENU",
+      "nearby": null
+    },
+    {
+      "text": "take me to my hotel",
+      "intent": "HOTEL",
+      "nearby": null
+    },
+    {
+      "text": "I am lost",
+      "intent": "HOTEL",
+      "nearby": null
+    },
+    {
+      "text": "find a vegetarian restaurant near me",
+      "intent": "NEARBY",
+      "nearby": "VEG"
+    },
+    {
+      "text": "nearest ATM",
+      "intent": "NEARBY",
+      "nearby": "ATM"
+    },
+    {
+      "text": "where is the nearest hospital",
+      "intent": "NEARBY",
+      "nearby": "HOSPITAL"
+    },
+    {
+      "text": "I have a headache",
+      "intent": "MEDICAL",
+      "nearby": null
+    },
+    {
+      "text": "I live in Spain",
+      "intent": "UNKNOWN",
+      "nearby": null
+    },
+    {
+      "text": "schedule a meeting with the buyer",
+      "intent": "MEETING",
+      "nearby": null
+    },
+    {
+      "text": "scan a business card",
+      "intent": "CLIENT",
+      "nearby": null
+    },
+    {
+      "text": "remind me to call mum",
+      "intent": "REMINDER",
+      "nearby": null
+    },
+    {
+      "text": "is tomorrow a public holiday",
+      "intent": "HOLIDAY",
+      "nearby": null
+    },
+    {
+      "text": "back up my data",
+      "intent": "BACKUP",
+      "nearby": null
+    },
+    {
+      "text": "my phone is dying",
+      "intent": "BATTERY",
+      "nearby": null
+    },
+    {
+      "text": "scan my ticket",
+      "intent": "DOCUMENTS",
+      "nearby": null
+    },
+    {
+      "text": "my visa",
+      "intent": "DOCUMENTS",
+      "nearby": null
+    },
+    {
+      "text": "I am negotiating a contract",
+      "intent": "BUSINESS",
+      "nearby": null
+    },
+    {
+      "text": "convert 50000 dong to usd",
+      "intent": "CURRENCY",
+      "nearby": null
+    },
+    {
+      "text": "how much is 20 usd in vnd",
+      "intent": "CURRENCY",
+      "nearby": null
+    },
+    {
+      "text": "I spent 500 dong on lunch",
+      "intent": "EXPENSE",
+      "nearby": "FOOD"
+    },
+    {
+      "text": "what next",
+      "intent": "NEXT_STEP",
+      "nearby": null
+    },
+    {
+      "text": "time difference with home",
+      "intent": "TIME",
+      "nearby": null
+    },
+    {
+      "text": "which plug adapter do I need",
+      "intent": "ESSENTIALS",
+      "nearby": null
+    },
+    {
+      "text": "how do I say thank you",
+      "intent": "TRANSLATE",
+      "nearby": null
+    },
+    {
+      "text": "blah blah",
+      "intent": "UNKNOWN",
+      "nearby": null
+    },
+    {
+      "text": "",
+      "intent": "UNKNOWN",
+      "nearby": null
+    },
+    {
+      "text": "great seat on the bus",
+      "intent": "UNKNOWN",
+      "nearby": "TRANSPORT"
+    },
+    {
+      "text": "take the bus to the business park",
+      "intent": "UNKNOWN",
+      "nearby": "TRANSPORT"
+    },
+    {
+      "text": "find a pharmacy",
+      "intent": "NEARBY",
+      "nearby": "PHARMACY"
+    },
+    {
+      "text": "spain",
+      "intent": "UNKNOWN",
+      "nearby": null
+    },
+    {
+      "text": "my pain is bad",
+      "intent": "MEDICAL",
+      "nearby": null
+    },
+    {
+      "text": "exchange rate please",
+      "intent": "CURRENCY",
+      "nearby": null
+    },
+    {
+      "text": "can I eat here",
+      "intent": "UNKNOWN",
+      "nearby": "FOOD"
+    },
+    {
+      "text": "I am scared",
+      "intent": "EMERGENCY",
+      "nearby": null
+    },
+    {
+      "text": "someone is following me",
+      "intent": "EMERGENCY",
+      "nearby": null
+    },
+    {
+      "text": "dinner near me",
+      "intent": "NEARBY",
+      "nearby": "FOOD"
+    },
+    {
+      "text": "the metro",
+      "intent": "UNKNOWN",
+      "nearby": "TRANSPORT"
+    }
+  ],
+  "intents": [
+    "LOST_PASSPORT",
+    "THEFT",
+    "EMERGENCY",
+    "MEDICAL",
+    "NO_INTERNET",
+    "SIGN_OR_MENU",
+    "HOTEL",
+    "NEARBY",
+    "BUSINESS",
+    "CURRENCY",
+    "EXPENSE",
+    "NEXT_STEP",
+    "TIME",
+    "ESSENTIALS",
+    "TRANSLATE",
+    "BACKUP",
+    "CLIENT",
+    "MEETING",
+    "REMINDER",
+    "HOLIDAY",
+    "BATTERY",
+    "DOCUMENTS",
+    "TAXI",
+    "PACKING",
+    "TRAVELS",
+    "UNKNOWN"
+  ],
+  "search": [
+    {
+      "query": "lunch",
+      "titles": [
+        "lunch|",
+        "Lunch in Hanoi|500 dong",
+        "Client lunch|12:30 Pho 24",
+        "Taxi to airport|lunch money",
+        "Dinner|after lunch"
+      ]
+    },
+    {
+      "query": "lun",
+      "titles": [
+        "Lunch in Hanoi|500 dong",
+        "lunch|",
+        "Client lunch|12:30 Pho 24",
+        "Taxi to airport|lunch money",
+        "Dinner|after lunch"
+      ]
+    },
+    {
+      "query": "l",
+      "titles": []
+    },
+    {
+      "query": "",
+      "titles": []
+    },
+    {
+      "query": "  lunch  ",
+      "titles": [
+        "lunch|",
+        "Lunch in Hanoi|500 dong",
+        "Client lunch|12:30 Pho 24",
+        "Taxi to airport|lunch money",
+        "Dinner|after lunch"
+      ]
+    },
+    {
+      "query": "tran",
+      "titles": ["Mr Tran|Tran Ltd, director"]
+    },
+    {
+      "query": "client lunch",
+      "titles": ["Client lunch|12:30 Pho 24"]
+    },
+    {
+      "query": "pass",
+      "titles": ["Passport|expires 2030"]
+    },
+    {
+      "query": "zzz",
+      "titles": []
+    },
+    {
+      "query": "LUNCH",
+      "titles": [
+        "lunch|",
+        "Lunch in Hanoi|500 dong",
+        "Client lunch|12:30 Pho 24",
+        "Taxi to airport|lunch money",
+        "Dinner|after lunch"
+      ]
+    },
+    {
+      "query": "lunch money",
+      "titles": ["Taxi to airport|lunch money"]
+    }
+  ],
+  "replies": [
+    {
+      "context": "empty",
+      "text": "sample for LOST_PASSPORT",
+      "reply": "Stay calm. Do this, in order:\n1. Report it to the local police and ask for a written police report. You need it for everything after.\n2. Contact your embassy or consulate (save its details in Safety so you have them offline) for an emergency travel document.\n3. Bring passport photos and your passport copy or photo. Check Docs: if you saved a photo of your passport, it is there, offline.\n4. Tell your hotel, and your airline if you fly soon.\n5. If a visa was inside it, ask the embassy how to replace that too.",
+      "intent": "LOST_PASSPORT",
+      "actions": [
+        {
+          "arg": "POLICE",
+          "label": "Find police nearby",
+          "target": "NEARBY"
+        },
+        {
+          "arg": null,
+          "label": "Open my documents",
+          "target": "DOCS"
+        },
+        {
+          "arg": null,
+          "label": "Emergency numbers",
+          "target": "SOS"
+        }
+      ],
+      "local": true
+    },
+    {
+      "context": "empty",
+      "text": "sample for THEFT",
+      "reply": "If you are in danger, get to a safe, public place first.\n1. Report it to the police and get a report number (insurers need it).\n2. Block stolen cards at once. Use your bank's emergency line.\n3. If your phone is gone, lock or erase it from another device.\n4. Tell your embassy if your passport was taken.\nYour Travel Buddy data is encrypted, and a backup file can restore it on a new phone.",
+      "intent": "THEFT",
+      "actions": [
+        {
+          "arg": null,
+          "label": "Emergency numbers",
+          "target": "SOS"
+        },
+        {
+          "arg": "POLICE",
+          "label": "Find police nearby",
+          "target": "NEARBY"
+        },
+        {
+          "arg": null,
+          "label": "Safety",
+          "target": "SAFETY"
+        }
+      ],
+      "local": true
+    },
+    {
+      "context": "empty",
+      "text": "sample for EMERGENCY",
+      "reply": "Call for help now. The SOS screen has the numbers, a one-tap way to send your location to a contact, and your medical information.",
+      "intent": "EMERGENCY",
+      "actions": [{
+        "arg": null,
+        "label": "Open SOS",
+        "target": "SOS"
+      }],
+      "local": true
+    },
+    {
+      "context": "empty",
+      "text": "sample for MEDICAL",
+      "reply": "If it is serious, call the emergency number now. Otherwise I can find a hospital, clinic or pharmacy near you, and show your medical information and a help message in the local language.\nI cannot diagnose illness. A doctor should.",
+      "intent": "MEDICAL",
+      "actions": [
+        {
+          "arg": "HOSPITAL",
+          "label": "Hospitals nearby",
+          "target": "NEARBY"
+        },
+        {
+          "arg": "PHARMACY",
+          "label": "Pharmacies nearby",
+          "target": "NEARBY"
+        },
+        {
+          "arg": null,
+          "label": "Open SOS",
+          "target": "SOS"
+        }
+      ],
+      "local": true
+    },
+    {
+      "context": "empty",
+      "text": "sample for NO_INTERNET",
+      "reply": "You are online right now. If it drops, this still works offline:\n\u2022 Translation: no language downloaded yet, so only text you already saved\n\u2022 Maps: nothing saved yet, only places you looked at earlier\n\u2022 Currency: no rates saved yet\n\u2022 My Trip, documents, emergency information and your phrasebook: always available\n\u2022 AI: new questions need internet",
+      "intent": "NO_INTERNET",
+      "actions": [
+        {
+          "arg": null,
+          "label": "Check what is ready",
+          "target": "READY"
+        },
+        {
+          "arg": null,
+          "label": "Translate",
+          "target": "CHAT"
+        },
+        {
+          "arg": null,
+          "label": "Phrasebook",
+          "target": "PHRASES"
+        }
+      ],
+      "local": true
+    },
+    {
+      "context": "empty",
+      "text": "sample for SIGN_OR_MENU",
+      "reply": "Point your camera at it. I will read the text on your phone and translate it to English, even with no internet.",
+      "intent": "SIGN_OR_MENU",
+      "actions": [{
+        "arg": null,
+        "label": "Open camera translate",
+        "target": "CAMERA"
+      }],
+      "local": true
+    },
+    {
+      "context": "empty",
+      "text": "sample for HOTEL",
+      "reply": "You have not pinned your hotel yet. Open the map, move it to your hotel, and tap \"Pin the centre of the map\". After that I can take you back in one tap, even with no signal.",
+      "intent": "HOTEL",
+      "actions": [{
+        "arg": null,
+        "label": "Open the map",
+        "target": "MAPS"
+      }],
+      "local": true
+    },
+    {
+      "context": "empty",
+      "text": "find a vegetarian restaurant near me",
+      "reply": "I will show vegetarian places near you. They are saved on the phone, so the list works offline once loaded.\nI can also prepare phrases for the menu in the local language.",
+      "intent": "NEARBY",
+      "actions": [
+        {
+          "arg": "VEG",
+          "label": "Show vegetarian places",
+          "target": "NEARBY"
+        },
+        {
+          "arg": "Food",
+          "label": "Food phrases",
+          "target": "PHRASES"
+        }
+      ],
+      "local": true
+    },
+    {
+      "context": "empty",
+      "text": "sample for BUSINESS",
+      "reply": "The Talk tab is a live two-way conversation: press They speak to translate what your supplier says, and I speak to answer in their language. It tells them you are using a translator. The Business phrases help with meetings.",
+      "intent": "BUSINESS",
+      "actions": [
+        {
+          "arg": null,
+          "label": "Start a live conversation",
+          "target": "TALK"
+        },
+        {
+          "arg": "Business",
+          "label": "Business phrases",
+          "target": "PHRASES"
+        }
+      ],
+      "local": true
+    },
+    {
+      "context": "empty",
+      "text": "convert 50000 dong to usd",
+      "reply": "I can convert money using the rates saved on your phone. Try \"50000 dong in USD\". If no rates are saved yet, update them once while online.",
+      "intent": "CURRENCY",
+      "actions": [{
+        "arg": null,
+        "label": "Open currency",
+        "target": "CURRENCY"
+      }],
+      "local": true
+    },
+    {
+      "context": "empty",
+      "text": "I spent 500 dong on lunch split with Raj",
+      "reply": "Got it: Lunch, 500.00 VND, shared with Raj. Open Expenses and tap \"Speak it\" to save it.",
+      "intent": "EXPENSE",
+      "actions": [{
+        "arg": null,
+        "label": "Open expenses",
+        "target": "EXPENSES"
+      }],
+      "local": true
+    },
+    {
+      "context": "empty",
+      "text": "sample for NEXT_STEP",
+      "reply": "Nothing is planned. I can suggest a full day for where you are, or you can add something yourself.",
+      "intent": "NEXT_STEP",
+      "actions": [
+        {
+          "arg": null,
+          "label": "Plan my day",
+          "target": "PLANNER"
+        },
+        {
+          "arg": null,
+          "label": "Open my plan",
+          "target": "PLAN"
+        }
+      ],
+      "local": true
+    },
+    {
+      "context": "empty",
+      "text": "sample for TIME",
+      "reply": "Open Time to see home versus local time, the hours when a call suits both of you, and a jet-lag guide.",
+      "intent": "TIME",
+      "actions": [{
+        "arg": null,
+        "label": "Open time and calls",
+        "target": "TIME"
+      }],
+      "local": true
+    },
+    {
+      "context": "empty",
+      "text": "sample for ESSENTIALS",
+      "reply": "The country guide has plug types, voltage, driving side, tipping and the dialling code, and says whether your plugs will fit. It works offline.",
+      "intent": "ESSENTIALS",
+      "actions": [{
+        "arg": null,
+        "label": "Open country guide",
+        "target": "ESSENTIALS"
+      }],
+      "local": true
+    },
+    {
+      "context": "empty",
+      "text": "sample for TRANSLATE",
+      "reply": "Type or say it in Conversation and I will translate it and speak it aloud. The Phrasebook has the common ones ready.",
+      "intent": "TRANSLATE",
+      "actions": [
+        {
+          "arg": null,
+          "label": "Open conversation",
+          "target": "CHAT"
+        },
+        {
+          "arg": null,
+          "label": "Phrasebook",
+          "target": "PHRASES"
+        }
+      ],
+      "local": true
+    },
+    {
+      "context": "empty",
+      "text": "sample for BACKUP",
+      "reply": "Back up your data to a password-protected file in Safety, and use \"Check a backup\" there to prove it opens, before you need it.\nYou have not made a backup yet.",
+      "intent": "BACKUP",
+      "actions": [{
+        "arg": null,
+        "label": "Open backup",
+        "target": "BACKUP"
+      }],
+      "local": true
+    },
+    {
+      "context": "empty",
+      "text": "sample for CLIENT",
+      "reply": "Clients keeps the people you meet. Scan a business card with the camera (it is read on your phone and the photo is not kept), then add notes and a follow-up.",
+      "intent": "CLIENT",
+      "actions": [{
+        "arg": null,
+        "label": "Open clients",
+        "target": "CLIENTS"
+      }],
+      "local": true
+    },
+    {
+      "context": "empty",
+      "text": "sample for MEETING",
+      "reply": "Meetings lets you plan one in two taps, keep notes against it, and set a follow-up reminder. Reminders work with no internet.",
+      "intent": "MEETING",
+      "actions": [
+        {
+          "arg": null,
+          "label": "Plan a meeting",
+          "target": "MEETINGS"
+        },
+        {
+          "arg": "Business",
+          "label": "Business phrases",
+          "target": "PHRASES"
+        }
+      ],
+      "local": true
+    },
+    {
+      "context": "empty",
+      "text": "sample for REMINDER",
+      "reply": "Add it in Plan with a title and time. You will get a reminder 15 minutes before, even with no internet.",
+      "intent": "REMINDER",
+      "actions": [{
+        "arg": null,
+        "label": "Open my plan",
+        "target": "PLAN"
+      }],
+      "local": true
+    },
+    {
+      "context": "empty",
+      "text": "sample for HOLIDAY",
+      "reply": "Destination facts lists the next public holidays for the country you are in, with where the list came from. Regional and religious holidays can differ, so confirm opening hours with your hotel.",
+      "intent": "HOLIDAY",
+      "actions": [{
+        "arg": null,
+        "label": "Open destination facts",
+        "target": "INTEL"
+      }],
+      "local": true
+    },
+    {
+      "context": "empty",
+      "text": "sample for BATTERY",
+      "reply": "To save power: Battery saver (on Home) stops animations; keep the screen off while walking and use Take me back only when needed. Your hotel is saved, so you can find it with GPS even if you cannot load a map. Save the hotel address and booking as a screenshot too.",
+      "intent": "BATTERY",
+      "actions": [
+        {
+          "arg": null,
+          "label": "Take me back",
+          "target": "HOTEL_DIRECTIONS"
+        },
+        {
+          "arg": null,
+          "label": "Open documents",
+          "target": "DOCS"
+        }
+      ],
+      "local": true
+    },
+    {
+      "context": "empty",
+      "text": "sample for DOCUMENTS",
+      "reply": "Documents keeps your passport, visa, tickets and bookings encrypted on the phone and reminds you before they expire. You can scan a booking or ticket from a photo or screenshot and I fill the form in for you to check.",
+      "intent": "DOCUMENTS",
+      "actions": [{
+        "arg": null,
+        "label": "Open documents",
+        "target": "DOCS"
+      }],
+      "local": true
+    },
+    {
+      "context": "empty",
+      "text": "sample for TAXI",
+      "reply": "Save your hotel's name and address once in the Taxi card. Then one tap shows the driver a big card with \"Please take me to this address\" in the local language, with no signal needed.",
+      "intent": "TAXI",
+      "actions": [
+        {
+          "arg": null,
+          "label": "Open the taxi card",
+          "target": "TAXI"
+        },
+        {
+          "arg": null,
+          "label": "Take me back to my hotel",
+          "target": "HOTEL_DIRECTIONS"
+        }
+      ],
+      "local": true
+    },
+    {
+      "context": "empty",
+      "text": "sample for PACKING",
+      "reply": "Make a packing list for your kind of trip, tick things off as you pack, and use \"Before you leave\" for the home, money and phone jobs. If you have a saved forecast, it adds things like an umbrella.",
+      "intent": "PACKING",
+      "actions": [
+        {
+          "arg": null,
+          "label": "Open packing lists",
+          "target": "PACKING"
+        },
+        {
+          "arg": null,
+          "label": "Check I am ready",
+          "target": "READY"
+        }
+      ],
+      "local": true
+    },
+    {
+      "context": "empty",
+      "text": "sample for TRAVELS",
+      "reply": "My travels keeps a private log of the countries you stay in, counts your days abroad this year and your days in the Schengen area (90 in any 180). It is a guide only, so check the official rules for anything that matters.",
+      "intent": "TRAVELS",
+      "actions": [{
+        "arg": null,
+        "label": "Open my travels",
+        "target": "TRAVELS"
+      }],
+      "local": true
+    },
+    {
+      "context": "empty",
+      "text": "blah",
+      "reply": null,
+      "intent": "UNKNOWN",
+      "actions": [],
+      "local": null
+    },
+    {
+      "context": "in Vietnam with a saved hotel",
+      "text": "sample for LOST_PASSPORT",
+      "reply": "Stay calm. Do this, in order:\n1. Report it to the local police and ask for a written police report. You need it for everything after.\n2. Contact your embassy or consulate (you saved: Indian Embassy +84 24 3824 4989) for an emergency travel document.\n3. Bring passport photos and your passport copy or photo. Check Docs: if you saved a photo of your passport, it is there, offline.\n4. Tell your hotel, and your airline if you fly soon.\n5. If a visa was inside it, ask the embassy how to replace that too.",
+      "intent": "LOST_PASSPORT",
+      "actions": [
+        {
+          "arg": "POLICE",
+          "label": "Find police nearby",
+          "target": "NEARBY"
+        },
+        {
+          "arg": null,
+          "label": "Open my documents",
+          "target": "DOCS"
+        },
+        {
+          "arg": null,
+          "label": "Emergency numbers",
+          "target": "SOS"
+        }
+      ],
+      "local": true
+    },
+    {
+      "context": "in Vietnam with a saved hotel",
+      "text": "sample for THEFT",
+      "reply": "If you are in danger, get to a safe, public place first.\n1. Report it to the police and get a report number (insurers need it).\n2. Block stolen cards at once. Use your bank's emergency line.\n3. If your phone is gone, lock or erase it from another device.\n4. Tell your embassy if your passport was taken.\nYour Travel Buddy data is encrypted, and a backup file can restore it on a new phone.",
+      "intent": "THEFT",
+      "actions": [
+        {
+          "arg": null,
+          "label": "Emergency numbers",
+          "target": "SOS"
+        },
+        {
+          "arg": "POLICE",
+          "label": "Find police nearby",
+          "target": "NEARBY"
+        },
+        {
+          "arg": null,
+          "label": "Safety",
+          "target": "SAFETY"
+        }
+      ],
+      "local": true
+    },
+    {
+      "context": "in Vietnam with a saved hotel",
+      "text": "sample for EMERGENCY",
+      "reply": "Call for help now: the emergency number here is 113. The SOS screen has the numbers, a one-tap way to send your location to a contact, and your medical information.",
+      "intent": "EMERGENCY",
+      "actions": [
+        {
+          "arg": null,
+          "label": "Open SOS",
+          "target": "SOS"
+        },
+        {
+          "arg": "113",
+          "label": "Call 113",
+          "target": "CALL_EMERGENCY"
+        }
+      ],
+      "local": true
+    },
+    {
+      "context": "in Vietnam with a saved hotel",
+      "text": "sample for MEDICAL",
+      "reply": "If it is serious, call the emergency number now (113). Otherwise I can find a hospital, clinic or pharmacy near you, and show your medical information and a help message in the local language.\nI cannot diagnose illness. A doctor should.",
+      "intent": "MEDICAL",
+      "actions": [
+        {
+          "arg": "HOSPITAL",
+          "label": "Hospitals nearby",
+          "target": "NEARBY"
+        },
+        {
+          "arg": "PHARMACY",
+          "label": "Pharmacies nearby",
+          "target": "NEARBY"
+        },
+        {
+          "arg": null,
+          "label": "Open SOS",
+          "target": "SOS"
+        }
+      ],
+      "local": true
+    },
+    {
+      "context": "in Vietnam with a saved hotel",
+      "text": "sample for NO_INTERNET",
+      "reply": "No internet. Here is what still works:\n\u2022 Translation: Vietnamese is downloaded\n\u2022 Maps: 2 saved areas\n\u2022 Currency: saved rates from today\n\u2022 My Trip, documents, emergency information and your phrasebook: always available\n\u2022 AI: 3 saved answers, but new questions need internet",
+      "intent": "NO_INTERNET",
+      "actions": [
+        {
+          "arg": null,
+          "label": "Check what is ready",
+          "target": "READY"
+        },
+        {
+          "arg": null,
+          "label": "Translate",
+          "target": "CHAT"
+        },
+        {
+          "arg": null,
+          "label": "Phrasebook",
+          "target": "PHRASES"
+        }
+      ],
+      "local": true
+    },
+    {
+      "context": "in Vietnam with a saved hotel",
+      "text": "sample for SIGN_OR_MENU",
+      "reply": "Point your camera at it. I will read the text on your phone and translate it to English, even with no internet.",
+      "intent": "SIGN_OR_MENU",
+      "actions": [{
+        "arg": null,
+        "label": "Open camera translate",
+        "target": "CAMERA"
+      }],
+      "local": true
+    },
+    {
+      "context": "in Vietnam with a saved hotel",
+      "text": "sample for HOTEL",
+      "reply": "Your hotel is Hotel Lotus, about 1.4 km from you. I will open directions in your maps app.",
+      "intent": "HOTEL",
+      "actions": [
+        {
+          "arg": null,
+          "label": "Directions to Hotel Lotus",
+          "target": "HOTEL_DIRECTIONS"
+        },
+        {
+          "arg": null,
+          "label": "Show on my map",
+          "target": "MAPS"
+        }
+      ],
+      "local": true
+    },
+    {
+      "context": "in Vietnam with a saved hotel",
+      "text": "find a vegetarian restaurant near me",
+      "reply": "I will show vegetarian places near your hotel. They are saved on the phone, so the list works offline once loaded.\nI can also prepare phrases for the menu in Vietnamese.",
+      "intent": "NEARBY",
+      "actions": [
+        {
+          "arg": "VEG",
+          "label": "Show vegetarian places",
+          "target": "NEARBY"
+        },
+        {
+          "arg": "Food",
+          "label": "Food phrases",
+          "target": "PHRASES"
+        }
+      ],
+      "local": true
+    },
+    {
+      "context": "in Vietnam with a saved hotel",
+      "text": "sample for BUSINESS",
+      "reply": "The Talk tab is a live two-way conversation: press They speak to translate what your supplier says, and I speak to answer in their language. It tells them you are using a translator. The Business phrases help with meetings.",
+      "intent": "BUSINESS",
+      "actions": [
+        {
+          "arg": null,
+          "label": "Start a live conversation",
+          "target": "TALK"
+        },
+        {
+          "arg": "Business",
+          "label": "Business phrases",
+          "target": "PHRASES"
+        }
+      ],
+      "local": true
+    },
+    {
+      "context": "in Vietnam with a saved hotel",
+      "text": "convert 50000 dong to usd",
+      "reply": "50,000 VND is about 2.00 USD (rates saved today).\nI cannot know local prices or taxi fares offline, so compare with what you would pay at home.",
+      "intent": "CURRENCY",
+      "actions": [{
+        "arg": null,
+        "label": "Open currency",
+        "target": "CURRENCY"
+      }],
+      "local": true
+    },
+    {
+      "context": "in Vietnam with a saved hotel",
+      "text": "I spent 500 dong on lunch split with Raj",
+      "reply": "Got it: Lunch, 500.00 VND, shared with Raj. Open Expenses and tap \"Speak it\" to save it.",
+      "intent": "EXPENSE",
+      "actions": [{
+        "arg": null,
+        "label": "Open expenses",
+        "target": "EXPENSES"
+      }],
+      "local": true
+    },
+    {
+      "context": "in Vietnam with a saved hotel",
+      "text": "sample for NEXT_STEP",
+      "reply": "Next: Client lunch (12:30). Your hotel is 1.4 km away.",
+      "intent": "NEXT_STEP",
+      "actions": [
+        {
+          "arg": null,
+          "label": "Open my plan",
+          "target": "PLAN"
+        },
+        {
+          "arg": null,
+          "label": "Directions to hotel",
+          "target": "HOTEL_DIRECTIONS"
+        }
+      ],
+      "local": true
+    },
+    {
+      "context": "in Vietnam with a saved hotel",
+      "text": "sample for TIME",
+      "reply": "Open Time to see home versus local time, the hours when a call suits both of you, and a jet-lag guide.",
+      "intent": "TIME",
+      "actions": [{
+        "arg": null,
+        "label": "Open time and calls",
+        "target": "TIME"
+      }],
+      "local": true
+    },
+    {
+      "context": "in Vietnam with a saved hotel",
+      "text": "sample for ESSENTIALS",
+      "reply": "The country guide has plug types, voltage, driving side, tipping and the dialling code, and says whether your plugs will fit. It works offline.",
+      "intent": "ESSENTIALS",
+      "actions": [{
+        "arg": null,
+        "label": "Open country guide",
+        "target": "ESSENTIALS"
+      }],
+      "local": true
+    },
+    {
+      "context": "in Vietnam with a saved hotel",
+      "text": "sample for TRANSLATE",
+      "reply": "Type or say it in Conversation and I will translate it and speak it aloud. The Phrasebook has the common ones ready.",
+      "intent": "TRANSLATE",
+      "actions": [
+        {
+          "arg": null,
+          "label": "Open conversation",
+          "target": "CHAT"
+        },
+        {
+          "arg": null,
+          "label": "Phrasebook",
+          "target": "PHRASES"
+        }
+      ],
+      "local": true
+    },
+    {
+      "context": "in Vietnam with a saved hotel",
+      "text": "sample for BACKUP",
+      "reply": "Back up your data to a password-protected file in Safety, and use \"Check a backup\" there to prove it opens, before you need it.\nYour last backup was 12 days ago.",
+      "intent": "BACKUP",
+      "actions": [{
+        "arg": null,
+        "label": "Open backup",
+        "target": "BACKUP"
+      }],
+      "local": true
+    },
+    {
+      "context": "in Vietnam with a saved hotel",
+      "text": "sample for CLIENT",
+      "reply": "Clients keeps the people you meet. Scan a business card with the camera (it is read on your phone and the photo is not kept), then add notes and a follow-up.",
+      "intent": "CLIENT",
+      "actions": [{
+        "arg": null,
+        "label": "Open clients",
+        "target": "CLIENTS"
+      }],
+      "local": true
+    },
+    {
+      "context": "in Vietnam with a saved hotel",
+      "text": "sample for MEETING",
+      "reply": "Meetings lets you plan one in two taps, keep notes against it, and set a follow-up reminder. Reminders work with no internet.",
+      "intent": "MEETING",
+      "actions": [
+        {
+          "arg": null,
+          "label": "Plan a meeting",
+          "target": "MEETINGS"
+        },
+        {
+          "arg": "Business",
+          "label": "Business phrases",
+          "target": "PHRASES"
+        }
+      ],
+      "local": true
+    },
+    {
+      "context": "in Vietnam with a saved hotel",
+      "text": "sample for REMINDER",
+      "reply": "Add it in Plan with a title and time. You will get a reminder 15 minutes before, even with no internet. Notifications are switched off right now, so turn them on first.",
+      "intent": "REMINDER",
+      "actions": [
+        {
+          "arg": null,
+          "label": "Open my plan",
+          "target": "PLAN"
+        },
+        {
+          "arg": null,
+          "label": "Check reminders",
+          "target": "BACKUP"
+        }
+      ],
+      "local": true
+    },
+    {
+      "context": "in Vietnam with a saved hotel",
+      "text": "sample for HOLIDAY",
+      "reply": "Destination facts lists the next public holidays for vn, with where the list came from. Regional and religious holidays can differ, so confirm opening hours with your hotel.",
+      "intent": "HOLIDAY",
+      "actions": [{
+        "arg": null,
+        "label": "Open destination facts",
+        "target": "INTEL"
+      }],
+      "local": true
+    },
+    {
+      "context": "in Vietnam with a saved hotel",
+      "text": "sample for BATTERY",
+      "reply": "Battery is at 9%. To save power: Battery saver (on Home) stops animations; keep the screen off while walking and use Take me back only when needed. Your hotel is saved, so you can find it with GPS even if you cannot load a map. Save the hotel address and booking as a screenshot too.",
+      "intent": "BATTERY",
+      "actions": [
+        {
+          "arg": null,
+          "label": "Take me back",
+          "target": "HOTEL_DIRECTIONS"
+        },
+        {
+          "arg": null,
+          "label": "Open documents",
+          "target": "DOCS"
+        }
+      ],
+      "local": true
+    },
+    {
+      "context": "in Vietnam with a saved hotel",
+      "text": "sample for DOCUMENTS",
+      "reply": "Documents keeps your passport, visa, tickets and bookings encrypted on the phone and reminds you before they expire. You can scan a booking or ticket from a photo or screenshot and I fill the form in for you to check.",
+      "intent": "DOCUMENTS",
+      "actions": [{
+        "arg": null,
+        "label": "Open documents",
+        "target": "DOCS"
+      }],
+      "local": true
+    },
+    {
+      "context": "in Vietnam with a saved hotel",
+      "text": "sample for TAXI",
+      "reply": "Save your hotel's name and address once in the Taxi card. Then one tap shows the driver a big card with \"Please take me to this address\" in the local language, with no signal needed.",
+      "intent": "TAXI",
+      "actions": [
+        {
+          "arg": null,
+          "label": "Open the taxi card",
+          "target": "TAXI"
+        },
+        {
+          "arg": null,
+          "label": "Take me back to my hotel",
+          "target": "HOTEL_DIRECTIONS"
+        }
+      ],
+      "local": true
+    },
+    {
+      "context": "in Vietnam with a saved hotel",
+      "text": "sample for PACKING",
+      "reply": "Make a packing list for your kind of trip, tick things off as you pack, and use \"Before you leave\" for the home, money and phone jobs. If you have a saved forecast, it adds things like an umbrella.",
+      "intent": "PACKING",
+      "actions": [
+        {
+          "arg": null,
+          "label": "Open packing lists",
+          "target": "PACKING"
+        },
+        {
+          "arg": null,
+          "label": "Check I am ready",
+          "target": "READY"
+        }
+      ],
+      "local": true
+    },
+    {
+      "context": "in Vietnam with a saved hotel",
+      "text": "sample for TRAVELS",
+      "reply": "My travels keeps a private log of the countries you stay in, counts your days abroad this year and your days in the Schengen area (90 in any 180). It is a guide only, so check the official rules for anything that matters.",
+      "intent": "TRAVELS",
+      "actions": [{
+        "arg": null,
+        "label": "Open my travels",
+        "target": "TRAVELS"
+      }],
+      "local": true
+    },
+    {
+      "context": "in Vietnam with a saved hotel",
+      "text": "blah",
+      "reply": null,
+      "intent": "UNKNOWN",
+      "actions": [],
+      "local": null
+    },
+    {
+      "context": "online but nothing prepared",
+      "text": "sample for LOST_PASSPORT",
+      "reply": "Stay calm. Do this, in order:\n1. Report it to the local police and ask for a written police report. You need it for everything after.\n2. Contact your embassy or consulate (save its details in Safety so you have them offline) for an emergency travel document.\n3. Bring passport photos and your passport copy or photo. Check Docs: if you saved a photo of your passport, it is there, offline.\n4. Tell your hotel, and your airline if you fly soon.\n5. If a visa was inside it, ask the embassy how to replace that too.",
+      "intent": "LOST_PASSPORT",
+      "actions": [
+        {
+          "arg": "POLICE",
+          "label": "Find police nearby",
+          "target": "NEARBY"
+        },
+        {
+          "arg": null,
+          "label": "Open my documents",
+          "target": "DOCS"
+        },
+        {
+          "arg": null,
+          "label": "Emergency numbers",
+          "target": "SOS"
+        }
+      ],
+      "local": true
+    },
+    {
+      "context": "online but nothing prepared",
+      "text": "sample for THEFT",
+      "reply": "If you are in danger, get to a safe, public place first.\n1. Report it to the police and get a report number (insurers need it).\n2. Block stolen cards at once. Use your bank's emergency line.\n3. If your phone is gone, lock or erase it from another device.\n4. Tell your embassy if your passport was taken.\nYour Travel Buddy data is encrypted, and a backup file can restore it on a new phone.",
+      "intent": "THEFT",
+      "actions": [
+        {
+          "arg": null,
+          "label": "Emergency numbers",
+          "target": "SOS"
+        },
+        {
+          "arg": "POLICE",
+          "label": "Find police nearby",
+          "target": "NEARBY"
+        },
+        {
+          "arg": null,
+          "label": "Safety",
+          "target": "SAFETY"
+        }
+      ],
+      "local": true
+    },
+    {
+      "context": "online but nothing prepared",
+      "text": "sample for EMERGENCY",
+      "reply": "Call for help now. The SOS screen has the numbers, a one-tap way to send your location to a contact, and your medical information.",
+      "intent": "EMERGENCY",
+      "actions": [{
+        "arg": null,
+        "label": "Open SOS",
+        "target": "SOS"
+      }],
+      "local": true
+    },
+    {
+      "context": "online but nothing prepared",
+      "text": "sample for MEDICAL",
+      "reply": "If it is serious, call the emergency number now. Otherwise I can find a hospital, clinic or pharmacy near you, and show your medical information and a help message in the local language.\nI cannot diagnose illness. A doctor should.",
+      "intent": "MEDICAL",
+      "actions": [
+        {
+          "arg": "HOSPITAL",
+          "label": "Hospitals nearby",
+          "target": "NEARBY"
+        },
+        {
+          "arg": "PHARMACY",
+          "label": "Pharmacies nearby",
+          "target": "NEARBY"
+        },
+        {
+          "arg": null,
+          "label": "Open SOS",
+          "target": "SOS"
+        }
+      ],
+      "local": true
+    },
+    {
+      "context": "online but nothing prepared",
+      "text": "sample for NO_INTERNET",
+      "reply": "You are online right now. If it drops, this still works offline:\n\u2022 Translation: no language downloaded yet, so only text you already saved\n\u2022 Maps: nothing saved yet, only places you looked at earlier\n\u2022 Currency: saved rates from 4 days ago\n\u2022 My Trip, documents, emergency information and your phrasebook: always available\n\u2022 AI: new questions need internet",
+      "intent": "NO_INTERNET",
+      "actions": [
+        {
+          "arg": null,
+          "label": "Check what is ready",
+          "target": "READY"
+        },
+        {
+          "arg": null,
+          "label": "Translate",
+          "target": "CHAT"
+        },
+        {
+          "arg": null,
+          "label": "Phrasebook",
+          "target": "PHRASES"
+        }
+      ],
+      "local": true
+    },
+    {
+      "context": "online but nothing prepared",
+      "text": "sample for SIGN_OR_MENU",
+      "reply": "Point your camera at it. I will read the text on your phone and translate it to English, even with no internet.",
+      "intent": "SIGN_OR_MENU",
+      "actions": [{
+        "arg": null,
+        "label": "Open camera translate",
+        "target": "CAMERA"
+      }],
+      "local": true
+    },
+    {
+      "context": "online but nothing prepared",
+      "text": "sample for HOTEL",
+      "reply": "You have not pinned your hotel yet. Open the map, move it to your hotel, and tap \"Pin the centre of the map\". After that I can take you back in one tap, even with no signal.",
+      "intent": "HOTEL",
+      "actions": [{
+        "arg": null,
+        "label": "Open the map",
+        "target": "MAPS"
+      }],
+      "local": true
+    },
+    {
+      "context": "online but nothing prepared",
+      "text": "find a vegetarian restaurant near me",
+      "reply": "I will show vegetarian places near you. They are saved on the phone, so the list works offline once loaded.\nI can also prepare phrases for the menu in the local language.",
+      "intent": "NEARBY",
+      "actions": [
+        {
+          "arg": "VEG",
+          "label": "Show vegetarian places",
+          "target": "NEARBY"
+        },
+        {
+          "arg": "Food",
+          "label": "Food phrases",
+          "target": "PHRASES"
+        }
+      ],
+      "local": true
+    },
+    {
+      "context": "online but nothing prepared",
+      "text": "sample for BUSINESS",
+      "reply": "The Talk tab is a live two-way conversation: press They speak to translate what your supplier says, and I speak to answer in their language. It tells them you are using a translator. The Business phrases help with meetings.",
+      "intent": "BUSINESS",
+      "actions": [
+        {
+          "arg": null,
+          "label": "Start a live conversation",
+          "target": "TALK"
+        },
+        {
+          "arg": "Business",
+          "label": "Business phrases",
+          "target": "PHRASES"
+        }
+      ],
+      "local": true
+    },
+    {
+      "context": "online but nothing prepared",
+      "text": "convert 50000 dong to usd",
+      "reply": "I can convert money using the rates saved on your phone. Try \"50000 dong in USD\". If no rates are saved yet, update them once while online.",
+      "intent": "CURRENCY",
+      "actions": [{
+        "arg": null,
+        "label": "Open currency",
+        "target": "CURRENCY"
+      }],
+      "local": true
+    },
+    {
+      "context": "online but nothing prepared",
+      "text": "I spent 500 dong on lunch split with Raj",
+      "reply": "Got it: Lunch, 500.00 VND, shared with Raj. Open Expenses and tap \"Speak it\" to save it.",
+      "intent": "EXPENSE",
+      "actions": [{
+        "arg": null,
+        "label": "Open expenses",
+        "target": "EXPENSES"
+      }],
+      "local": true
+    },
+    {
+      "context": "online but nothing prepared",
+      "text": "sample for NEXT_STEP",
+      "reply": "Nothing is planned. I can suggest a full day for where you are, or you can add something yourself.",
+      "intent": "NEXT_STEP",
+      "actions": [
+        {
+          "arg": null,
+          "label": "Plan my day",
+          "target": "PLANNER"
+        },
+        {
+          "arg": null,
+          "label": "Open my plan",
+          "target": "PLAN"
+        }
+      ],
+      "local": true
+    },
+    {
+      "context": "online but nothing prepared",
+      "text": "sample for TIME",
+      "reply": "Open Time to see home versus local time, the hours when a call suits both of you, and a jet-lag guide.",
+      "intent": "TIME",
+      "actions": [{
+        "arg": null,
+        "label": "Open time and calls",
+        "target": "TIME"
+      }],
+      "local": true
+    },
+    {
+      "context": "online but nothing prepared",
+      "text": "sample for ESSENTIALS",
+      "reply": "The country guide has plug types, voltage, driving side, tipping and the dialling code, and says whether your plugs will fit. It works offline.",
+      "intent": "ESSENTIALS",
+      "actions": [{
+        "arg": null,
+        "label": "Open country guide",
+        "target": "ESSENTIALS"
+      }],
+      "local": true
+    },
+    {
+      "context": "online but nothing prepared",
+      "text": "sample for TRANSLATE",
+      "reply": "Type or say it in Conversation and I will translate it and speak it aloud. The Phrasebook has the common ones ready.",
+      "intent": "TRANSLATE",
+      "actions": [
+        {
+          "arg": null,
+          "label": "Open conversation",
+          "target": "CHAT"
+        },
+        {
+          "arg": null,
+          "label": "Phrasebook",
+          "target": "PHRASES"
+        }
+      ],
+      "local": true
+    },
+    {
+      "context": "online but nothing prepared",
+      "text": "sample for BACKUP",
+      "reply": "Back up your data to a password-protected file in Safety, and use \"Check a backup\" there to prove it opens, before you need it.\nYou have not made a backup yet.",
+      "intent": "BACKUP",
+      "actions": [{
+        "arg": null,
+        "label": "Open backup",
+        "target": "BACKUP"
+      }],
+      "local": true
+    },
+    {
+      "context": "online but nothing prepared",
+      "text": "sample for CLIENT",
+      "reply": "Clients keeps the people you meet. Scan a business card with the camera (it is read on your phone and the photo is not kept), then add notes and a follow-up.",
+      "intent": "CLIENT",
+      "actions": [{
+        "arg": null,
+        "label": "Open clients",
+        "target": "CLIENTS"
+      }],
+      "local": true
+    },
+    {
+      "context": "online but nothing prepared",
+      "text": "sample for MEETING",
+      "reply": "Meetings lets you plan one in two taps, keep notes against it, and set a follow-up reminder. Reminders work with no internet.",
+      "intent": "MEETING",
+      "actions": [
+        {
+          "arg": null,
+          "label": "Plan a meeting",
+          "target": "MEETINGS"
+        },
+        {
+          "arg": "Business",
+          "label": "Business phrases",
+          "target": "PHRASES"
+        }
+      ],
+      "local": true
+    },
+    {
+      "context": "online but nothing prepared",
+      "text": "sample for REMINDER",
+      "reply": "Add it in Plan with a title and time. You will get a reminder 15 minutes before, even with no internet.",
+      "intent": "REMINDER",
+      "actions": [{
+        "arg": null,
+        "label": "Open my plan",
+        "target": "PLAN"
+      }],
+      "local": true
+    },
+    {
+      "context": "online but nothing prepared",
+      "text": "sample for HOLIDAY",
+      "reply": "Destination facts lists the next public holidays for the country you are in, with where the list came from. Regional and religious holidays can differ, so confirm opening hours with your hotel.",
+      "intent": "HOLIDAY",
+      "actions": [{
+        "arg": null,
+        "label": "Open destination facts",
+        "target": "INTEL"
+      }],
+      "local": true
+    },
+    {
+      "context": "online but nothing prepared",
+      "text": "sample for BATTERY",
+      "reply": "To save power: Battery saver (on Home) stops animations; keep the screen off while walking and use Take me back only when needed. Your hotel is saved, so you can find it with GPS even if you cannot load a map. Save the hotel address and booking as a screenshot too.",
+      "intent": "BATTERY",
+      "actions": [
+        {
+          "arg": null,
+          "label": "Take me back",
+          "target": "HOTEL_DIRECTIONS"
+        },
+        {
+          "arg": null,
+          "label": "Open documents",
+          "target": "DOCS"
+        }
+      ],
+      "local": true
+    },
+    {
+      "context": "online but nothing prepared",
+      "text": "sample for DOCUMENTS",
+      "reply": "Documents keeps your passport, visa, tickets and bookings encrypted on the phone and reminds you before they expire. You can scan a booking or ticket from a photo or screenshot and I fill the form in for you to check.",
+      "intent": "DOCUMENTS",
+      "actions": [{
+        "arg": null,
+        "label": "Open documents",
+        "target": "DOCS"
+      }],
+      "local": true
+    },
+    {
+      "context": "online but nothing prepared",
+      "text": "sample for TAXI",
+      "reply": "Save your hotel's name and address once in the Taxi card. Then one tap shows the driver a big card with \"Please take me to this address\" in the local language, with no signal needed.",
+      "intent": "TAXI",
+      "actions": [
+        {
+          "arg": null,
+          "label": "Open the taxi card",
+          "target": "TAXI"
+        },
+        {
+          "arg": null,
+          "label": "Take me back to my hotel",
+          "target": "HOTEL_DIRECTIONS"
+        }
+      ],
+      "local": true
+    },
+    {
+      "context": "online but nothing prepared",
+      "text": "sample for PACKING",
+      "reply": "Make a packing list for your kind of trip, tick things off as you pack, and use \"Before you leave\" for the home, money and phone jobs. If you have a saved forecast, it adds things like an umbrella.",
+      "intent": "PACKING",
+      "actions": [
+        {
+          "arg": null,
+          "label": "Open packing lists",
+          "target": "PACKING"
+        },
+        {
+          "arg": null,
+          "label": "Check I am ready",
+          "target": "READY"
+        }
+      ],
+      "local": true
+    },
+    {
+      "context": "online but nothing prepared",
+      "text": "sample for TRAVELS",
+      "reply": "My travels keeps a private log of the countries you stay in, counts your days abroad this year and your days in the Schengen area (90 in any 180). It is a guide only, so check the official rules for anything that matters.",
+      "intent": "TRAVELS",
+      "actions": [{
+        "arg": null,
+        "label": "Open my travels",
+        "target": "TRAVELS"
+      }],
+      "local": true
+    },
+    {
+      "context": "online but nothing prepared",
+      "text": "blah",
+      "reply": null,
+      "intent": "UNKNOWN",
+      "actions": [],
+      "local": null
+    }
+  ],
+  "arrival": [
+    {
+      "needs": true,
+      "current": "vn",
+      "last": null
+    },
+    {
+      "needs": false,
+      "current": "vn",
+      "last": "vn"
+    },
+    {
+      "needs": false,
+      "current": " vn ",
+      "last": "VN"
+    },
+    {
+      "needs": true,
+      "current": "vn",
+      "last": "fr"
+    },
+    {
+      "needs": false,
+      "current": null,
+      "last": "vn"
+    },
+    {
+      "needs": false,
+      "current": "",
+      "last": "vn"
+    },
+    {
+      "needs": false,
+      "current": null,
+      "last": null
+    }
+  ],
+  "about": "Golden examples for the assistant logic. Generated by AssistantVectorsTest; do not edit by hand.",
+  "numbers": [
+    {
+      "result": "25000 dong",
+      "text": "twenty five thousand dong"
+    },
+    {
+      "result": "100 baht",
+      "text": "a hundred baht"
+    },
+    {
+      "result": "105 dollars",
+      "text": "one hundred and five dollars"
+    },
+    {
+      "result": "25",
+      "text": "twenty-five"
+    },
+    {
+      "result": "5 5",
+      "text": "five five"
+    },
+    {
+      "result": "5 and 10",
+      "text": "five and ten"
+    },
+    {
+      "result": "5, 10",
+      "text": "five, ten"
+    },
+    {
+      "result": "1000",
+      "text": "a thousand"
+    },
+    {
+      "result": "a",
+      "text": "a"
+    },
+    {
+      "result": "and",
+      "text": "and"
+    },
+    {
+      "result": "and 100",
+      "text": "and a hundred"
+    },
+    {
+      "result": "2300000",
+      "text": "two million three hundred thousand"
+    },
+    {
+      "result": "42",
+      "text": "forty two"
+    },
+    {
+      "result": "40",
+      "text": "fourty"
+    },
+    {
+      "result": "1900",
+      "text": "nineteen hundred"
+    },
+    {
+      "result": "1 2 3",
+      "text": "one two three"
+    },
+    {
+      "result": "lunch for 12 people",
+      "text": "lunch for twelve people"
+    },
+    {
+      "result": "2 million",
+      "text": "2 million"
+    },
+    {
+      "result": "1.5 thousand",
+      "text": "1.5 thousand"
+    },
+    {
+      "result": "100",
+      "text": "hundred"
+    },
+    {
+      "result": "99",
+      "text": "ninety nine"
+    },
+    {
+      "result": "321456",
+      "text": "three hundred and twenty one thousand four hundred and fifty six"
+    },
+    {
+      "result": "I paid 20 Dollars",
+      "text": "I paid Twenty Dollars"
+    },
+    {
+      "result": "77",
+      "text": "seventy-seven"
+    },
+    {
+      "result": "10 10",
+      "text": "ten ten"
+    },
+    {
+      "result": "100 100",
+      "text": "one hundred hundred"
+    },
+    {
+      "result": "101",
+      "text": "a hundred and one"
+    },
+    {
+      "result": "zero",
+      "text": "zero"
+    },
+    {
+      "result": "11 12",
+      "text": "eleven twelve"
+    },
+    {
+      "result": "100",
+      "text": "a  hundred"
+    },
+    {
+      "result": "100",
+      "text": "a-hundred"
+    },
+    {
+      "result": "1000",
+      "text": "thousand"
+    },
+    {
+      "result": "100",
+      "text": "ONE HUNDRED"
+    },
+    {
+      "result": "2100",
+      "text": "twenty one hundred"
+    },
+    {
+      "result": "1000000000 dong",
+      "text": "a billion dong"
+    }
+  ],
+  "flags": [
+    {
+      "flag": "🇻🇳",
+      "iso": "vn"
+    },
+    {
+      "flag": "🇺🇸",
+      "iso": "US"
+    },
+    {
+      "flag": "🇮🇳",
+      "iso": " in "
+    },
+    {
+      "flag": "",
+      "iso": "x"
+    },
+    {
+      "flag": "",
+      "iso": "abc"
+    },
+    {
+      "flag": "",
+      "iso": ""
+    },
+    {
+      "flag": "",
+      "iso": null
+    },
+    {
+      "flag": "",
+      "iso": "1a"
+    }
+  ],
+  "spoken": [
+    {
+      "paidBy": "Me",
+      "currencyWithVndDefault": "VND",
+      "currency": "VND",
+      "text": "lunch 500 dong split with Raj",
+      "ok": true,
+      "title": "Lunch",
+      "amountMinor": 50000,
+      "people": [
+        "Me",
+        "Raj"
+      ]
+    },
+    {
+      "paidBy": "Me",
+      "currencyWithVndDefault": "VND",
+      "currency": "VND",
+      "text": "taxi twenty five thousand dong",
+      "ok": true,
+      "title": "Taxi",
+      "amountMinor": 2500000,
+      "people": ["Me"]
+    },
+    {
+      "paidBy": "Asha",
+      "currencyWithVndDefault": "USD",
+      "currency": "USD",
+      "text": "dinner 40 dollars paid by Asha",
+      "ok": true,
+      "title": "Dinner",
+      "amountMinor": 4000,
+      "people": [
+        "Me",
+        "Asha"
+      ]
+    },
+    {
+      "paidBy": "Asha",
+      "currencyWithVndDefault": "EUR",
+      "currency": "EUR",
+      "text": "Asha paid 30 euros for coffee",
+      "ok": true,
+      "title": "Coffee",
+      "amountMinor": 3000,
+      "people": [
+        "Me",
+        "Asha"
+      ]
+    },
+    {
+      "paidBy": "Me",
+      "currencyWithVndDefault": "USD",
+      "currency": "USD",
+      "text": "room 302 cost 500 dollars",
+      "ok": true,
+      "title": "Room",
+      "amountMinor": 50000,
+      "people": ["Me"]
+    },
+    {
+      "paidBy": "Me",
+      "currencyWithVndDefault": "THB",
+      "currency": "THB",
+      "text": "taxi 2 people 300 baht",
+      "ok": true,
+      "title": "Taxi people",
+      "amountMinor": 30000,
+      "people": ["Me"]
+    },
+    {
+      "paidBy": "Me",
+      "currencyWithVndDefault": "VND",
+      "currency": "USD",
+      "text": "Combo 2 120,000",
+      "ok": true,
+      "title": "Combo",
+      "amountMinor": 12000000,
+      "people": ["Me"]
+    },
+    {
+      "paidBy": "Me",
+      "currencyWithVndDefault": "VND",
+      "currency": "USD",
+      "text": "1000 m",
+      "ok": true,
+      "title": "Expense",
+      "amountMinor": 100000000000,
+      "people": ["Me"]
+    },
+    {
+      "paidBy": "Me",
+      "currencyWithVndDefault": "USD",
+      "currency": "USD",
+      "text": "coffee 3.5 usd with me and Ben, Chi",
+      "ok": true,
+      "title": "Coffee",
+      "amountMinor": 350,
+      "people": [
+        "Me",
+        "Ben",
+        "Chi"
+      ]
+    },
+    {
+      "paidBy": null,
+      "currencyWithVndDefault": null,
+      "currency": null,
+      "text": "hello there",
+      "ok": false,
+      "title": null,
+      "amountMinor": null,
+      "people": []
+    },
+    {
+      "paidBy": null,
+      "currencyWithVndDefault": null,
+      "currency": null,
+      "text": "",
+      "ok": false,
+      "title": null,
+      "amountMinor": null,
+      "people": []
+    },
+    {
+      "paidBy": null,
+      "currencyWithVndDefault": null,
+      "currency": null,
+      "text": "   ",
+      "ok": false,
+      "title": null,
+      "amountMinor": null,
+      "people": []
+    },
+    {
+      "paidBy": "Me",
+      "currencyWithVndDefault": "VND",
+      "currency": "USD",
+      "text": "500",
+      "ok": true,
+      "title": "Expense",
+      "amountMinor": 50000,
+      "people": ["Me"]
+    },
+    {
+      "paidBy": "Me",
+      "currencyWithVndDefault": "VND",
+      "currency": "USD",
+      "text": "paid 12k for snacks",
+      "ok": true,
+      "title": "Snacks",
+      "amountMinor": 1200000,
+      "people": ["Me"]
+    },
+    {
+      "paidBy": "Me",
+      "currencyWithVndDefault": "VND",
+      "currency": "VND",
+      "text": "2 million dong rent",
+      "ok": true,
+      "title": "Rent",
+      "amountMinor": 200000000,
+      "people": ["Me"]
+    },
+    {
+      "paidBy": "Me",
+      "currencyWithVndDefault": "VND",
+      "currency": "VND",
+      "text": "beer 60 thousand dong shared with everyone",
+      "ok": true,
+      "title": "Beer",
+      "amountMinor": 6000000,
+      "people": ["Me"]
+    },
+    {
+      "paidBy": "Me",
+      "currencyWithVndDefault": "JPY",
+      "currency": "JPY",
+      "text": "souvenirs 25 yen",
+      "ok": true,
+      "title": "Souvenirs",
+      "amountMinor": 2500,
+      "people": ["Me"]
+    },
+    {
+      "paidBy": null,
+      "currencyWithVndDefault": null,
+      "currency": null,
+      "text": "spent 99999999999999 dollars",
+      "ok": false,
+      "title": null,
+      "amountMinor": null,
+      "people": []
+    },
+    {
+      "paidBy": "Me",
+      "currencyWithVndDefault": "VND",
+      "currency": "VND",
+      "text": "water 1,500 dong",
+      "ok": true,
+      "title": "Water",
+      "amountMinor": 150000,
+      "people": ["Me"]
+    },
+    {
+      "paidBy": "Me",
+      "currencyWithVndDefault": "USD",
+      "currency": "USD",
+      "text": "lunch 10 usd split it with raj & dev and sam",
+      "ok": true,
+      "title": "Lunch",
+      "amountMinor": 1000,
+      "people": [
+        "Me",
+        "Raj",
+        "Dev",
+        "Sam"
+      ]
+    },
+    {
+      "paidBy": "Me",
+      "currencyWithVndDefault": "INR",
+      "currency": "INR",
+      "text": "bus 200 rupees paid by me",
+      "ok": true,
+      "title": "Bus",
+      "amountMinor": 20000,
+      "people": ["Me"]
+    },
+    {
+      "paidBy": "Me",
+      "currencyWithVndDefault": "VND",
+      "currency": "USD",
+      "text": "gift 1.5m",
+      "ok": true,
+      "title": "Gift",
+      "amountMinor": 150000000,
+      "people": ["Me"]
+    },
+    {
+      "paidBy": "Me",
+      "currencyWithVndDefault": "USD",
+      "currency": "USD",
+      "text": "I spent 5 dollars on a coffee",
+      "ok": true,
+      "title": "Coffee",
+      "amountMinor": 500,
+      "people": ["Me"]
+    },
+    {
+      "paidBy": "Me",
+      "currencyWithVndDefault": "VND",
+      "currency": "USD",
+      "text": "dinner 30 split with Sixteen Letters Name Overlong Person",
+      "ok": true,
+      "title": "Dinner Letters Name Overlong Person",
+      "amountMinor": 3000,
+      "people": [
+        "Me",
+        "With"
+      ]
+    }
+  ],
+  "targets": [
+    "CAMERA",
+    "CHAT",
+    "PHRASES",
+    "LANGUAGES",
+    "HOTEL_DIRECTIONS",
+    "MAPS",
+    "NEARBY",
+    "CURRENCY",
+    "EXPENSES",
+    "SOS",
+    "SAFETY",
+    "PLAN",
+    "DOCS",
+    "READY",
+    "ESSENTIALS",
+    "TIME",
+    "SETTINGS",
+    "PLANNER",
+    "CALL_EMERGENCY",
+    "SEARCH",
+    "CLIENTS",
+    "MEETINGS",
+    "INTEL",
+    "BACKUP",
+    "TALK",
+    "PACKING",
+    "TAXI",
+    "TRAVELS"
+  ],
+  "currencyAsk": [
+    {
+      "amount": 50000,
+      "defaultFrom": "VND",
+      "from": "VND",
+      "text": "50000 dong in usd",
+      "defaultTo": "USD",
+      "to": "USD",
+      "ok": true
+    },
+    {
+      "amount": 50000,
+      "defaultFrom": null,
+      "from": "VND",
+      "text": "50000 dong in usd",
+      "defaultTo": "USD",
+      "to": "USD",
+      "ok": true
+    },
+    {
+      "amount": 20,
+      "defaultFrom": "VND",
+      "from": "USD",
+      "text": "how much is 20 usd in vnd",
+      "defaultTo": "USD",
+      "to": "VND",
+      "ok": true
+    },
+    {
+      "amount": 20,
+      "defaultFrom": null,
+      "from": "USD",
+      "text": "how much is 20 usd in vnd",
+      "defaultTo": "USD",
+      "to": "VND",
+      "ok": true
+    },
+    {
+      "amount": 100,
+      "defaultFrom": "VND",
+      "from": "EUR",
+      "text": "100 euros to rupees",
+      "defaultTo": "USD",
+      "to": "INR",
+      "ok": true
+    },
+    {
+      "amount": 100,
+      "defaultFrom": null,
+      "from": "EUR",
+      "text": "100 euros to rupees",
+      "defaultTo": "USD",
+      "to": "INR",
+      "ok": true
+    },
+    {
+      "amount": 20,
+      "defaultFrom": "VND",
+      "from": "USD",
+      "text": "twenty dollars in rupees",
+      "defaultTo": "USD",
+      "to": "INR",
+      "ok": true
+    },
+    {
+      "amount": 20,
+      "defaultFrom": null,
+      "from": "USD",
+      "text": "twenty dollars in rupees",
+      "defaultTo": "USD",
+      "to": "INR",
+      "ok": true
+    },
+    {
+      "amount": 5,
+      "defaultFrom": "VND",
+      "from": "USD",
+      "text": "5 usd",
+      "defaultTo": "USD",
+      "to": "VND",
+      "ok": true
+    },
+    {
+      "amount": null,
+      "defaultFrom": null,
+      "from": null,
+      "text": "5 usd",
+      "defaultTo": "USD",
+      "to": null,
+      "ok": false
+    },
+    {
+      "amount": 3000,
+      "defaultFrom": "VND",
+      "from": "THB",
+      "text": "convert 3k baht",
+      "defaultTo": "USD",
+      "to": "USD",
+      "ok": true
+    },
+    {
+      "amount": 3000,
+      "defaultFrom": null,
+      "from": "THB",
+      "text": "convert 3k baht",
+      "defaultTo": "USD",
+      "to": "USD",
+      "ok": true
+    },
+    {
+      "amount": 100,
+      "defaultFrom": "VND",
+      "from": "VND",
+      "text": "100",
+      "defaultTo": "USD",
+      "to": "USD",
+      "ok": true
+    },
+    {
+      "amount": null,
+      "defaultFrom": null,
+      "from": null,
+      "text": "100",
+      "defaultTo": "USD",
+      "to": null,
+      "ok": false
+    },
+    {
+      "amount": null,
+      "defaultFrom": "VND",
+      "from": null,
+      "text": "hello",
+      "defaultTo": "USD",
+      "to": null,
+      "ok": false
+    },
+    {
+      "amount": null,
+      "defaultFrom": null,
+      "from": null,
+      "text": "hello",
+      "defaultTo": "USD",
+      "to": null,
+      "ok": false
+    },
+    {
+      "amount": 1500000,
+      "defaultFrom": "VND",
+      "from": "JPY",
+      "text": "1.5 million yen to dollars",
+      "defaultTo": "USD",
+      "to": "USD",
+      "ok": true
+    },
+    {
+      "amount": 1500000,
+      "defaultFrom": null,
+      "from": "JPY",
+      "text": "1.5 million yen to dollars",
+      "defaultTo": "USD",
+      "to": "USD",
+      "ok": true
+    },
+    {
+      "amount": 50,
+      "defaultFrom": "VND",
+      "from": "USD",
+      "text": "50 usd in usd",
+      "defaultTo": "USD",
+      "to": "VND",
+      "ok": true
+    },
+    {
+      "amount": null,
+      "defaultFrom": null,
+      "from": null,
+      "text": "50 usd in usd",
+      "defaultTo": "USD",
+      "to": null,
+      "ok": false
+    },
+    {
+      "amount": 2500,
+      "defaultFrom": "VND",
+      "from": "INR",
+      "text": "2,500 rupees",
+      "defaultTo": "USD",
+      "to": "USD",
+      "ok": true
+    },
+    {
+      "amount": 2500,
+      "defaultFrom": null,
+      "from": "INR",
+      "text": "2,500 rupees",
+      "defaultTo": "USD",
+      "to": "USD",
+      "ok": true
+    }
+  ],
+  "norm": [
+    {
+      "text": "Hello, World!",
+      "norm": " hello world "
+    },
+    {
+      "text": "  Where's my ATM?? ",
+      "norm": " where's my atm "
+    },
+    {
+      "text": "Café-bar (nice)",
+      "norm": " café bar nice "
+    },
+    {
+      "text": "",
+      "norm": "  "
+    }
+  ]
+}

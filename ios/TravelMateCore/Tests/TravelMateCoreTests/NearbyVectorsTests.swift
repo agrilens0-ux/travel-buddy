@@ -1,0 +1,58 @@
+import XCTest
+@testable import TravelMateCore
+
+final class NearbyVectorsTests: XCTestCase {
+    private func vectors() throws -> [String: Any] {
+        var url = URL(fileURLWithPath: #filePath)
+        for _ in 0..<5 { url.deleteLastPathComponent() }
+        return try JSONSerialization.jsonObject(with: Data(contentsOf: url.appendingPathComponent("docs/ios/nearby-vectors.json"))) as! [String: Any]
+    }
+    private func s(_ v: Any?) -> String? { v is NSNull || v == nil ? nil : v as? String }
+    private func b(_ v: Any?) -> Bool { (v as! NSNumber).boolValue }
+    private func d(_ v: Any?) -> Double { (v as! NSNumber).doubleValue }
+    private func i(_ v: Any?) -> Int { (v as! NSNumber).intValue }
+    private func l(_ v: Any?) -> Int64 { (v as! NSNumber).int64Value }
+    private func strs(_ v: Any?) -> [String] { (v as! [Any]).map { $0 as! String } }
+
+    func testNearbyPlaces() throws {
+        let j = try vectors()
+        XCTAssertEqual(Nearby.labels.map { "\($0.0)|\($0.1)" }, (j["labels"] as! [[String: Any]]).map { "\($0["key"]!)|\($0["label"]!)" })
+        for v in j["fresh"] as! [[String: Any]] { XCTAssertEqual(Nearby.isFresh(savedLat: d(v["savedLat"]), savedLon: d(v["savedLon"]), savedAtMillis: l(v["savedAt"]), savedRadiusM: i(v["savedRadius"]), lat: d(v["lat"]), lon: d(v["lon"]), radiusM: i(v["radius"]), now: l(v["now"])), b(v["fresh"]), "\(v)") }
+        XCTAssertEqual([Nearby.query(lat: 21.0285, lon: 105.8542), Nearby.query(lat: -33.8688, lon: 151.2093, radiusM: 500), Nearby.query(lat: 0, lon: 0, radiusM: 2000)], strs(j["query"]))
+        let o = j["overpass"] as! [String: Any]
+        let places = try Nearby.parse(o["json"] as! String, now: 1_800_000_000_000); let want = o["places"] as! [[String: Any]]
+        XCTAssertEqual(places.count, want.count)
+        for (p, w) in zip(places, want) { XCTAssertEqual(p, Place(id: l(w["id"]), name: w["name"] as! String, category: w["category"] as! String, lat: d(w["lat"]), lon: d(w["lon"]), extra: w["extra"] as! String, savedAt: 1_800_000_000_000)) }
+        let errs = strs(j["overpassErrors"])
+        for (k, raw) in ["not json", "{}", "{\"elements\":[]}"].enumerated() { let out: String; do { out = String(try Nearby.parse(raw, now: 0).count) } catch { out = "error: " + ((error as? NearbyError)?.message ?? "") }; XCTAssertEqual(out, errs[k], raw) }
+        XCTAssertEqual(Nearby.servers.count, 4)
+    }
+
+    func testWikipediaSights() throws {
+        let j = try vectors()
+        for v in j["wikiUrl"] as! [[String: Any]] { XCTAssertEqual(Wiki.url(lat: d(v["lat"]), lon: d(v["lon"]), radiusM: i(v["radius"]), limit: i(v["limit"]), lang: v["lang"] as! String), v["url"] as? String, "\(v)") }
+        let w = j["wiki"] as! [String: Any]; let places = try Wiki.parse(w["json"] as! String); let want = w["places"] as! [[String: Any]]
+        XCTAssertEqual(places, want.map { WikiPlace(pageId: l($0["id"]), title: $0["title"] as! String, summary: $0["summary"] as! String, lat: d($0["lat"]), lon: d($0["lon"])) })
+        let sorted = Wiki.sortByDistance(places, lat: 21.0285, lon: 105.8542); let ws = w["sorted"] as! [[String: Any]]
+        XCTAssertEqual(sorted.map { $0.0.title }, ws.map { $0["title"] as! String }); for (a, x) in zip(sorted, ws) { XCTAssertEqual(a.1, d(x["meters"]), accuracy: 1e-5) }
+        XCTAssertEqual(Wiki.decode(Wiki.encode(places)), places); XCTAssertEqual([nil, "", "junk", "[{}]"].map { Wiki.decode($0).count }, (w["decodeBad"] as! [NSNumber]).map { $0.intValue })
+        XCTAssertEqual(Wiki.pageUrl(WikiPlace(pageId: 77, title: "x", summary: "y", lat: 0, lon: 0)), w["pageUrl"] as? String); XCTAssertEqual(Wiki.pageUrl(WikiPlace(pageId: 77, title: "x", summary: "y", lat: 0, lon: 0), lang: "fr"), w["pageUrlFr"] as? String)
+        XCTAssertEqual(Wiki.transitUrl(lat: 21.0285, lon: 105.8542), w["transit"] as? String)
+        let errs = strs(w["errors"]); for (k, raw) in ["not json", "{}"].enumerated() { let out: String; do { out = String(try Wiki.parse(raw).count) } catch { out = "error: " + ((error as? NearbyError)?.message ?? "") }; XCTAssertEqual(out, errs[k], raw) }
+    }
+
+    func testStoragePrivacyAndReliability() throws {
+        let j = try vectors()
+        for v in j["storage"] as! [[String: Any]] { let b = StorageLogic.classify(v["path"] as! String); XCTAssertEqual(b.rawValue, v["bucket"] as? String, "\(v["path"]!)"); XCTAssertEqual(b.label, v["label"] as? String) }
+        for v in j["storageMb"] as! [[String: Any]] { XCTAssertEqual(StorageLogic.mb(l(v["bytes"])), v["text"] as? String, "\(v["bytes"]!)") }
+        XCTAssertEqual(StorageLogic.Bucket.allCases.map { "\($0.rawValue)|\($0.label)" }, strs(j["buckets"]))
+        for v in j["privacy"] as! [[String: Any]] {
+            let items = PrivacyScore.items(appPin: b(v["pin"]), duressPin: b(v["duress"]), backupDaysAgo: v["days"] is NSNull || v["days"] == nil ? nil : l(v["days"]), aiOn: b(v["ai"]))
+            XCTAssertEqual(PrivacyScore.score(items), i(v["score"]), "\(v)")
+            XCTAssertEqual(items, (v["items"] as! [[String: Any]]).map { PrivacyScore.Item(ok: b($0["ok"]), title: $0["title"] as! String, detail: $0["detail"] as! String, points: i($0["points"])) }, "\(v)")
+        }
+        for v in j["reliability"] as! [[String: Any]] {
+            XCTAssertEqual(Reliability.evaluate(notificationsOn: b(v["notifications"]), ignoringBatteryOptimisation: b(v["battery"])), (v["checks"] as! [[String: Any]]).map { Reliability.Check(title: $0["title"] as! String, ok: b($0["ok"]), fix: $0["fix"] as! String) })
+        }
+    }
+}
