@@ -30,11 +30,16 @@ final class ScreenTourUITests: XCTestCase {
         if nav.buttons.count > 0 { nav.buttons.element(boundBy: 0).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
     }
 
+    private func dismissKeyboard() {
+        guard app.keyboards.count > 0 else { return }
+        for n in ["Return", "return", "Done", "done", "Go", "go", "Search", "search", "Next", "next"] where app.keyboards.buttons[n].exists { app.keyboards.buttons[n].tap(); break }
+        if app.keyboards.count > 0 { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.06)).tap() }
+        _ = app.keyboards.element.waitForNonExistence(timeout: 2)
+    }
     private func openTab(_ tab: String) -> Bool {
         let t = app.tabBars.buttons[tab]
         guard t.waitForExistence(timeout: 10) else { log.append("MISSING TAB \(tab)"); XCTFail("tab \(tab) missing"); return false }
-        if app.keyboards.count > 0 { if app.keyboards.buttons["Hide keyboard"].exists { app.keyboards.buttons["Hide keyboard"].tap() } else { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.06)).tap() }; _ = app.keyboards.element.waitForNonExistence(timeout: 2) }
-        t.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); return true
+        dismissKeyboard(); t.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); return true
     }
 
     private func crashed(_ what: String) -> Bool {
