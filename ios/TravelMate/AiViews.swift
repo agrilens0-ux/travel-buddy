@@ -12,6 +12,8 @@ struct AiHubView: View {
                     NavigationLink("What might they mean?") { InsightView() }
                     NavigationLink("Plan my day") { PlanDayView() }
                 }
+                // planner package: the Trip Planner page (offline plans, optional AI)
+                Section("Plan a trip") { NavigationLink("Trip Planner") { TripPlannerView() } }
                 Section { NavigationLink("AI settings, key and limits") { AiSettingsView() } }
                 Section { Text("Only text you approve is sent, with card numbers, emails, phone numbers, passport numbers and passwords removed first. It goes straight from this phone to the service you chose, using your own key. We run no server.").font(.footnote).foregroundStyle(.secondary) }
             }.navigationTitle("AI")

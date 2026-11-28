@@ -13,7 +13,11 @@ targets:
   TravelMate:
     type: application
     platform: iOS
-    sources: [TravelMate]
+    sources:
+      - TravelMate
+      # planner package: the bundled trip plans, written by the Android tests, used as a resource (not copied)
+      - path: ../docs/ios/planner-plans.json
+        buildPhase: resources
     dependencies:
       - package: TravelMateCore
       - package: MapLibre

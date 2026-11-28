@@ -1,0 +1,4936 @@
+{
+  "aiRequest": [
+    {
+      "tripType": "Food",
+      "iso": "fr",
+      "travellers": 2,
+      "name": "France",
+      "days": 5,
+      "text": "Plan a 5-day trip to France for 2 traveller(s).\nTrip type: Food. Budget level: Low.\nGive a day-by-day plan (morning, afternoon, evening), what to do, rough daily costs in US dollars, and three short tips.\nKeep it short and plain. Say clearly that prices are estimates.",
+      "budget": "Low"
+    },
+    {
+      "tripType": "Culture",
+      "iso": "jp",
+      "travellers": 1,
+      "name": "Japan",
+      "days": 7,
+      "text": "Plan a 7-day trip to Japan for 1 traveller(s).\nTrip type: Culture. Budget level: Medium.\nGive a day-by-day plan (morning, afternoon, evening), what to do, rough daily costs in US dollars, and three short tips.\nKeep it short and plain. Say clearly that prices are estimates.",
+      "budget": "Medium"
+    }
+  ],
+  "planText": [
+    {
+      "iso": "fr",
+      "travellers": 2,
+      "days": 3,
+      "text": "France: Paris and Normandy\nBest for: Art, food, famous sights\n\nDay 1: Eiffel and Seine\nMorning: Eiffel Tower (book a time slot).\nAfternoon: Walk to Trocadero and along the Seine.\nEvening: River cruise at dusk.\nAbout $210 per person\n\nDay 2: Louvre\nMorning: Louvre museum (book a time slot).\nAfternoon: Tuileries garden and Place de la Concorde.\nEvening: Dinner in Le Marais.\nAbout $200 per person\n\nDay 3: Montmartre\nMorning: Sacre-Coeur and the artists' square.\nAfternoon: Musee d'Orsay.\nEvening: Bistro dinner.\nAbout $195 per person\n\nEstimated total for 2: $1,066\n\nTips\n- Say Bonjour when you enter a shop.\n- Watch for pickpockets near the Eiffel Tower and on the metro.\n- Many museums are free on the first Sunday of some months, but check first.\n\nCurated guide, prices are rough estimates, checked 2026-11. Confirm before you pay."
+    },
+    {
+      "iso": "sg",
+      "travellers": 1,
+      "days": 8,
+      "text": "Singapore: a compact city break\nBest for: Clean, easy, food and gardens\n\nDay 1: Marina Bay\nMorning: Merlion park and Marina Bay Sands from outside.\nAfternoon: Gardens by the Bay domes.\nEvening: Light show at the Gardens, then dinner at a hawker centre.\nAbout $166 per person\n\nDay 2: Old Singapore\nMorning: Chinatown and the Buddha Tooth Relic Temple.\nAfternoon: Little India and Sri Veeramakaliamman Temple.\nEvening: Satay at Lau Pa Sat.\nAbout $146 per person\n\nDay 3: Sentosa\nMorning: Beach and Sentosa gateway.\nAfternoon: Universal Studios or the beaches.\nEvening: Wings of Time show.\nAbout $196 per person\n\nDay 4: Nature and zoo\nMorning: Botanic Gardens (free) and the Orchid Garden.\nAfternoon: Singapore Zoo or River Wonders.\nEvening: Night Safari.\nAbout $185 per person\n\nDay 5: Kampong Glam\nMorning: Sultan Mosque and Haji Lane.\nAfternoon: National Gallery or ArtScience Museum.\nEvening: Clarke Quay riverside dinner.\nAbout $163 per person\n\nDay 6: Day 6: free day\nMorning: Slow start. Revisit a place you liked.\nAfternoon: Try: Gardens by the Bay domes.\nEvening: Relax and eat somewhere local.\nAbout $171.20 per person\n\nDay 7: Day 7: free day\nMorning: Slow start. Revisit a place you liked.\nAfternoon: Try: Hawker centre meals.\nEvening: Relax and eat somewhere local.\nAbout $171.20 per person\n\nDay 8: Day 8: free day\nMorning: Slow start. Revisit a place you liked.\nAfternoon: Try: Night Safari.\nEvening: Relax and eat somewhere local.\nAbout $171.20 per person\n\nEstimated total for 1: $1,369.60\n\nTips\n- Hawker centres give the best food for the price.\n- Fines are strict: no chewing gum import, no littering, no smoking in many places.\n- Use the MRT. It is fast and cool.\n\nCurated guide, prices are rough estimates, checked 2026-11. Confirm before you pay."
+    },
+    {
+      "iso": "vn",
+      "travellers": 4,
+      "days": 6,
+      "text": "Vietnam: Hanoi, Ha Long and Ho Chi Minh City\nBest for: Food, history, good value\n\nDay 1: Hanoi Old Quarter\nMorning: Walk around the Old Quarter and Hoan Kiem Lake.\nAfternoon: Visit the Temple of Literature.\nEvening: Street food: bun cha, then egg coffee.\nAbout $54 per person\n\nDay 2: Hanoi history\nMorning: Ho Chi Minh Mausoleum area and One Pillar Pagoda.\nAfternoon: Hoa Lo Prison museum.\nEvening: Water puppet show.\nAbout $58 per person\n\nDay 3: Ha Long Bay\nMorning: Bus or transfer to Ha Long Bay (about 3 hours).\nAfternoon: Boat cruise past the limestone islands, kayaking.\nEvening: Seafood dinner on the boat or in Ha Long.\nAbout $118 per person\n\nDay 4: Fly south\nMorning: Back to Hanoi, then a flight to Ho Chi Minh City.\nAfternoon: Check in, walk Dong Khoi street and the Notre-Dame Cathedral.\nEvening: Rooftop drink with a city view.\nAbout $94 per person\n\nDay 5: Ho Chi Minh City sights\nMorning: War Remnants Museum and Reunification Palace.\nAfternoon: Ben Thanh Market and a banh mi lunch.\nEvening: Dinner in District 1 or a food tour by scooter.\nAbout $62 per person\n\nDay 6: Cu Chi or Mekong\nMorning: Half-day trip to the Cu Chi tunnels.\nAfternoon: Return and rest, or visit the Jade Emperor Pagoda.\nEvening: Last pho and a walk in Nguyen Hue walking street.\nAbout $78 per person\n\nEstimated total for 4: $1,654.40\n\nTips\n- Use a ride app (Grab) for taxis. It shows the price first.\n- Cross roads slowly and steadily. Do not run.\n- Carry some cash. Small shops and markets rarely take cards.\n\nCurated guide, prices are rough estimates, checked 2026-11. Confirm before you pay."
+    }
+  ],
+  "rates": {
+    "JPY": 150,
+    "EUR": 0.9,
+    "INR": 83.25,
+    "VND": 25000,
+    "BAD": 0,
+    "USD": 1
+  },
+  "about": "Golden examples for the trip planner. Generated by PlannerVectorsTest; do not edit by hand.",
+  "forCountry": [
+    {
+      "iso": "vn",
+      "days": 0,
+      "plan": {
+        "country": "vn",
+        "days": [{
+          "afternoon": "Visit the Temple of Literature.",
+          "activities": 6,
+          "transport": 6,
+          "title": "Hanoi Old Quarter",
+          "evening": "Street food: bun cha, then egg coffee.",
+          "food": 14,
+          "morning": "Walk around the Old Quarter and Hoan Kiem Lake.",
+          "stay": 28
+        }],
+        "title": "Vietnam: Hanoi, Ha Long and Ho Chi Minh City"
+      }
+    },
+    {
+      "iso": "vn",
+      "days": 1,
+      "plan": {
+        "country": "vn",
+        "days": [{
+          "afternoon": "Visit the Temple of Literature.",
+          "activities": 6,
+          "transport": 6,
+          "title": "Hanoi Old Quarter",
+          "evening": "Street food: bun cha, then egg coffee.",
+          "food": 14,
+          "morning": "Walk around the Old Quarter and Hoan Kiem Lake.",
+          "stay": 28
+        }],
+        "title": "Vietnam: Hanoi, Ha Long and Ho Chi Minh City"
+      }
+    },
+    {
+      "iso": "vn",
+      "days": 3,
+      "plan": {
+        "country": "vn",
+        "days": [
+          {
+            "afternoon": "Visit the Temple of Literature.",
+            "activities": 6,
+            "transport": 6,
+            "title": "Hanoi Old Quarter",
+            "evening": "Street food: bun cha, then egg coffee.",
+            "food": 14,
+            "morning": "Walk around the Old Quarter and Hoan Kiem Lake.",
+            "stay": 28
+          },
+          {
+            "afternoon": "Hoa Lo Prison museum.",
+            "activities": 10,
+            "transport": 6,
+            "title": "Hanoi history",
+            "evening": "Water puppet show.",
+            "food": 14,
+            "morning": "Ho Chi Minh Mausoleum area and One Pillar Pagoda.",
+            "stay": 28
+          },
+          {
+            "afternoon": "Boat cruise past the limestone islands, kayaking.",
+            "activities": 55,
+            "transport": 21,
+            "title": "Ha Long Bay",
+            "evening": "Seafood dinner on the boat or in Ha Long.",
+            "food": 14,
+            "morning": "Bus or transfer to Ha Long Bay (about 3 hours).",
+            "stay": 28
+          }
+        ],
+        "title": "Vietnam: Hanoi, Ha Long and Ho Chi Minh City"
+      }
+    },
+    {
+      "iso": "vn",
+      "days": 6,
+      "plan": {
+        "country": "vn",
+        "days": [
+          {
+            "afternoon": "Visit the Temple of Literature.",
+            "activities": 6,
+            "transport": 6,
+            "title": "Hanoi Old Quarter",
+            "evening": "Street food: bun cha, then egg coffee.",
+            "food": 14,
+            "morning": "Walk around the Old Quarter and Hoan Kiem Lake.",
+            "stay": 28
+          },
+          {
+            "afternoon": "Hoa Lo Prison museum.",
+            "activities": 10,
+            "transport": 6,
+            "title": "Hanoi history",
+            "evening": "Water puppet show.",
+            "food": 14,
+            "morning": "Ho Chi Minh Mausoleum area and One Pillar Pagoda.",
+            "stay": 28
+          },
+          {
+            "afternoon": "Boat cruise past the limestone islands, kayaking.",
+            "activities": 55,
+            "transport": 21,
+            "title": "Ha Long Bay",
+            "evening": "Seafood dinner on the boat or in Ha Long.",
+            "food": 14,
+            "morning": "Bus or transfer to Ha Long Bay (about 3 hours).",
+            "stay": 28
+          },
+          {
+            "afternoon": "Check in, walk Dong Khoi street and the Notre-Dame Cathedral.",
+            "activities": 6,
+            "transport": 46,
+            "title": "Fly south",
+            "evening": "Rooftop drink with a city view.",
+            "food": 14,
+            "morning": "Back to Hanoi, then a flight to Ho Chi Minh City.",
+            "stay": 28
+          },
+          {
+            "afternoon": "Ben Thanh Market and a banh mi lunch.",
+            "activities": 14,
+            "transport": 6,
+            "title": "Ho Chi Minh City sights",
+            "evening": "Dinner in District 1 or a food tour by scooter.",
+            "food": 14,
+            "morning": "War Remnants Museum and Reunification Palace.",
+            "stay": 28
+          },
+          {
+            "afternoon": "Return and rest, or visit the Jade Emperor Pagoda.",
+            "activities": 22,
+            "transport": 14,
+            "title": "Cu Chi or Mekong",
+            "evening": "Last pho and a walk in Nguyen Hue walking street.",
+            "food": 14,
+            "morning": "Half-day trip to the Cu Chi tunnels.",
+            "stay": 28
+          }
+        ],
+        "title": "Vietnam: Hanoi, Ha Long and Ho Chi Minh City"
+      }
+    },
+    {
+      "iso": "vn",
+      "days": 8,
+      "plan": {
+        "country": "vn",
+        "days": [
+          {
+            "afternoon": "Visit the Temple of Literature.",
+            "activities": 6,
+            "transport": 6,
+            "title": "Hanoi Old Quarter",
+            "evening": "Street food: bun cha, then egg coffee.",
+            "food": 14,
+            "morning": "Walk around the Old Quarter and Hoan Kiem Lake.",
+            "stay": 28
+          },
+          {
+            "afternoon": "Hoa Lo Prison museum.",
+            "activities": 10,
+            "transport": 6,
+            "title": "Hanoi history",
+            "evening": "Water puppet show.",
+            "food": 14,
+            "morning": "Ho Chi Minh Mausoleum area and One Pillar Pagoda.",
+            "stay": 28
+          },
+          {
+            "afternoon": "Boat cruise past the limestone islands, kayaking.",
+            "activities": 55,
+            "transport": 21,
+            "title": "Ha Long Bay",
+            "evening": "Seafood dinner on the boat or in Ha Long.",
+            "food": 14,
+            "morning": "Bus or transfer to Ha Long Bay (about 3 hours).",
+            "stay": 28
+          },
+          {
+            "afternoon": "Check in, walk Dong Khoi street and the Notre-Dame Cathedral.",
+            "activities": 6,
+            "transport": 46,
+            "title": "Fly south",
+            "evening": "Rooftop drink with a city view.",
+            "food": 14,
+            "morning": "Back to Hanoi, then a flight to Ho Chi Minh City.",
+            "stay": 28
+          },
+          {
+            "afternoon": "Ben Thanh Market and a banh mi lunch.",
+            "activities": 14,
+            "transport": 6,
+            "title": "Ho Chi Minh City sights",
+            "evening": "Dinner in District 1 or a food tour by scooter.",
+            "food": 14,
+            "morning": "War Remnants Museum and Reunification Palace.",
+            "stay": 28
+          },
+          {
+            "afternoon": "Return and rest, or visit the Jade Emperor Pagoda.",
+            "activities": 22,
+            "transport": 14,
+            "title": "Cu Chi or Mekong",
+            "evening": "Last pho and a walk in Nguyen Hue walking street.",
+            "food": 14,
+            "morning": "Half-day trip to the Cu Chi tunnels.",
+            "stay": 28
+          },
+          {
+            "afternoon": "Try: Hoan Kiem Lake and Old Quarter.",
+            "activities": 18.833333333333332,
+            "transport": 16.5,
+            "title": "Day 7: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 14,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 28
+          },
+          {
+            "afternoon": "Try: Ha Long Bay cruise.",
+            "activities": 18.833333333333332,
+            "transport": 16.5,
+            "title": "Day 8: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 14,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 28
+          }
+        ],
+        "title": "Vietnam: Hanoi, Ha Long and Ho Chi Minh City"
+      }
+    },
+    {
+      "iso": "vn",
+      "days": 10,
+      "plan": {
+        "country": "vn",
+        "days": [
+          {
+            "afternoon": "Visit the Temple of Literature.",
+            "activities": 6,
+            "transport": 6,
+            "title": "Hanoi Old Quarter",
+            "evening": "Street food: bun cha, then egg coffee.",
+            "food": 14,
+            "morning": "Walk around the Old Quarter and Hoan Kiem Lake.",
+            "stay": 28
+          },
+          {
+            "afternoon": "Hoa Lo Prison museum.",
+            "activities": 10,
+            "transport": 6,
+            "title": "Hanoi history",
+            "evening": "Water puppet show.",
+            "food": 14,
+            "morning": "Ho Chi Minh Mausoleum area and One Pillar Pagoda.",
+            "stay": 28
+          },
+          {
+            "afternoon": "Boat cruise past the limestone islands, kayaking.",
+            "activities": 55,
+            "transport": 21,
+            "title": "Ha Long Bay",
+            "evening": "Seafood dinner on the boat or in Ha Long.",
+            "food": 14,
+            "morning": "Bus or transfer to Ha Long Bay (about 3 hours).",
+            "stay": 28
+          },
+          {
+            "afternoon": "Check in, walk Dong Khoi street and the Notre-Dame Cathedral.",
+            "activities": 6,
+            "transport": 46,
+            "title": "Fly south",
+            "evening": "Rooftop drink with a city view.",
+            "food": 14,
+            "morning": "Back to Hanoi, then a flight to Ho Chi Minh City.",
+            "stay": 28
+          },
+          {
+            "afternoon": "Ben Thanh Market and a banh mi lunch.",
+            "activities": 14,
+            "transport": 6,
+            "title": "Ho Chi Minh City sights",
+            "evening": "Dinner in District 1 or a food tour by scooter.",
+            "food": 14,
+            "morning": "War Remnants Museum and Reunification Palace.",
+            "stay": 28
+          },
+          {
+            "afternoon": "Return and rest, or visit the Jade Emperor Pagoda.",
+            "activities": 22,
+            "transport": 14,
+            "title": "Cu Chi or Mekong",
+            "evening": "Last pho and a walk in Nguyen Hue walking street.",
+            "food": 14,
+            "morning": "Half-day trip to the Cu Chi tunnels.",
+            "stay": 28
+          },
+          {
+            "afternoon": "Try: Hoan Kiem Lake and Old Quarter.",
+            "activities": 18.833333333333332,
+            "transport": 16.5,
+            "title": "Day 7: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 14,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 28
+          },
+          {
+            "afternoon": "Try: Ha Long Bay cruise.",
+            "activities": 18.833333333333332,
+            "transport": 16.5,
+            "title": "Day 8: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 14,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 28
+          },
+          {
+            "afternoon": "Try: Cu Chi tunnels.",
+            "activities": 18.833333333333332,
+            "transport": 16.5,
+            "title": "Day 9: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 14,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 28
+          },
+          {
+            "afternoon": "Try: Pho and banh mi.",
+            "activities": 18.833333333333332,
+            "transport": 16.5,
+            "title": "Day 10: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 14,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 28
+          }
+        ],
+        "title": "Vietnam: Hanoi, Ha Long and Ho Chi Minh City"
+      }
+    },
+    {
+      "iso": "vn",
+      "days": 14,
+      "plan": {
+        "country": "vn",
+        "days": [
+          {
+            "afternoon": "Visit the Temple of Literature.",
+            "activities": 6,
+            "transport": 6,
+            "title": "Hanoi Old Quarter",
+            "evening": "Street food: bun cha, then egg coffee.",
+            "food": 14,
+            "morning": "Walk around the Old Quarter and Hoan Kiem Lake.",
+            "stay": 28
+          },
+          {
+            "afternoon": "Hoa Lo Prison museum.",
+            "activities": 10,
+            "transport": 6,
+            "title": "Hanoi history",
+            "evening": "Water puppet show.",
+            "food": 14,
+            "morning": "Ho Chi Minh Mausoleum area and One Pillar Pagoda.",
+            "stay": 28
+          },
+          {
+            "afternoon": "Boat cruise past the limestone islands, kayaking.",
+            "activities": 55,
+            "transport": 21,
+            "title": "Ha Long Bay",
+            "evening": "Seafood dinner on the boat or in Ha Long.",
+            "food": 14,
+            "morning": "Bus or transfer to Ha Long Bay (about 3 hours).",
+            "stay": 28
+          },
+          {
+            "afternoon": "Check in, walk Dong Khoi street and the Notre-Dame Cathedral.",
+            "activities": 6,
+            "transport": 46,
+            "title": "Fly south",
+            "evening": "Rooftop drink with a city view.",
+            "food": 14,
+            "morning": "Back to Hanoi, then a flight to Ho Chi Minh City.",
+            "stay": 28
+          },
+          {
+            "afternoon": "Ben Thanh Market and a banh mi lunch.",
+            "activities": 14,
+            "transport": 6,
+            "title": "Ho Chi Minh City sights",
+            "evening": "Dinner in District 1 or a food tour by scooter.",
+            "food": 14,
+            "morning": "War Remnants Museum and Reunification Palace.",
+            "stay": 28
+          },
+          {
+            "afternoon": "Return and rest, or visit the Jade Emperor Pagoda.",
+            "activities": 22,
+            "transport": 14,
+            "title": "Cu Chi or Mekong",
+            "evening": "Last pho and a walk in Nguyen Hue walking street.",
+            "food": 14,
+            "morning": "Half-day trip to the Cu Chi tunnels.",
+            "stay": 28
+          },
+          {
+            "afternoon": "Try: Hoan Kiem Lake and Old Quarter.",
+            "activities": 18.833333333333332,
+            "transport": 16.5,
+            "title": "Day 7: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 14,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 28
+          },
+          {
+            "afternoon": "Try: Ha Long Bay cruise.",
+            "activities": 18.833333333333332,
+            "transport": 16.5,
+            "title": "Day 8: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 14,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 28
+          },
+          {
+            "afternoon": "Try: Cu Chi tunnels.",
+            "activities": 18.833333333333332,
+            "transport": 16.5,
+            "title": "Day 9: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 14,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 28
+          },
+          {
+            "afternoon": "Try: Pho and banh mi.",
+            "activities": 18.833333333333332,
+            "transport": 16.5,
+            "title": "Day 10: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 14,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 28
+          },
+          {
+            "afternoon": "Try: Hoi An lantern town.",
+            "activities": 18.833333333333332,
+            "transport": 16.5,
+            "title": "Day 11: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 14,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 28
+          },
+          {
+            "afternoon": "Try: Hoan Kiem Lake and Old Quarter.",
+            "activities": 18.833333333333332,
+            "transport": 16.5,
+            "title": "Day 12: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 14,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 28
+          },
+          {
+            "afternoon": "Try: Ha Long Bay cruise.",
+            "activities": 18.833333333333332,
+            "transport": 16.5,
+            "title": "Day 13: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 14,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 28
+          },
+          {
+            "afternoon": "Try: Cu Chi tunnels.",
+            "activities": 18.833333333333332,
+            "transport": 16.5,
+            "title": "Day 14: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 14,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 28
+          }
+        ],
+        "title": "Vietnam: Hanoi, Ha Long and Ho Chi Minh City"
+      }
+    },
+    {
+      "iso": "vn",
+      "days": 99,
+      "plan": {
+        "country": "vn",
+        "days": [
+          {
+            "afternoon": "Visit the Temple of Literature.",
+            "activities": 6,
+            "transport": 6,
+            "title": "Hanoi Old Quarter",
+            "evening": "Street food: bun cha, then egg coffee.",
+            "food": 14,
+            "morning": "Walk around the Old Quarter and Hoan Kiem Lake.",
+            "stay": 28
+          },
+          {
+            "afternoon": "Hoa Lo Prison museum.",
+            "activities": 10,
+            "transport": 6,
+            "title": "Hanoi history",
+            "evening": "Water puppet show.",
+            "food": 14,
+            "morning": "Ho Chi Minh Mausoleum area and One Pillar Pagoda.",
+            "stay": 28
+          },
+          {
+            "afternoon": "Boat cruise past the limestone islands, kayaking.",
+            "activities": 55,
+            "transport": 21,
+            "title": "Ha Long Bay",
+            "evening": "Seafood dinner on the boat or in Ha Long.",
+            "food": 14,
+            "morning": "Bus or transfer to Ha Long Bay (about 3 hours).",
+            "stay": 28
+          },
+          {
+            "afternoon": "Check in, walk Dong Khoi street and the Notre-Dame Cathedral.",
+            "activities": 6,
+            "transport": 46,
+            "title": "Fly south",
+            "evening": "Rooftop drink with a city view.",
+            "food": 14,
+            "morning": "Back to Hanoi, then a flight to Ho Chi Minh City.",
+            "stay": 28
+          },
+          {
+            "afternoon": "Ben Thanh Market and a banh mi lunch.",
+            "activities": 14,
+            "transport": 6,
+            "title": "Ho Chi Minh City sights",
+            "evening": "Dinner in District 1 or a food tour by scooter.",
+            "food": 14,
+            "morning": "War Remnants Museum and Reunification Palace.",
+            "stay": 28
+          },
+          {
+            "afternoon": "Return and rest, or visit the Jade Emperor Pagoda.",
+            "activities": 22,
+            "transport": 14,
+            "title": "Cu Chi or Mekong",
+            "evening": "Last pho and a walk in Nguyen Hue walking street.",
+            "food": 14,
+            "morning": "Half-day trip to the Cu Chi tunnels.",
+            "stay": 28
+          },
+          {
+            "afternoon": "Try: Hoan Kiem Lake and Old Quarter.",
+            "activities": 18.833333333333332,
+            "transport": 16.5,
+            "title": "Day 7: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 14,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 28
+          },
+          {
+            "afternoon": "Try: Ha Long Bay cruise.",
+            "activities": 18.833333333333332,
+            "transport": 16.5,
+            "title": "Day 8: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 14,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 28
+          },
+          {
+            "afternoon": "Try: Cu Chi tunnels.",
+            "activities": 18.833333333333332,
+            "transport": 16.5,
+            "title": "Day 9: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 14,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 28
+          },
+          {
+            "afternoon": "Try: Pho and banh mi.",
+            "activities": 18.833333333333332,
+            "transport": 16.5,
+            "title": "Day 10: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 14,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 28
+          },
+          {
+            "afternoon": "Try: Hoi An lantern town.",
+            "activities": 18.833333333333332,
+            "transport": 16.5,
+            "title": "Day 11: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 14,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 28
+          },
+          {
+            "afternoon": "Try: Hoan Kiem Lake and Old Quarter.",
+            "activities": 18.833333333333332,
+            "transport": 16.5,
+            "title": "Day 12: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 14,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 28
+          },
+          {
+            "afternoon": "Try: Ha Long Bay cruise.",
+            "activities": 18.833333333333332,
+            "transport": 16.5,
+            "title": "Day 13: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 14,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 28
+          },
+          {
+            "afternoon": "Try: Cu Chi tunnels.",
+            "activities": 18.833333333333332,
+            "transport": 16.5,
+            "title": "Day 14: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 14,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 28
+          }
+        ],
+        "title": "Vietnam: Hanoi, Ha Long and Ho Chi Minh City"
+      }
+    },
+    {
+      "iso": "sg",
+      "days": 0,
+      "plan": {
+        "country": "sg",
+        "days": [{
+          "afternoon": "Gardens by the Bay domes.",
+          "activities": 25,
+          "transport": 6,
+          "title": "Marina Bay",
+          "evening": "Light show at the Gardens, then dinner at a hawker centre.",
+          "food": 25,
+          "morning": "Merlion park and Marina Bay Sands from outside.",
+          "stay": 110
+        }],
+        "title": "Singapore: a compact city break"
+      }
+    },
+    {
+      "iso": "sg",
+      "days": 1,
+      "plan": {
+        "country": "sg",
+        "days": [{
+          "afternoon": "Gardens by the Bay domes.",
+          "activities": 25,
+          "transport": 6,
+          "title": "Marina Bay",
+          "evening": "Light show at the Gardens, then dinner at a hawker centre.",
+          "food": 25,
+          "morning": "Merlion park and Marina Bay Sands from outside.",
+          "stay": 110
+        }],
+        "title": "Singapore: a compact city break"
+      }
+    },
+    {
+      "iso": "sg",
+      "days": 3,
+      "plan": {
+        "country": "sg",
+        "days": [
+          {
+            "afternoon": "Gardens by the Bay domes.",
+            "activities": 25,
+            "transport": 6,
+            "title": "Marina Bay",
+            "evening": "Light show at the Gardens, then dinner at a hawker centre.",
+            "food": 25,
+            "morning": "Merlion park and Marina Bay Sands from outside.",
+            "stay": 110
+          },
+          {
+            "afternoon": "Little India and Sri Veeramakaliamman Temple.",
+            "activities": 5,
+            "transport": 6,
+            "title": "Old Singapore",
+            "evening": "Satay at Lau Pa Sat.",
+            "food": 25,
+            "morning": "Chinatown and the Buddha Tooth Relic Temple.",
+            "stay": 110
+          },
+          {
+            "afternoon": "Universal Studios or the beaches.",
+            "activities": 55,
+            "transport": 6,
+            "title": "Sentosa",
+            "evening": "Wings of Time show.",
+            "food": 25,
+            "morning": "Beach and Sentosa gateway.",
+            "stay": 110
+          }
+        ],
+        "title": "Singapore: a compact city break"
+      }
+    },
+    {
+      "iso": "sg",
+      "days": 6,
+      "plan": {
+        "country": "sg",
+        "days": [
+          {
+            "afternoon": "Gardens by the Bay domes.",
+            "activities": 25,
+            "transport": 6,
+            "title": "Marina Bay",
+            "evening": "Light show at the Gardens, then dinner at a hawker centre.",
+            "food": 25,
+            "morning": "Merlion park and Marina Bay Sands from outside.",
+            "stay": 110
+          },
+          {
+            "afternoon": "Little India and Sri Veeramakaliamman Temple.",
+            "activities": 5,
+            "transport": 6,
+            "title": "Old Singapore",
+            "evening": "Satay at Lau Pa Sat.",
+            "food": 25,
+            "morning": "Chinatown and the Buddha Tooth Relic Temple.",
+            "stay": 110
+          },
+          {
+            "afternoon": "Universal Studios or the beaches.",
+            "activities": 55,
+            "transport": 6,
+            "title": "Sentosa",
+            "evening": "Wings of Time show.",
+            "food": 25,
+            "morning": "Beach and Sentosa gateway.",
+            "stay": 110
+          },
+          {
+            "afternoon": "Singapore Zoo or River Wonders.",
+            "activities": 40,
+            "transport": 10,
+            "title": "Nature and zoo",
+            "evening": "Night Safari.",
+            "food": 25,
+            "morning": "Botanic Gardens (free) and the Orchid Garden.",
+            "stay": 110
+          },
+          {
+            "afternoon": "National Gallery or ArtScience Museum.",
+            "activities": 22,
+            "transport": 6,
+            "title": "Kampong Glam",
+            "evening": "Clarke Quay riverside dinner.",
+            "food": 25,
+            "morning": "Sultan Mosque and Haji Lane.",
+            "stay": 110
+          },
+          {
+            "afternoon": "Try: Gardens by the Bay domes.",
+            "activities": 29.4,
+            "transport": 6.8,
+            "title": "Day 6: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 25,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 110
+          }
+        ],
+        "title": "Singapore: a compact city break"
+      }
+    },
+    {
+      "iso": "sg",
+      "days": 8,
+      "plan": {
+        "country": "sg",
+        "days": [
+          {
+            "afternoon": "Gardens by the Bay domes.",
+            "activities": 25,
+            "transport": 6,
+            "title": "Marina Bay",
+            "evening": "Light show at the Gardens, then dinner at a hawker centre.",
+            "food": 25,
+            "morning": "Merlion park and Marina Bay Sands from outside.",
+            "stay": 110
+          },
+          {
+            "afternoon": "Little India and Sri Veeramakaliamman Temple.",
+            "activities": 5,
+            "transport": 6,
+            "title": "Old Singapore",
+            "evening": "Satay at Lau Pa Sat.",
+            "food": 25,
+            "morning": "Chinatown and the Buddha Tooth Relic Temple.",
+            "stay": 110
+          },
+          {
+            "afternoon": "Universal Studios or the beaches.",
+            "activities": 55,
+            "transport": 6,
+            "title": "Sentosa",
+            "evening": "Wings of Time show.",
+            "food": 25,
+            "morning": "Beach and Sentosa gateway.",
+            "stay": 110
+          },
+          {
+            "afternoon": "Singapore Zoo or River Wonders.",
+            "activities": 40,
+            "transport": 10,
+            "title": "Nature and zoo",
+            "evening": "Night Safari.",
+            "food": 25,
+            "morning": "Botanic Gardens (free) and the Orchid Garden.",
+            "stay": 110
+          },
+          {
+            "afternoon": "National Gallery or ArtScience Museum.",
+            "activities": 22,
+            "transport": 6,
+            "title": "Kampong Glam",
+            "evening": "Clarke Quay riverside dinner.",
+            "food": 25,
+            "morning": "Sultan Mosque and Haji Lane.",
+            "stay": 110
+          },
+          {
+            "afternoon": "Try: Gardens by the Bay domes.",
+            "activities": 29.4,
+            "transport": 6.8,
+            "title": "Day 6: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 25,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 110
+          },
+          {
+            "afternoon": "Try: Hawker centre meals.",
+            "activities": 29.4,
+            "transport": 6.8,
+            "title": "Day 7: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 25,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 110
+          },
+          {
+            "afternoon": "Try: Night Safari.",
+            "activities": 29.4,
+            "transport": 6.8,
+            "title": "Day 8: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 25,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 110
+          }
+        ],
+        "title": "Singapore: a compact city break"
+      }
+    },
+    {
+      "iso": "sg",
+      "days": 10,
+      "plan": {
+        "country": "sg",
+        "days": [
+          {
+            "afternoon": "Gardens by the Bay domes.",
+            "activities": 25,
+            "transport": 6,
+            "title": "Marina Bay",
+            "evening": "Light show at the Gardens, then dinner at a hawker centre.",
+            "food": 25,
+            "morning": "Merlion park and Marina Bay Sands from outside.",
+            "stay": 110
+          },
+          {
+            "afternoon": "Little India and Sri Veeramakaliamman Temple.",
+            "activities": 5,
+            "transport": 6,
+            "title": "Old Singapore",
+            "evening": "Satay at Lau Pa Sat.",
+            "food": 25,
+            "morning": "Chinatown and the Buddha Tooth Relic Temple.",
+            "stay": 110
+          },
+          {
+            "afternoon": "Universal Studios or the beaches.",
+            "activities": 55,
+            "transport": 6,
+            "title": "Sentosa",
+            "evening": "Wings of Time show.",
+            "food": 25,
+            "morning": "Beach and Sentosa gateway.",
+            "stay": 110
+          },
+          {
+            "afternoon": "Singapore Zoo or River Wonders.",
+            "activities": 40,
+            "transport": 10,
+            "title": "Nature and zoo",
+            "evening": "Night Safari.",
+            "food": 25,
+            "morning": "Botanic Gardens (free) and the Orchid Garden.",
+            "stay": 110
+          },
+          {
+            "afternoon": "National Gallery or ArtScience Museum.",
+            "activities": 22,
+            "transport": 6,
+            "title": "Kampong Glam",
+            "evening": "Clarke Quay riverside dinner.",
+            "food": 25,
+            "morning": "Sultan Mosque and Haji Lane.",
+            "stay": 110
+          },
+          {
+            "afternoon": "Try: Gardens by the Bay domes.",
+            "activities": 29.4,
+            "transport": 6.8,
+            "title": "Day 6: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 25,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 110
+          },
+          {
+            "afternoon": "Try: Hawker centre meals.",
+            "activities": 29.4,
+            "transport": 6.8,
+            "title": "Day 7: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 25,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 110
+          },
+          {
+            "afternoon": "Try: Night Safari.",
+            "activities": 29.4,
+            "transport": 6.8,
+            "title": "Day 8: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 25,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 110
+          },
+          {
+            "afternoon": "Try: Sentosa.",
+            "activities": 29.4,
+            "transport": 6.8,
+            "title": "Day 9: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 25,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 110
+          },
+          {
+            "afternoon": "Try: Chinatown and Little India.",
+            "activities": 29.4,
+            "transport": 6.8,
+            "title": "Day 10: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 25,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 110
+          }
+        ],
+        "title": "Singapore: a compact city break"
+      }
+    },
+    {
+      "iso": "sg",
+      "days": 14,
+      "plan": {
+        "country": "sg",
+        "days": [
+          {
+            "afternoon": "Gardens by the Bay domes.",
+            "activities": 25,
+            "transport": 6,
+            "title": "Marina Bay",
+            "evening": "Light show at the Gardens, then dinner at a hawker centre.",
+            "food": 25,
+            "morning": "Merlion park and Marina Bay Sands from outside.",
+            "stay": 110
+          },
+          {
+            "afternoon": "Little India and Sri Veeramakaliamman Temple.",
+            "activities": 5,
+            "transport": 6,
+            "title": "Old Singapore",
+            "evening": "Satay at Lau Pa Sat.",
+            "food": 25,
+            "morning": "Chinatown and the Buddha Tooth Relic Temple.",
+            "stay": 110
+          },
+          {
+            "afternoon": "Universal Studios or the beaches.",
+            "activities": 55,
+            "transport": 6,
+            "title": "Sentosa",
+            "evening": "Wings of Time show.",
+            "food": 25,
+            "morning": "Beach and Sentosa gateway.",
+            "stay": 110
+          },
+          {
+            "afternoon": "Singapore Zoo or River Wonders.",
+            "activities": 40,
+            "transport": 10,
+            "title": "Nature and zoo",
+            "evening": "Night Safari.",
+            "food": 25,
+            "morning": "Botanic Gardens (free) and the Orchid Garden.",
+            "stay": 110
+          },
+          {
+            "afternoon": "National Gallery or ArtScience Museum.",
+            "activities": 22,
+            "transport": 6,
+            "title": "Kampong Glam",
+            "evening": "Clarke Quay riverside dinner.",
+            "food": 25,
+            "morning": "Sultan Mosque and Haji Lane.",
+            "stay": 110
+          },
+          {
+            "afternoon": "Try: Gardens by the Bay domes.",
+            "activities": 29.4,
+            "transport": 6.8,
+            "title": "Day 6: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 25,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 110
+          },
+          {
+            "afternoon": "Try: Hawker centre meals.",
+            "activities": 29.4,
+            "transport": 6.8,
+            "title": "Day 7: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 25,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 110
+          },
+          {
+            "afternoon": "Try: Night Safari.",
+            "activities": 29.4,
+            "transport": 6.8,
+            "title": "Day 8: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 25,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 110
+          },
+          {
+            "afternoon": "Try: Sentosa.",
+            "activities": 29.4,
+            "transport": 6.8,
+            "title": "Day 9: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 25,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 110
+          },
+          {
+            "afternoon": "Try: Chinatown and Little India.",
+            "activities": 29.4,
+            "transport": 6.8,
+            "title": "Day 10: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 25,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 110
+          },
+          {
+            "afternoon": "Try: Gardens by the Bay domes.",
+            "activities": 29.4,
+            "transport": 6.8,
+            "title": "Day 11: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 25,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 110
+          },
+          {
+            "afternoon": "Try: Hawker centre meals.",
+            "activities": 29.4,
+            "transport": 6.8,
+            "title": "Day 12: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 25,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 110
+          },
+          {
+            "afternoon": "Try: Night Safari.",
+            "activities": 29.4,
+            "transport": 6.8,
+            "title": "Day 13: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 25,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 110
+          },
+          {
+            "afternoon": "Try: Sentosa.",
+            "activities": 29.4,
+            "transport": 6.8,
+            "title": "Day 14: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 25,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 110
+          }
+        ],
+        "title": "Singapore: a compact city break"
+      }
+    },
+    {
+      "iso": "sg",
+      "days": 99,
+      "plan": {
+        "country": "sg",
+        "days": [
+          {
+            "afternoon": "Gardens by the Bay domes.",
+            "activities": 25,
+            "transport": 6,
+            "title": "Marina Bay",
+            "evening": "Light show at the Gardens, then dinner at a hawker centre.",
+            "food": 25,
+            "morning": "Merlion park and Marina Bay Sands from outside.",
+            "stay": 110
+          },
+          {
+            "afternoon": "Little India and Sri Veeramakaliamman Temple.",
+            "activities": 5,
+            "transport": 6,
+            "title": "Old Singapore",
+            "evening": "Satay at Lau Pa Sat.",
+            "food": 25,
+            "morning": "Chinatown and the Buddha Tooth Relic Temple.",
+            "stay": 110
+          },
+          {
+            "afternoon": "Universal Studios or the beaches.",
+            "activities": 55,
+            "transport": 6,
+            "title": "Sentosa",
+            "evening": "Wings of Time show.",
+            "food": 25,
+            "morning": "Beach and Sentosa gateway.",
+            "stay": 110
+          },
+          {
+            "afternoon": "Singapore Zoo or River Wonders.",
+            "activities": 40,
+            "transport": 10,
+            "title": "Nature and zoo",
+            "evening": "Night Safari.",
+            "food": 25,
+            "morning": "Botanic Gardens (free) and the Orchid Garden.",
+            "stay": 110
+          },
+          {
+            "afternoon": "National Gallery or ArtScience Museum.",
+            "activities": 22,
+            "transport": 6,
+            "title": "Kampong Glam",
+            "evening": "Clarke Quay riverside dinner.",
+            "food": 25,
+            "morning": "Sultan Mosque and Haji Lane.",
+            "stay": 110
+          },
+          {
+            "afternoon": "Try: Gardens by the Bay domes.",
+            "activities": 29.4,
+            "transport": 6.8,
+            "title": "Day 6: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 25,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 110
+          },
+          {
+            "afternoon": "Try: Hawker centre meals.",
+            "activities": 29.4,
+            "transport": 6.8,
+            "title": "Day 7: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 25,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 110
+          },
+          {
+            "afternoon": "Try: Night Safari.",
+            "activities": 29.4,
+            "transport": 6.8,
+            "title": "Day 8: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 25,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 110
+          },
+          {
+            "afternoon": "Try: Sentosa.",
+            "activities": 29.4,
+            "transport": 6.8,
+            "title": "Day 9: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 25,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 110
+          },
+          {
+            "afternoon": "Try: Chinatown and Little India.",
+            "activities": 29.4,
+            "transport": 6.8,
+            "title": "Day 10: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 25,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 110
+          },
+          {
+            "afternoon": "Try: Gardens by the Bay domes.",
+            "activities": 29.4,
+            "transport": 6.8,
+            "title": "Day 11: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 25,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 110
+          },
+          {
+            "afternoon": "Try: Hawker centre meals.",
+            "activities": 29.4,
+            "transport": 6.8,
+            "title": "Day 12: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 25,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 110
+          },
+          {
+            "afternoon": "Try: Night Safari.",
+            "activities": 29.4,
+            "transport": 6.8,
+            "title": "Day 13: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 25,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 110
+          },
+          {
+            "afternoon": "Try: Sentosa.",
+            "activities": 29.4,
+            "transport": 6.8,
+            "title": "Day 14: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 25,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 110
+          }
+        ],
+        "title": "Singapore: a compact city break"
+      }
+    },
+    {
+      "iso": "th",
+      "days": 0,
+      "plan": {
+        "country": "th",
+        "days": [{
+          "afternoon": "Cross the river to Wat Arun by ferry.",
+          "activities": 18,
+          "transport": 7,
+          "title": "Bangkok temples",
+          "evening": "Street food in Chinatown (Yaowarat).",
+          "food": 15,
+          "morning": "Grand Palace and Wat Pho.",
+          "stay": 30
+        }],
+        "title": "Thailand: Bangkok, Chiang Mai and the islands"
+      }
+    },
+    {
+      "iso": "th",
+      "days": 1,
+      "plan": {
+        "country": "th",
+        "days": [{
+          "afternoon": "Cross the river to Wat Arun by ferry.",
+          "activities": 18,
+          "transport": 7,
+          "title": "Bangkok temples",
+          "evening": "Street food in Chinatown (Yaowarat).",
+          "food": 15,
+          "morning": "Grand Palace and Wat Pho.",
+          "stay": 30
+        }],
+        "title": "Thailand: Bangkok, Chiang Mai and the islands"
+      }
+    },
+    {
+      "iso": "th",
+      "days": 3,
+      "plan": {
+        "country": "th",
+        "days": [
+          {
+            "afternoon": "Cross the river to Wat Arun by ferry.",
+            "activities": 18,
+            "transport": 7,
+            "title": "Bangkok temples",
+            "evening": "Street food in Chinatown (Yaowarat).",
+            "food": 15,
+            "morning": "Grand Palace and Wat Pho.",
+            "stay": 30
+          },
+          {
+            "afternoon": "Chatuchak Weekend Market, or a mall on weekdays.",
+            "activities": 15,
+            "transport": 7,
+            "title": "Bangkok markets",
+            "evening": "Rooftop view, or a Thai massage.",
+            "food": 15,
+            "morning": "Jim Thompson House.",
+            "stay": 30
+          },
+          {
+            "afternoon": "Walk the old city and visit Wat Phra Singh.",
+            "activities": 4,
+            "transport": 52,
+            "title": "Fly north",
+            "evening": "Night bazaar and khao soi noodles.",
+            "food": 15,
+            "morning": "Morning flight to Chiang Mai.",
+            "stay": 30
+          }
+        ],
+        "title": "Thailand: Bangkok, Chiang Mai and the islands"
+      }
+    },
+    {
+      "iso": "th",
+      "days": 6,
+      "plan": {
+        "country": "th",
+        "days": [
+          {
+            "afternoon": "Cross the river to Wat Arun by ferry.",
+            "activities": 18,
+            "transport": 7,
+            "title": "Bangkok temples",
+            "evening": "Street food in Chinatown (Yaowarat).",
+            "food": 15,
+            "morning": "Grand Palace and Wat Pho.",
+            "stay": 30
+          },
+          {
+            "afternoon": "Chatuchak Weekend Market, or a mall on weekdays.",
+            "activities": 15,
+            "transport": 7,
+            "title": "Bangkok markets",
+            "evening": "Rooftop view, or a Thai massage.",
+            "food": 15,
+            "morning": "Jim Thompson House.",
+            "stay": 30
+          },
+          {
+            "afternoon": "Walk the old city and visit Wat Phra Singh.",
+            "activities": 4,
+            "transport": 52,
+            "title": "Fly north",
+            "evening": "Night bazaar and khao soi noodles.",
+            "food": 15,
+            "morning": "Morning flight to Chiang Mai.",
+            "stay": 30
+          },
+          {
+            "afternoon": "Doi Suthep temple on the hill.",
+            "activities": 60,
+            "transport": 17,
+            "title": "Elephants and hills",
+            "evening": "Cooking class or quiet dinner.",
+            "food": 15,
+            "morning": "Ethical elephant park visit (no riding).",
+            "stay": 30
+          },
+          {
+            "afternoon": "Settle in and swim.",
+            "activities": 5,
+            "transport": 52,
+            "title": "Fly to the islands",
+            "evening": "Beach dinner and sunset.",
+            "food": 15,
+            "morning": "Flight to Phuket or Krabi.",
+            "stay": 30
+          },
+          {
+            "afternoon": "Snorkel, beach time.",
+            "activities": 35,
+            "transport": 12,
+            "title": "Island day",
+            "evening": "Seafood dinner. Early night before travel.",
+            "food": 15,
+            "morning": "Boat trip to Phi Phi or the four islands.",
+            "stay": 30
+          }
+        ],
+        "title": "Thailand: Bangkok, Chiang Mai and the islands"
+      }
+    },
+    {
+      "iso": "th",
+      "days": 8,
+      "plan": {
+        "country": "th",
+        "days": [
+          {
+            "afternoon": "Cross the river to Wat Arun by ferry.",
+            "activities": 18,
+            "transport": 7,
+            "title": "Bangkok temples",
+            "evening": "Street food in Chinatown (Yaowarat).",
+            "food": 15,
+            "morning": "Grand Palace and Wat Pho.",
+            "stay": 30
+          },
+          {
+            "afternoon": "Chatuchak Weekend Market, or a mall on weekdays.",
+            "activities": 15,
+            "transport": 7,
+            "title": "Bangkok markets",
+            "evening": "Rooftop view, or a Thai massage.",
+            "food": 15,
+            "morning": "Jim Thompson House.",
+            "stay": 30
+          },
+          {
+            "afternoon": "Walk the old city and visit Wat Phra Singh.",
+            "activities": 4,
+            "transport": 52,
+            "title": "Fly north",
+            "evening": "Night bazaar and khao soi noodles.",
+            "food": 15,
+            "morning": "Morning flight to Chiang Mai.",
+            "stay": 30
+          },
+          {
+            "afternoon": "Doi Suthep temple on the hill.",
+            "activities": 60,
+            "transport": 17,
+            "title": "Elephants and hills",
+            "evening": "Cooking class or quiet dinner.",
+            "food": 15,
+            "morning": "Ethical elephant park visit (no riding).",
+            "stay": 30
+          },
+          {
+            "afternoon": "Settle in and swim.",
+            "activities": 5,
+            "transport": 52,
+            "title": "Fly to the islands",
+            "evening": "Beach dinner and sunset.",
+            "food": 15,
+            "morning": "Flight to Phuket or Krabi.",
+            "stay": 30
+          },
+          {
+            "afternoon": "Snorkel, beach time.",
+            "activities": 35,
+            "transport": 12,
+            "title": "Island day",
+            "evening": "Seafood dinner. Early night before travel.",
+            "food": 15,
+            "morning": "Boat trip to Phi Phi or the four islands.",
+            "stay": 30
+          },
+          {
+            "afternoon": "Try: Grand Palace Bangkok.",
+            "activities": 22.833333333333332,
+            "transport": 24.5,
+            "title": "Day 7: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 15,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 30
+          },
+          {
+            "afternoon": "Try: Floating and night markets.",
+            "activities": 22.833333333333332,
+            "transport": 24.5,
+            "title": "Day 8: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 15,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 30
+          }
+        ],
+        "title": "Thailand: Bangkok, Chiang Mai and the islands"
+      }
+    },
+    {
+      "iso": "th",
+      "days": 10,
+      "plan": {
+        "country": "th",
+        "days": [
+          {
+            "afternoon": "Cross the river to Wat Arun by ferry.",
+            "activities": 18,
+            "transport": 7,
+            "title": "Bangkok temples",
+            "evening": "Street food in Chinatown (Yaowarat).",
+            "food": 15,
+            "morning": "Grand Palace and Wat Pho.",
+            "stay": 30
+          },
+          {
+            "afternoon": "Chatuchak Weekend Market, or a mall on weekdays.",
+            "activities": 15,
+            "transport": 7,
+            "title": "Bangkok markets",
+            "evening": "Rooftop view, or a Thai massage.",
+            "food": 15,
+            "morning": "Jim Thompson House.",
+            "stay": 30
+          },
+          {
+            "afternoon": "Walk the old city and visit Wat Phra Singh.",
+            "activities": 4,
+            "transport": 52,
+            "title": "Fly north",
+            "evening": "Night bazaar and khao soi noodles.",
+            "food": 15,
+            "morning": "Morning flight to Chiang Mai.",
+            "stay": 30
+          },
+          {
+            "afternoon": "Doi Suthep temple on the hill.",
+            "activities": 60,
+            "transport": 17,
+            "title": "Elephants and hills",
+            "evening": "Cooking class or quiet dinner.",
+            "food": 15,
+            "morning": "Ethical elephant park visit (no riding).",
+            "stay": 30
+          },
+          {
+            "afternoon": "Settle in and swim.",
+            "activities": 5,
+            "transport": 52,
+            "title": "Fly to the islands",
+            "evening": "Beach dinner and sunset.",
+            "food": 15,
+            "morning": "Flight to Phuket or Krabi.",
+            "stay": 30
+          },
+          {
+            "afternoon": "Snorkel, beach time.",
+            "activities": 35,
+            "transport": 12,
+            "title": "Island day",
+            "evening": "Seafood dinner. Early night before travel.",
+            "food": 15,
+            "morning": "Boat trip to Phi Phi or the four islands.",
+            "stay": 30
+          },
+          {
+            "afternoon": "Try: Grand Palace Bangkok.",
+            "activities": 22.833333333333332,
+            "transport": 24.5,
+            "title": "Day 7: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 15,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 30
+          },
+          {
+            "afternoon": "Try: Floating and night markets.",
+            "activities": 22.833333333333332,
+            "transport": 24.5,
+            "title": "Day 8: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 15,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 30
+          },
+          {
+            "afternoon": "Try: Ethical elephant park.",
+            "activities": 22.833333333333332,
+            "transport": 24.5,
+            "title": "Day 9: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 15,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 30
+          },
+          {
+            "afternoon": "Try: Island boat trip.",
+            "activities": 22.833333333333332,
+            "transport": 24.5,
+            "title": "Day 10: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 15,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 30
+          }
+        ],
+        "title": "Thailand: Bangkok, Chiang Mai and the islands"
+      }
+    },
+    {
+      "iso": "th",
+      "days": 14,
+      "plan": {
+        "country": "th",
+        "days": [
+          {
+            "afternoon": "Cross the river to Wat Arun by ferry.",
+            "activities": 18,
+            "transport": 7,
+            "title": "Bangkok temples",
+            "evening": "Street food in Chinatown (Yaowarat).",
+            "food": 15,
+            "morning": "Grand Palace and Wat Pho.",
+            "stay": 30
+          },
+          {
+            "afternoon": "Chatuchak Weekend Market, or a mall on weekdays.",
+            "activities": 15,
+            "transport": 7,
+            "title": "Bangkok markets",
+            "evening": "Rooftop view, or a Thai massage.",
+            "food": 15,
+            "morning": "Jim Thompson House.",
+            "stay": 30
+          },
+          {
+            "afternoon": "Walk the old city and visit Wat Phra Singh.",
+            "activities": 4,
+            "transport": 52,
+            "title": "Fly north",
+            "evening": "Night bazaar and khao soi noodles.",
+            "food": 15,
+            "morning": "Morning flight to Chiang Mai.",
+            "stay": 30
+          },
+          {
+            "afternoon": "Doi Suthep temple on the hill.",
+            "activities": 60,
+            "transport": 17,
+            "title": "Elephants and hills",
+            "evening": "Cooking class or quiet dinner.",
+            "food": 15,
+            "morning": "Ethical elephant park visit (no riding).",
+            "stay": 30
+          },
+          {
+            "afternoon": "Settle in and swim.",
+            "activities": 5,
+            "transport": 52,
+            "title": "Fly to the islands",
+            "evening": "Beach dinner and sunset.",
+            "food": 15,
+            "morning": "Flight to Phuket or Krabi.",
+            "stay": 30
+          },
+          {
+            "afternoon": "Snorkel, beach time.",
+            "activities": 35,
+            "transport": 12,
+            "title": "Island day",
+            "evening": "Seafood dinner. Early night before travel.",
+            "food": 15,
+            "morning": "Boat trip to Phi Phi or the four islands.",
+            "stay": 30
+          },
+          {
+            "afternoon": "Try: Grand Palace Bangkok.",
+            "activities": 22.833333333333332,
+            "transport": 24.5,
+            "title": "Day 7: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 15,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 30
+          },
+          {
+            "afternoon": "Try: Floating and night markets.",
+            "activities": 22.833333333333332,
+            "transport": 24.5,
+            "title": "Day 8: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 15,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 30
+          },
+          {
+            "afternoon": "Try: Ethical elephant park.",
+            "activities": 22.833333333333332,
+            "transport": 24.5,
+            "title": "Day 9: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 15,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 30
+          },
+          {
+            "afternoon": "Try: Island boat trip.",
+            "activities": 22.833333333333332,
+            "transport": 24.5,
+            "title": "Day 10: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 15,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 30
+          },
+          {
+            "afternoon": "Try: Thai cooking class.",
+            "activities": 22.833333333333332,
+            "transport": 24.5,
+            "title": "Day 11: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 15,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 30
+          },
+          {
+            "afternoon": "Try: Grand Palace Bangkok.",
+            "activities": 22.833333333333332,
+            "transport": 24.5,
+            "title": "Day 12: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 15,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 30
+          },
+          {
+            "afternoon": "Try: Floating and night markets.",
+            "activities": 22.833333333333332,
+            "transport": 24.5,
+            "title": "Day 13: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 15,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 30
+          },
+          {
+            "afternoon": "Try: Ethical elephant park.",
+            "activities": 22.833333333333332,
+            "transport": 24.5,
+            "title": "Day 14: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 15,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 30
+          }
+        ],
+        "title": "Thailand: Bangkok, Chiang Mai and the islands"
+      }
+    },
+    {
+      "iso": "th",
+      "days": 99,
+      "plan": {
+        "country": "th",
+        "days": [
+          {
+            "afternoon": "Cross the river to Wat Arun by ferry.",
+            "activities": 18,
+            "transport": 7,
+            "title": "Bangkok temples",
+            "evening": "Street food in Chinatown (Yaowarat).",
+            "food": 15,
+            "morning": "Grand Palace and Wat Pho.",
+            "stay": 30
+          },
+          {
+            "afternoon": "Chatuchak Weekend Market, or a mall on weekdays.",
+            "activities": 15,
+            "transport": 7,
+            "title": "Bangkok markets",
+            "evening": "Rooftop view, or a Thai massage.",
+            "food": 15,
+            "morning": "Jim Thompson House.",
+            "stay": 30
+          },
+          {
+            "afternoon": "Walk the old city and visit Wat Phra Singh.",
+            "activities": 4,
+            "transport": 52,
+            "title": "Fly north",
+            "evening": "Night bazaar and khao soi noodles.",
+            "food": 15,
+            "morning": "Morning flight to Chiang Mai.",
+            "stay": 30
+          },
+          {
+            "afternoon": "Doi Suthep temple on the hill.",
+            "activities": 60,
+            "transport": 17,
+            "title": "Elephants and hills",
+            "evening": "Cooking class or quiet dinner.",
+            "food": 15,
+            "morning": "Ethical elephant park visit (no riding).",
+            "stay": 30
+          },
+          {
+            "afternoon": "Settle in and swim.",
+            "activities": 5,
+            "transport": 52,
+            "title": "Fly to the islands",
+            "evening": "Beach dinner and sunset.",
+            "food": 15,
+            "morning": "Flight to Phuket or Krabi.",
+            "stay": 30
+          },
+          {
+            "afternoon": "Snorkel, beach time.",
+            "activities": 35,
+            "transport": 12,
+            "title": "Island day",
+            "evening": "Seafood dinner. Early night before travel.",
+            "food": 15,
+            "morning": "Boat trip to Phi Phi or the four islands.",
+            "stay": 30
+          },
+          {
+            "afternoon": "Try: Grand Palace Bangkok.",
+            "activities": 22.833333333333332,
+            "transport": 24.5,
+            "title": "Day 7: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 15,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 30
+          },
+          {
+            "afternoon": "Try: Floating and night markets.",
+            "activities": 22.833333333333332,
+            "transport": 24.5,
+            "title": "Day 8: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 15,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 30
+          },
+          {
+            "afternoon": "Try: Ethical elephant park.",
+            "activities": 22.833333333333332,
+            "transport": 24.5,
+            "title": "Day 9: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 15,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 30
+          },
+          {
+            "afternoon": "Try: Island boat trip.",
+            "activities": 22.833333333333332,
+            "transport": 24.5,
+            "title": "Day 10: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 15,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 30
+          },
+          {
+            "afternoon": "Try: Thai cooking class.",
+            "activities": 22.833333333333332,
+            "transport": 24.5,
+            "title": "Day 11: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 15,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 30
+          },
+          {
+            "afternoon": "Try: Grand Palace Bangkok.",
+            "activities": 22.833333333333332,
+            "transport": 24.5,
+            "title": "Day 12: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 15,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 30
+          },
+          {
+            "afternoon": "Try: Floating and night markets.",
+            "activities": 22.833333333333332,
+            "transport": 24.5,
+            "title": "Day 13: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 15,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 30
+          },
+          {
+            "afternoon": "Try: Ethical elephant park.",
+            "activities": 22.833333333333332,
+            "transport": 24.5,
+            "title": "Day 14: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 15,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 30
+          }
+        ],
+        "title": "Thailand: Bangkok, Chiang Mai and the islands"
+      }
+    },
+    {
+      "iso": "ch",
+      "days": 0,
+      "plan": {
+        "country": "ch",
+        "days": [{
+          "afternoon": "Lake Lucerne boat ride.",
+          "activities": 25,
+          "transport": 30,
+          "title": "Lucerne",
+          "evening": "Fondue dinner in the old town.",
+          "food": 60,
+          "morning": "Chapel Bridge and the old town.",
+          "stay": 190
+        }],
+        "title": "Switzerland: Lucerne, Interlaken and Zermatt"
+      }
+    },
+    {
+      "iso": "ch",
+      "days": 1,
+      "plan": {
+        "country": "ch",
+        "days": [{
+          "afternoon": "Lake Lucerne boat ride.",
+          "activities": 25,
+          "transport": 30,
+          "title": "Lucerne",
+          "evening": "Fondue dinner in the old town.",
+          "food": 60,
+          "morning": "Chapel Bridge and the old town.",
+          "stay": 190
+        }],
+        "title": "Switzerland: Lucerne, Interlaken and Zermatt"
+      }
+    },
+    {
+      "iso": "ch",
+      "days": 3,
+      "plan": {
+        "country": "ch",
+        "days": [
+          {
+            "afternoon": "Lake Lucerne boat ride.",
+            "activities": 25,
+            "transport": 30,
+            "title": "Lucerne",
+            "evening": "Fondue dinner in the old town.",
+            "food": 60,
+            "morning": "Chapel Bridge and the old town.",
+            "stay": 190
+          },
+          {
+            "afternoon": "Walk at the top, then come down.",
+            "activities": 85,
+            "transport": 45,
+            "title": "Mount Pilatus or Rigi",
+            "evening": "Quiet dinner by the lake.",
+            "food": 60,
+            "morning": "Train or cable car up Mount Rigi or Pilatus (clear day is best).",
+            "stay": 190
+          },
+          {
+            "afternoon": "Walk by Lake Thun or Lake Brienz.",
+            "activities": 10,
+            "transport": 55,
+            "title": "To Interlaken",
+            "evening": "Swiss dinner in town.",
+            "food": 60,
+            "morning": "Scenic train to Interlaken (about 2 hours).",
+            "stay": 190
+          }
+        ],
+        "title": "Switzerland: Lucerne, Interlaken and Zermatt"
+      }
+    },
+    {
+      "iso": "ch",
+      "days": 6,
+      "plan": {
+        "country": "ch",
+        "days": [
+          {
+            "afternoon": "Lake Lucerne boat ride.",
+            "activities": 25,
+            "transport": 30,
+            "title": "Lucerne",
+            "evening": "Fondue dinner in the old town.",
+            "food": 60,
+            "morning": "Chapel Bridge and the old town.",
+            "stay": 190
+          },
+          {
+            "afternoon": "Walk at the top, then come down.",
+            "activities": 85,
+            "transport": 45,
+            "title": "Mount Pilatus or Rigi",
+            "evening": "Quiet dinner by the lake.",
+            "food": 60,
+            "morning": "Train or cable car up Mount Rigi or Pilatus (clear day is best).",
+            "stay": 190
+          },
+          {
+            "afternoon": "Walk by Lake Thun or Lake Brienz.",
+            "activities": 10,
+            "transport": 55,
+            "title": "To Interlaken",
+            "evening": "Swiss dinner in town.",
+            "food": 60,
+            "morning": "Scenic train to Interlaken (about 2 hours).",
+            "stay": 190
+          },
+          {
+            "afternoon": "Mountain train to Grindelwald or Wengen.",
+            "activities": 70,
+            "transport": 50,
+            "title": "Jungfrau region",
+            "evening": "Back to Interlaken.",
+            "food": 60,
+            "morning": "Train into the Lauterbrunnen valley and Staubbach falls.",
+            "stay": 190
+          },
+          {
+            "afternoon": "Walk in the village and see the Matterhorn.",
+            "activities": 15,
+            "transport": 75,
+            "title": "To Zermatt",
+            "evening": "Early dinner and rest.",
+            "food": 60,
+            "morning": "Train to Zermatt, a car-free village.",
+            "stay": 190
+          },
+          {
+            "afternoon": "Easy walk on a mountain path.",
+            "activities": 90,
+            "transport": 40,
+            "title": "Matterhorn views",
+            "evening": "Last Swiss chocolate and dinner.",
+            "food": 60,
+            "morning": "Gornergrat train for the big view.",
+            "stay": 190
+          }
+        ],
+        "title": "Switzerland: Lucerne, Interlaken and Zermatt"
+      }
+    },
+    {
+      "iso": "ch",
+      "days": 8,
+      "plan": {
+        "country": "ch",
+        "days": [
+          {
+            "afternoon": "Lake Lucerne boat ride.",
+            "activities": 25,
+            "transport": 30,
+            "title": "Lucerne",
+            "evening": "Fondue dinner in the old town.",
+            "food": 60,
+            "morning": "Chapel Bridge and the old town.",
+            "stay": 190
+          },
+          {
+            "afternoon": "Walk at the top, then come down.",
+            "activities": 85,
+            "transport": 45,
+            "title": "Mount Pilatus or Rigi",
+            "evening": "Quiet dinner by the lake.",
+            "food": 60,
+            "morning": "Train or cable car up Mount Rigi or Pilatus (clear day is best).",
+            "stay": 190
+          },
+          {
+            "afternoon": "Walk by Lake Thun or Lake Brienz.",
+            "activities": 10,
+            "transport": 55,
+            "title": "To Interlaken",
+            "evening": "Swiss dinner in town.",
+            "food": 60,
+            "morning": "Scenic train to Interlaken (about 2 hours).",
+            "stay": 190
+          },
+          {
+            "afternoon": "Mountain train to Grindelwald or Wengen.",
+            "activities": 70,
+            "transport": 50,
+            "title": "Jungfrau region",
+            "evening": "Back to Interlaken.",
+            "food": 60,
+            "morning": "Train into the Lauterbrunnen valley and Staubbach falls.",
+            "stay": 190
+          },
+          {
+            "afternoon": "Walk in the village and see the Matterhorn.",
+            "activities": 15,
+            "transport": 75,
+            "title": "To Zermatt",
+            "evening": "Early dinner and rest.",
+            "food": 60,
+            "morning": "Train to Zermatt, a car-free village.",
+            "stay": 190
+          },
+          {
+            "afternoon": "Easy walk on a mountain path.",
+            "activities": 90,
+            "transport": 40,
+            "title": "Matterhorn views",
+            "evening": "Last Swiss chocolate and dinner.",
+            "food": 60,
+            "morning": "Gornergrat train for the big view.",
+            "stay": 190
+          },
+          {
+            "afternoon": "Try: Lake Lucerne boat ride.",
+            "activities": 49.166666666666664,
+            "transport": 49.166666666666664,
+            "title": "Day 7: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 60,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 190
+          },
+          {
+            "afternoon": "Try: Gornergrat train, Zermatt.",
+            "activities": 49.166666666666664,
+            "transport": 49.166666666666664,
+            "title": "Day 8: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 60,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 190
+          }
+        ],
+        "title": "Switzerland: Lucerne, Interlaken and Zermatt"
+      }
+    },
+    {
+      "iso": "ch",
+      "days": 10,
+      "plan": {
+        "country": "ch",
+        "days": [
+          {
+            "afternoon": "Lake Lucerne boat ride.",
+            "activities": 25,
+            "transport": 30,
+            "title": "Lucerne",
+            "evening": "Fondue dinner in the old town.",
+            "food": 60,
+            "morning": "Chapel Bridge and the old town.",
+            "stay": 190
+          },
+          {
+            "afternoon": "Walk at the top, then come down.",
+            "activities": 85,
+            "transport": 45,
+            "title": "Mount Pilatus or Rigi",
+            "evening": "Quiet dinner by the lake.",
+            "food": 60,
+            "morning": "Train or cable car up Mount Rigi or Pilatus (clear day is best).",
+            "stay": 190
+          },
+          {
+            "afternoon": "Walk by Lake Thun or Lake Brienz.",
+            "activities": 10,
+            "transport": 55,
+            "title": "To Interlaken",
+            "evening": "Swiss dinner in town.",
+            "food": 60,
+            "morning": "Scenic train to Interlaken (about 2 hours).",
+            "stay": 190
+          },
+          {
+            "afternoon": "Mountain train to Grindelwald or Wengen.",
+            "activities": 70,
+            "transport": 50,
+            "title": "Jungfrau region",
+            "evening": "Back to Interlaken.",
+            "food": 60,
+            "morning": "Train into the Lauterbrunnen valley and Staubbach falls.",
+            "stay": 190
+          },
+          {
+            "afternoon": "Walk in the village and see the Matterhorn.",
+            "activities": 15,
+            "transport": 75,
+            "title": "To Zermatt",
+            "evening": "Early dinner and rest.",
+            "food": 60,
+            "morning": "Train to Zermatt, a car-free village.",
+            "stay": 190
+          },
+          {
+            "afternoon": "Easy walk on a mountain path.",
+            "activities": 90,
+            "transport": 40,
+            "title": "Matterhorn views",
+            "evening": "Last Swiss chocolate and dinner.",
+            "food": 60,
+            "morning": "Gornergrat train for the big view.",
+            "stay": 190
+          },
+          {
+            "afternoon": "Try: Lake Lucerne boat ride.",
+            "activities": 49.166666666666664,
+            "transport": 49.166666666666664,
+            "title": "Day 7: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 60,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 190
+          },
+          {
+            "afternoon": "Try: Gornergrat train, Zermatt.",
+            "activities": 49.166666666666664,
+            "transport": 49.166666666666664,
+            "title": "Day 8: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 60,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 190
+          },
+          {
+            "afternoon": "Try: Jungfrau region trains.",
+            "activities": 49.166666666666664,
+            "transport": 49.166666666666664,
+            "title": "Day 9: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 60,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 190
+          },
+          {
+            "afternoon": "Try: Fondue evening.",
+            "activities": 49.166666666666664,
+            "transport": 49.166666666666664,
+            "title": "Day 10: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 60,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 190
+          }
+        ],
+        "title": "Switzerland: Lucerne, Interlaken and Zermatt"
+      }
+    },
+    {
+      "iso": "ch",
+      "days": 14,
+      "plan": {
+        "country": "ch",
+        "days": [
+          {
+            "afternoon": "Lake Lucerne boat ride.",
+            "activities": 25,
+            "transport": 30,
+            "title": "Lucerne",
+            "evening": "Fondue dinner in the old town.",
+            "food": 60,
+            "morning": "Chapel Bridge and the old town.",
+            "stay": 190
+          },
+          {
+            "afternoon": "Walk at the top, then come down.",
+            "activities": 85,
+            "transport": 45,
+            "title": "Mount Pilatus or Rigi",
+            "evening": "Quiet dinner by the lake.",
+            "food": 60,
+            "morning": "Train or cable car up Mount Rigi or Pilatus (clear day is best).",
+            "stay": 190
+          },
+          {
+            "afternoon": "Walk by Lake Thun or Lake Brienz.",
+            "activities": 10,
+            "transport": 55,
+            "title": "To Interlaken",
+            "evening": "Swiss dinner in town.",
+            "food": 60,
+            "morning": "Scenic train to Interlaken (about 2 hours).",
+            "stay": 190
+          },
+          {
+            "afternoon": "Mountain train to Grindelwald or Wengen.",
+            "activities": 70,
+            "transport": 50,
+            "title": "Jungfrau region",
+            "evening": "Back to Interlaken.",
+            "food": 60,
+            "morning": "Train into the Lauterbrunnen valley and Staubbach falls.",
+            "stay": 190
+          },
+          {
+            "afternoon": "Walk in the village and see the Matterhorn.",
+            "activities": 15,
+            "transport": 75,
+            "title": "To Zermatt",
+            "evening": "Early dinner and rest.",
+            "food": 60,
+            "morning": "Train to Zermatt, a car-free village.",
+            "stay": 190
+          },
+          {
+            "afternoon": "Easy walk on a mountain path.",
+            "activities": 90,
+            "transport": 40,
+            "title": "Matterhorn views",
+            "evening": "Last Swiss chocolate and dinner.",
+            "food": 60,
+            "morning": "Gornergrat train for the big view.",
+            "stay": 190
+          },
+          {
+            "afternoon": "Try: Lake Lucerne boat ride.",
+            "activities": 49.166666666666664,
+            "transport": 49.166666666666664,
+            "title": "Day 7: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 60,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 190
+          },
+          {
+            "afternoon": "Try: Gornergrat train, Zermatt.",
+            "activities": 49.166666666666664,
+            "transport": 49.166666666666664,
+            "title": "Day 8: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 60,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 190
+          },
+          {
+            "afternoon": "Try: Jungfrau region trains.",
+            "activities": 49.166666666666664,
+            "transport": 49.166666666666664,
+            "title": "Day 9: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 60,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 190
+          },
+          {
+            "afternoon": "Try: Fondue evening.",
+            "activities": 49.166666666666664,
+            "transport": 49.166666666666664,
+            "title": "Day 10: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 60,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 190
+          },
+          {
+            "afternoon": "Try: Swiss chocolate tasting.",
+            "activities": 49.166666666666664,
+            "transport": 49.166666666666664,
+            "title": "Day 11: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 60,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 190
+          },
+          {
+            "afternoon": "Try: Lake Lucerne boat ride.",
+            "activities": 49.166666666666664,
+            "transport": 49.166666666666664,
+            "title": "Day 12: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 60,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 190
+          },
+          {
+            "afternoon": "Try: Gornergrat train, Zermatt.",
+            "activities": 49.166666666666664,
+            "transport": 49.166666666666664,
+            "title": "Day 13: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 60,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 190
+          },
+          {
+            "afternoon": "Try: Jungfrau region trains.",
+            "activities": 49.166666666666664,
+            "transport": 49.166666666666664,
+            "title": "Day 14: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 60,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 190
+          }
+        ],
+        "title": "Switzerland: Lucerne, Interlaken and Zermatt"
+      }
+    },
+    {
+      "iso": "ch",
+      "days": 99,
+      "plan": {
+        "country": "ch",
+        "days": [
+          {
+            "afternoon": "Lake Lucerne boat ride.",
+            "activities": 25,
+            "transport": 30,
+            "title": "Lucerne",
+            "evening": "Fondue dinner in the old town.",
+            "food": 60,
+            "morning": "Chapel Bridge and the old town.",
+            "stay": 190
+          },
+          {
+            "afternoon": "Walk at the top, then come down.",
+            "activities": 85,
+            "transport": 45,
+            "title": "Mount Pilatus or Rigi",
+            "evening": "Quiet dinner by the lake.",
+            "food": 60,
+            "morning": "Train or cable car up Mount Rigi or Pilatus (clear day is best).",
+            "stay": 190
+          },
+          {
+            "afternoon": "Walk by Lake Thun or Lake Brienz.",
+            "activities": 10,
+            "transport": 55,
+            "title": "To Interlaken",
+            "evening": "Swiss dinner in town.",
+            "food": 60,
+            "morning": "Scenic train to Interlaken (about 2 hours).",
+            "stay": 190
+          },
+          {
+            "afternoon": "Mountain train to Grindelwald or Wengen.",
+            "activities": 70,
+            "transport": 50,
+            "title": "Jungfrau region",
+            "evening": "Back to Interlaken.",
+            "food": 60,
+            "morning": "Train into the Lauterbrunnen valley and Staubbach falls.",
+            "stay": 190
+          },
+          {
+            "afternoon": "Walk in the village and see the Matterhorn.",
+            "activities": 15,
+            "transport": 75,
+            "title": "To Zermatt",
+            "evening": "Early dinner and rest.",
+            "food": 60,
+            "morning": "Train to Zermatt, a car-free village.",
+            "stay": 190
+          },
+          {
+            "afternoon": "Easy walk on a mountain path.",
+            "activities": 90,
+            "transport": 40,
+            "title": "Matterhorn views",
+            "evening": "Last Swiss chocolate and dinner.",
+            "food": 60,
+            "morning": "Gornergrat train for the big view.",
+            "stay": 190
+          },
+          {
+            "afternoon": "Try: Lake Lucerne boat ride.",
+            "activities": 49.166666666666664,
+            "transport": 49.166666666666664,
+            "title": "Day 7: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 60,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 190
+          },
+          {
+            "afternoon": "Try: Gornergrat train, Zermatt.",
+            "activities": 49.166666666666664,
+            "transport": 49.166666666666664,
+            "title": "Day 8: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 60,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 190
+          },
+          {
+            "afternoon": "Try: Jungfrau region trains.",
+            "activities": 49.166666666666664,
+            "transport": 49.166666666666664,
+            "title": "Day 9: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 60,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 190
+          },
+          {
+            "afternoon": "Try: Fondue evening.",
+            "activities": 49.166666666666664,
+            "transport": 49.166666666666664,
+            "title": "Day 10: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 60,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 190
+          },
+          {
+            "afternoon": "Try: Swiss chocolate tasting.",
+            "activities": 49.166666666666664,
+            "transport": 49.166666666666664,
+            "title": "Day 11: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 60,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 190
+          },
+          {
+            "afternoon": "Try: Lake Lucerne boat ride.",
+            "activities": 49.166666666666664,
+            "transport": 49.166666666666664,
+            "title": "Day 12: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 60,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 190
+          },
+          {
+            "afternoon": "Try: Gornergrat train, Zermatt.",
+            "activities": 49.166666666666664,
+            "transport": 49.166666666666664,
+            "title": "Day 13: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 60,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 190
+          },
+          {
+            "afternoon": "Try: Jungfrau region trains.",
+            "activities": 49.166666666666664,
+            "transport": 49.166666666666664,
+            "title": "Day 14: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 60,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 190
+          }
+        ],
+        "title": "Switzerland: Lucerne, Interlaken and Zermatt"
+      }
+    },
+    {
+      "iso": "zz",
+      "days": 0,
+      "plan": null
+    },
+    {
+      "iso": "zz",
+      "days": 1,
+      "plan": null
+    },
+    {
+      "iso": "zz",
+      "days": 3,
+      "plan": null
+    },
+    {
+      "iso": "zz",
+      "days": 6,
+      "plan": null
+    },
+    {
+      "iso": "zz",
+      "days": 8,
+      "plan": null
+    },
+    {
+      "iso": "zz",
+      "days": 10,
+      "plan": null
+    },
+    {
+      "iso": "zz",
+      "days": 14,
+      "plan": null
+    },
+    {
+      "iso": "zz",
+      "days": 99,
+      "plan": null
+    },
+    {
+      "iso": "FR",
+      "days": 0,
+      "plan": {
+        "country": "fr",
+        "days": [{
+          "afternoon": "Walk to Trocadero and along the Seine.",
+          "activities": 35,
+          "transport": 10,
+          "title": "Eiffel and Seine",
+          "evening": "River cruise at dusk.",
+          "food": 45,
+          "morning": "Eiffel Tower (book a time slot).",
+          "stay": 120
+        }],
+        "title": "France: Paris and Normandy"
+      }
+    },
+    {
+      "iso": "FR",
+      "days": 1,
+      "plan": {
+        "country": "fr",
+        "days": [{
+          "afternoon": "Walk to Trocadero and along the Seine.",
+          "activities": 35,
+          "transport": 10,
+          "title": "Eiffel and Seine",
+          "evening": "River cruise at dusk.",
+          "food": 45,
+          "morning": "Eiffel Tower (book a time slot).",
+          "stay": 120
+        }],
+        "title": "France: Paris and Normandy"
+      }
+    },
+    {
+      "iso": "FR",
+      "days": 3,
+      "plan": {
+        "country": "fr",
+        "days": [
+          {
+            "afternoon": "Walk to Trocadero and along the Seine.",
+            "activities": 35,
+            "transport": 10,
+            "title": "Eiffel and Seine",
+            "evening": "River cruise at dusk.",
+            "food": 45,
+            "morning": "Eiffel Tower (book a time slot).",
+            "stay": 120
+          },
+          {
+            "afternoon": "Tuileries garden and Place de la Concorde.",
+            "activities": 25,
+            "transport": 10,
+            "title": "Louvre",
+            "evening": "Dinner in Le Marais.",
+            "food": 45,
+            "morning": "Louvre museum (book a time slot).",
+            "stay": 120
+          },
+          {
+            "afternoon": "Musee d'Orsay.",
+            "activities": 20,
+            "transport": 10,
+            "title": "Montmartre",
+            "evening": "Bistro dinner.",
+            "food": 45,
+            "morning": "Sacre-Coeur and the artists' square.",
+            "stay": 120
+          }
+        ],
+        "title": "France: Paris and Normandy"
+      }
+    },
+    {
+      "iso": "FR",
+      "days": 6,
+      "plan": {
+        "country": "fr",
+        "days": [
+          {
+            "afternoon": "Walk to Trocadero and along the Seine.",
+            "activities": 35,
+            "transport": 10,
+            "title": "Eiffel and Seine",
+            "evening": "River cruise at dusk.",
+            "food": 45,
+            "morning": "Eiffel Tower (book a time slot).",
+            "stay": 120
+          },
+          {
+            "afternoon": "Tuileries garden and Place de la Concorde.",
+            "activities": 25,
+            "transport": 10,
+            "title": "Louvre",
+            "evening": "Dinner in Le Marais.",
+            "food": 45,
+            "morning": "Louvre museum (book a time slot).",
+            "stay": 120
+          },
+          {
+            "afternoon": "Musee d'Orsay.",
+            "activities": 20,
+            "transport": 10,
+            "title": "Montmartre",
+            "evening": "Bistro dinner.",
+            "food": 45,
+            "morning": "Sacre-Coeur and the artists' square.",
+            "stay": 120
+          },
+          {
+            "afternoon": "Gardens of Versailles.",
+            "activities": 35,
+            "transport": 18,
+            "title": "Versailles",
+            "evening": "Back in Paris. Latin Quarter walk.",
+            "food": 45,
+            "morning": "Train to Versailles Palace.",
+            "stay": 120
+          },
+          {
+            "afternoon": "Shakespeare and Company bookshop.",
+            "activities": 18,
+            "transport": 10,
+            "title": "Notre-Dame area",
+            "evening": "Last cafe and crepes.",
+            "food": 45,
+            "morning": "Ile de la Cite and Sainte-Chapelle.",
+            "stay": 120
+          },
+          {
+            "afternoon": "Gardens or cathedral.",
+            "activities": 25,
+            "transport": 40,
+            "title": "Day trip",
+            "evening": "Return to Paris.",
+            "food": 45,
+            "morning": "Train to Rouen or Giverny.",
+            "stay": 120
+          }
+        ],
+        "title": "France: Paris and Normandy"
+      }
+    },
+    {
+      "iso": "FR",
+      "days": 8,
+      "plan": {
+        "country": "fr",
+        "days": [
+          {
+            "afternoon": "Walk to Trocadero and along the Seine.",
+            "activities": 35,
+            "transport": 10,
+            "title": "Eiffel and Seine",
+            "evening": "River cruise at dusk.",
+            "food": 45,
+            "morning": "Eiffel Tower (book a time slot).",
+            "stay": 120
+          },
+          {
+            "afternoon": "Tuileries garden and Place de la Concorde.",
+            "activities": 25,
+            "transport": 10,
+            "title": "Louvre",
+            "evening": "Dinner in Le Marais.",
+            "food": 45,
+            "morning": "Louvre museum (book a time slot).",
+            "stay": 120
+          },
+          {
+            "afternoon": "Musee d'Orsay.",
+            "activities": 20,
+            "transport": 10,
+            "title": "Montmartre",
+            "evening": "Bistro dinner.",
+            "food": 45,
+            "morning": "Sacre-Coeur and the artists' square.",
+            "stay": 120
+          },
+          {
+            "afternoon": "Gardens of Versailles.",
+            "activities": 35,
+            "transport": 18,
+            "title": "Versailles",
+            "evening": "Back in Paris. Latin Quarter walk.",
+            "food": 45,
+            "morning": "Train to Versailles Palace.",
+            "stay": 120
+          },
+          {
+            "afternoon": "Shakespeare and Company bookshop.",
+            "activities": 18,
+            "transport": 10,
+            "title": "Notre-Dame area",
+            "evening": "Last cafe and crepes.",
+            "food": 45,
+            "morning": "Ile de la Cite and Sainte-Chapelle.",
+            "stay": 120
+          },
+          {
+            "afternoon": "Gardens or cathedral.",
+            "activities": 25,
+            "transport": 40,
+            "title": "Day trip",
+            "evening": "Return to Paris.",
+            "food": 45,
+            "morning": "Train to Rouen or Giverny.",
+            "stay": 120
+          },
+          {
+            "afternoon": "Try: Eiffel Tower.",
+            "activities": 26.333333333333332,
+            "transport": 16.333333333333332,
+            "title": "Day 7: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 45,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 120
+          },
+          {
+            "afternoon": "Try: Louvre.",
+            "activities": 26.333333333333332,
+            "transport": 16.333333333333332,
+            "title": "Day 8: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 45,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 120
+          }
+        ],
+        "title": "France: Paris and Normandy"
+      }
+    },
+    {
+      "iso": "FR",
+      "days": 10,
+      "plan": {
+        "country": "fr",
+        "days": [
+          {
+            "afternoon": "Walk to Trocadero and along the Seine.",
+            "activities": 35,
+            "transport": 10,
+            "title": "Eiffel and Seine",
+            "evening": "River cruise at dusk.",
+            "food": 45,
+            "morning": "Eiffel Tower (book a time slot).",
+            "stay": 120
+          },
+          {
+            "afternoon": "Tuileries garden and Place de la Concorde.",
+            "activities": 25,
+            "transport": 10,
+            "title": "Louvre",
+            "evening": "Dinner in Le Marais.",
+            "food": 45,
+            "morning": "Louvre museum (book a time slot).",
+            "stay": 120
+          },
+          {
+            "afternoon": "Musee d'Orsay.",
+            "activities": 20,
+            "transport": 10,
+            "title": "Montmartre",
+            "evening": "Bistro dinner.",
+            "food": 45,
+            "morning": "Sacre-Coeur and the artists' square.",
+            "stay": 120
+          },
+          {
+            "afternoon": "Gardens of Versailles.",
+            "activities": 35,
+            "transport": 18,
+            "title": "Versailles",
+            "evening": "Back in Paris. Latin Quarter walk.",
+            "food": 45,
+            "morning": "Train to Versailles Palace.",
+            "stay": 120
+          },
+          {
+            "afternoon": "Shakespeare and Company bookshop.",
+            "activities": 18,
+            "transport": 10,
+            "title": "Notre-Dame area",
+            "evening": "Last cafe and crepes.",
+            "food": 45,
+            "morning": "Ile de la Cite and Sainte-Chapelle.",
+            "stay": 120
+          },
+          {
+            "afternoon": "Gardens or cathedral.",
+            "activities": 25,
+            "transport": 40,
+            "title": "Day trip",
+            "evening": "Return to Paris.",
+            "food": 45,
+            "morning": "Train to Rouen or Giverny.",
+            "stay": 120
+          },
+          {
+            "afternoon": "Try: Eiffel Tower.",
+            "activities": 26.333333333333332,
+            "transport": 16.333333333333332,
+            "title": "Day 7: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 45,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 120
+          },
+          {
+            "afternoon": "Try: Louvre.",
+            "activities": 26.333333333333332,
+            "transport": 16.333333333333332,
+            "title": "Day 8: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 45,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 120
+          },
+          {
+            "afternoon": "Try: Versailles.",
+            "activities": 26.333333333333332,
+            "transport": 16.333333333333332,
+            "title": "Day 9: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 45,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 120
+          },
+          {
+            "afternoon": "Try: Bakery and cafe breakfast.",
+            "activities": 26.333333333333332,
+            "transport": 16.333333333333332,
+            "title": "Day 10: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 45,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 120
+          }
+        ],
+        "title": "France: Paris and Normandy"
+      }
+    },
+    {
+      "iso": "FR",
+      "days": 14,
+      "plan": {
+        "country": "fr",
+        "days": [
+          {
+            "afternoon": "Walk to Trocadero and along the Seine.",
+            "activities": 35,
+            "transport": 10,
+            "title": "Eiffel and Seine",
+            "evening": "River cruise at dusk.",
+            "food": 45,
+            "morning": "Eiffel Tower (book a time slot).",
+            "stay": 120
+          },
+          {
+            "afternoon": "Tuileries garden and Place de la Concorde.",
+            "activities": 25,
+            "transport": 10,
+            "title": "Louvre",
+            "evening": "Dinner in Le Marais.",
+            "food": 45,
+            "morning": "Louvre museum (book a time slot).",
+            "stay": 120
+          },
+          {
+            "afternoon": "Musee d'Orsay.",
+            "activities": 20,
+            "transport": 10,
+            "title": "Montmartre",
+            "evening": "Bistro dinner.",
+            "food": 45,
+            "morning": "Sacre-Coeur and the artists' square.",
+            "stay": 120
+          },
+          {
+            "afternoon": "Gardens of Versailles.",
+            "activities": 35,
+            "transport": 18,
+            "title": "Versailles",
+            "evening": "Back in Paris. Latin Quarter walk.",
+            "food": 45,
+            "morning": "Train to Versailles Palace.",
+            "stay": 120
+          },
+          {
+            "afternoon": "Shakespeare and Company bookshop.",
+            "activities": 18,
+            "transport": 10,
+            "title": "Notre-Dame area",
+            "evening": "Last cafe and crepes.",
+            "food": 45,
+            "morning": "Ile de la Cite and Sainte-Chapelle.",
+            "stay": 120
+          },
+          {
+            "afternoon": "Gardens or cathedral.",
+            "activities": 25,
+            "transport": 40,
+            "title": "Day trip",
+            "evening": "Return to Paris.",
+            "food": 45,
+            "morning": "Train to Rouen or Giverny.",
+            "stay": 120
+          },
+          {
+            "afternoon": "Try: Eiffel Tower.",
+            "activities": 26.333333333333332,
+            "transport": 16.333333333333332,
+            "title": "Day 7: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 45,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 120
+          },
+          {
+            "afternoon": "Try: Louvre.",
+            "activities": 26.333333333333332,
+            "transport": 16.333333333333332,
+            "title": "Day 8: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 45,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 120
+          },
+          {
+            "afternoon": "Try: Versailles.",
+            "activities": 26.333333333333332,
+            "transport": 16.333333333333332,
+            "title": "Day 9: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 45,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 120
+          },
+          {
+            "afternoon": "Try: Bakery and cafe breakfast.",
+            "activities": 26.333333333333332,
+            "transport": 16.333333333333332,
+            "title": "Day 10: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 45,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 120
+          },
+          {
+            "afternoon": "Try: Seine cruise.",
+            "activities": 26.333333333333332,
+            "transport": 16.333333333333332,
+            "title": "Day 11: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 45,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 120
+          },
+          {
+            "afternoon": "Try: Eiffel Tower.",
+            "activities": 26.333333333333332,
+            "transport": 16.333333333333332,
+            "title": "Day 12: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 45,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 120
+          },
+          {
+            "afternoon": "Try: Louvre.",
+            "activities": 26.333333333333332,
+            "transport": 16.333333333333332,
+            "title": "Day 13: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 45,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 120
+          },
+          {
+            "afternoon": "Try: Versailles.",
+            "activities": 26.333333333333332,
+            "transport": 16.333333333333332,
+            "title": "Day 14: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 45,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 120
+          }
+        ],
+        "title": "France: Paris and Normandy"
+      }
+    },
+    {
+      "iso": "FR",
+      "days": 99,
+      "plan": {
+        "country": "fr",
+        "days": [
+          {
+            "afternoon": "Walk to Trocadero and along the Seine.",
+            "activities": 35,
+            "transport": 10,
+            "title": "Eiffel and Seine",
+            "evening": "River cruise at dusk.",
+            "food": 45,
+            "morning": "Eiffel Tower (book a time slot).",
+            "stay": 120
+          },
+          {
+            "afternoon": "Tuileries garden and Place de la Concorde.",
+            "activities": 25,
+            "transport": 10,
+            "title": "Louvre",
+            "evening": "Dinner in Le Marais.",
+            "food": 45,
+            "morning": "Louvre museum (book a time slot).",
+            "stay": 120
+          },
+          {
+            "afternoon": "Musee d'Orsay.",
+            "activities": 20,
+            "transport": 10,
+            "title": "Montmartre",
+            "evening": "Bistro dinner.",
+            "food": 45,
+            "morning": "Sacre-Coeur and the artists' square.",
+            "stay": 120
+          },
+          {
+            "afternoon": "Gardens of Versailles.",
+            "activities": 35,
+            "transport": 18,
+            "title": "Versailles",
+            "evening": "Back in Paris. Latin Quarter walk.",
+            "food": 45,
+            "morning": "Train to Versailles Palace.",
+            "stay": 120
+          },
+          {
+            "afternoon": "Shakespeare and Company bookshop.",
+            "activities": 18,
+            "transport": 10,
+            "title": "Notre-Dame area",
+            "evening": "Last cafe and crepes.",
+            "food": 45,
+            "morning": "Ile de la Cite and Sainte-Chapelle.",
+            "stay": 120
+          },
+          {
+            "afternoon": "Gardens or cathedral.",
+            "activities": 25,
+            "transport": 40,
+            "title": "Day trip",
+            "evening": "Return to Paris.",
+            "food": 45,
+            "morning": "Train to Rouen or Giverny.",
+            "stay": 120
+          },
+          {
+            "afternoon": "Try: Eiffel Tower.",
+            "activities": 26.333333333333332,
+            "transport": 16.333333333333332,
+            "title": "Day 7: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 45,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 120
+          },
+          {
+            "afternoon": "Try: Louvre.",
+            "activities": 26.333333333333332,
+            "transport": 16.333333333333332,
+            "title": "Day 8: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 45,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 120
+          },
+          {
+            "afternoon": "Try: Versailles.",
+            "activities": 26.333333333333332,
+            "transport": 16.333333333333332,
+            "title": "Day 9: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 45,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 120
+          },
+          {
+            "afternoon": "Try: Bakery and cafe breakfast.",
+            "activities": 26.333333333333332,
+            "transport": 16.333333333333332,
+            "title": "Day 10: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 45,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 120
+          },
+          {
+            "afternoon": "Try: Seine cruise.",
+            "activities": 26.333333333333332,
+            "transport": 16.333333333333332,
+            "title": "Day 11: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 45,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 120
+          },
+          {
+            "afternoon": "Try: Eiffel Tower.",
+            "activities": 26.333333333333332,
+            "transport": 16.333333333333332,
+            "title": "Day 12: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 45,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 120
+          },
+          {
+            "afternoon": "Try: Louvre.",
+            "activities": 26.333333333333332,
+            "transport": 16.333333333333332,
+            "title": "Day 13: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 45,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 120
+          },
+          {
+            "afternoon": "Try: Versailles.",
+            "activities": 26.333333333333332,
+            "transport": 16.333333333333332,
+            "title": "Day 14: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 45,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 120
+          }
+        ],
+        "title": "France: Paris and Normandy"
+      }
+    },
+    {
+      "iso": "gr",
+      "days": 0,
+      "plan": {
+        "country": "gr",
+        "days": [{
+          "afternoon": "Acropolis Museum.",
+          "activities": 35,
+          "transport": 14,
+          "title": "Acropolis",
+          "evening": "Dinner in Plaka.",
+          "food": 35,
+          "morning": "Acropolis and the Parthenon (book a time).",
+          "stay": 115
+        }],
+        "title": "Greece: Athens and Santorini"
+      }
+    },
+    {
+      "iso": "gr",
+      "days": 1,
+      "plan": {
+        "country": "gr",
+        "days": [{
+          "afternoon": "Acropolis Museum.",
+          "activities": 35,
+          "transport": 14,
+          "title": "Acropolis",
+          "evening": "Dinner in Plaka.",
+          "food": 35,
+          "morning": "Acropolis and the Parthenon (book a time).",
+          "stay": 115
+        }],
+        "title": "Greece: Athens and Santorini"
+      }
+    },
+    {
+      "iso": "gr",
+      "days": 3,
+      "plan": {
+        "country": "gr",
+        "days": [
+          {
+            "afternoon": "Acropolis Museum.",
+            "activities": 35,
+            "transport": 14,
+            "title": "Acropolis",
+            "evening": "Dinner in Plaka.",
+            "food": 35,
+            "morning": "Acropolis and the Parthenon (book a time).",
+            "stay": 115
+          },
+          {
+            "afternoon": "Monastiraki flea market.",
+            "activities": 18,
+            "transport": 14,
+            "title": "Athens old and new",
+            "evening": "Rooftop dinner with a view.",
+            "food": 35,
+            "morning": "Ancient Agora and Temple of Hephaestus.",
+            "stay": 115
+          },
+          {
+            "afternoon": "Settle in and walk in Fira.",
+            "activities": 5,
+            "transport": 94,
+            "title": "Fly to Santorini",
+            "evening": "First sunset.",
+            "food": 35,
+            "morning": "Flight or ferry to Santorini.",
+            "stay": 115
+          }
+        ],
+        "title": "Greece: Athens and Santorini"
+      }
+    },
+    {
+      "iso": "gr",
+      "days": 6,
+      "plan": {
+        "country": "gr",
+        "days": [
+          {
+            "afternoon": "Acropolis Museum.",
+            "activities": 35,
+            "transport": 14,
+            "title": "Acropolis",
+            "evening": "Dinner in Plaka.",
+            "food": 35,
+            "morning": "Acropolis and the Parthenon (book a time).",
+            "stay": 115
+          },
+          {
+            "afternoon": "Monastiraki flea market.",
+            "activities": 18,
+            "transport": 14,
+            "title": "Athens old and new",
+            "evening": "Rooftop dinner with a view.",
+            "food": 35,
+            "morning": "Ancient Agora and Temple of Hephaestus.",
+            "stay": 115
+          },
+          {
+            "afternoon": "Settle in and walk in Fira.",
+            "activities": 5,
+            "transport": 94,
+            "title": "Fly to Santorini",
+            "evening": "First sunset.",
+            "food": 35,
+            "morning": "Flight or ferry to Santorini.",
+            "stay": 115
+          },
+          {
+            "afternoon": "Explore Oia.",
+            "activities": 8,
+            "transport": 19,
+            "title": "Oia",
+            "evening": "Sunset in Oia (arrive early).",
+            "food": 35,
+            "morning": "Walk Fira to Oia on the cliff path.",
+            "stay": 115
+          },
+          {
+            "afternoon": "Taste wine at a vineyard.",
+            "activities": 60,
+            "transport": 19,
+            "title": "Sea and wine",
+            "evening": "Seafood dinner.",
+            "food": 35,
+            "morning": "Boat trip to the volcano and hot springs.",
+            "stay": 115
+          },
+          {
+            "afternoon": "Swim and rest.",
+            "activities": 10,
+            "transport": 24,
+            "title": "Beach day",
+            "evening": "Last dinner by the sea.",
+            "food": 35,
+            "morning": "Red Beach or Perissa black sand beach.",
+            "stay": 115
+          }
+        ],
+        "title": "Greece: Athens and Santorini"
+      }
+    },
+    {
+      "iso": "gr",
+      "days": 8,
+      "plan": {
+        "country": "gr",
+        "days": [
+          {
+            "afternoon": "Acropolis Museum.",
+            "activities": 35,
+            "transport": 14,
+            "title": "Acropolis",
+            "evening": "Dinner in Plaka.",
+            "food": 35,
+            "morning": "Acropolis and the Parthenon (book a time).",
+            "stay": 115
+          },
+          {
+            "afternoon": "Monastiraki flea market.",
+            "activities": 18,
+            "transport": 14,
+            "title": "Athens old and new",
+            "evening": "Rooftop dinner with a view.",
+            "food": 35,
+            "morning": "Ancient Agora and Temple of Hephaestus.",
+            "stay": 115
+          },
+          {
+            "afternoon": "Settle in and walk in Fira.",
+            "activities": 5,
+            "transport": 94,
+            "title": "Fly to Santorini",
+            "evening": "First sunset.",
+            "food": 35,
+            "morning": "Flight or ferry to Santorini.",
+            "stay": 115
+          },
+          {
+            "afternoon": "Explore Oia.",
+            "activities": 8,
+            "transport": 19,
+            "title": "Oia",
+            "evening": "Sunset in Oia (arrive early).",
+            "food": 35,
+            "morning": "Walk Fira to Oia on the cliff path.",
+            "stay": 115
+          },
+          {
+            "afternoon": "Taste wine at a vineyard.",
+            "activities": 60,
+            "transport": 19,
+            "title": "Sea and wine",
+            "evening": "Seafood dinner.",
+            "food": 35,
+            "morning": "Boat trip to the volcano and hot springs.",
+            "stay": 115
+          },
+          {
+            "afternoon": "Swim and rest.",
+            "activities": 10,
+            "transport": 24,
+            "title": "Beach day",
+            "evening": "Last dinner by the sea.",
+            "food": 35,
+            "morning": "Red Beach or Perissa black sand beach.",
+            "stay": 115
+          },
+          {
+            "afternoon": "Try: Acropolis.",
+            "activities": 22.666666666666668,
+            "transport": 30.666666666666668,
+            "title": "Day 7: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 35,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 115
+          },
+          {
+            "afternoon": "Try: Acropolis Museum.",
+            "activities": 22.666666666666668,
+            "transport": 30.666666666666668,
+            "title": "Day 8: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 35,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 115
+          }
+        ],
+        "title": "Greece: Athens and Santorini"
+      }
+    },
+    {
+      "iso": "gr",
+      "days": 10,
+      "plan": {
+        "country": "gr",
+        "days": [
+          {
+            "afternoon": "Acropolis Museum.",
+            "activities": 35,
+            "transport": 14,
+            "title": "Acropolis",
+            "evening": "Dinner in Plaka.",
+            "food": 35,
+            "morning": "Acropolis and the Parthenon (book a time).",
+            "stay": 115
+          },
+          {
+            "afternoon": "Monastiraki flea market.",
+            "activities": 18,
+            "transport": 14,
+            "title": "Athens old and new",
+            "evening": "Rooftop dinner with a view.",
+            "food": 35,
+            "morning": "Ancient Agora and Temple of Hephaestus.",
+            "stay": 115
+          },
+          {
+            "afternoon": "Settle in and walk in Fira.",
+            "activities": 5,
+            "transport": 94,
+            "title": "Fly to Santorini",
+            "evening": "First sunset.",
+            "food": 35,
+            "morning": "Flight or ferry to Santorini.",
+            "stay": 115
+          },
+          {
+            "afternoon": "Explore Oia.",
+            "activities": 8,
+            "transport": 19,
+            "title": "Oia",
+            "evening": "Sunset in Oia (arrive early).",
+            "food": 35,
+            "morning": "Walk Fira to Oia on the cliff path.",
+            "stay": 115
+          },
+          {
+            "afternoon": "Taste wine at a vineyard.",
+            "activities": 60,
+            "transport": 19,
+            "title": "Sea and wine",
+            "evening": "Seafood dinner.",
+            "food": 35,
+            "morning": "Boat trip to the volcano and hot springs.",
+            "stay": 115
+          },
+          {
+            "afternoon": "Swim and rest.",
+            "activities": 10,
+            "transport": 24,
+            "title": "Beach day",
+            "evening": "Last dinner by the sea.",
+            "food": 35,
+            "morning": "Red Beach or Perissa black sand beach.",
+            "stay": 115
+          },
+          {
+            "afternoon": "Try: Acropolis.",
+            "activities": 22.666666666666668,
+            "transport": 30.666666666666668,
+            "title": "Day 7: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 35,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 115
+          },
+          {
+            "afternoon": "Try: Acropolis Museum.",
+            "activities": 22.666666666666668,
+            "transport": 30.666666666666668,
+            "title": "Day 8: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 35,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 115
+          },
+          {
+            "afternoon": "Try: Santorini volcano boat trip.",
+            "activities": 22.666666666666668,
+            "transport": 30.666666666666668,
+            "title": "Day 9: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 35,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 115
+          },
+          {
+            "afternoon": "Try: Greek salad and souvlaki.",
+            "activities": 22.666666666666668,
+            "transport": 30.666666666666668,
+            "title": "Day 10: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 35,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 115
+          }
+        ],
+        "title": "Greece: Athens and Santorini"
+      }
+    },
+    {
+      "iso": "gr",
+      "days": 14,
+      "plan": {
+        "country": "gr",
+        "days": [
+          {
+            "afternoon": "Acropolis Museum.",
+            "activities": 35,
+            "transport": 14,
+            "title": "Acropolis",
+            "evening": "Dinner in Plaka.",
+            "food": 35,
+            "morning": "Acropolis and the Parthenon (book a time).",
+            "stay": 115
+          },
+          {
+            "afternoon": "Monastiraki flea market.",
+            "activities": 18,
+            "transport": 14,
+            "title": "Athens old and new",
+            "evening": "Rooftop dinner with a view.",
+            "food": 35,
+            "morning": "Ancient Agora and Temple of Hephaestus.",
+            "stay": 115
+          },
+          {
+            "afternoon": "Settle in and walk in Fira.",
+            "activities": 5,
+            "transport": 94,
+            "title": "Fly to Santorini",
+            "evening": "First sunset.",
+            "food": 35,
+            "morning": "Flight or ferry to Santorini.",
+            "stay": 115
+          },
+          {
+            "afternoon": "Explore Oia.",
+            "activities": 8,
+            "transport": 19,
+            "title": "Oia",
+            "evening": "Sunset in Oia (arrive early).",
+            "food": 35,
+            "morning": "Walk Fira to Oia on the cliff path.",
+            "stay": 115
+          },
+          {
+            "afternoon": "Taste wine at a vineyard.",
+            "activities": 60,
+            "transport": 19,
+            "title": "Sea and wine",
+            "evening": "Seafood dinner.",
+            "food": 35,
+            "morning": "Boat trip to the volcano and hot springs.",
+            "stay": 115
+          },
+          {
+            "afternoon": "Swim and rest.",
+            "activities": 10,
+            "transport": 24,
+            "title": "Beach day",
+            "evening": "Last dinner by the sea.",
+            "food": 35,
+            "morning": "Red Beach or Perissa black sand beach.",
+            "stay": 115
+          },
+          {
+            "afternoon": "Try: Acropolis.",
+            "activities": 22.666666666666668,
+            "transport": 30.666666666666668,
+            "title": "Day 7: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 35,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 115
+          },
+          {
+            "afternoon": "Try: Acropolis Museum.",
+            "activities": 22.666666666666668,
+            "transport": 30.666666666666668,
+            "title": "Day 8: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 35,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 115
+          },
+          {
+            "afternoon": "Try: Santorini volcano boat trip.",
+            "activities": 22.666666666666668,
+            "transport": 30.666666666666668,
+            "title": "Day 9: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 35,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 115
+          },
+          {
+            "afternoon": "Try: Greek salad and souvlaki.",
+            "activities": 22.666666666666668,
+            "transport": 30.666666666666668,
+            "title": "Day 10: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 35,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 115
+          },
+          {
+            "afternoon": "Try: Oia sunset.",
+            "activities": 22.666666666666668,
+            "transport": 30.666666666666668,
+            "title": "Day 11: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 35,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 115
+          },
+          {
+            "afternoon": "Try: Acropolis.",
+            "activities": 22.666666666666668,
+            "transport": 30.666666666666668,
+            "title": "Day 12: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 35,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 115
+          },
+          {
+            "afternoon": "Try: Acropolis Museum.",
+            "activities": 22.666666666666668,
+            "transport": 30.666666666666668,
+            "title": "Day 13: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 35,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 115
+          },
+          {
+            "afternoon": "Try: Santorini volcano boat trip.",
+            "activities": 22.666666666666668,
+            "transport": 30.666666666666668,
+            "title": "Day 14: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 35,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 115
+          }
+        ],
+        "title": "Greece: Athens and Santorini"
+      }
+    },
+    {
+      "iso": "gr",
+      "days": 99,
+      "plan": {
+        "country": "gr",
+        "days": [
+          {
+            "afternoon": "Acropolis Museum.",
+            "activities": 35,
+            "transport": 14,
+            "title": "Acropolis",
+            "evening": "Dinner in Plaka.",
+            "food": 35,
+            "morning": "Acropolis and the Parthenon (book a time).",
+            "stay": 115
+          },
+          {
+            "afternoon": "Monastiraki flea market.",
+            "activities": 18,
+            "transport": 14,
+            "title": "Athens old and new",
+            "evening": "Rooftop dinner with a view.",
+            "food": 35,
+            "morning": "Ancient Agora and Temple of Hephaestus.",
+            "stay": 115
+          },
+          {
+            "afternoon": "Settle in and walk in Fira.",
+            "activities": 5,
+            "transport": 94,
+            "title": "Fly to Santorini",
+            "evening": "First sunset.",
+            "food": 35,
+            "morning": "Flight or ferry to Santorini.",
+            "stay": 115
+          },
+          {
+            "afternoon": "Explore Oia.",
+            "activities": 8,
+            "transport": 19,
+            "title": "Oia",
+            "evening": "Sunset in Oia (arrive early).",
+            "food": 35,
+            "morning": "Walk Fira to Oia on the cliff path.",
+            "stay": 115
+          },
+          {
+            "afternoon": "Taste wine at a vineyard.",
+            "activities": 60,
+            "transport": 19,
+            "title": "Sea and wine",
+            "evening": "Seafood dinner.",
+            "food": 35,
+            "morning": "Boat trip to the volcano and hot springs.",
+            "stay": 115
+          },
+          {
+            "afternoon": "Swim and rest.",
+            "activities": 10,
+            "transport": 24,
+            "title": "Beach day",
+            "evening": "Last dinner by the sea.",
+            "food": 35,
+            "morning": "Red Beach or Perissa black sand beach.",
+            "stay": 115
+          },
+          {
+            "afternoon": "Try: Acropolis.",
+            "activities": 22.666666666666668,
+            "transport": 30.666666666666668,
+            "title": "Day 7: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 35,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 115
+          },
+          {
+            "afternoon": "Try: Acropolis Museum.",
+            "activities": 22.666666666666668,
+            "transport": 30.666666666666668,
+            "title": "Day 8: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 35,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 115
+          },
+          {
+            "afternoon": "Try: Santorini volcano boat trip.",
+            "activities": 22.666666666666668,
+            "transport": 30.666666666666668,
+            "title": "Day 9: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 35,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 115
+          },
+          {
+            "afternoon": "Try: Greek salad and souvlaki.",
+            "activities": 22.666666666666668,
+            "transport": 30.666666666666668,
+            "title": "Day 10: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 35,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 115
+          },
+          {
+            "afternoon": "Try: Oia sunset.",
+            "activities": 22.666666666666668,
+            "transport": 30.666666666666668,
+            "title": "Day 11: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 35,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 115
+          },
+          {
+            "afternoon": "Try: Acropolis.",
+            "activities": 22.666666666666668,
+            "transport": 30.666666666666668,
+            "title": "Day 12: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 35,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 115
+          },
+          {
+            "afternoon": "Try: Acropolis Museum.",
+            "activities": 22.666666666666668,
+            "transport": 30.666666666666668,
+            "title": "Day 13: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 35,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 115
+          },
+          {
+            "afternoon": "Try: Santorini volcano boat trip.",
+            "activities": 22.666666666666668,
+            "transport": 30.666666666666668,
+            "title": "Day 14: free day",
+            "evening": "Relax and eat somewhere local.",
+            "food": 35,
+            "morning": "Slow start. Revisit a place you liked.",
+            "stay": 115
+          }
+        ],
+        "title": "Greece: Athens and Santorini"
+      }
+    }
+  ],
+  "has": [
+    {
+      "iso": "vn",
+      "has": true
+    },
+    {
+      "iso": "VN",
+      "has": true
+    },
+    {
+      "iso": "zz",
+      "has": false
+    },
+    {
+      "iso": "Fr",
+      "has": true
+    },
+    {
+      "iso": "",
+      "has": false
+    }
+  ],
+  "convert": [
+    {
+      "result": 25000,
+      "usd": 1,
+      "rates": {
+        "JPY": 150,
+        "EUR": 0.9,
+        "INR": 83.25,
+        "VND": 25000,
+        "BAD": 0,
+        "USD": 1
+      },
+      "to": "VND"
+    },
+    {
+      "result": 10,
+      "usd": 10,
+      "rates": {
+        "JPY": 150,
+        "EUR": 0.9,
+        "INR": 83.25,
+        "VND": 25000,
+        "BAD": 0,
+        "USD": 1
+      },
+      "to": "USD"
+    },
+    {
+      "result": 10,
+      "usd": 10,
+      "rates": {},
+      "to": "usd"
+    },
+    {
+      "result": null,
+      "usd": 1,
+      "rates": {
+        "JPY": 150,
+        "EUR": 0.9,
+        "INR": 83.25,
+        "VND": 25000,
+        "BAD": 0,
+        "USD": 1
+      },
+      "to": "XYZ"
+    },
+    {
+      "result": 0.9,
+      "usd": 1,
+      "rates": {"EUR": 0.9},
+      "to": "EUR"
+    },
+    {
+      "result": 10277.2125,
+      "usd": 123.45,
+      "rates": {
+        "JPY": 150,
+        "EUR": 0.9,
+        "INR": 83.25,
+        "VND": 25000,
+        "BAD": 0,
+        "USD": 1
+      },
+      "to": "INR"
+    },
+    {
+      "result": 14850,
+      "usd": 99,
+      "rates": {
+        "JPY": 150,
+        "EUR": 0.9,
+        "INR": 83.25,
+        "VND": 25000,
+        "BAD": 0
+      },
+      "to": "JPY"
+    },
+    {
+      "result": null,
+      "usd": 5,
+      "rates": {
+        "JPY": 150,
+        "EUR": 0.9,
+        "INR": 83.25,
+        "VND": 25000,
+        "BAD": 0,
+        "USD": 1
+      },
+      "to": "BAD"
+    },
+    {
+      "result": 416.25,
+      "usd": 5,
+      "rates": {
+        "JPY": 150,
+        "EUR": 0.9,
+        "INR": 83.25,
+        "VND": 25000,
+        "BAD": 0,
+        "USD": 1
+      },
+      "to": "inr"
+    }
+  ],
+  "store": {
+    "garbage": [
+      {
+        "count": 0,
+        "text": "not json"
+      },
+      {
+        "count": 0,
+        "text": ""
+      },
+      {
+        "count": 1,
+        "text": "[{\"bad\":1},{\"id\":1,\"c\":\"fr\",\"t\":\"t\",\"d\":3,\"n\":1,\"x\":\"x\"}]"
+      }
+    ],
+    "list": [
+      {
+        "country": "fr",
+        "travellers": 2,
+        "ai": true,
+        "days": 3,
+        "savedAt": 1000,
+        "id": 2,
+        "text": "b",
+        "title": "France 3 days"
+      },
+      {
+        "country": "fr",
+        "travellers": 2,
+        "ai": true,
+        "days": 3,
+        "savedAt": 1000,
+        "id": 1,
+        "text": "a \"quoted\"\nline / slash é",
+        "title": "France 3 days"
+      }
+    ],
+    "encoded": "[{\"c\":\"fr\",\"at\":1000,\"t\":\"France 3 days\",\"d\":3,\"ai\":true,\"x\":\"b\",\"id\":2,\"n\":2},{\"c\":\"fr\",\"at\":1000,\"t\":\"France 3 days\",\"d\":3,\"ai\":true,\"x\":\"a \\\"quoted\\\"\\nline / slash é\",\"id\":1,\"n\":2}]"
+  },
+  "estimates": [
+    {
+      "perDayUsd": 77.2,
+      "byGroup": {
+        "activities": 91,
+        "transport": 85,
+        "food": 70,
+        "stay": 140
+      },
+      "iso": "vn",
+      "travellers": -1,
+      "perPerson": {
+        "activities": 91,
+        "transport": 85,
+        "food": 70,
+        "stay": 140
+      },
+      "totalUsd": 386,
+      "usedTravellers": 1,
+      "days": 5
+    },
+    {
+      "perDayUsd": 77.2,
+      "byGroup": {
+        "activities": 91,
+        "transport": 85,
+        "food": 70,
+        "stay": 140
+      },
+      "iso": "vn",
+      "travellers": 0,
+      "perPerson": {
+        "activities": 91,
+        "transport": 85,
+        "food": 70,
+        "stay": 140
+      },
+      "totalUsd": 386,
+      "usedTravellers": 1,
+      "days": 5
+    },
+    {
+      "perDayUsd": 77.2,
+      "byGroup": {
+        "activities": 91,
+        "transport": 85,
+        "food": 70,
+        "stay": 140
+      },
+      "iso": "vn",
+      "travellers": 1,
+      "perPerson": {
+        "activities": 91,
+        "transport": 85,
+        "food": 70,
+        "stay": 140
+      },
+      "totalUsd": 386,
+      "usedTravellers": 1,
+      "days": 5
+    },
+    {
+      "perDayUsd": 143.2,
+      "byGroup": {
+        "activities": 182,
+        "transport": 170,
+        "food": 140,
+        "stay": 224
+      },
+      "iso": "vn",
+      "travellers": 2,
+      "perPerson": {
+        "activities": 91,
+        "transport": 85,
+        "food": 70,
+        "stay": 140
+      },
+      "totalUsd": 716,
+      "usedTravellers": 2,
+      "days": 5
+    },
+    {
+      "perDayUsd": 209.2,
+      "byGroup": {
+        "activities": 273,
+        "transport": 255,
+        "food": 210,
+        "stay": 308
+      },
+      "iso": "vn",
+      "travellers": 3,
+      "perPerson": {
+        "activities": 91,
+        "transport": 85,
+        "food": 70,
+        "stay": 140
+      },
+      "totalUsd": 1046,
+      "usedTravellers": 3,
+      "days": 5
+    },
+    {
+      "perDayUsd": 473.2,
+      "byGroup": {
+        "activities": 637,
+        "transport": 595,
+        "food": 490,
+        "stay": 644
+      },
+      "iso": "vn",
+      "travellers": 7,
+      "perPerson": {
+        "activities": 91,
+        "transport": 85,
+        "food": 70,
+        "stay": 140
+      },
+      "totalUsd": 2366,
+      "usedTravellers": 7,
+      "days": 5
+    },
+    {
+      "perDayUsd": 1331.2,
+      "byGroup": {
+        "activities": 1820,
+        "transport": 1700,
+        "food": 1400,
+        "stay": 1736
+      },
+      "iso": "vn",
+      "travellers": 20,
+      "perPerson": {
+        "activities": 91,
+        "transport": 85,
+        "food": 70,
+        "stay": 140
+      },
+      "totalUsd": 6656,
+      "usedTravellers": 20,
+      "days": 5
+    },
+    {
+      "perDayUsd": 1331.2,
+      "byGroup": {
+        "activities": 1820,
+        "transport": 1700,
+        "food": 1400,
+        "stay": 1736
+      },
+      "iso": "vn",
+      "travellers": 25,
+      "perPerson": {
+        "activities": 91,
+        "transport": 85,
+        "food": 70,
+        "stay": 140
+      },
+      "totalUsd": 6656,
+      "usedTravellers": 20,
+      "days": 5
+    },
+    {
+      "perDayUsd": 167.33333333333334,
+      "byGroup": {
+        "activities": 33,
+        "transport": 154,
+        "food": 90,
+        "stay": 225
+      },
+      "iso": "jp",
+      "travellers": -1,
+      "perPerson": {
+        "activities": 33,
+        "transport": 154,
+        "food": 90,
+        "stay": 225
+      },
+      "totalUsd": 502,
+      "usedTravellers": 1,
+      "days": 3
+    },
+    {
+      "perDayUsd": 167.33333333333334,
+      "byGroup": {
+        "activities": 33,
+        "transport": 154,
+        "food": 90,
+        "stay": 225
+      },
+      "iso": "jp",
+      "travellers": 0,
+      "perPerson": {
+        "activities": 33,
+        "transport": 154,
+        "food": 90,
+        "stay": 225
+      },
+      "totalUsd": 502,
+      "usedTravellers": 1,
+      "days": 3
+    },
+    {
+      "perDayUsd": 167.33333333333334,
+      "byGroup": {
+        "activities": 33,
+        "transport": 154,
+        "food": 90,
+        "stay": 225
+      },
+      "iso": "jp",
+      "travellers": 1,
+      "perPerson": {
+        "activities": 33,
+        "transport": 154,
+        "food": 90,
+        "stay": 225
+      },
+      "totalUsd": 502,
+      "usedTravellers": 1,
+      "days": 3
+    },
+    {
+      "perDayUsd": 304.6666666666667,
+      "byGroup": {
+        "activities": 66,
+        "transport": 308,
+        "food": 180,
+        "stay": 360
+      },
+      "iso": "jp",
+      "travellers": 2,
+      "perPerson": {
+        "activities": 33,
+        "transport": 154,
+        "food": 90,
+        "stay": 225
+      },
+      "totalUsd": 914,
+      "usedTravellers": 2,
+      "days": 3
+    },
+    {
+      "perDayUsd": 442,
+      "byGroup": {
+        "activities": 99,
+        "transport": 462,
+        "food": 270,
+        "stay": 495.00000000000006
+      },
+      "iso": "jp",
+      "travellers": 3,
+      "perPerson": {
+        "activities": 33,
+        "transport": 154,
+        "food": 90,
+        "stay": 225
+      },
+      "totalUsd": 1326,
+      "usedTravellers": 3,
+      "days": 3
+    },
+    {
+      "perDayUsd": 991.3333333333334,
+      "byGroup": {
+        "activities": 231,
+        "transport": 1078,
+        "food": 630,
+        "stay": 1035
+      },
+      "iso": "jp",
+      "travellers": 7,
+      "perPerson": {
+        "activities": 33,
+        "transport": 154,
+        "food": 90,
+        "stay": 225
+      },
+      "totalUsd": 2974,
+      "usedTravellers": 7,
+      "days": 3
+    },
+    {
+      "perDayUsd": 2776.6666666666665,
+      "byGroup": {
+        "activities": 660,
+        "transport": 3080,
+        "food": 1800,
+        "stay": 2790
+      },
+      "iso": "jp",
+      "travellers": 20,
+      "perPerson": {
+        "activities": 33,
+        "transport": 154,
+        "food": 90,
+        "stay": 225
+      },
+      "totalUsd": 8330,
+      "usedTravellers": 20,
+      "days": 3
+    },
+    {
+      "perDayUsd": 2776.6666666666665,
+      "byGroup": {
+        "activities": 660,
+        "transport": 3080,
+        "food": 1800,
+        "stay": 2790
+      },
+      "iso": "jp",
+      "travellers": 25,
+      "perPerson": {
+        "activities": 33,
+        "transport": 154,
+        "food": 90,
+        "stay": 225
+      },
+      "totalUsd": 8330,
+      "usedTravellers": 20,
+      "days": 3
+    },
+    {
+      "perDayUsd": 348.33333333333337,
+      "byGroup": {
+        "activities": 393.33333333333337,
+        "transport": 393.33333333333337,
+        "food": 480,
+        "stay": 1520
+      },
+      "iso": "ch",
+      "travellers": -1,
+      "perPerson": {
+        "activities": 393.33333333333337,
+        "transport": 393.33333333333337,
+        "food": 480,
+        "stay": 1520
+      },
+      "totalUsd": 2786.666666666667,
+      "usedTravellers": 1,
+      "days": 8
+    },
+    {
+      "perDayUsd": 348.33333333333337,
+      "byGroup": {
+        "activities": 393.33333333333337,
+        "transport": 393.33333333333337,
+        "food": 480,
+        "stay": 1520
+      },
+      "iso": "ch",
+      "travellers": 0,
+      "perPerson": {
+        "activities": 393.33333333333337,
+        "transport": 393.33333333333337,
+        "food": 480,
+        "stay": 1520
+      },
+      "totalUsd": 2786.666666666667,
+      "usedTravellers": 1,
+      "days": 8
+    },
+    {
+      "perDayUsd": 348.33333333333337,
+      "byGroup": {
+        "activities": 393.33333333333337,
+        "transport": 393.33333333333337,
+        "food": 480,
+        "stay": 1520
+      },
+      "iso": "ch",
+      "travellers": 1,
+      "perPerson": {
+        "activities": 393.33333333333337,
+        "transport": 393.33333333333337,
+        "food": 480,
+        "stay": 1520
+      },
+      "totalUsd": 2786.666666666667,
+      "usedTravellers": 1,
+      "days": 8
+    },
+    {
+      "perDayUsd": 620.6666666666667,
+      "byGroup": {
+        "activities": 786.6666666666667,
+        "transport": 786.6666666666667,
+        "food": 960,
+        "stay": 2432
+      },
+      "iso": "ch",
+      "travellers": 2,
+      "perPerson": {
+        "activities": 393.33333333333337,
+        "transport": 393.33333333333337,
+        "food": 480,
+        "stay": 1520
+      },
+      "totalUsd": 4965.333333333334,
+      "usedTravellers": 2,
+      "days": 8
+    },
+    {
+      "perDayUsd": 893,
+      "byGroup": {
+        "activities": 1180,
+        "transport": 1180,
+        "food": 1440,
+        "stay": 3344.0000000000005
+      },
+      "iso": "ch",
+      "travellers": 3,
+      "perPerson": {
+        "activities": 393.33333333333337,
+        "transport": 393.33333333333337,
+        "food": 480,
+        "stay": 1520
+      },
+      "totalUsd": 7144,
+      "usedTravellers": 3,
+      "days": 8
+    },
+    {
+      "perDayUsd": 1982.3333333333335,
+      "byGroup": {
+        "activities": 2753.3333333333335,
+        "transport": 2753.3333333333335,
+        "food": 3360,
+        "stay": 6991.999999999999
+      },
+      "iso": "ch",
+      "travellers": 7,
+      "perPerson": {
+        "activities": 393.33333333333337,
+        "transport": 393.33333333333337,
+        "food": 480,
+        "stay": 1520
+      },
+      "totalUsd": 15858.666666666668,
+      "usedTravellers": 7,
+      "days": 8
+    },
+    {
+      "perDayUsd": 5522.666666666668,
+      "byGroup": {
+        "activities": 7866.666666666668,
+        "transport": 7866.666666666668,
+        "food": 9600,
+        "stay": 18848
+      },
+      "iso": "ch",
+      "travellers": 20,
+      "perPerson": {
+        "activities": 393.33333333333337,
+        "transport": 393.33333333333337,
+        "food": 480,
+        "stay": 1520
+      },
+      "totalUsd": 44181.33333333334,
+      "usedTravellers": 20,
+      "days": 8
+    },
+    {
+      "perDayUsd": 5522.666666666668,
+      "byGroup": {
+        "activities": 7866.666666666668,
+        "transport": 7866.666666666668,
+        "food": 9600,
+        "stay": 18848
+      },
+      "iso": "ch",
+      "travellers": 25,
+      "perPerson": {
+        "activities": 393.33333333333337,
+        "transport": 393.33333333333337,
+        "food": 480,
+        "stay": 1520
+      },
+      "totalUsd": 44181.33333333334,
+      "usedTravellers": 20,
+      "days": 8
+    },
+    {
+      "perDayUsd": 171.2,
+      "byGroup": {
+        "activities": 294,
+        "transport": 67.99999999999999,
+        "food": 250,
+        "stay": 1100
+      },
+      "iso": "sg",
+      "travellers": -1,
+      "perPerson": {
+        "activities": 294,
+        "transport": 67.99999999999999,
+        "food": 250,
+        "stay": 1100
+      },
+      "totalUsd": 1712,
+      "usedTravellers": 1,
+      "days": 10
+    },
+    {
+      "perDayUsd": 171.2,
+      "byGroup": {
+        "activities": 294,
+        "transport": 67.99999999999999,
+        "food": 250,
+        "stay": 1100
+      },
+      "iso": "sg",
+      "travellers": 0,
+      "perPerson": {
+        "activities": 294,
+        "transport": 67.99999999999999,
+        "food": 250,
+        "stay": 1100
+      },
+      "totalUsd": 1712,
+      "usedTravellers": 1,
+      "days": 10
+    },
+    {
+      "perDayUsd": 171.2,
+      "byGroup": {
+        "activities": 294,
+        "transport": 67.99999999999999,
+        "food": 250,
+        "stay": 1100
+      },
+      "iso": "sg",
+      "travellers": 1,
+      "perPerson": {
+        "activities": 294,
+        "transport": 67.99999999999999,
+        "food": 250,
+        "stay": 1100
+      },
+      "totalUsd": 1712,
+      "usedTravellers": 1,
+      "days": 10
+    },
+    {
+      "perDayUsd": 298.4,
+      "byGroup": {
+        "activities": 588,
+        "transport": 135.99999999999997,
+        "food": 500,
+        "stay": 1760
+      },
+      "iso": "sg",
+      "travellers": 2,
+      "perPerson": {
+        "activities": 294,
+        "transport": 67.99999999999999,
+        "food": 250,
+        "stay": 1100
+      },
+      "totalUsd": 2984,
+      "usedTravellers": 2,
+      "days": 10
+    },
+    {
+      "perDayUsd": 425.6,
+      "byGroup": {
+        "activities": 882,
+        "transport": 203.99999999999994,
+        "food": 750,
+        "stay": 2420
+      },
+      "iso": "sg",
+      "travellers": 3,
+      "perPerson": {
+        "activities": 294,
+        "transport": 67.99999999999999,
+        "food": 250,
+        "stay": 1100
+      },
+      "totalUsd": 4256,
+      "usedTravellers": 3,
+      "days": 10
+    },
+    {
+      "perDayUsd": 934.4,
+      "byGroup": {
+        "activities": 2058,
+        "transport": 475.9999999999999,
+        "food": 1750,
+        "stay": 5060
+      },
+      "iso": "sg",
+      "travellers": 7,
+      "perPerson": {
+        "activities": 294,
+        "transport": 67.99999999999999,
+        "food": 250,
+        "stay": 1100
+      },
+      "totalUsd": 9344,
+      "usedTravellers": 7,
+      "days": 10
+    },
+    {
+      "perDayUsd": 2588,
+      "byGroup": {
+        "activities": 5880,
+        "transport": 1359.9999999999998,
+        "food": 5000,
+        "stay": 13640
+      },
+      "iso": "sg",
+      "travellers": 20,
+      "perPerson": {
+        "activities": 294,
+        "transport": 67.99999999999999,
+        "food": 250,
+        "stay": 1100
+      },
+      "totalUsd": 25880,
+      "usedTravellers": 20,
+      "days": 10
+    },
+    {
+      "perDayUsd": 2588,
+      "byGroup": {
+        "activities": 5880,
+        "transport": 1359.9999999999998,
+        "food": 5000,
+        "stay": 13640
+      },
+      "iso": "sg",
+      "travellers": 25,
+      "perPerson": {
+        "activities": 294,
+        "transport": 67.99999999999999,
+        "food": 250,
+        "stay": 1100
+      },
+      "totalUsd": 25880,
+      "usedTravellers": 20,
+      "days": 10
+    },
+    {
+      "perDayUsd": 302,
+      "byGroup": {
+        "activities": 45,
+        "transport": 12,
+        "food": 55,
+        "stay": 190
+      },
+      "iso": "us",
+      "travellers": -1,
+      "perPerson": {
+        "activities": 45,
+        "transport": 12,
+        "food": 55,
+        "stay": 190
+      },
+      "totalUsd": 302,
+      "usedTravellers": 1,
+      "days": 1
+    },
+    {
+      "perDayUsd": 302,
+      "byGroup": {
+        "activities": 45,
+        "transport": 12,
+        "food": 55,
+        "stay": 190
+      },
+      "iso": "us",
+      "travellers": 0,
+      "perPerson": {
+        "activities": 45,
+        "transport": 12,
+        "food": 55,
+        "stay": 190
+      },
+      "totalUsd": 302,
+      "usedTravellers": 1,
+      "days": 1
+    },
+    {
+      "perDayUsd": 302,
+      "byGroup": {
+        "activities": 45,
+        "transport": 12,
+        "food": 55,
+        "stay": 190
+      },
+      "iso": "us",
+      "travellers": 1,
+      "perPerson": {
+        "activities": 45,
+        "transport": 12,
+        "food": 55,
+        "stay": 190
+      },
+      "totalUsd": 302,
+      "usedTravellers": 1,
+      "days": 1
+    },
+    {
+      "perDayUsd": 528,
+      "byGroup": {
+        "activities": 90,
+        "transport": 24,
+        "food": 110,
+        "stay": 304
+      },
+      "iso": "us",
+      "travellers": 2,
+      "perPerson": {
+        "activities": 45,
+        "transport": 12,
+        "food": 55,
+        "stay": 190
+      },
+      "totalUsd": 528,
+      "usedTravellers": 2,
+      "days": 1
+    },
+    {
+      "perDayUsd": 754,
+      "byGroup": {
+        "activities": 135,
+        "transport": 36,
+        "food": 165,
+        "stay": 418.00000000000006
+      },
+      "iso": "us",
+      "travellers": 3,
+      "perPerson": {
+        "activities": 45,
+        "transport": 12,
+        "food": 55,
+        "stay": 190
+      },
+      "totalUsd": 754,
+      "usedTravellers": 3,
+      "days": 1
+    },
+    {
+      "perDayUsd": 1658,
+      "byGroup": {
+        "activities": 315,
+        "transport": 84,
+        "food": 385,
+        "stay": 873.9999999999999
+      },
+      "iso": "us",
+      "travellers": 7,
+      "perPerson": {
+        "activities": 45,
+        "transport": 12,
+        "food": 55,
+        "stay": 190
+      },
+      "totalUsd": 1658,
+      "usedTravellers": 7,
+      "days": 1
+    },
+    {
+      "perDayUsd": 4596,
+      "byGroup": {
+        "activities": 900,
+        "transport": 240,
+        "food": 1100,
+        "stay": 2356
+      },
+      "iso": "us",
+      "travellers": 20,
+      "perPerson": {
+        "activities": 45,
+        "transport": 12,
+        "food": 55,
+        "stay": 190
+      },
+      "totalUsd": 4596,
+      "usedTravellers": 20,
+      "days": 1
+    },
+    {
+      "perDayUsd": 4596,
+      "byGroup": {
+        "activities": 900,
+        "transport": 240,
+        "food": 1100,
+        "stay": 2356
+      },
+      "iso": "us",
+      "travellers": 25,
+      "perPerson": {
+        "activities": 45,
+        "transport": 12,
+        "food": 55,
+        "stay": 190
+      },
+      "totalUsd": 4596,
+      "usedTravellers": 20,
+      "days": 1
+    }
+  ]
+}
