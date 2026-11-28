@@ -275,7 +275,7 @@ public enum GroupCrypto {
     }
 
     public static func decrypt(_ blob: Data, key: Data) throws -> Data {
-        guard let gid = peekGroup(blob) else { throw GroupError("This is not a TravelMate group file.") }
+        guard let gid = peekGroup(blob) else { throw GroupError("This is not a Travel Buddy group file.") }
         let b = [UInt8](blob); let head = 4 + idLen
         do {
             let nonce = try AES.GCM.Nonce(data: Data(b[head..<head + ivLen]))

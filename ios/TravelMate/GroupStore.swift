@@ -55,7 +55,7 @@ final class GroupStore {
     /// Opens a friend's update file: finds the group by the ID in the clear, then decrypts with that group's key.
     func importFile(_ blob: Data) -> String {
         guard let i = GroupEngine.groupIndex(for: blob, in: groups) else {
-            return GroupCrypto.peekGroup(blob) == nil ? "This is not a TravelMate group file." : "You are not in the group this file is for. Join it first with its invitation."
+            return GroupCrypto.peekGroup(blob) == nil ? "This is not a Travel Buddy group file." : "You are not in the group this file is for. Join it first with its invitation."
         }
         var g = groups[i]
         do {

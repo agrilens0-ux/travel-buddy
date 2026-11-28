@@ -87,7 +87,7 @@ final class SpeechService: NSObject {
 
     func start(language: String) async {
         problem = ""; heard = ""
-        guard await Self.authorised() else { problem = "Allow the microphone and speech recognition for TravelMate in Settings."; return }
+        guard await Self.authorised() else { problem = "Allow the microphone and speech recognition for Travel Buddy in Settings."; return }
         guard let rec = SFSpeechRecognizer(locale: Locale(identifier: AppleLang.locale(language))), rec.isAvailable else { problem = "This phone has no speech recognition for that language yet."; return }
         let req = SFSpeechAudioBufferRecognitionRequest(); req.shouldReportPartialResults = true; req.requiresOnDeviceRecognition = rec.supportsOnDeviceRecognition
         do {

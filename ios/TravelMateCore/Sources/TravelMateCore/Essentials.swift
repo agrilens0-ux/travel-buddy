@@ -109,7 +109,7 @@ public enum TravelMode: String, CaseIterable {
         case .holiday: return ["Point the camera at a menu or sign to read it.", "Ask the AI guide to plan a day around your hotel.", "Save your hotel on the map once, then Take me back works with no signal."]
         case .family: return ["Add every family member's passport in Documents so the expiry reminders cover everyone.", "Fill in the medical card for allergies and conditions.", "Save a meeting point as a Safe place, so anyone who is separated can find it."]
         case .solo: return ["Add a trusted contact in More > Backup and security, then SOS can text your location in one tap.", "Share your location from Take me back when you meet someone new.", "Back up your data before you travel."]
-        case .senior: return ["Text is larger in this mode.", "Fill in the medical card so a doctor can read it for you.", "Ask TravelMate in plain words, for example \"take me to my hotel\"."]
+        case .senior: return ["Text is larger in this mode.", "Fill in the medical card so a doctor can read it for you.", "Ask Travel Buddy in plain words, for example \"take me to my hotel\"."]
         }
     }
     public var textScale: Float { self == .senior ? 1.3 : 1 }

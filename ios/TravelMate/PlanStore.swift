@@ -44,7 +44,7 @@ enum PlanReminders {
     /// Sets a reminder for each upcoming plan (soonest 60; iPhone allows 64 waiting). Removes the old ones first.
     static func reschedule(_ events: [PlanEvent], now: Int64 = Int64(Date().timeIntervalSince1970 * 1000)) async {
         let c = UNUserNotificationCenter.current()
-        c.setNotificationCategories([UNNotificationCategory(identifier: "plan", actions: [], intentIdentifiers: [], hiddenPreviewsBodyPlaceholder: "Open TravelMate to see it", options: [])])
+        c.setNotificationCategories([UNNotificationCategory(identifier: "plan", actions: [], intentIdentifiers: [], hiddenPreviewsBodyPlaceholder: "Open Travel Buddy to see it", options: [])])
         let old = await c.pendingNotificationRequests().map { $0.identifier }.filter { $0.hasPrefix(prefix) }
         c.removePendingNotificationRequests(withIdentifiers: old)
         let upcoming = events.filter { $0.timeMillis > now }.sorted { $0.timeMillis < $1.timeMillis }.prefix(60)

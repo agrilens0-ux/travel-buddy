@@ -34,7 +34,7 @@ public enum GroupEngine {
 
     /// Joins from an invitation text. The leader is added by name from the invitation; everyone else arrives with the first update file.
     public static func join(invite text: String, myId: String, myName: String, myFamily: String = "", myPhone: String? = nil, at: Int64 = now()) throws -> StoredGroup {
-        guard let i = GroupInvite.decode(text) else { throw GroupError("That is not a TravelMate invitation.") }
+        guard let i = GroupInvite.decode(text) else { throw GroupError("That is not a Travel Buddy invitation.") }
         let meta = GroupMeta(groupId: i.groupId, name: i.name, leaderId: i.leaderId, maxMembers: i.maxMembers)
         var members: [String: GMember] = [:]
         if i.leaderId != myId { members[i.leaderId] = GMember(userId: i.leaderId, name: i.leaderName, joinedAt: at, updatedAt: 0) }

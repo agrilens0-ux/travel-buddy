@@ -8,7 +8,7 @@ struct LockView: View {
     var body: some View {
         VStack(spacing: 20) {
             Image(systemName: "lock.fill").font(.system(size: 44))
-            Text("TravelMate is locked").font(.title2.bold())
+            Text("Travel Buddy is locked").font(.title2.bold())
             SecureField("PIN", text: $pin).keyboardType(.numberPad).textContentType(.oneTimeCode).multilineTextAlignment(.center).font(.title)
                 .padding().background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12)).frame(maxWidth: 240)
                 .onSubmit { go() }
@@ -38,7 +38,7 @@ struct SecurityView: View {
         let pins = model.pins
         Form {
             Section("PIN lock") {
-                Text(pins.hasMain ? "A PIN is set. TravelMate locks 30 seconds after you leave it." : "No PIN yet. Anyone holding your phone can open the app.").font(.footnote)
+                Text(pins.hasMain ? "A PIN is set. Travel Buddy locks 30 seconds after you leave it." : "No PIN yet. Anyone holding your phone can open the app.").font(.footnote)
                 SecureField(pins.hasMain ? "New PIN (4 to 12 digits)" : "Choose a PIN (4 to 12 digits)", text: $newPin).keyboardType(.numberPad)
                 Button(pins.hasMain ? "Change PIN" : "Set PIN") { note = pins.setMain(newPin) ? "PIN saved." : "A PIN is 4 to 12 digits, and it must differ from the duress PIN."; newPin = "" }.disabled(newPin.isEmpty)
                 if pins.hasMain {
@@ -96,7 +96,7 @@ struct SecurityView: View {
     private func makeBackup(_ s: Stores) {
         do {
             let data = try BackupService.export(s, password: passwordForBackup)
-            let f = FileManager.default.temporaryDirectory.appendingPathComponent("TravelMate backup \(Date().formatted(.iso8601.year().month().day())).tmbackup")
+            let f = FileManager.default.temporaryDirectory.appendingPathComponent("Travel Buddy backup \(Date().formatted(.iso8601.year().month().day())).tmbackup")
             try data.write(to: f, options: .atomic); backupURL = f
             lastBackup = Date().timeIntervalSince1970; UserDefaults.standard.set(lastBackup, forKey: "tm_last_backup")
             backupNote = "Backup made. Save it somewhere safe, away from this phone."

@@ -33,7 +33,7 @@ struct ScanInviteSheet: View {
         NavigationStack {
             Group {
                 if QRScannerView.available { QRScannerView { onFound($0); dismiss() }.ignoresSafeArea() }
-                else { ContentUnavailableView("The camera is not available", systemImage: "camera.slash", description: Text("Allow the camera for TravelMate in Settings, or paste the invitation text instead.")) }
+                else { ContentUnavailableView("The camera is not available", systemImage: "camera.slash", description: Text("Allow the camera for Travel Buddy in Settings, or paste the invitation text instead.")) }
             }
             .navigationTitle("Scan the invitation").navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }

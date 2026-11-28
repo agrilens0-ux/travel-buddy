@@ -28,7 +28,7 @@ public enum GroupLan {
     /// Looks at the start of what has been received so far. A wrong beginning or a size that is zero or too big is bad at once.
     public static func parse(_ buf: Data) -> Parsed {
         let b = [UInt8](buf)
-        for i in 0..<min(b.count, 4) where b[i] != magic[i] { return .bad("not a TravelMate Wi-Fi message") }
+        for i in 0..<min(b.count, 4) where b[i] != magic[i] { return .bad("not a Travel Buddy Wi-Fi message") }
         if b.count < header { return .needMore(missing: nil) }
         let n = Int(Int32(bitPattern: UInt32(b[4]) << 24 | UInt32(b[5]) << 16 | UInt32(b[6]) << 8 | UInt32(b[7])))
         if n <= 0 || n > maxFrame { return .bad("bad size") }
@@ -64,7 +64,7 @@ public enum GroupLan {
         switch reason {
         case "no-wifi": return "This phone is not on Wi-Fi. Join the same Wi-Fi as your friends, or ask one of them to switch on a hotspot and join it."
         case "isolated": return "No friends were found. Some hotel and airport Wi-Fi stops phones from seeing each other. Ask one friend to share a hotspot and join it."
-        case "permission": return "Allow TravelMate to find devices on the local network, then try again."
+        case "permission": return "Allow Travel Buddy to find devices on the local network, then try again."
         default: return "Sync on Wi-Fi could not start. Check that Wi-Fi is on, then try again."
         }
     }

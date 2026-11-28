@@ -82,7 +82,7 @@ struct CheckInView: View {
                         Button("Save contact") { store.setContact(name: contactName, phone: contactPhone) }
                     }
                 }
-                Section { Text("TravelMate cannot send the message by itself. When time is up it prepares the text with your last known position, and you tap Send. It cannot help if the phone is lost, off or has no signal.").font(.footnote).foregroundStyle(.secondary); if !note.isEmpty { Text(note).font(.footnote) } }
+                Section { Text("Travel Buddy cannot send the message by itself. When time is up it prepares the text with your last known position, and you tap Send. It cannot help if the phone is lost, off or has no signal.").font(.footnote).foregroundStyle(.secondary); if !note.isEmpty { Text(note).font(.footnote) } }
             }
         }
         .navigationTitle("Safety check-in")

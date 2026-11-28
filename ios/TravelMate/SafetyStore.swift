@@ -64,7 +64,7 @@ final class CheckInStore {
         Task {
             guard (try? await c.requestAuthorization(options: [.alert, .sound])) == true else { return }
             for (suffix, delayMs, body) in [("", deadline - now, "Your safety check-in time is up. Tap \"I'm okay\", or prepare a message to your trusted contact."),
-                                            (".again", deadline - now + CheckInLogic.followUpMin * 60_000, "Still no check-in. Open TravelMate to tell your contact you are okay or need help.")] {
+                                            (".again", deadline - now + CheckInLogic.followUpMin * 60_000, "Still no check-in. Open Travel Buddy to tell your contact you are okay or need help.")] {
                 let content = UNMutableNotificationContent(); content.title = "Safety check-in"; content.body = body; content.sound = .default
                 try? await c.add(UNNotificationRequest(identifier: Self.id + suffix, content: content, trigger: UNTimeIntervalNotificationTrigger(timeInterval: max(Double(delayMs) / 1000, 1), repeats: false)))
             }

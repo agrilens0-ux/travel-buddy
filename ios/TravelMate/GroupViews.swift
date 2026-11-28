@@ -166,7 +166,7 @@ struct InviteSheet: View {
                 VStack(spacing: 16) {
                     if let img = qr(text) { Image(uiImage: img).interpolation(.none).resizable().scaledToFit().frame(maxWidth: 280) }
                     Text("Friends scan this code, or you send them the text below. Anyone with it can read the group's expenses, so share it only with your travel group.").font(.footnote).multilineTextAlignment(.center)
-                    ShareLink("Send invitation", item: "Join my TravelMate group \"\(name)\":\n\(text)")
+                    ShareLink("Send invitation", item: "Join my Travel Buddy group \"\(name)\":\n\(text)")
                     Text(text).font(.system(size: 10, design: .monospaced)).textSelection(.enabled)
                 }.padding()
             }

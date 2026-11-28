@@ -196,7 +196,7 @@ public enum Gpx {
         return String(format: "%04d-%02d-%02dT%02d:%02d:%02dZ", c.year, c.month, c.day, rem / 3600, (rem % 3600) / 60, rem % 60)
     }
 
-    public static func build(_ crumbs: [Crumb], name: String = "TravelMate walk", waypoint: (String, LatLon)? = nil) -> String? {
+    public static func build(_ crumbs: [Crumb], name: String = "Travel Buddy walk", waypoint: (String, LatLon)? = nil) -> String? {
         let pts = crumbs.enumerated().filter { Geo.validLat($0.element.lat) && Geo.validLon($0.element.lon) }
             .sorted { $0.element.timeMillis != $1.element.timeMillis ? $0.element.timeMillis < $1.element.timeMillis : $0.offset < $1.offset }.map { $0.element }
         if pts.isEmpty { return nil }

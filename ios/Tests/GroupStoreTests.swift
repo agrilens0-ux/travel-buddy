@@ -28,7 +28,7 @@ final class GroupStoreTests: XCTestCase {
 
     func testFriendlyMessagesForWrongFiles() throws {
         let s = GroupStore(directory: dir())
-        XCTAssertTrue(s.importFile(Data("hello".utf8)).contains("not a TravelMate"))
+        XCTAssertTrue(s.importFile(Data("hello".utf8)).contains("not a Travel Buddy"))
         let other = try GroupEngine.create(name: "Other", maxMembers: 12, myId: GroupIds.newUserId(), myName: "X")
         XCTAssertTrue(s.importFile(try GroupEngine.export(other)).contains("not in the group"))
     }

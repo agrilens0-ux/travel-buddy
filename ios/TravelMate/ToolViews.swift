@@ -291,7 +291,7 @@ struct ClientsView: View {
             if !tags.isEmpty { ScrollView(.horizontal, showsIndicators: false) { HStack { Button("All") { tag = nil }.buttonStyle(.bordered).tint(tag == nil ? .accentColor : .gray); ForEach(tags, id: \.self) { t in Button(t) { tag = t }.buttonStyle(.bordered).tint(tag == t ? .accentColor : .gray) } } } }
             if list.isEmpty { Text(store.clients.isEmpty ? "No clients yet. Tap + to add one, or scan a business card." : "No match.").foregroundStyle(.secondary) }
             ForEach(list) { c in NavigationLink { ClientDetailView(clientId: c.id) } label: { VStack(alignment: .leading) { Text(c.name).font(.headline); Text([c.role, c.company].filter { !$0.isEmpty }.joined(separator: " · ")).font(.footnote).foregroundStyle(.secondary) } } }
-            if !store.clients.isEmpty { Section { ShareLink("Export all as contacts (vCard)", item: file("TravelMate clients.vcf", ClientTools.vCard(store.clients))); ShareLink("Export all as a spreadsheet (CSV)", item: file("TravelMate clients.csv", ClientTools.csv(store.clients))) } }
+            if !store.clients.isEmpty { Section { ShareLink("Export all as contacts (vCard)", item: file("Travel Buddy clients.vcf", ClientTools.vCard(store.clients))); ShareLink("Export all as a spreadsheet (CSV)", item: file("Travel Buddy clients.csv", ClientTools.csv(store.clients))) } }
         }
         .searchable(text: $query).navigationTitle("Clients").toolbar { Button { adding = true } label: { Image(systemName: "plus") }.accessibilityLabel("Add client") }
         .sheet(isPresented: $adding) { ClientForm(existing: nil) }
@@ -437,12 +437,12 @@ struct TripSheetView: View {
     private func make() -> URL? {
         let iso = country.current; let now = Int64(Date().timeIntervalSince1970 * 1000)
         let secs = TripSheet.sections(countryName: iso.flatMap { Locale(identifier: "en").localizedString(forRegionCode: $0.uppercased()) }, hotel: .init(name: hotelName, address: hotelAddress, phone: hotelPhone), events: plan.events, docs: docs.live, contacts: [], emergency: EmergencyData.forCountry(iso), now: now, today: DocumentReminders.localToday())
-        let f = FileManager.default.temporaryDirectory.appendingPathComponent("TravelMate trip sheet.pdf")
+        let f = FileManager.default.temporaryDirectory.appendingPathComponent("Travel Buddy trip sheet.pdf")
         let page = CGRect(x: 0, y: 0, width: 595, height: 842); let r = UIGraphicsPDFRenderer(bounds: page)
         let data = r.pdfData { ctx in
             var y: CGFloat = 50; ctx.beginPage()
             func draw(_ s: String, _ font: UIFont) { let h = font.lineHeight + 2; if y + h > page.height - 50 { ctx.beginPage(); y = 50 }; (s as NSString).draw(at: CGPoint(x: 50, y: y), withAttributes: [.font: font]); y += h }
-            draw("TravelMate trip sheet", .boldSystemFont(ofSize: 20)); y += 6
+            draw("Travel Buddy trip sheet", .boldSystemFont(ofSize: 20)); y += 6
             for s in secs { y += 8; draw(s.title, .boldSystemFont(ofSize: 14)); for l in s.lines { for w in TripSheet.wrap(l, width: 85) { draw(w, .systemFont(ofSize: 11)) } } }
         }
         try? data.write(to: f); return f
@@ -463,7 +463,7 @@ struct PrivacyStorageView: View {
         List {
             Section("Protection score") { Text("\(score)").font(.largeTitle.bold()); Text(score >= 90 ? "Excellent. Your data is well protected." : score >= 70 ? "Good. A couple of easy improvements below." : "Needs attention. Fix the items marked below.").font(.footnote)
                 ForEach(items, id: \.title) { it in HStack(alignment: .top) { Image(systemName: it.ok ? "checkmark.circle.fill" : "exclamationmark.circle.fill").foregroundStyle(it.ok ? .green : .orange); VStack(alignment: .leading) { Text(it.title).font(.subheadline.bold()); Text(it.detail).font(.footnote).foregroundStyle(.secondary) } } } }
-            Section("Storage used by TravelMate: \(StorageLogic.mb(total))") { ForEach(StorageLogic.Bucket.allCases.filter { (sizes[$0] ?? 0) > 0 }, id: \.self) { b in LabeledContent(b.label, value: StorageLogic.mb(sizes[b] ?? 0)) }
+            Section("Storage used by Travel Buddy: \(StorageLogic.mb(total))") { ForEach(StorageLogic.Bucket.allCases.filter { (sizes[$0] ?? 0) > 0 }, id: \.self) { b in LabeledContent(b.label, value: StorageLogic.mb(sizes[b] ?? 0)) }
                 Button("Clear temporary files") { cleared = "Cleared \(StorageLogic.mb(clearTemp()))."; measure() }; if !cleared.isEmpty { Text(cleared).font(.footnote) } }
             Section("What this app can access") {
                 Text("• Microphone and speech: only while Talk or Ask for help is listening, and only between your taps.").font(.footnote)

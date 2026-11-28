@@ -44,12 +44,12 @@ public enum CheckInLogic {
         "Call your bank or card company to freeze the cards that were on the phone or in its wallet app.",
         "Report it to the local police and keep the written report. Your insurance will ask for it.",
         "Tell your hotel and your trusted contact, and tell your employer if it holds work data.",
-        "On a new phone, install TravelMate and restore your encrypted backup. The data on the lost phone is protected by your passcode.",
+        "On a new phone, install Travel Buddy and restore your encrypted backup. The data on the lost phone is protected by your passcode.",
     ]
 
     public static let prepSteps = [
         "Find My iPhone is switched on (Settings > your name > Find My).",
-        "A passcode is set, and TravelMate has its own PIN.",
+        "A passcode is set, and Travel Buddy has its own PIN.",
         "My phone's IMEI number is written down somewhere safe (dial *#06# to see it).",
         "My bank's and cards' emergency phone numbers are saved outside the phone (on paper or with a friend).",
         "I have made a recent encrypted backup in TravelMate.",

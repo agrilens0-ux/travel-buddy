@@ -31,7 +31,7 @@ struct PlanView: View {
     }
 
     private func icsFile() -> URL {
-        let f = FileManager.default.temporaryDirectory.appendingPathComponent("TravelMate plan.ics")
+        let f = FileManager.default.temporaryDirectory.appendingPathComponent("Travel Buddy plan.ics")
         try? Ics.build(store.events, now: Int64(Date().timeIntervalSince1970 * 1000)).write(to: f, atomically: true, encoding: .utf8)
         return f
     }

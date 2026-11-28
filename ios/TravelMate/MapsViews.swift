@@ -33,7 +33,7 @@ struct PlacesView: View {
                 TextField("Or type latitude, longitude", text: $manual).keyboardType(.numbersAndPunctuation)
                 Button("Save these coordinates") { if let p = parse(manual) { save(p) } else { msg = "Write it like 21.0285, 105.8542." } }
                 if !msg.isEmpty { Text(msg).font(.footnote).foregroundStyle(.orange) }
-                if loc.denied { Text("Location is off for TravelMate. Turn it on in Settings, or type the coordinates.").font(.footnote).foregroundStyle(.red) }
+                if loc.denied { Text("Location is off for Travel Buddy. Turn it on in Settings, or type the coordinates.").font(.footnote).foregroundStyle(.red) }
             }
         }
         .navigationTitle("Saved places").onAppear { loc.start() }.onDisappear { loc.stop() }
@@ -71,7 +71,7 @@ struct TakeMeBackView: View {
                             Text(turn.map { Nav.hint($0) } ?? "Head \(Nav.cardinal(bearing))").font(.title3)
                             if loc.heading == nil { Text("No compass reading yet: hold the phone flat and move it in a figure of eight.").font(.footnote).foregroundStyle(.secondary) }
                         }.frame(maxWidth: .infinity)
-                    } else if loc.denied { Text("Location is off for TravelMate. Turn it on in Settings.").foregroundStyle(.red) }
+                    } else if loc.denied { Text("Location is off for Travel Buddy. Turn it on in Settings.").foregroundStyle(.red) }
                     else { Text("Waiting for GPS…").foregroundStyle(.secondary) }
                     Toggle("Retrace my steps instead", isOn: $retrace).disabled(places.crumbs.isEmpty)
                 }
@@ -98,7 +98,7 @@ struct TakeMeBackView: View {
     private func open(_ p: LatLon, _ name: String) {
         if let u = URL(string: "http://maps.apple.com/?daddr=\(JFormat.fixed(p.lat, 6)),\(JFormat.fixed(p.lon, 6))&q=\(Geo.urlEncode(name))&dirflg=w") { UIApplication.shared.open(u) }
     }
-    private func gpxFile(_ s: String) throws -> URL { let f = FileManager.default.temporaryDirectory.appendingPathComponent("TravelMate walk.gpx"); try s.write(to: f, atomically: true, encoding: .utf8); return f }
+    private func gpxFile(_ s: String) throws -> URL { let f = FileManager.default.temporaryDirectory.appendingPathComponent("Travel Buddy walk.gpx"); try s.write(to: f, atomically: true, encoding: .utf8); return f }
 }
 
 struct DirectionsView: View {

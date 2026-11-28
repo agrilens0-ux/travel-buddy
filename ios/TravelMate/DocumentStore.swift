@@ -107,7 +107,7 @@ enum DocumentReminders {
 
     static func reschedule(_ docs: [DocumentItem], today: Int64 = Int64(Date().timeIntervalSince1970 / 86_400)) async {
         let c = UNUserNotificationCenter.current()
-        let cat = UNNotificationCategory(identifier: "docs", actions: [], intentIdentifiers: [], hiddenPreviewsBodyPlaceholder: "Open TravelMate to see it", options: [])
+        let cat = UNNotificationCategory(identifier: "docs", actions: [], intentIdentifiers: [], hiddenPreviewsBodyPlaceholder: "Open Travel Buddy to see it", options: [])
         c.setNotificationCategories([cat])
         let old = await c.pendingNotificationRequests().map { $0.identifier }.filter { $0.hasPrefix(prefix) }
         c.removePendingNotificationRequests(withIdentifiers: old)

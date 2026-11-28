@@ -59,7 +59,7 @@ public enum BackupCrypto {
 
     public static func decrypt(_ blob: Data, password: String) throws -> Data {
         let b = [UInt8](blob)
-        guard b.count >= 4 + saltLen + ivLen + 16, Array(b[0..<4]) == [UInt8](magic) else { throw BackupError("This is not a TravelMate backup file.") }
+        guard b.count >= 4 + saltLen + ivLen + 16, Array(b[0..<4]) == [UInt8](magic) else { throw BackupError("This is not a Travel Buddy backup file.") }
         let salt = Data(b[4..<(4 + saltLen)])
         do {
             let key = SymmetricKey(data: PBKDF2.derive(password: password, salt: salt, iterations: iterations))

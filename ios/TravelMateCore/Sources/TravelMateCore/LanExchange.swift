@@ -71,7 +71,7 @@ public enum LanExchange {
         conn.arm(readSeconds); defer { conn.disarm() }
         var head = Data()
         while head.count < 4 { guard let d = try await conn.receive(max: 4 - head.count) else { if head.isEmpty { return nil }; throw LanError("The other phone stopped in the middle of sending.") }; head += d }
-        if case .bad = GroupLan.parse(head) { throw LanError("That was not a TravelMate Wi-Fi message.") }
+        if case .bad = GroupLan.parse(head) { throw LanError("That was not a Travel Buddy Wi-Fi message.") }
         head += try await conn.receiveExact(GroupLan.header - 4)
         switch GroupLan.parse(head) {
         case .bad: throw LanError("That message had a bad size.")

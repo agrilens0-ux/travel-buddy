@@ -16,7 +16,7 @@ public enum Ledgers {
 
     /// A typed heading made tidy: single spaces, at most `maxLen` characters, no line breaks. Blank gives nil.
     public static func clean(_ raw: String) -> String? {
-        let single = raw.replacingOccurrences(of: "[ \\t\\n\\u{0B}\\u{0C}\\r]+", with: " ", options: .regularExpression).trimmingCharacters(in: .whitespacesAndNewlines)
+        let single = raw.replacingOccurrences(of: "[ \\t\\n\\x{0B}\\f\\r]+", with: " ", options: .regularExpression).trimmingCharacters(in: .whitespacesAndNewlines)
         // Kotlin's take() counts UTF-16 units
         let units = Array(single.utf16)
         let cut = units.count > maxLen ? String(decoding: units.prefix(maxLen), as: UTF16.self) : single
