@@ -12,9 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Badge
-import androidx.compose.material.icons.filled.EventAvailable
-import androidx.compose.material.icons.filled.Luggage
-import androidx.compose.material.icons.filled.TravelExplore
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -29,13 +27,24 @@ import com.travelmate.app.ui.theme.ScreenHeader
 
 data class MoreItem(val sub: String, val title: String, val hint: String, val icon: ImageVector)
 
+/** Which pages are tabs in the AI group (Destinations, Seasons and Trips moved here from More) and the short label each tab shows. */
+object NavData {
+    val aiSubs = listOf("Assistant", "Guide", "Planner", "Destinations", "Seasons", "Trips")
+    val tripSubs = listOf("Maps", "Nearby", "Back", "Plan", "Meetings", "Clients")
+    fun tabLabel(sub: String): String = when (sub) {
+        "Destinations" -> "Places"
+        "Seasons" -> "This month"
+        "Trips" -> "My trips"
+        else -> sub
+    }
+}
+
 /** What is under the More tab, grouped by what you want to do, so nothing has to be hunted for in a long row of tabs. */
 object MoreMenuData {
     val sections: List<Pair<String, List<MoreItem>>> get() = listOf(
-        "Places and trips" to listOf(
-            MoreItem("Destinations", "Destinations", "Places to browse, with a wishlist you can share", Icons.Filled.TravelExplore),
-            MoreItem("Seasons", "Where to go this month", "The best places for every month", Icons.Filled.EventAvailable),
-            MoreItem("Trips", "My trips", "A trip sent to you by a travel agent, friend or family, day by day", Icons.Filled.Luggage),
+        "Before you go" to listOf(
+            MoreItem("Ready", "Ready to go?", "A check of language packs, maps, money and documents", Icons.Filled.CheckCircle),
+            MoreItem("Packing", "Packing and to-do", "What to take, and things to do before you go", PageIcons.Packing),
         ),
         "Papers and travel info" to listOf(
             MoreItem("Docs", "Documents", "Passport, visa, tickets, insurance and cards", PageIcons.Docs),
@@ -69,7 +78,7 @@ object MoreMenuData {
 @Composable
 fun MoreMenuScreen(onOpen: (String, String) -> Unit) {
     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item { ScreenHeader("More", "Money, papers, safety and settings", Icons.Filled.Apps) }
+        item { ScreenHeader("More", "Papers, safety and settings", Icons.Filled.Apps) }
         MoreMenuData.sections.forEach { (title, items) ->
             item(key = "more-$title") {
                 AppCard(title = title) {

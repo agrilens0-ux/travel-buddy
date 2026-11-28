@@ -267,8 +267,8 @@ class MainActivity : FragmentActivity() {
                 // Phrases now live inside Chat, the taxi card inside Back, Search is the icon on the dashboard, and More is a menu page.
                 Group("Money", Icons.Filled.AccountBalanceWallet, listOf("Expenses", "Group", "Currency", "Insights")),
                 Group("Translate", Icons.Filled.Translate, listOf("Speak", "Talk", "Chat", "Camera")),
-                Group("AI", Icons.Filled.Psychology, listOf("Assistant", "Guide", "Planner")),
-                Group("Trip", Icons.Filled.Explore, listOf("Maps", "Nearby", "Back", "Plan", "Meetings", "Clients", "Ready", "Packing")),
+                Group("AI", Icons.Filled.Psychology, com.travelmate.app.ui.NavData.aiSubs),
+                Group("Trip", Icons.Filled.Explore, com.travelmate.app.ui.NavData.tripSubs),
                 Group("More", Icons.Filled.MoreHoriz, listOf("Menu")),
             )
         }
@@ -367,12 +367,12 @@ class MainActivity : FragmentActivity() {
                     if (shownSubs.size <= 3) androidx.compose.material3.TabRow(
                         selectedTabIndex = sel, containerColor = MaterialTheme.colorScheme.background, indicator = indicator,
                     ) {
-                        shownSubs.forEachIndexed { i, label -> Tab(selected = s == i, onClick = { s = i }, text = { Text(label) }) }
+                        shownSubs.forEachIndexed { i, label -> Tab(selected = s == i, onClick = { s = i }, text = { Text(com.travelmate.app.ui.NavData.tabLabel(label), maxLines = 1, softWrap = false) }) }
                     } else ScrollableTabRow(
                         selectedTabIndex = sel, edgePadding = 12.dp,
                         containerColor = MaterialTheme.colorScheme.background, indicator = indicator,
                     ) {
-                        shownSubs.forEachIndexed { i, label -> Tab(selected = s == i, onClick = { s = i }, text = { Text(label) }) }
+                        shownSubs.forEachIndexed { i, label -> Tab(selected = s == i, onClick = { s = i }, text = { Text(com.travelmate.app.ui.NavData.tabLabel(label), maxLines = 1, softWrap = false) }) }
                     }
                 }
             },
@@ -413,7 +413,7 @@ class MainActivity : FragmentActivity() {
                         }
                     }
                     val tripNote = com.travelmate.app.ui.TripLink.note
-                    if (tripNote != null) LaunchedEffect(tripNote) { open("More", "Trips") }
+                    if (tripNote != null) LaunchedEffect(tripNote) { open("AI", "Trips") }
                     tripNote?.let { msg ->
                         androidx.compose.material3.AlertDialog(
                             onDismissRequest = { com.travelmate.app.ui.TripLink.note = null }, title = { Text("Your trip") }, text = { Text(msg) },
@@ -459,7 +459,7 @@ class MainActivity : FragmentActivity() {
                         "Settings" -> SettingsScreen(aiSettings, gateway)
                         "Group" -> com.travelmate.app.ui.GroupScreen(db, ::open)
                         "Destinations" -> com.travelmate.app.ui.DestinationsScreen(onOpenPlanner = { iso -> plannerIso = iso; open("AI", "Planner") }, initialId = destinationId)
-                        "Seasons" -> com.travelmate.app.ui.BestPlacesByMonthScreen { id -> destinationId = id; open("More", "Destinations") }
+                        "Seasons" -> com.travelmate.app.ui.BestPlacesByMonthScreen { id -> destinationId = id; open("AI", "Destinations") }
                         "Trips" -> com.travelmate.app.ui.MyTripsScreen(db) { name -> pickupName = name; open("More", "PickupCard") }
                         "PickupCard" -> {
                             val me by db.groups().profile().collectAsState(initial = null)
