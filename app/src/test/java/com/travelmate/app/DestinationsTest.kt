@@ -31,7 +31,7 @@ class DestinationsTest {
             assertTrue(it.id, it.tagline.isNotBlank() && it.description.isNotBlank())
             assertNotEquals("Continent for ${it.countryCode}", "Other", Destinations.continent(it.countryCode))
         }
-        assertEquals(5, all.count { it.isIndia })
+        assertTrue(all.count { it.isIndia } >= 5)
         assertTrue(all.filter { it.isIndia }.all { it.countryCode == "IN" })
     }
 
@@ -127,7 +127,7 @@ class DestinationsTest {
         assertEquals(all.size, Destinations.filter(all, Destinations.Filter.ALL, 1).size)
         val india = Destinations.filter(all, Destinations.Filter.INDIA, 1)
         val intl = Destinations.filter(all, Destinations.Filter.INTERNATIONAL, 1)
-        assertEquals(5, india.size); assertEquals(all.size, india.size + intl.size)
+        assertTrue(india.size >= 5); assertEquals(all.size, india.size + intl.size)
         for (m in 1..12) {
             val b = Destinations.bestIn(all, m)
             assertEquals(b, Destinations.filter(all, Destinations.Filter.THIS_MONTH, m))

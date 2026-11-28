@@ -2811,5 +2811,639 @@
   },
   "image": "https://commons.wikimedia.org/wiki/File:Schoenbrunn_Palace_as_seen_from_Neptune_Fountain,_September_2016.jpg",
   "photoCredit": "Martin Falbisoner, CC BY-SA 4.0, via Wikimedia Commons"
+ },
+ {
+  "id": "tokyo",
+  "moods": [
+   "culture",
+   "family",
+   "indulgence"
+  ],
+  "name": "Tokyo",
+  "city": "Tokyo",
+  "region": "Kanto",
+  "country": "Japan",
+  "countryCode": "JP",
+  "isIndia": false,
+  "tagline": "A huge, clean, efficient city of temples, neon and superb food",
+  "description": "Tokyo mixes old temples and gardens with electric districts like Shibuya and Shinjuku. It is easy to get around and a base for day trips to Nikko, Kamakura and Hakone.",
+  "bestSeason": "Late March to early April for cherry blossom, and October to November for autumn colour; summer is hot and humid, and June is the rainy season",
+  "months": [
+   "March",
+   "April",
+   "May",
+   "October",
+   "November"
+  ],
+  "longDescription": "Tokyo has no single centre. Each district has its own character: Asakusa for the old city and Senso-ji temple, Shibuya and Harajuku for youth culture and shopping, Shinjuku for skyscrapers and night life, Akihabara for electronics and anime. Public transport is punctual and clean. Many restaurants are small and some have only a few seats; a prepaid IC card (Suica or Pasmo) makes trains and buses simple. Tipping is not expected.",
+  "guide": {
+   "bestDays": "4 to 5 days in Tokyo; 7 or more if you add day trips.",
+   "highlights": [
+    "Senso-ji temple and Asakusa",
+    "Meiji Shrine and Harajuku",
+    "Shibuya Crossing and a rooftop view",
+    "Tsukiji Outer Market and Tokyo Bay food",
+    "Imperial Palace East Garden",
+    "Akihabara and Ueno park museums",
+    "Day trips: Nikko, Kamakura, Hakone for Mount Fuji views"
+   ],
+   "routes": [
+    "Tokyo, Kyoto and Osaka by bullet train (Shinkansen): the classic first-time route.",
+    "Golden Route: Tokyo, Hakone, Kyoto, Osaka, Hiroshima, often done with a rail pass (check whether a pass saves money before you buy).",
+    "Mount Fuji area day trip: Kawaguchiko lake or Hakone, depending on the weather."
+   ],
+   "bookAhead": [
+    "Shinkansen seats on busy days",
+    "Popular restaurants and sushi counters",
+    "teamLab and other exhibitions, which often need timed tickets (check before you go)",
+    "Mount Fuji climbing, which is only possible in the summer season and needs planning (check before you go)"
+   ],
+   "budget": "Mid-range to high. Food can be very good value, but hotels and trains add up (check before you go).",
+   "gettingAround": "Trains and the subway reach nearly everywhere. Get a Suica or Pasmo IC card. Google Maps works well for train routes. Taxis are clean but costly. Many places are cash-only, so keep some yen.",
+   "food": [
+    "Sushi, from conveyor belt to counter",
+    "Ramen, in many regional styles",
+    "Tempura and tonkatsu (breaded pork cutlet)",
+    "Izakaya, small pubs with shared dishes",
+    "Convenience store onigiri and sandwiches, genuinely good"
+   ],
+   "itinerary": [
+    {
+     "title": "Asakusa and Ueno",
+     "text": "Senso-ji temple and Nakamise street in the morning, then Ueno park and a museum. Izakaya dinner."
+    },
+    {
+     "title": "Meiji Shrine and Shibuya",
+     "text": "Meiji Shrine's forest walk, Harajuku's Takeshita Street, then Shibuya Crossing and a rooftop view at sunset."
+    },
+    {
+     "title": "Markets and gardens",
+     "text": "Tsukiji Outer Market for breakfast, Hamarikyu garden, and a stroll in Ginza. Evening in Shinjuku."
+    },
+    {
+     "title": "Day trip",
+     "text": "Train to Nikko for shrines in the forest, or Kamakura for the Great Buddha and the sea. Return in the evening."
+    },
+    {
+     "title": "Free day",
+     "text": "Akihabara for electronics and manga, or a Hakone trip for views of Mount Fuji if the weather is clear."
+    }
+   ]
+  },
+  "image": "https://commons.wikimedia.org/wiki/File:Tokyo_Tower,_Minato_City.jpg",
+  "photoCredit": "David Kernan, CC BY 4.0, via Wikimedia Commons"
+ },
+ {
+  "id": "hong-kong",
+  "moods": [
+   "culture",
+   "family",
+   "indulgence"
+  ],
+  "name": "Hong Kong",
+  "city": "Hong Kong",
+  "region": "Hong Kong",
+  "country": "Hong Kong",
+  "countryCode": "HK",
+  "isIndia": false,
+  "tagline": "A dense harbour city with skyscrapers, markets, dim sum and hiking trails",
+  "description": "Hong Kong has a famous harbour skyline, peak views, street markets and good food, plus green hills and islands within a short ride.",
+  "bestSeason": "October to December is cooler and drier; the summer is hot, humid and has typhoon risk",
+  "months": [
+   "October",
+   "November",
+   "December"
+  ],
+  "longDescription": "Hong Kong combines Chinese and British history with a modern skyline. Take the Peak Tram up Victoria Peak, ride the Star Ferry across the harbour, and explore markets in Mong Kok and Temple Street. Lantau Island has the Tian Tan Buddha, reached by cable car. Many people forget that hiking is popular here, and trails reach peaks and beaches. Macau, a separate region with its own border check, is about an hour by ferry.",
+  "guide": {
+   "bestDays": "3 to 4 days; add 1 for Macau.",
+   "highlights": [
+    "Victoria Peak by Peak Tram",
+    "Star Ferry across Victoria Harbour and the evening light show",
+    "Tian Tan Buddha and Ngong Ping Village on Lantau",
+    "Temple Street Night Market and Mong Kok street markets",
+    "Dim sum in a traditional teahouse",
+    "Hiking: Dragon's Back or Victoria Peak circuit",
+    "Day trip to Macau (check entry rules for your passport)"
+   ],
+   "routes": [
+    "Hong Kong Island day: Central, Mid-Levels escalator, Peak and harbour at night.",
+    "Kowloon day: Tsim Sha Tsui promenade, Temple Street and Mong Kok.",
+    "Lantau and a fishing-village day: Ngong Ping 360 cable car, Tai O village (check cable car maintenance closures)."
+   ],
+   "bookAhead": [
+    "Peak Tram or Peak entry at busy times",
+    "Ngong Ping 360 cable car tickets",
+    "Macau ferry tickets, on weekends and holidays",
+    "Popular restaurants"
+   ],
+   "budget": "High for hotels, mid-range for food: street eats and dim sum are good value (check before you go).",
+   "gettingAround": "The MTR (metro) is fast and covers most sights. Use an Octopus card for trains, buses, trams and ferries. The Star Ferry and the old trams are cheap and fun. Taxis are metered and plentiful.",
+   "food": [
+    "Dim sum for breakfast or lunch",
+    "Roast goose or char siu pork rice",
+    "Wonton noodles",
+    "Egg tarts and pineapple buns",
+    "Hong Kong milk tea"
+   ],
+   "itinerary": [
+    {
+     "title": "Central and the Peak",
+     "text": "Ride the Mid-Levels escalator, ride the Peak Tram and see the city from the Peak at sunset. Dinner in Central."
+    },
+    {
+     "title": "Kowloon",
+     "text": "Walk the Tsim Sha Tsui waterfront, take the Star Ferry, and eat at Temple Street Night Market."
+    },
+    {
+     "title": "Lantau",
+     "text": "Take the cable car to Ngong Ping and the big Buddha, then Tai O fishing village."
+    },
+    {
+     "title": "Dim sum and a hike",
+     "text": "Dim sum breakfast, then a half-day on a hill trail such as Dragon's Back. Evening at a rooftop bar."
+    }
+   ]
+  },
+  "image": "https://commons.wikimedia.org/wiki/File:International_Commerce_Centre_on_Victoria_Harbour.jpg",
+  "photoCredit": "Wilfredor, CC0, via Wikimedia Commons"
+ },
+ {
+  "id": "angkor-siem-reap",
+  "moods": [
+   "culture",
+   "explorer",
+   "romance"
+  ],
+  "name": "Angkor and Siem Reap",
+  "city": "Siem Reap",
+  "region": "Siem Reap Province",
+  "country": "Cambodia",
+  "countryCode": "KH",
+  "isIndia": false,
+  "tagline": "Angkor Wat and the great temple city of the Khmer empire",
+  "description": "The Angkor temples near Siem Reap include Angkor Wat, the Bayon with its stone faces, and Ta Prohm, held by tree roots. It is a very good value trip.",
+  "bestSeason": "November to February is cooler and drier; March to May is very hot; May to October has rain, green views and fewer visitors",
+  "months": [
+   "November",
+   "December",
+   "January",
+   "February"
+  ],
+  "longDescription": "Angkor Wat was built in the 12th century and is the largest religious monument in the world. The Angkor Archaeological Park covers many more temples: the Bayon in Angkor Thom, Ta Prohm, Banteay Srei and others. Siem Reap, the town nearby, is the base. Temples are open air with steep steps; wear shoulders and knees covered, and go early or late to avoid the midday heat. An entry pass is needed for the park (1, 3 or 7 days; check before you go).",
+  "guide": {
+   "bestDays": "3 days at the temples, plus a spare half day for the lake or a cooking class.",
+   "highlights": [
+    "Angkor Wat at sunrise",
+    "Angkor Thom and the Bayon's stone faces",
+    "Ta Prohm, the temple among tree roots",
+    "Banteay Srei, a small temple of pink stone, north of the main group",
+    "Tonle Sap lake and floating villages",
+    "Phnom Kulen waterfall (check season)",
+    "Pub Street and night markets in Siem Reap"
+   ],
+   "routes": [
+    "Small circuit: Angkor Wat, Angkor Thom, Ta Prohm, a classic first day.",
+    "Grand circuit: Preah Khan, Neak Pean, East Mebon and Pre Rup, with a driver.",
+    "Day with Banteay Srei and Beng Mealea, farther out, by car or tuk-tuk."
+   ],
+   "bookAhead": [
+    "Hotels in December and January",
+    "A guide or driver for the temples (arrange the evening before is usually fine)",
+    "Park pass (check before you go)",
+    "Cooking class or evening circus show"
+   ],
+   "budget": "Budget-friendly. Local food, tuk-tuks and mid-range hotels are inexpensive; the park pass is the main fixed cost (check before you go).",
+   "gettingAround": "Hire a tuk-tuk or car with driver for the day. Bicycles work for some of the closer temples in cooler weather. Ride apps also operate in Siem Reap.",
+   "food": [
+    "Fish amok, steamed fish curry in banana leaf",
+    "Lok lak, stir-fried beef with pepper dipping sauce",
+    "Num banh chok, rice noodles with fish gravy and herbs",
+    "Fresh spring rolls",
+    "Palm sugar sweets and fresh coconut"
+   ],
+   "itinerary": [
+    {
+     "title": "Angkor Wat sunrise",
+     "text": "Sunrise at Angkor Wat, then breakfast. Rest in the heat and return in the late afternoon for the galleries."
+    },
+    {
+     "title": "Angkor Thom and Ta Prohm",
+     "text": "Bayon and the Terrace of the Elephants in Angkor Thom in the morning, then Ta Prohm for the tree roots."
+    },
+    {
+     "title": "Further out",
+     "text": "Visit Banteay Srei and Beng Mealea, or the quieter Preah Khan and Neak Pean on the grand circuit."
+    },
+    {
+     "title": "Lake and town",
+     "text": "A boat trip on Tonle Sap lake or a cooking class, then an evening on Pub Street."
+    }
+   ]
+  },
+  "image": "https://commons.wikimedia.org/wiki/File:Angkor_Wat_Sunrise_(209237385).jpeg",
+  "photoCredit": "Reinhard Onasch, CC BY-SA 3.0, via Wikimedia Commons"
+ },
+ {
+  "id": "hanoi-ha-long",
+  "moods": [
+   "culture",
+   "explorer",
+   "escape"
+  ],
+  "name": "Hanoi and Ha Long Bay",
+  "city": "Hanoi, Ha Long Bay & Ninh Binh",
+  "region": "Northern Vietnam",
+  "country": "Vietnam",
+  "countryCode": "VN",
+  "isIndia": false,
+  "tagline": "Old Quarter streets, limestone seascapes and famous street food",
+  "description": "Hanoi is the capital, with a lively Old Quarter and great street food. Ha Long Bay's limestone islands and Ninh Binh's river caves are easy trips from the city.",
+  "bestSeason": "October to November and March to April are mild; December to February is cool and misty; summer is hot, humid and can bring typhoons",
+  "months": [
+   "March",
+   "April",
+   "October",
+   "November"
+  ],
+  "longDescription": "Hanoi's Old Quarter is a web of narrow streets, each traditionally selling one kind of goods. Hoan Kiem Lake and the Temple of Literature (founded in 1070) are the quieter corners. Ha Long Bay (a UNESCO World Heritage Site) is about three hours by road, and cruises last a day or one to two nights. Ninh Binh, about two hours south, has limestone peaks, rice fields and boat rides through caves. Crossing the road in Hanoi means walking slowly and steadily; scooters will flow around you.",
+  "guide": {
+   "bestDays": "3 days in Hanoi, 2 days for Ha Long Bay, 1 to 2 for Ninh Binh.",
+   "highlights": [
+    "Old Quarter walk and Hoan Kiem Lake",
+    "Temple of Literature",
+    "Water puppet show",
+    "Ha Long Bay cruise and kayaking",
+    "Tam Coc or Trang An boat trip in Ninh Binh",
+    "Ho Chi Minh Mausoleum area (check closure periods)",
+    "Sapa rice terraces by train or bus, if you have more time"
+   ],
+   "routes": [
+    "Hanoi, Ha Long Bay (1 or 2 nights on a boat), back to Hanoi.",
+    "Hanoi, Ninh Binh for 1 night, then on to Ha Long or south.",
+    "Northern loop: Hanoi, Ha Giang or Sapa mountains for trekking and homestays (check weather and road conditions)."
+   ],
+   "bookAhead": [
+    "Ha Long Bay cruise, a week or more ahead in peak months",
+    "Overnight train to Sapa",
+    "Water puppet show tickets",
+    "Ninh Binh accommodation on weekends"
+   ],
+   "budget": "Budget-friendly. Street food and local transport are very cheap; a boat cruise is the big spend (check before you go).",
+   "gettingAround": "Walk the Old Quarter, use ride apps (Grab) for taxis and scooters. Buses and shuttle vans go to Ha Long and Ninh Binh. Carry some cash for small shops.",
+   "food": [
+    "Pho, beef or chicken noodle soup",
+    "Bun cha, grilled pork with noodles",
+    "Egg coffee, a Hanoi specialty",
+    "Banh mi, filled baguette",
+    "Cha ca, turmeric fish with dill"
+   ],
+   "itinerary": [
+    {
+     "title": "Old Quarter",
+     "text": "Walk the Old Quarter and Hoan Kiem Lake, then bun cha for lunch and the Temple of Literature. Water puppet show and egg coffee."
+    },
+    {
+     "title": "Hanoi sights",
+     "text": "Mausoleum area and One Pillar Pagoda in the morning. In the afternoon a street food tour."
+    },
+    {
+     "title": "Ha Long Bay",
+     "text": "Bus or transfer to the bay (about three hours), then a cruise among the islands with kayaking. Sleep on board."
+    },
+    {
+     "title": "Return via Ninh Binh",
+     "text": "Morning on the bay, then travel to Ninh Binh for a sunset walk among the limestone peaks."
+    },
+    {
+     "title": "Tam Coc",
+     "text": "A rowing boat through the Tam Coc caves and rice fields, then return to Hanoi."
+    }
+   ]
+  },
+  "image": "https://commons.wikimedia.org/wiki/File:Ha_Long_Bay_-_Halong1407.jpg",
+  "photoCredit": "lumoplank, CC0, via Wikimedia Commons"
+ },
+ {
+  "id": "chiang-mai",
+  "moods": [
+   "culture",
+   "explorer",
+   "family"
+  ],
+  "name": "Chiang Mai",
+  "city": "Chiang Mai & Chiang Rai",
+  "region": "Northern Thailand",
+  "country": "Thailand",
+  "countryCode": "TH",
+  "isIndia": false,
+  "tagline": "Walled old town, mountain temples and northern Thai food",
+  "description": "Chiang Mai is northern Thailand's cultural capital, with a moat-ringed old city, many temples, night markets and mountain scenery nearby.",
+  "bestSeason": "November to February is the coolest and driest; March to April can have smoky air from crop burning; June to October is green and rainy",
+  "months": [
+   "November",
+   "December",
+   "January",
+   "February"
+  ],
+  "longDescription": "Founded in 1296, Chiang Mai's old city is square and surrounded by a moat. Wat Phra Singh and Wat Chedi Luang are major temples, and Doi Suthep temple sits on a hill outside the city. Doi Inthanon, Thailand's highest peak at 2,565 m, is a day trip. Sunday Walking Street and the Night Bazaar are popular markets. Choose an elephant sanctuary that does not offer rides. The Loy Krathong and Yi Peng lantern festivals take place around the November full moon (dates change each year).",
+  "guide": {
+   "bestDays": "3 to 4 days; 5 with Chiang Rai and the White Temple.",
+   "highlights": [
+    "Old City temples: Wat Phra Singh, Wat Chedi Luang",
+    "Doi Suthep temple and viewpoint",
+    "Sunday Walking Street and Night Bazaar",
+    "Ethical elephant sanctuary day visit (no riding)",
+    "Doi Inthanon National Park",
+    "Cooking class with a market visit",
+    "Chiang Rai: the White Temple and the Blue Temple"
+   ],
+   "routes": [
+    "Old city and temples on foot or by bike.",
+    "Doi Inthanon day trip: waterfalls, the king and queen pagodas and the summit.",
+    "Chiang Rai day trip: White Temple, Blue Temple and Golden Triangle viewpoint (about 3 hours each way)."
+   ],
+   "bookAhead": [
+    "Elephant sanctuary visits, a few days ahead",
+    "Hotels during Loy Krathong and Songkran (Thai New Year, in April)",
+    "Cooking classes",
+    "Long trip to Pai, if you want it (the road is very winding)"
+   ],
+   "budget": "Budget-friendly. Food, markets and mid-range hotels are inexpensive (check before you go).",
+   "gettingAround": "Songthaews (red shared pickup trucks), Grab, and tuk-tuks in the city. Rent a bicycle for the old city. For Doi Inthanon and Chiang Rai hire a car with a driver or join a tour. Scooters are cheap, but accidents are common, so be careful.",
+   "food": [
+    "Khao soi, northern curry noodle soup",
+    "Sai oua, northern herb sausage",
+    "Nam prik ong, a tomato and pork dip with vegetables",
+    "Mango sticky rice in season",
+    "Fresh fruit shakes"
+   ],
+   "itinerary": [
+    {
+     "title": "Old City",
+     "text": "Walk the old city temples in the cool morning, then a market lunch and a massage. Sunday evening: Walking Street."
+    },
+    {
+     "title": "Doi Suthep",
+     "text": "Doi Suthep temple at sunrise or in the late afternoon, then a cooking class."
+    },
+    {
+     "title": "Elephants and hills",
+     "text": "A day at an ethical elephant sanctuary, with feeding and walking, and no riding."
+    },
+    {
+     "title": "Doi Inthanon",
+     "text": "A day trip to Doi Inthanon for the waterfalls, summit and Karen villages."
+    },
+    {
+     "title": "Chiang Rai",
+     "text": "Take a long day trip to the White Temple and the Blue Temple, or relax at a cafe in Nimman."
+    }
+   ]
+  },
+  "image": "https://commons.wikimedia.org/wiki/File:Doi_Suthep_Temple_Chiang_Mai_Thailand.jpg",
+  "photoCredit": "Philip Nalangan, CC BY 4.0, via Wikimedia Commons"
+ },
+ {
+  "id": "golden-triangle-india",
+  "moods": [
+   "culture",
+   "family"
+  ],
+  "name": "Delhi, Agra and Jaipur: the Golden Triangle",
+  "city": "Delhi, Agra & Jaipur",
+  "region": "Delhi, Uttar Pradesh & Rajasthan",
+  "country": "India",
+  "countryCode": "IN",
+  "isIndia": true,
+  "tagline": "India's classic first trip: Mughal forts, the Taj Mahal and Rajasthan's Pink City",
+  "description": "Three cities joined by good roads and trains: Delhi for old and new India, Agra for the Taj Mahal, and Jaipur for palaces and bazaars.",
+  "bestSeason": "October to March is cooler and dry; December and January can be foggy and cold in the early morning; April to June is very hot and July to September is monsoon",
+  "months": [
+   "October",
+   "November",
+   "December",
+   "January",
+   "February",
+   "March"
+  ],
+  "longDescription": "Delhi has the Red Fort and Jama Masjid in Old Delhi, and Humayun's Tomb, India Gate and the Qutub Minar in the south. Agra has the Taj Mahal, Agra Fort and nearby Fatehpur Sikri. Jaipur, the Pink City, has Amber Fort, the City Palace, Hawa Mahal and busy bazaars. Distances are manageable: Delhi to Agra by expressway takes roughly 3 to 4 hours, and Agra to Jaipur about 4 to 5 hours. The Taj Mahal is closed on Fridays. Plan lunch in clean, busy places and drink bottled water.",
+  "guide": {
+   "bestDays": "5 to 7 days. Add 2 days for Udaipur or Ranthambore tiger park.",
+   "highlights": [
+    "Red Fort and Jama Masjid, with a stroll in Chandni Chowk",
+    "Humayun's Tomb and Qutub Minar",
+    "Taj Mahal at sunrise",
+    "Agra Fort and Mehtab Bagh view of the Taj",
+    "Fatehpur Sikri, on the way to Jaipur",
+    "Amber Fort, City Palace and Jantar Mantar in Jaipur",
+    "Hawa Mahal and the bazaars for textiles and jewellery"
+   ],
+   "routes": [
+    "Classic Golden Triangle by car with driver: Delhi, Agra, Jaipur, back to Delhi, 5 to 6 days.",
+    "By train: the fast Gatimaan Express between Delhi and Agra (book ahead).",
+    "Extended: add Udaipur, Jodhpur and Jaisalmer for a Rajasthan loop of about 10 to 14 days."
+   ],
+   "bookAhead": [
+    "Train tickets, a few weeks ahead (check before you go)",
+    "Taj Mahal ticket, available online; the site is closed on Fridays (check before you go)",
+    "Hotels in Jaipur in October to March",
+    "Driver and car, with a clear itinerary and price agreed beforehand"
+   ],
+   "budget": "Budget to mid-range. Hotels, drivers and food are good value. Monument ticket prices for foreigners are much higher than for Indian visitors (check before you go).",
+   "gettingAround": "A car with driver is the easiest option between the three cities. Metro and ride apps (Uber, Ola) work in Delhi; auto-rickshaws need a price agreed first. Trains are comfortable if booked early.",
+   "food": [
+    "Butter chicken and dal makhani in Delhi",
+    "Chaat, street snacks, from busy stalls",
+    "Parathas for breakfast in Old Delhi",
+    "Dal baati churma in Rajasthan",
+    "Petha, an Agra sweet, and a sweet or salty lassi"
+   ],
+   "itinerary": [
+    {
+     "title": "Old Delhi",
+     "text": "Red Fort and Jama Masjid in the morning, then Chandni Chowk's lanes for lunch from a busy stall. Evening at India Gate."
+    },
+    {
+     "title": "New Delhi",
+     "text": "Humayun's Tomb, the Qutub Minar, and Lodhi Garden. Dinner in Connaught Place."
+    },
+    {
+     "title": "To Agra",
+     "text": "Drive or take the train to Agra. Visit Agra Fort in the afternoon and watch sunset over the Taj from Mehtab Bagh."
+    },
+    {
+     "title": "Taj Mahal and Fatehpur Sikri",
+     "text": "See the Taj Mahal at opening time on a day other than Friday. Then drive to Jaipur via Fatehpur Sikri."
+    },
+    {
+     "title": "Jaipur forts",
+     "text": "Amber Fort in the morning, then the City Palace and the Jantar Mantar observatory."
+    },
+    {
+     "title": "Jaipur markets and return",
+     "text": "Hawa Mahal, then the bazaars for textiles and jewellery, and an afternoon drive back to Delhi or an onward flight."
+    }
+   ]
+  },
+  "image": "https://commons.wikimedia.org/wiki/File:Taj_Mahal,_Agra,_India_edit2.jpg",
+  "photoCredit": "Yann; edited by King of Hearts, CC BY-SA 4.0, via Wikimedia Commons"
+ },
+ {
+  "id": "varanasi",
+  "moods": [
+   "culture",
+   "explorer"
+  ],
+  "name": "Varanasi",
+  "city": "Varanasi & Sarnath",
+  "region": "Uttar Pradesh",
+  "country": "India",
+  "countryCode": "IN",
+  "isIndia": true,
+  "tagline": "The holy city on the Ganges: dawn boats, ghats and evening aarti",
+  "description": "Varanasi is one of India's most sacred cities and among the oldest inhabited cities in the world. Life centres on the steps (ghats) down to the Ganges.",
+  "bestSeason": "October to March is cooler and dry; April to June is very hot; July to September is monsoon, when the river rises and covers many ghats",
+  "months": [
+   "October",
+   "November",
+   "December",
+   "January",
+   "February",
+   "March"
+  ],
+  "longDescription": "Pilgrims come to bathe in the Ganges and to perform rituals on the ghats. Visitors usually take a rowboat at sunrise to watch the city wake up, walk the old lanes behind the river, and attend the evening Ganga aarti at Dashashwamedh Ghat. Some ghats are used for cremations; be quiet and respectful and do not take photographs there. Sarnath, about 10 km away, is where the Buddha gave his first teaching and has museums and ruins. Security rules at the Kashi Vishwanath temple restrict phones and bags (check before you go).",
+  "guide": {
+   "bestDays": "2 to 3 days.",
+   "highlights": [
+    "Sunrise boat ride along the ghats",
+    "Evening Ganga aarti at Dashashwamedh Ghat",
+    "Walk through the old lanes (galis)",
+    "Kashi Vishwanath temple area (check security rules)",
+    "Sarnath ruins and museum",
+    "Banarasi silk shopping",
+    "Visit to Banaras Hindu University grounds"
+   ],
+   "routes": [
+    "Sunrise boat, breakfast, old city walk, then Sarnath in the afternoon.",
+    "Ghat walk from Assi Ghat to Dashashwamedh Ghat, ending at the aarti.",
+    "Add Bodh Gaya by road or train for a Buddhist circuit (check travel times)."
+   ],
+   "bookAhead": [
+    "Hotels with a river view",
+    "Trains from Delhi: an overnight train takes about 10 to 12 hours, or fly in about 1.5 hours",
+    "A reliable guide for the old lanes (optional)",
+    "Boat prices agreed at the start"
+   ],
+   "budget": "Budget-friendly. Food, boats and guest houses are cheap; a river-view room costs more (check before you go).",
+   "gettingAround": "Walk the ghats and the lanes. Auto-rickshaws and e-rickshaws cover the rest; agree the price first. Boats from Assi Ghat or Dashashwamedh Ghat run at sunrise and in the evening.",
+   "food": [
+    "Kachori sabzi for breakfast",
+    "Tamatar chaat and other street snacks",
+    "Malaiyo, a winter froth sweet",
+    "Lassi in a clay cup",
+    "Banarasi paan"
+   ],
+   "itinerary": [
+    {
+     "title": "Dawn boat",
+     "text": "Rowboat at sunrise past the ghats. Breakfast of kachori sabzi, then a slow walk through the old lanes."
+    },
+    {
+     "title": "Sarnath",
+     "text": "Go to Sarnath to see the stupa, ruins and museum, then return for a rest. Evening aarti at Dashashwamedh Ghat."
+    },
+    {
+     "title": "Silk and temples",
+     "text": "Visit a silk weaver or shop for Banarasi saris, then the university campus and a last walk by the river."
+    }
+   ]
+  },
+  "image": "https://commons.wikimedia.org/wiki/File:Varanasi_Munshi_Ghat3.jpg",
+  "photoCredit": "Marcin Białek, CC BY-SA 3.0, via Wikimedia Commons"
+ },
+ {
+  "id": "ladakh",
+  "moods": [
+   "explorer",
+   "wild",
+   "culture"
+  ],
+  "name": "Ladakh",
+  "city": "Leh",
+  "region": "Ladakh",
+  "country": "India",
+  "countryCode": "IN",
+  "isIndia": true,
+  "tagline": "High-altitude desert, monasteries and mountain lakes",
+  "description": "Ladakh is a high plateau in the Himalaya. Leh is the base for monasteries, Nubra Valley and the turquoise Pangong lake.",
+  "bestSeason": "June to September, when the high roads are open; most of the region is very cold and cut off by snow in winter",
+  "months": [
+   "June",
+   "July",
+   "August",
+   "September"
+  ],
+  "longDescription": "Leh sits at about 3,500 m, so the first two days should be slow to let your body get used to the altitude; altitude sickness is a real risk. Monasteries such as Thiksey, Hemis and Alchi, Leh Palace and the Shanti Stupa are the main sights. The Nubra Valley is reached over the Khardung La pass (over 5,000 m), and Pangong Tso lake is a long day trip or overnight stay. Some areas need permits (check before you go). Road trips from Manali or Srinagar only run in the warmer months.",
+  "guide": {
+   "bestDays": "7 to 10 days, with the first 2 to 3 for rest and acclimatisation.",
+   "highlights": [
+    "Leh Palace, Shanti Stupa and the old town",
+    "Thiksey and Hemis monasteries",
+    "Nubra Valley and its sand dunes",
+    "Pangong Tso lake",
+    "Magnetic Hill and the Indus-Zanskar confluence",
+    "Tso Moriri, a quieter lake",
+    "Alchi, an old monastery with early wall paintings"
+   ],
+   "routes": [
+    "Leh loop: Leh, Nubra Valley, Pangong Tso, back to Leh, about 5 to 6 days after acclimatising.",
+    "Manali to Leh road trip: a 2-day mountain drive over several high passes (check road opening dates).",
+    "Srinagar to Leh road trip via Kargil, usually done over 2 days (check road and security conditions)."
+   ],
+   "bookAhead": [
+    "Flights to Leh in June to August",
+    "Permits for restricted areas such as Nubra and Pangong (check before you go)",
+    "Taxi or bike hire for the loop",
+    "Camps and guest houses in Nubra and Pangong"
+   ],
+   "budget": "Mid-range. Basic guest houses are cheap, but a taxi trip and the remote location raise the cost (check before you go).",
+   "gettingAround": "Fly to Leh from Delhi in about 1.5 hours, with spectacular views. Hire a taxi or join a shared jeep for the day trips. Motorcycle trips are popular but demanding; the roads are rough and high.",
+   "food": [
+    "Thukpa, a noodle soup",
+    "Momos, filled dumplings",
+    "Butter tea (gur gur chai)",
+    "Skyu and tingmo, local wheat dishes and bread",
+    "Apricots and apricot jam"
+   ],
+   "itinerary": [
+    {
+     "title": "Arrive and rest",
+     "text": "Fly into Leh and take it easy. Drink water, avoid alcohol and walk gently around the old town."
+    },
+    {
+     "title": "Leh sights",
+     "text": "Leh Palace and the Shanti Stupa, then a short gentle drive to Thiksey monastery for the morning prayers."
+    },
+    {
+     "title": "Indus valley",
+     "text": "Hemis monastery and the Indus valley sights, or Alchi, depending on your energy."
+    },
+    {
+     "title": "Nubra Valley",
+     "text": "Cross the Khardung La pass to the Nubra Valley. Camel ride on the dunes if you like."
+    },
+    {
+     "title": "Pangong Tso",
+     "text": "A long drive to Pangong Tso for the changing blues of the lake. Stay in a camp or guest house."
+    },
+    {
+     "title": "Return to Leh",
+     "text": "Drive back to Leh, and rest before onward flights."
+    }
+   ]
+  },
+  "image": "https://commons.wikimedia.org/wiki/File:Pangong_Tso_2.jpg",
+  "photoCredit": "KennyOMG, CC BY-SA 4.0, via Wikimedia Commons"
  }
 ]
