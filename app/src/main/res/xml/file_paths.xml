@@ -2,6 +2,8 @@
 <paths>
     <!-- Photos taken for camera translate live here only until they have been read, then are deleted. -->
     <cache-path name="camera" path="camera/" />
+    <!-- Guide > Camera photos: kept only until sent, deleted when the screen closes. -->
+    <cache-path name="guidecam" path="guidecam/" />
     <!-- Expense reports you choose to share are written here, then handed to the app you pick. -->
     <cache-path name="reports" path="reports/" />
 </paths>
