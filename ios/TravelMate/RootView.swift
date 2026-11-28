@@ -53,6 +53,7 @@ struct MoreView: View {
                     NavigationLink("SOS and check-in") { SosView() }
                     NavigationLink("Medical card") { MedicalCardView() }
                 }
+                Section("Notes") { NavigationLink("Notes") { NotesView() } }      // notes package
                 Section("Safe") {
                     NavigationLink("Documents") { DocumentsView() }
                 }

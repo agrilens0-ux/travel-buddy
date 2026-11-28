@@ -17,6 +17,7 @@ struct TranslateHubView: View {
                     NavigationLink("Text") { if #available(iOS 18.0, *) { TextTranslateView() } else { Needs18() } }
                     NavigationLink("Camera (menus, signs)") { if #available(iOS 18.0, *) { CameraTranslateView() } else { Needs18() } }
                     NavigationLink("Phrasebook") { if #available(iOS 18.0, *) { PhrasebookView() } else { Needs18() } }
+                    NavigationLink("Speak (listen to people)") { if #available(iOS 18.0, *) { SpeakView() } else { Needs18() } }      // notes package: Speak keeps its own conversation
                     NavigationLink("Talk (conversation)") { if #available(iOS 18.0, *) { TalkView() } else { Needs18() } }
                 }
                 Section { Text("Translation uses Apple's translator on this phone. It works offline once a language is downloaded (iOS asks the first time). It does not cover every language Android does, such as Bengali or Tamil, and the same sentence can read slightly differently.").font(.footnote).foregroundStyle(.secondary) }
@@ -72,6 +73,8 @@ struct TextTranslateView: View {
 
 @available(iOS 18.0, *)
 struct CameraTranslateView: View {
+    @Environment(NotesStore.self) private var notes
+    @State private var place = ""; @State private var savedKey = ""          // notes package: "Save to Notes" with an optional place
     @State private var bridge = TranslateBridge()
     @State private var from = "vi"; @State private var to = "en"
     @State private var picked: PhotosPickerItem?
@@ -88,12 +91,22 @@ struct CameraTranslateView: View {
             }
             if busy { ProgressView() }
             if !read.isEmpty { Section("Text found") { Text(read).font(.footnote) } }
-            if !result.isEmpty { Section("Translation") { Text(result).font(.title3.bold()).textSelection(.enabled) } }
+            if !result.isEmpty { Section("Translation") { Text(result).font(.title3.bold()).textSelection(.enabled)
+                TextField("Place for notes (optional), e.g. Hotel Sol restaurant", text: Binding(get: { place }, set: { place = String($0.prefix(80)) }))
+                Button(savedKey == read + "\u{0}" + result ? "Saved to Notes (More > Notes)" : "Save to Notes") { saveNote() }.disabled(savedKey == read + "\u{0}" + result) } }
             if !problem.isEmpty { Text(problem).foregroundStyle(.red).font(.footnote) }
         }
         .navigationTitle("Camera").translationTask(bridge.configuration) { session in await bridge.run(session) }
         .onChange(of: picked) { _, item in Task { if let d = try? await item?.loadTransferable(type: Data.self), let img = UIImage(data: d) { await process(img) } } }
         .sheet(isPresented: $showCamera) { CameraPicker { img in showCamera = false; Task { await process(img) } } }
+    }
+
+    /// Saves this camera translation to Notes (original and English side by side, date, optional place), like Android.
+    /// Android always translates the photo to English; here the "Translate to" choice is used, and the text says English only when it is.
+    private func saveNote() {
+        let n = ConvSummary.cameraNote(original: read, english: result, langName: LangData.name(from), whenText: NotesFmt.dateTime(Int64(Date().timeIntervalSince1970 * 1000)), place: place)
+        notes.add(title: n.title, body: n.body, kind: .camera)
+        savedKey = read + "\u{0}" + result
     }
 
     private func process(_ img: UIImage) async {
@@ -172,62 +185,3 @@ struct PhrasebookView: View {
 
 /// Lets the phrasebook redraw when the remembered translations change.
 @Observable final class PhraseCacheBox { let cache: PhraseCache; private(set) var version = 0; init(_ c: PhraseCache) { cache = c }; func touch() { version += 1 } }
-
-@available(iOS 18.0, *)
-struct TalkView: View {
-    @Environment(ChatStore.self) private var chat
-    @State private var bridge = TranslateBridge()
-    @State private var speech = SpeechService()
-    @State private var mine = "en"; @State private var theirs = "vi"
-    @State private var turn: Bool?                                   // true: I am speaking, false: they are
-    @State private var problem = ""; @State private var query = ""; @State private var busy = false; @State private var shown: String?
-
-    var body: some View {
-        List {
-            Section { LanguagePicker(title: "I speak", code: $mine); LanguagePicker(title: "They speak", code: $theirs) }
-            Section("Tap, speak, tap again") {
-                Button { toggle(true) } label: { Label(turn == true ? "Stop and translate" : "I speak (\(LangData.name(mine)))", systemImage: turn == true ? "stop.circle.fill" : "mic.fill").frame(maxWidth: .infinity) }.buttonStyle(.borderedProminent).disabled(turn == false || busy)
-                Button { toggle(false) } label: { Label(turn == false ? "Stop and translate" : "They speak (\(LangData.name(theirs)))", systemImage: turn == false ? "stop.circle.fill" : "mic").frame(maxWidth: .infinity) }.buttonStyle(.bordered).disabled(turn == true || busy)
-                if speech.listening { Text(speech.heard.isEmpty ? "Listening…" : speech.heard).font(.title3) }
-                if busy { ProgressView() }
-                if !problem.isEmpty || !speech.problem.isEmpty { Text(problem.isEmpty ? speech.problem : problem).foregroundStyle(.red).font(.footnote) }
-                Text("The microphone is on only between the two taps.").font(.footnote).foregroundStyle(.secondary)
-            }
-            Section("Conversation") {
-                TextField("Search", text: $query)
-                ForEach(Array(chat.search(query).reversed())) { l in
-                    VStack(alignment: l.mine ? .trailing : .leading) { Text(l.big).font(.headline); if !l.small.isEmpty { Text(l.small).font(.footnote).foregroundStyle(.secondary) } }
-                        .frame(maxWidth: .infinity, alignment: l.mine ? .trailing : .leading).contentShape(Rectangle()).onTapGesture { shown = l.mine ? l.big : l.small.isEmpty ? l.big : l.small }
-                }
-                if chat.lines.isEmpty { Text("Nothing yet.").foregroundStyle(.secondary) }
-            }
-            Section("Saved conversation") {
-                Picker("Keep for", selection: Binding(get: { chat.retentionDays }, set: { chat.retentionDays = $0 })) { Text("Do not save").tag(-1); Text("1 day").tag(1); Text("7 days").tag(7); Text("30 days").tag(30) }
-                if !chat.lines.isEmpty { ShareLink("Share as text", item: ChatLog.export(chat.lines, dateFormat: { fmt("d MMM yyyy").string(from: Date(timeIntervalSince1970: Double($0) / 1000)) }, timeFormat: { fmt("HH:mm").string(from: Date(timeIntervalSince1970: Double($0) / 1000)) }))
-                    Button("Delete the conversation", role: .destructive) { chat.clear() } }
-            }
-        }
-        .navigationTitle("Talk")
-        .translationTask(bridge.configuration) { session in await bridge.run(session) }
-        .fullScreenCover(item: Binding(get: { shown.map { ShownLine(text: $0) } }, set: { if $0 == nil { shown = nil } })) { FullScreenPhrase(text: $0.text, language: turn == false ? mine : theirs) }
-    }
-
-    private struct ShownLine: Identifiable { let text: String; var id: String { text } }
-    private func fmt(_ p: String) -> DateFormatter { let f = DateFormatter(); f.dateFormat = p; return f }
-
-    private func toggle(_ iSpeak: Bool) {
-        if turn == nil { turn = iSpeak; Task { await speech.start(language: iSpeak ? mine : theirs); if !speech.listening { turn = nil } } }
-        else { speech.stop(); let said = speech.heard; let wasMine = turn == true; turn = nil; translate(said, mineSpoke: wasMine) }
-    }
-
-    private func translate(_ said: String, mineSpoke: Bool) {
-        guard !said.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { problem = "I did not hear anything. Tap again and speak a little closer."; return }
-        busy = true; problem = ""
-        let from = mineSpoke ? mine : theirs, to = mineSpoke ? theirs : mine
-        bridge.translate([said], from: from, to: to, done: { r in
-            let t = r.first ?? ""; busy = false
-            chat.add(mine: mineSpoke, big: mineSpoke ? t : said, small: mineSpoke ? said : t)
-            if mineSpoke { speech.speak(t, language: to); shown = t } else { shown = t }
-        }, failed: { problem = $0; busy = false })
-    }
-}

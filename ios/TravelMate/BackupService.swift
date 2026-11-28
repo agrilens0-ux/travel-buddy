@@ -16,6 +16,7 @@ enum BackupService {
         f.profile = BackupFile.Profile(userId: s.profile.profile.userId, name: s.profile.profile.name, phone: s.profile.profile.phone, email: s.profile.profile.email)
         f.groups = s.groups.groups
         f.passthrough = s.extras.sections
+        f.notes = s.notes.notes                                            // notes package: same "notes" key as Android
         return f
     }
 
@@ -41,6 +42,7 @@ enum BackupService {
             let me = s.profile.profile.userId
             s.groups.replaceAll(g.map { var x = $0; x.myId = me; return x })
         }
+        if let n = f.notes { s.notes.replaceAll(n) }                      // notes package: only a backup that has notes replaces the notes (like Android)
         s.extras.set(f.passthrough)
         return f.expenses.count + f.events.count + f.documents.count + f.packing.count + f.pins.count + (f.passthrough.values.compactMap { $0 as? [Any] }.reduce(0) { $0 + $1.count })
     }

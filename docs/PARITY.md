@@ -28,6 +28,7 @@ Status as of 2026-11-28. "Same" means proven by the shared examples. "Screens" m
 | Nearby places | yes | no | |
 | Phrasebook (80 phrases, stars, own phrases, large display) | yes | yes + screens | translate-vectors.json (phrase lists and rules identical) |
 | Saved conversation (search ignoring accents, export, keep-for-days) | yes | yes + screens | translate-vectors.json |
+| Notes (save summary or camera text, search, share, delete), Speak and Talk each with their own conversation and "End conversation" with summary (plain, or optional AI), past conversations, notes in backups both ways | yes | yes + screens (compiled only; Speak is push to talk on iPhone) | convsummary-vectors.json (summary texts, note rules, list rules identical) |
 | Translate text and camera text | yes (Google offline translator, ~59 languages) | yes + screens (Apple translator, iOS 18+, 19 languages; compiled only) | **cannot be identical**, see below |
 | Talk: push to talk, speak the translation | yes (Vosk offline speech) | yes + screens (Apple speech; compiled only) | **cannot be identical** |
 | Talk: continuous listening | yes | no | **iPhone limit** |
