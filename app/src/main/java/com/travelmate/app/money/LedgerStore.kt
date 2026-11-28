@@ -22,6 +22,18 @@ class LedgerStore(context: Context) {
         return n
     }
 
+    /** Keeps the created list and the "last used" heading in step after a rename. The expenses themselves are moved by the caller. */
+    fun renamed(from: String, to: String) {
+        created = Ledgers.renameInList(created, from, to)
+        if (last.equals(from, true)) last = to
+    }
+
+    /** Keeps the created list and the "last used" heading in step after a delete (the expenses moved to Personal). */
+    fun removed(name: String) {
+        created = Ledgers.removeFromList(created, name)
+        if (last.equals(name, true)) last = Ledgers.DEFAULT
+    }
+
     companion object {
         fun encode(list: List<String>): String = list.mapNotNull { Ledgers.clean(it) }.distinctBy { it.lowercase() }.joinToString("\n")
         fun decode(raw: String?): List<String> = raw.orEmpty().split('\n').mapNotNull { Ledgers.clean(it) }.distinctBy { it.lowercase() }.take(30)
