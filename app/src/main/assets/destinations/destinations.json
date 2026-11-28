@@ -42,8 +42,8 @@
     "Day trips: Versailles by RER train, Giverny (Monet's garden, seasonal), Reims or Champagne."
    ],
    "bookAhead": [
-    "Eiffel Tower summit or stairs tickets, with a time slot",
-    "Louvre timed entry (the museum is normally closed one day a week, check before you go)",
+    "Eiffel Tower tickets with a time slot (stairs, lift and summit options differ, check the official site)",
+    "Louvre time slot (booking is recommended; the museum is closed on Tuesdays, check before you go)",
     "Versailles palace tickets and fountain show dates (check)",
     "Notre-Dame visits, which may need an online slot (check)"
    ],
@@ -75,7 +75,7 @@
     },
     {
      "title": "Ile de la Cite",
-     "text": "Sainte-Chapelle and the Notre-Dame area, Shakespeare and Company bookshop, then a last crepe."
+     "text": "Sainte-Chapelle and the Notre-Dame area, then across the river to the Shakespeare and Company bookshop on the Left Bank and a last crepe."
     }
    ]
   }
@@ -113,13 +113,13 @@
     "Positano beach and village stairs",
     "Amalfi town and its cathedral",
     "Ravello gardens at Villa Rufolo and Villa Cimbrone",
-    "Path of the Gods walk (about 7 to 8 km)",
+    "Path of the Gods walk (about 6 to 7 km)",
     "Boat trip to Capri or along the coast",
     "Emerald Grotto and Furore fjord stops",
     "Day trip to Pompeii"
    ],
    "routes": [
-    "Path of the Gods: Bomerano to Nocelle, 3 hours or so, with great views.",
+    "Path of the Gods: Bomerano to Nocelle, about 3 to 4 hours with stops, mostly downhill with many steps and great views.",
     "Ferry hop: Salerno, Amalfi, Positano and Capri in the season (check timetables).",
     "Day trip: Pompeii and Herculaneum from Sorrento or Naples."
    ],
@@ -145,7 +145,7 @@
     },
     {
      "title": "Path of the Gods",
-     "text": "Early walk from Bomerano to Nocelle, then a bus or ferry back."
+     "text": "Early walk from Bomerano to Nocelle, then the long flight of steps down to Positano."
     },
     {
      "title": "Amalfi and Ravello",
@@ -643,7 +643,7 @@
    "November"
   ],
   "image": "https://images.unsplash.com/photo-1514890547357-a9ee288728e0?auto=format&fit=crop&w=1800&q=85",
-  "longDescription": "Main sights include St Mark's Square, the Doge's Palace, the Grand Canal and the Rialto Bridge. Vaporetto water buses serve the main routes, and gondola rides have an official fixed rate per boat (about 90 euros for 30 minutes in daytime). Quieter islands such as Burano and Torcello are short boat trips away. Winter brings fog and occasional high water, while midsummer is crowded and hot.",
+  "longDescription": "Main sights include St Mark's Square, the Doge's Palace, the Grand Canal and the Rialto Bridge. Vaporetto water buses serve the main routes, and gondola rides have an official fixed rate per boat for about 30 minutes, higher in the evening (check the current rate before you board). Quieter islands such as Burano and Torcello are short boat trips away. Winter brings fog and occasional high water, while midsummer is crowded and hot.",
   "guide": {
    "bestDays": "2 to 3 days; add a day for the islands.",
    "highlights": [
@@ -658,7 +658,7 @@
    "routes": [
     "Grand Canal vaporetto ride, line 1, from Piazzale Roma to St Mark's.",
     "Island day: boat to Murano, Burano and Torcello.",
-    "Day trips: Verona or Padua by train, about 1 hour."
+    "Day trips: Padua (a shorter ride) or Verona (a little over 1 hour) by train."
    ],
    "bookAhead": [
     "Doge's Palace and St Mark's Basilica skip-the-line tickets",
@@ -1004,7 +1004,7 @@
   "isIndia": false,
   "tagline": "Indian Ocean island with beaches, mountains and lagoons",
   "description": "Mauritius is a volcanic island east of Madagascar with coral reefs and cane fields. Bel Ombre and Grand Baie are popular areas.",
-  "bestSeason": "May to December, cooler and drier with clear skies",
+  "bestSeason": "May to November, the cooler and drier winter, with October the driest month",
   "months": [
    "May",
    "June",
@@ -1012,8 +1012,7 @@
    "August",
    "September",
    "October",
-   "November",
-   "December"
+   "November"
   ],
   "image": "https://images.unsplash.com/photo-1543783207-ec64e4d95325?auto=format&fit=crop&w=1800&q=85",
   "longDescription": "The island offers beach stays, snorkelling, diving, waterfalls, and hikes in Black River Gorges National Park. Bel Ombre is on the quieter south coast, and Grand Baie in the north has more shops and restaurants. Hire cars and taxis are the main way to get around. Cyclone risk is highest in the summer months."
@@ -1037,10 +1036,8 @@
   "months": [
    "October",
    "November",
-   "December",
    "March",
-   "April",
-   "May"
+   "April"
   ],
   "image": "https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=1800&q=85",
   "longDescription": "Popular routes include the Annapurna Base Camp trek and the longer Annapurna Circuit, which pass through villages, terraced fields and forest. Permits are needed and teahouses provide meals and beds. Pokhara has a lake and is reached by road or short flight from Kathmandu. Clear skies are most likely in autumn, and rhododendrons bloom in spring."
@@ -1072,7 +1069,7 @@
    "August"
   ],
   "image": "https://images.unsplash.com/photo-1595815771614-ade9d652a65d?auto=format&fit=crop&w=1800&q=85",
-  "longDescription": "A high cable car carries visitors toward Apharwat Peak, and winter brings snow for skiing and snowboarding. In summer the meadows suit walks, horse rides and picnics. Check current travel advisories and road conditions before planning. Srinagar is the nearest airport, about 50 km away, and the road trip takes roughly one to two hours."
+  "longDescription": "A high cable car carries visitors toward Apharwat Peak, and winter brings snow for skiing and snowboarding. In summer the meadows suit walks, horse rides and picnics. Check current travel advisories and road conditions before planning. Srinagar is the nearest airport, roughly 55 to 65 km away, and the road trip takes about two hours."
  },
  {
   "id": "banff",
@@ -1113,7 +1110,7 @@
     "Yoho National Park and Emerald Lake"
    ],
    "routes": [
-    "Icefields Parkway: a roughly 232 km scenic road between Lake Louise and Jasper, with glaciers and lakes.",
+    "Icefields Parkway: a roughly 230 km scenic road between Lake Louise and Jasper, with glaciers and lakes.",
     "Bow Valley Parkway: slower, quieter road for wildlife between Banff and Lake Louise (check seasonal restrictions).",
     "Banff and Yoho in one trip: Lake Louise, Emerald Lake and Takakkaw Falls."
    ],
@@ -1628,7 +1625,7 @@
    "November"
   ],
   "image": "https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?auto=format&fit=crop&w=1800&q=85",
-  "longDescription": "Typical activities include river cruises, jungle walks with guides, fishing, and boat trips to see river dolphins. The river rises and falls by around twenty metres through the year, which changes which trails and channels are open. Insect repellent and long sleeves are essential. Manaus has the Teatro Amazonas opera house and a busy river port, and the dark Negro and muddy Solimões run side by side near the city."
+  "longDescription": "Typical activities include river cruises, jungle walks with guides, fishing, and boat trips to see river dolphins. The river rises and falls by more than ten metres through the year, which changes which trails and channels are open. Insect repellent and long sleeves are essential. Manaus has the Teatro Amazonas opera house and a busy river port, and the dark Negro and muddy Solimões run side by side near the city."
  },
  {
   "id": "raja-ampat",
@@ -1711,7 +1708,7 @@
    "October"
   ],
   "image": "https://images.unsplash.com/photo-1596394516093-501ba68a0ba6?auto=format&fit=crop&w=1800&q=85",
-  "longDescription": "Visitors go for guided jungle walks, river cruises and wildlife watching, including orangutans, proboscis monkeys and sometimes elephants. Lodges in remote areas are basic to mid-range. Sabah can also be combined with a climb of Mount Kinabalu. Rain is possible all year but is lighter in the drier months."
+  "longDescription": "Visitors go for guided jungle walks, river cruises and wildlife watching, including orangutans and sometimes elephants in the forest reserves, and proboscis monkeys along rivers such as the Kinabatangan. Lodges in remote areas are basic to mid-range. Sabah can also be combined with a climb of Mount Kinabalu. Rain is possible all year but is lighter in the drier months."
  },
  {
   "id": "wadi-rum",
@@ -1838,14 +1835,11 @@
   "isIndia": false,
   "tagline": "Very dry Chilean desert with salt flats and geysers",
   "description": "The Atacama is a high desert in northern Chile. San Pedro de Atacama is the main town for visiting.",
-  "bestSeason": "Visitable year round; September to May is especially mild and good for stargazing",
+  "bestSeason": "Visitable year round; March to May and September to November are mild and good for stargazing, while January and February can bring rain and storms",
   "months": [
    "September",
    "October",
    "November",
-   "December",
-   "January",
-   "February",
    "March",
    "April",
    "May"
@@ -1893,7 +1887,7 @@
   "countryCode": "BE",
   "isIndia": false,
   "tagline": "Belgian city of canals and medieval buildings",
-  "description": "Bruges is a compact city in Belgium with an intact medieval centre. Canals run through the old town.",
+  "description": "Bruges is a compact city in Belgium with a well-preserved historic centre of medieval origin, a UNESCO World Heritage site. Canals run through the old town.",
   "bestSeason": "April to October, mild weather with spring blossom and autumn colour",
   "months": [
    "April",
@@ -1932,7 +1926,7 @@
    "October"
   ],
   "image": "https://images.unsplash.com/photo-1529655683826-aba9b3e77383?auto=format&fit=crop&w=1800&q=85",
-  "longDescription": "Buckingham Palace opens its State Rooms mainly in July to September (2026: 9 July to 27 September), with guided tours on a few other dates, and the changing of the guard takes place outside on set days. Windsor Castle is open most of the year and has St George's Chapel. Trains from London take under an hour. Check opening dates because royal duties affect access."
+  "longDescription": "Buckingham Palace opens its State Rooms mainly in July to September (dates change each year, so check the Royal Collection Trust site), with guided tours on a few other dates, and the changing of the guard takes place outside on set days. Windsor Castle is open most of the year and has St George's Chapel. Trains from London take under an hour. Check opening dates because royal duties affect access."
  },
  {
   "id": "monaco-princes-palace",
@@ -2042,7 +2036,7 @@
    "November"
   ],
   "image": "https://images.unsplash.com/photo-1578556881786-851d4b79cb73?auto=format&fit=crop&w=1800&q=85",
-  "longDescription": "The Tiger's Nest monastery, at about 3,120 m, is reached only on foot or by horse for the first part; the steep hike takes most of a day. Punakha Dzong stands at the meeting of two rivers. Visitors need a visa or permit arranged in advance and pay a daily Sustainable Development Fee, currently US$100 per person for most nationalities; many book a guided trip. Roads are winding, and travel times are long. Spring and autumn offer the clearest views."
+  "longDescription": "The Tiger's Nest monastery, at about 3,120 m, is reached only on foot or by horse for the first part; the steep hike takes most of a day. Punakha Dzong stands at the meeting of two rivers. Visitors need a visa or permit arranged in advance and pay a Sustainable Development Fee for each night of the stay (US$100 per person per night for most nationalities when last checked; Indian nationals pay a different rate, so check the Department of Tourism); many book a guided trip. Roads are winding, and travel times are long. Spring and autumn offer the clearest views."
  },
  {
   "id": "south-korea-gyeongbokgung",
@@ -2295,7 +2289,7 @@
   ],
   "name": "Goa Coast & Heritage",
   "city": "Panaji & South Goa",
-  "region": "Cabo de Rama & Latin Quarter",
+  "region": "Konkan Coast",
   "country": "Goa, India",
   "countryCode": "IN",
   "isIndia": true,
