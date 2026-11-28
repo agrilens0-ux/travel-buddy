@@ -178,7 +178,7 @@ fun MyTripsScreen(
         if (trips.isEmpty()) {
             item {
                 AppCard(title = "No trip yet") {
-                    HintText("A travel agent, friend or family member can send your whole trip as one trip file or one piece of text. Import it here and your days, hotel, contacts and reminders appear in the app. It works offline. See docs/TRIPS.md for how to write one.")
+                    HintText("A travel agent, friend or family member can send your whole trip as one trip file or one piece of text. Import it here and your days, hotel, contacts and reminders appear in the app. It works offline. Whoever plans your trip can make the trip file with the Travel Buddy trip format.")
                 }
             }
         }
