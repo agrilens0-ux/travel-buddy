@@ -409,7 +409,7 @@
    "August"
   ],
   "image": "",
-  "longDescription": "Queenstown sits on Lake Wakatipu and is known for bungy jumping, jet boating and skiing. Milford Sound is a glacier-carved fiord reached by a scenic road or by air, and cruises run daily. Auckland is the usual arrival point. Weather in Fiordland is wet and changeable at any time of year.",
+  "longDescription": "Queenstown sits on Lake Wakatipu and is known for bungy jumping, jet boating and skiing. Milford Sound is a glacier-carved fiord reached by a scenic road (a long day trip from Queenstown) or by air. The road can close in snow or avalanche risk, so check conditions. Auckland is the usual arrival point. Weather in Fiordland is wet and changeable at any time of year.",
   "guide": {
    "bestDays": "5 to 7 days for Queenstown, Milford Sound and Glenorchy.",
    "highlights": [
@@ -1217,7 +1217,7 @@
    ],
    "routes": [
     "Udaipur old city on foot, with a sunset boat ride.",
-    "Day trip: Kumbhalgarh and Ranakpur, about 85 to 90 km each way.",
+    "Day trip: Kumbhalgarh and Ranakpur, a long day by road (check distances and driving times).",
     "Rajasthan loop: Jaipur, Jodhpur, Udaipur."
    ],
    "bookAhead": [
@@ -1231,7 +1231,7 @@
    "food": [
     "Dal baati churma",
     "Laal maas and gatte ki sabzi",
-    "Mawa kachori, a sweet fried pastry",
+    "Pyaaz kachori and other fried snacks",
     "Rooftop thali dinners by the lake",
     "Masala chai"
    ],
@@ -1275,7 +1275,7 @@
    "November"
   ],
   "image": "https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?auto=format&fit=crop&w=1800&q=85",
-  "longDescription": "Key sites include Hagia Sophia, the Blue Mosque and Topkapı Palace, all within walking distance. Ferries cross the Bosphorus between the European and Asian sides, and the Grand Bazaar is nearby. Dress modestly for mosques. Summer is hot and crowded, and winter can be damp.",
+  "longDescription": "Key sites include Hagia Sophia, the Blue Mosque and Topkapı Palace, all within walking distance. Ferries cross the Bosphorus between the European and Asian sides, and the Grand Bazaar is nearby. Hagia Sophia and the Blue Mosque are working mosques: visiting times change around prayers, and Hagia Sophia has a separate visitor entrance and ticket for foreign visitors, so check the official sites. Dress modestly for mosques. Summer is hot and crowded, and winter can be damp.",
   "guide": {
    "bestDays": "3 to 4 days.",
    "highlights": [
@@ -1290,7 +1290,7 @@
    "routes": [
     "Old city walk: Hippodrome, Blue Mosque, Hagia Sophia, Topkapı, Basilica Cistern, Grand Bazaar.",
     "Bosphorus trip by public ferry: a cheap, scenic crossing, with a stop on the Asian side.",
-    "Add Cappadocia by flight, about 1.5 hours."
+    "Add Cappadocia by a short domestic flight (check schedules)."
    ],
    "bookAhead": [
     "Hagia Sophia and Topkapı tickets (check current rules before you go)",
@@ -1360,11 +1360,11 @@
    "routes": [
     "Eastern Kyoto walk: Kiyomizu-dera, Sannenzaka, Yasaka Shrine, Gion.",
     "Northwest temples: Kinkaku-ji, Ryoan-ji and Arashiyama.",
-    "Day trips: Nara (about 45 minutes by train), Osaka (about 15 to 30 minutes by fast train)."
+    "Day trips: Nara and Osaka are both short train rides from Kyoto (check times)."
    ],
    "bookAhead": [
     "Hotels and ryokans, months ahead for cherry blossom (late March to early April) and autumn leaves (mid November to early December)",
-    "Kaiseki dinner or tea ceremony",
+    "Kaiseki dinner or tea ceremony (many places want bookings made well ahead, often through your hotel)",
     "Some temples and gardens that need reservation (check before you go)",
     "Shinkansen seats from Tokyo"
    ],
@@ -1565,7 +1565,7 @@
     "Houseboat, with a reputable operator (check what is included)",
     "Munnar and Periyar hotels in December to January",
     "Train tickets in India",
-    "Kathakali performance (evening tickets are usually easy)"
+    "Kathakali performance (check show times)"
    ],
    "budget": "Budget to mid-range. Food and local transport are cheap; houseboats can be a bigger cost (check before you go).",
    "gettingAround": "Fly or take a train to Kochi. Hire a car and driver for the hills, which are windy. Local ferries and canoes cover the backwaters cheaply.",
@@ -2208,9 +2208,9 @@
     "Whale watching at Hermanus, roughly June to November"
    ],
    "routes": [
-    "Cape Peninsula drive: Chapman's Peak, Boulders Beach and Cape Point.",
+    "Cape Peninsula drive: Chapman's Peak (it can close, so check), Boulders Beach and Cape Point.",
     "Winelands day: Stellenbosch, Franschhoek and Paarl.",
-    "Garden Route road trip: Cape Town to Port Elizabeth over about a week."
+    "Garden Route road trip: Cape Town to Gqeberha (Port Elizabeth) over about a week."
    ],
    "bookAhead": [
     "Robben Island ferry tickets, days ahead (trips can be cancelled by weather)",
@@ -4565,7 +4565,7 @@
    "October",
    "November"
   ],
-  "longDescription": "Petra was the capital of the Nabataean kingdom. You enter along the Siq, a narrow gorge about 1.2 km long, which opens onto the Treasury (Al-Khazneh). Beyond are the Street of Facades, the Theatre and the royal tombs; a climb of several hundred steps leads to the Monastery (Ad-Deir). Many visitors spend two days in Petra to see it in different light. Jordan is also known for its desert at Wadi Rum, the salty Dead Sea, the Roman ruins of Jerash and the capital, Amman. Entry rules and the Jordan Pass (which can combine visa fee and entry tickets) change, so check before you go.",
+  "longDescription": "Petra was the capital of the Nabataean kingdom. You enter along the Siq, a narrow gorge more than a kilometre long, which opens onto the Treasury (Al-Khazneh). Beyond are the Street of Facades, the Theatre and the royal tombs; a climb of about 800 steps leads to the Monastery (Ad-Deir). Many visitors spend two days in Petra to see it in different light. Jordan is also known for its desert at Wadi Rum, the salty Dead Sea, the Roman ruins of Jerash and the capital, Amman. Entry rules and the Jordan Pass (which can combine visa fee and entry tickets) change, so check before you go.",
   "guide": {
    "bestDays": "1 to 2 days in Petra; 5 to 7 days for the Jordan circuit with Wadi Rum, Amman and the Dead Sea.",
    "highlights": [
@@ -4589,7 +4589,7 @@
     "Jordan Pass, which should be bought before arrival if you plan to use it (check before you go)"
    ],
    "budget": "Mid-range. Hotels and meals are reasonable, while entry fees for Petra are among the higher costs (check before you go).",
-   "gettingAround": "Hire a car with driver, rent a car or use the JETT buses between Amman, Petra and Aqaba. Amman to Petra is about three hours by road. Wadi Rum jeeps are arranged with Bedouin guides at the visitor centre.",
+   "gettingAround": "Hire a car with driver, rent a car or use the JETT buses (check routes and times). Amman to Petra is about three to four hours by road. Wadi Rum jeeps are arranged with Bedouin guides at the visitor centre.",
    "food": [
     "Mansaf, lamb with yoghurt sauce and rice, the national dish",
     "Falafel, hummus and fresh flatbread",
@@ -4668,9 +4668,9 @@
     "Add Ras Al Khaimah or Fujairah for mountains and beaches (check driving times)."
    ],
    "bookAhead": [
-    "Burj Khalifa tickets, cheaper if booked early",
+    "Burj Khalifa tickets (check the official site for options and times)",
     "Desert safari operator",
-    "Abu Dhabi mosque visits (free, check opening times and dress code)",
+    "Abu Dhabi mosque visits (check ticketing, opening times, Friday hours and dress code)",
     "Hotels in December and January, which are peak season"
    ],
    "budget": "High. Hotels are the main cost; some food and transport are good value (check before you go).",
@@ -4753,7 +4753,7 @@
     "Balloon flight, ideally a few days before and with a free day spare",
     "Cave hotels in spring and autumn",
     "Domestic flights to Kayseri or Nevsehir (check)",
-    "Day tours (red and green), usually same-day booking"
+    "Day tours (red and green), which can often be arranged in Goreme itself (check)"
    ],
    "budget": "Mid-range. Cave hotels can be costly in season, while meals and local tours are affordable. Balloon flights are the biggest single cost (check before you go).",
    "gettingAround": "Walk in Goreme, hire an ATV or scooter carefully, or take a tour or taxi to other villages. A rental car gives freedom for the valleys. Dolmus (shared minibus) runs between villages.",
@@ -4825,12 +4825,12 @@
    "routes": [
     "Marrakech to Merzouga Sahara camp, 3 days: Ait Benhaddou, Dades gorges, Merzouga dunes.",
     "Atlas day trip: Imlil village for Berber lunch and walks.",
-    "Marrakech, Essaouira coast and back, by road in about 2.5 to 3 hours each way."
+    "Marrakech, Essaouira coast and back, by road in about 3 hours each way."
    ],
    "bookAhead": [
     "Riad rooms in peak months",
     "Desert tour with a reliable operator",
-    "Majorelle Garden tickets, to avoid queues (check)",
+    "Majorelle Garden tickets, which are booked online in advance (check)",
     "Hammam or cooking class"
    ],
    "budget": "Budget to mid-range. Riads, food and tours are good value, but bargaining is expected in shops (check before you go).",
@@ -4889,7 +4889,7 @@
    "March",
    "April"
   ],
-  "longDescription": "The Giza pyramids and the Sphinx are on the edge of Cairo, and the new Grand Egyptian Museum is near them (check its opening status before you go). In the city, the Egyptian Museum in Tahrir, Islamic Cairo's Khan el-Khalili bazaar and the Citadel are the main stops. Saqqara and Dahshur are day trips. South along the Nile, Luxor has Karnak and the Valley of the Kings; Aswan has Philae temple, and Abu Simbel is a long drive south. Ancient sites are hot and open; wear a hat and carry water. Tipping (baksheesh) is expected for many small services.",
+  "longDescription": "The Giza pyramids and the Sphinx are on the edge of Cairo, and the Grand Egyptian Museum, which opened in late 2025, is a short drive away and now holds the Tutankhamun collection (check its hours and tickets before you go). In the city, the older Egyptian Museum in Tahrir, Islamic Cairo's Khan el-Khalili bazaar and the Citadel are the main stops. Saqqara and Dahshur are day trips. South along the Nile, Luxor has Karnak and the Valley of the Kings; Aswan has Philae temple, and Abu Simbel is a long drive south. Ancient sites are hot and open; wear a hat and carry water. Tipping (baksheesh) is expected for many small services.",
   "guide": {
    "bestDays": "3 to 4 days in Cairo; 7 to 10 days with Luxor, Aswan and Abu Simbel.",
    "highlights": [
@@ -4910,7 +4910,7 @@
     "Nile cruise and cabin type, months ahead for winter",
     "Domestic flights or the sleeper train between Cairo and Luxor",
     "Valley of the Kings special tomb tickets, which are sold separately",
-    "Abu Simbel tour, usually an early morning convoy or flight"
+    "Abu Simbel tour, by road or by flight (check current arrangements)"
    ],
    "budget": "Budget to mid-range. Hotels and food are good value; entrance fees for foreign visitors can add up (check before you go).",
    "gettingAround": "Use ride apps (Uber) or arranged drivers in Cairo, and the metro for short city hops. Fly or take the overnight train to Luxor. A private guide and driver for the main sites can save time.",
@@ -4924,11 +4924,11 @@
    "itinerary": [
     {
      "title": "Pyramids",
-     "text": "Go early to the Giza pyramids and the Sphinx, then a visit to the Grand Egyptian Museum if open. Dinner with a view of the pyramids."
+     "text": "Go early to the Giza pyramids and the Sphinx, then, if you have time, the Grand Egyptian Museum (check hours and tickets). Dinner with a view of the pyramids."
     },
     {
      "title": "Egyptian Museum and Islamic Cairo",
-     "text": "The Tahrir museum for Tutankhamun-era treasures, then Khan el-Khalili and Al-Azhar area in the evening."
+     "text": "The older Tahrir museum (Tutankhamun's treasures have moved to the Grand Egyptian Museum), then Khan el-Khalili and Al-Azhar area in the evening."
     },
     {
      "title": "Saqqara",
@@ -4976,7 +4976,7 @@
    "September",
    "October"
   ],
-  "longDescription": "The Serengeti is famous for the Great Migration: more than a million wildebeest and many zebra follow the rains in a circular route through the Serengeti and into Kenya's Masai Mara. Calving takes place in the south around January to March; river crossings in the north happen roughly July to October, but they are never guaranteed. Ngorongoro Crater is a huge caldera that holds a rich concentration of wildlife in a small area. Safaris are in 4x4 vehicles with a driver-guide, from lodges, tented camps or mobile camps. Park fees and lodges are costly, so plan the budget with an operator.",
+  "longDescription": "The Serengeti is famous for the Great Migration: more than a million wildebeest and many zebra follow the rains in a circular route through the Serengeti and into Kenya's Masai Mara. Calving takes place in the south around January to March; river crossings in the north happen roughly July to October, but timing follows the rains and they are never guaranteed. Ngorongoro Crater is a huge caldera that holds a rich concentration of wildlife in a small area. Safaris are in 4x4 vehicles with a driver-guide, from lodges, tented camps or mobile camps. Park fees and lodges are costly, so plan the budget with an operator.",
   "guide": {
    "bestDays": "5 to 7 days for Serengeti, Ngorongoro, Tarangire and Manyara; 3 days minimum for Serengeti and the crater.",
    "highlights": [
@@ -5071,10 +5071,10 @@
     "Hot air balloon flight at sunrise",
     "Walks and night drives in conservancies (rules vary)",
     "Maasai community visit with a responsible operator",
-    "Nairobi: Giraffe Centre and the elephant orphanage (check opening hours)"
+    "Nairobi: Giraffe Centre and the elephant orphanage (open one hour a day and booked in advance, check the official site)"
    ],
    "routes": [
-    "Nairobi, Masai Mara by road (about 5 to 6 hours) or by a short flight, then back.",
+    "Nairobi, Masai Mara by road (about 4 to 6 hours, depending on your camp) or by a short flight, then back.",
     "Kenya circuit: Nairobi, Lake Nakuru or Naivasha, Masai Mara, 7 days.",
     "Add Amboseli for Kilimanjaro views and elephants."
    ],
@@ -5130,7 +5130,7 @@
   "isIndia": false,
   "tagline": "One of the largest waterfalls in the world, on the Zambia and Zimbabwe border",
   "description": "Victoria Falls (Mosi-oa-Tunya, 'the smoke that thunders') is about 1.7 km wide. You can see it from either side of the Zambezi river.",
-  "bestSeason": "March to May has the biggest flow and heavy spray; June to October is drier and more comfortable; rafting is best at low water, roughly August to December",
+  "bestSeason": "March to May has the biggest flow and heavy spray; June to October is drier and more comfortable; rafting depends on the water level, so check with operators (low water is usually later in the year)",
   "months": [
    "May",
    "June",
@@ -5147,7 +5147,7 @@
     "Helicopter flight over the falls",
     "Zambezi sunset cruise",
     "White-water rafting in the gorge",
-    "Devil's Pool, in the low-water season (check)",
+    "Devil's Pool, in the low-water season, usually about September to December (check)",
     "Chobe National Park day trip"
    ],
    "routes": [
@@ -5203,7 +5203,7 @@
   "isIndia": false,
   "tagline": "Spice island, old Swahili town and white-sand beaches",
   "description": "Zanzibar combines the historic Stone Town with beaches in the north and east, spice tours and a Swahili, Arab and Indian cultural mix.",
-  "bestSeason": "June to October is dry and cooler; December to February is hot and dry; the main rains (about March to May) and the short rains (November) bring downpours",
+  "bestSeason": "June to October is dry and cooler; December to February is hot and dry; the main rains (about March to May) and the short rains (about November and December) bring downpours",
   "months": [
    "June",
    "July",
@@ -5238,7 +5238,7 @@
     "Spice tour or cooking class (can be booked on arrival)"
    ],
    "budget": "Mid-range. Beach resorts range widely; local food and daily tours can be cheap (check before you go).",
-   "gettingAround": "Fly to Zanzibar from the mainland (about 20 to 30 minutes from Dar es Salaam) or take the fast ferry, about two hours. On the island use taxis, dala-dala minibuses or a hired driver. Agree the price first.",
+   "gettingAround": "Fly to Zanzibar from the mainland (a short flight from Dar es Salaam) or take the fast ferry, about two hours (check schedules). On the island use taxis, dala-dala minibuses or a hired driver. Agree the price first.",
    "food": [
     "Zanzibar pizza, a thin stuffed pancake from the night market",
     "Fresh grilled seafood and octopus",
@@ -5314,7 +5314,7 @@
     "Rental car and flights from Johannesburg or Cape Town"
    ],
    "budget": "Budget to high. Self-drive stays in rest camps are among the cheapest safaris in Africa, while private lodges are very expensive (check before you go).",
-   "gettingAround": "A normal car works on most paved and gravel roads; keep to the speed limit and stay in the car except where permitted. Fly to Mbombela (Kruger Mpumalanga) or Skukuza, or drive about five to six hours from Johannesburg.",
+   "gettingAround": "A normal car works on most paved and gravel roads; keep to the speed limit and stay in the car except where permitted. Fly to Mbombela (Kruger Mpumalanga) or Skukuza, or drive about four and a half to six hours from Johannesburg, depending on the gate.",
    "food": [
     "Braai, South African barbecue",
     "Boerewors, spiced sausage",
@@ -5368,7 +5368,7 @@
    "March",
    "April"
   ],
-  "longDescription": "The road starts near Torquay, home of Bells Beach, and winds past Lorne, Apollo Bay and the Otway rainforest to the limestone stacks around Port Campbell. Visitors stop at the Twelve Apostles and Loch Ard Gorge, walk in the Otway National Park, and look for koalas along the way. Melbourne to the Twelve Apostles is roughly four hours of driving without stops, so most people take two days with an overnight stay. Winds and rain can change quickly, and some cliff viewing areas can close in storms.",
+  "longDescription": "The road starts near Torquay, home of Bells Beach, and winds past Lorne, Apollo Bay and the Otway rainforest to the limestone stacks around Port Campbell. Visitors stop at the Twelve Apostles and Loch Ard Gorge, walk in the Otway National Park, and look for koalas along the way. Melbourne to the Twelve Apostles is roughly four to five hours of driving without stops, so most people take two days with an overnight stay. Winds and rain can change quickly, and some cliff viewing areas can close in storms.",
   "guide": {
    "bestDays": "2 to 3 days with an overnight stay; 1 day is too rushed.",
    "highlights": [
@@ -5377,8 +5377,7 @@
     "Otway National Park, waterfalls and koalas near Kennett River",
     "Cape Otway Lightstation",
     "Apollo Bay and Lorne beaches",
-    "Bells Beach for surf watching",
-    "Phillip Island penguin parade as an extension (check)"
+    "Bells Beach for surf watching"
    ],
    "routes": [
     "Melbourne to Port Campbell by the coast road, overnight, return via inland roads or the same way.",
@@ -5388,11 +5387,10 @@
    "bookAhead": [
     "Accommodation in Apollo Bay, Lorne and Port Campbell, in summer and school holidays",
     "Rental car",
-    "Phillip Island penguin parade viewing platforms, if you add it (check)",
-    "Helicopter flight over the Twelve Apostles"
+    "Helicopter flight over the Twelve Apostles (check operators)"
    ],
    "budget": "Mid-range to high. Rental car, fuel and coastal accommodation add up; camping and caravan parks are cheaper (check before you go).",
-   "gettingAround": "Drive yourself: the road is winding, drive on the left, and take breaks. Rental cars are available in Melbourne. Coach tours and some regional trains help if you do not drive.",
+   "gettingAround": "Drive yourself: the road is winding, drive on the left, and take breaks. Rental cars are available in Melbourne. Coach tours help if you do not drive; trains run from Melbourne to Geelong, with buses further along the coast (check).",
    "food": [
     "Fresh seafood and fish and chips on the coast",
     "Victorian cheese and dairy",
@@ -5452,10 +5450,10 @@
     "Village visit with a kava welcome",
     "Sabeto Mud Pool and hot springs near Nadi",
     "Coral Coast beach days",
-    "Shark dive in Beqa Lagoon, with a licensed operator"
+    "Shark dive in Beqa Lagoon, for experienced divers with a licensed operator"
    ],
    "routes": [
-    "Nadi to the Mamanucas by boat or seaplane (30 to 90 minutes), 4 to 5 nights.",
+    "Nadi to the Mamanucas by boat or seaplane (times vary by island and resort), 4 to 5 nights.",
     "Yasawa Flyer catamaran island pass, hopping between several islands.",
     "Viti Levu and the Coral Coast by road, with a stay at Pacific Harbour for adventure sports."
    ],
@@ -5466,7 +5464,7 @@
     "Flights into Nadi, which is the main international airport"
    ],
    "budget": "Mid-range to high. Resort islands include transfers and often meals, but they are costly; backpacker-style stays in the Yasawas cost less (check before you go).",
-   "gettingAround": "Fly into Nadi. From Denarau Marina the Yasawa Flyer and other boats reach the islands. Taxis and local buses are used on Viti Levu. Resorts arrange island transfers.",
+   "gettingAround": "Fly into Nadi. From Denarau Marina the Yasawa Flyer and other boats reach the islands. Taxis and local buses are used on Viti Levu. Resorts arrange island transfers, and you need to have a resort night booked to land on the Mamanuca and Yasawa islands.",
    "food": [
     "Kokoda, raw fish marinated in lime and coconut milk",
     "Lovo, food cooked in an earth oven",
