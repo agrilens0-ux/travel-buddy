@@ -69,8 +69,12 @@ object ExitReasons {
                 .filter { it.timestamp > since }
                 .map { Exit(it.timestamp, name(it.reason), it.description.orEmpty(), it.rss / 1024) }
                 .filter { it.reason in interesting }
+                .filter { !isSystemSideBroadcastKill(it) }
         }.getOrDefault(emptyList())
     }
+
+    /** Android's own note "can't deliver broadcast" means the process was already being stopped (for example while the app was being updated or force-stopped), not an error inside the app. */
+    internal fun isSystemSideBroadcastKill(e: Exit) = e.reason == "CRASH" && e.description.contains("deliver broadcast", ignoreCase = true)
 
     fun report(ctx: Context): String = format(recent(ctx))
 
