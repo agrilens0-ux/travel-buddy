@@ -20,3 +20,8 @@ ios/*.xcodeproj/xcuserdata/
 .playwright-mcp/
 .vscode/
 
+
+# Release signing key details (never commit)
+keystore.properties
+*.jks
+*.p12
