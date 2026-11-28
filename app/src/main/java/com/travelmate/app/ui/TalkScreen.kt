@@ -68,6 +68,7 @@ import com.travelmate.app.lang.LangData
 import com.travelmate.app.lang.LangManager
 import com.travelmate.app.talk.ConvState
 import com.travelmate.app.talk.ConversationService
+import com.travelmate.app.talk.ChatLive
 import com.travelmate.app.talk.SessionChat
 import com.travelmate.app.talk.TalkChat
 import com.travelmate.app.ui.theme.AppCard
@@ -104,7 +105,7 @@ fun ConversationScreen(
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val saved by dao.all().collectAsState(initial = emptyList())
-    val mine by SessionChat.mine.collectAsState()
+    val chatLines by ChatLive.lines.collectAsState()
     val running by ConvState.running.collectAsState()
     val status by ConvState.status.collectAsState()
     var packs by remember { mutableStateOf(listOf<String>()) }
@@ -119,8 +120,8 @@ fun ConversationScreen(
     LaunchedEffect(Unit) { packs = runCatching { lang.downloaded().sorted() }.getOrDefault(emptyList()) }
     val active = if (ChatUi.chosen in packs) ChatUi.chosen else packs.firstOrNull().orEmpty()
 
-    val items = (saved.map { ChatItem("s${it.id}", false, it.english, it.original, it.timeMillis, it.id, it.lang) } +
-        mine.map { ChatItem("m${it.id}", true, it.local, it.english, it.timeMillis, null, it.lang) }).sortedByDescending { it.time }
+    // Chat's own conversation: big = the translation, small = the words as typed or said
+    val items = chatLines.mapIndexed { i, l -> ChatItem("c$i", l.mine, l.translated, l.spoken, l.timeMillis, null, active) }.sortedByDescending { it.time }
 
     val level by ConvState.level.collectAsState()
     val wave = remember { androidx.compose.runtime.mutableStateListOf<Float>() }
@@ -165,17 +166,23 @@ fun ConversationScreen(
         else askPermissions.launch(need.toTypedArray())
     }
 
-    fun say(text: String) {
+    var chatWho by remember { mutableStateOf(TalkWho.ME) }               // Chat: who is writing the next message
+    fun say(text: String, w: TalkWho = chatWho) {
         if (text.isBlank() || active.isEmpty()) return
         scope.launch {
             try {
-                val local = lang.translate(text.trim(), "en", active)
-                SessionChat.add(text.trim(), local, active)
-                if (autoSpeak) speak(local, active)?.let { message = it }
+                val t = text.trim()
+                if (w == TalkWho.ME) {
+                    val local = lang.translate(t, "en", active)
+                    ChatLive.add(com.travelmate.app.data.ConvLine(true, t, local, System.currentTimeMillis()))
+                    if (autoSpeak) speak(local, active)?.let { message = it }
+                } else {
+                    val english = lang.translate(t, active, "en")
+                    ChatLive.add(com.travelmate.app.data.ConvLine(false, t, english, System.currentTimeMillis()))
+                }
             } catch (e: Exception) { message = "Could not translate: ${e.message}" }
         }
     }
-    val voice = rememberVoiceInput(prompt = "Speak in English", onResult = { input = it }, onError = { message = it })
 
     // ----- Talk tab: one spoken turn at a time, started and ended by a button -----
     val ptt = remember { com.travelmate.app.speech.PushToTalk(ctx) }
@@ -189,6 +196,21 @@ fun ConversationScreen(
     val talkLines by TalkChat.lines.collectAsState()
     var endedTalk by remember { mutableStateOf<com.travelmate.app.data.PastConversation?>(null) }
     var pastRefresh by remember { mutableIntStateOf(0) }
+    var showHistory by remember { mutableStateOf(false) }
+    var endedChat by remember { mutableStateOf<com.travelmate.app.data.PastConversation?>(null) }
+    var dictating by remember { mutableStateOf(false) }
+    var readThem by remember { mutableStateOf(false) }                   // Talk: also read what they said (in English) aloud
+    fun endChat() {
+        if (dictating) { ptt.cancel(); dictating = false }
+        val c = com.travelmate.app.data.ConversationStore(ctx).add(com.travelmate.app.data.ConvKind.CHAT, active, chatLines)
+        if (c == null) { message = "Nothing was said yet, so there is nothing to save."; return }
+        ChatLive.clear(); input = ""; pastRefresh++; endedChat = c
+    }
+    endedChat?.let { c -> SummaryDialog(c, ended = true, ai = ai, gateway = gateway, onMessage = { message = it }, onClose = { endedChat = null }) }
+    if (showHistory) HistoryDialog(
+        if (section == ChatSection.TALK) com.travelmate.app.data.ConvKind.TALK else com.travelmate.app.data.ConvKind.CHAT, pastRefresh, ai, gateway,
+        onMessage = { message = it }, onSpeak = { t, code -> speak(t, code)?.let { message = it } }, onClose = { showHistory = false },
+    )
     fun endTalk() {
         if (who != null) ptt.cancel().also { who = null; caption = "" }
         val c = com.travelmate.app.data.ConversationStore(ctx).add(com.travelmate.app.data.ConvKind.TALK, active, talkLines)
@@ -212,6 +234,7 @@ fun ConversationScreen(
                     // what they said, in English; the original words are kept too so a local person can check them
                     val english = lang.translate(heard, active, "en")
                     TalkChat.add(com.travelmate.app.data.ConvLine(false, heard, english, System.currentTimeMillis()))
+                    if (readThem) speak(english, "en")?.let { message = it }
                 } else {
                     // what you said, in their language, spoken aloud
                     val local = lang.translate(heard, "en", active)
@@ -236,6 +259,7 @@ fun ConversationScreen(
                 onError = { who = null; caption = ""; message = it; speechFix = ptt.needsSettings },
                 onLevel = { ConvState.level.value = it },
                 onEngine = { engineNote = it },
+                onRetry = { engineNote = it },
             ),
             if (w == TalkWho.THEM) LangData.name(active) else "English",
         )
@@ -249,6 +273,35 @@ fun ConversationScreen(
         if (running) { message = "Stop listening on the Speak tab first."; return }
         if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) beginTalk(w)
         else { pendingWho = w; askMic.launch(Manifest.permission.RECORD_AUDIO) }
+    }
+
+    // Chat: dictate a message instead of typing it (same careful listening as Talk); the words land in the box so you can check them first
+    fun startDictation() {
+        if (active.isEmpty()) return
+        message = ""; engineNote = ""; dictating = true
+        val w = chatWho
+        ptt.start(
+            if (w == TalkWho.THEM) active else "en",
+            com.travelmate.app.speech.PushToTalk.Listener(
+                onPartial = { input = it },
+                onFinal = { heard -> dictating = false; input = heard },
+                onError = { dictating = false; message = it; speechFix = ptt.needsSettings },
+                onLevel = { ConvState.level.value = it },
+                onEngine = { engineNote = it },
+                onRetry = { engineNote = it },
+            ),
+            if (w == TalkWho.THEM) LangData.name(active) else "English",
+        )
+    }
+    val askMicDictate = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        if (ok) startDictation() else message = "Microphone permission is needed to listen."
+    }
+    fun dictate() {
+        if (dictating) { ptt.stopNow(); return }
+        if (who != null) return
+        if (running) { message = "Stop listening on the Speak tab first."; return }
+        if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) startDictation()
+        else askMicDictate.launch(Manifest.permission.RECORD_AUDIO)
     }
 
     if (showBig != null) AlertDialog(
@@ -269,7 +322,7 @@ fun ConversationScreen(
     val engine by ConvState.engine.collectAsState()
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (showHeader) when (section) {
-            ChatSection.SPEAK -> com.travelmate.app.ui.theme.ScreenHeader("Chat", "Say it in English, hear it in their language", com.travelmate.app.ui.theme.PageIcons.Chat)
+            ChatSection.SPEAK -> com.travelmate.app.ui.theme.ScreenHeader("Chat", "Type or talk, both sides translated", com.travelmate.app.ui.theme.PageIcons.Chat)
             ChatSection.TALK -> com.travelmate.app.ui.theme.ScreenHeader("Talk", "Tap, they speak, tap, you speak", com.travelmate.app.ui.theme.PageIcons.Talk)
             ChatSection.LOG -> com.travelmate.app.ui.theme.ScreenHeader("History", "Everything said, saved on this phone", com.travelmate.app.ui.theme.PageIcons.Chat)
         }
@@ -288,51 +341,67 @@ fun ConversationScreen(
                 PhrasebookData.quick(PhrasebookData.parseOwn(phrasePrefs.getString("own_phrases", "")), phrasePrefs.getStringSet("fav_phrases", emptySet()).orEmpty())
             }
             val clip = androidx.compose.ui.platform.LocalClipboardManager.current
+            TabActions(onHistory = { showHistory = true }, endEnabled = chatLines.isNotEmpty(), onEnd = { endChat() })
             Column(
                 Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                AppCard(title = "Translate to $langName") {
+                AppCard(title = "Write or talk") {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(packs) { code -> FilterChip(selected = code == active, onClick = { ChatUi.chosen = code }, label = { Text(LangData.name(code)) }) }
+                        items(packs) { code -> FilterChip(selected = code == active, enabled = !dictating, onClick = { ChatUi.chosen = code }, label = { Text(LangData.name(code)) }) }
+                    }
+                    Text("Who is writing?", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(selected = chatWho == TalkWho.ME, enabled = !dictating, onClick = { chatWho = TalkWho.ME }, label = { Text("Me (English)") })
+                        FilterChip(selected = chatWho == TalkWho.THEM, enabled = !dictating, onClick = { chatWho = TalkWho.THEM }, label = { Text("Them ($langName)") })
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        OutlinedTextField(input, { input = it }, placeholder = { Text("Say it in English…") }, modifier = Modifier.weight(1f), singleLine = true)
-                        IconButton(onClick = voice) { Icon(Icons.Filled.Mic, "Speak") }
-                        IconButton(onClick = { say(input); input = "" }, enabled = input.isNotBlank()) { Icon(Icons.AutoMirrored.Filled.Send, "Translate and send") }
+                        OutlinedTextField(input, { input = it }, placeholder = { Text(if (chatWho == TalkWho.ME) "Type or talk in English…" else "Type or talk in $langName…") }, modifier = Modifier.weight(1f), singleLine = true)
+                        IconButton(onClick = { dictate() }) { Icon(if (dictating) Icons.Filled.Stop else Icons.Filled.Mic, if (dictating) "Stop listening" else "Talk instead of typing") }
+                        IconButton(onClick = { say(input); input = "" }, enabled = input.isNotBlank() && !dictating) { Icon(Icons.AutoMirrored.Filled.Send, "Translate and send") }
                     }
+                    if (dictating) {
+                        ListeningOrb(level)
+                        Text(if (engineNote.isNotEmpty()) "Listening… tap the red button when done. $engineNote" else "Listening… tap the red button when done.", style = MaterialTheme.typography.bodySmall)
+                    }
+                    if (message.isNotEmpty() && speechFix) FilledTonalButton(onClick = { com.travelmate.app.speech.SpeechHelp.openSettings(ctx)?.let { message = it; speechFix = false } }) { Text("Open speech settings") }
                     if (ttsReady == false) Text("✗ No $langName voice on this phone, so it can show the translation but not speak it (Settings > Text-to-speech).",
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
-                    LabeledCheck(autoSpeak, { autoSpeak = it }, "Speak it aloud")
+                    LabeledCheck(autoSpeak, { autoSpeak = it }, "Speak my messages aloud")
                     LabeledCheck(ChatUi.slow, { ChatUi.slow = it }, "Speak slowly")
                     LabeledCheck(ChatUi.showReplyBig, { ChatUi.showReplyBig = it }, "Show it in big letters")
                 }
 
-                AppCard(title = "Quick phrases") {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(quick) { q -> AssistChip(onClick = { say(q) }, label = { Text(q) }) }
-                    }
-                    TextButton(onClick = onOpenPhrases) { Text("All phrases, and add your own") }
-                }
-
-                val lastMine = items.filter { it.mine }.take(3)
-                if (lastMine.isNotEmpty()) AppCard(title = "Latest translations") {
-                    lastMine.forEach { c ->
+                AppCard(title = "This Chat conversation") {
+                    if (chatLines.isEmpty()) Text("Nothing yet. Write or talk above. Pick \"Them\" to add what the other person writes or says.", style = MaterialTheme.typography.bodySmall)
+                    chatLines.forEachIndexed { i, l ->
+                        val c = ChatItem("c$i", l.mine, l.translated, l.spoken, l.timeMillis, null, active)
                         Bubble(
-                            mine = true, big = c.big, small = c.small, time = fmt.format(Date(c.time)),
-                            onSpeak = { speak(c.big, active)?.let { message = it } },
+                            mine = c.mine, big = c.big, small = c.small, time = fmt.format(Date(c.time)),
+                            onSpeak = if (c.mine) ({ speak(c.big, active)?.let { message = it } }) else null,
                             onDelete = null,
-                            onFull = { showBig = c.big },
+                            onFull = if (c.mine) ({ showBig = c.big }) else null,
+                            onInsight = if (!c.mine && aiReady) ({ insightFor = c }) else null,
                             onCopy = { clip.setText(androidx.compose.ui.text.AnnotatedString(c.big)); message = "Copied." },
+                            priceLines = priceLines(c), onNote = if (!c.mine) ({ saveNote(c) }) else null,
                         )
                     }
                 }
+
+                AppCard(title = "Quick phrases") {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(quick) { q -> AssistChip(onClick = { say(q, TalkWho.ME) }, label = { Text(q) }) }
+                    }
+                    TextButton(onClick = onOpenPhrases) { Text("All phrases, and add your own") }
+                }
                 if (message.isNotEmpty()) Text(message, style = MaterialTheme.typography.bodySmall)
-                TextButton(onClick = onOpenTalk) { Text("Need a live two-way conversation? Open Talk") }
+                TextButton(onClick = onOpenTalk) { Text("Two people talking out loud? Open Talk") }
             }
         } else if (section == ChatSection.TALK) {
             // ------------- TALK: a live two-way conversation, one spoken turn at a time -------------
             val langName = LangData.name(active)
+            TabIntro("Talk: two people, each speaking their own language. Tap who speaks; both sides are translated.")
+            TabActions(onHistory = { showHistory = true }, endEnabled = !working && talkLines.isNotEmpty(), onEnd = { endTalk() })
             Column(
                 Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -405,14 +474,13 @@ fun ConversationScreen(
                             priceLines = priceLines(c), onNote = if (!c.mine) ({ saveNote(c) }) else null,
                         )
                     }
-                    EndConversationButton(enabled = !working && talkLines.isNotEmpty(), onClick = { endTalk() })
                 }
-                PastConversationsCard(com.travelmate.app.data.ConvKind.TALK, pastRefresh, ai, gateway, onMessage = { message = it }, onSpeak = { t, code -> speak(t, code)?.let { message = it } })
 
                 AppCard(title = "Options") {
                     com.travelmate.app.ui.theme.HintText("For hands-free listening that keeps going in the background, use the Speak tab.")
                     if (running) Text("● The microphone is on from the Speak tab. Stop it there before using the buttons above.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                     LabeledCheck(autoSpeak, { autoSpeak = it }, "Speak my replies aloud")
+                    LabeledCheck(readThem, { readThem = it }, "Also read what they say aloud, in English")
                     LabeledCheck(ChatUi.slow, { ChatUi.slow = it }, "Speak slowly")
                     LabeledCheck(ChatUi.showReplyBig, { ChatUi.showReplyBig = it }, "Also show my reply in big letters")
                     FilledTonalButton(onClick = {
@@ -423,8 +491,8 @@ fun ConversationScreen(
         } else {
             // ------------- CHAT: the conversation log, nothing else -------------
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                com.travelmate.app.ui.theme.SectionTitle("Conversation" + if (active.isNotEmpty()) " in ${LangData.name(active)}" else "")
-                FilledTonalButton(onClick = onGoOther) { Text("New message") }
+                com.travelmate.app.ui.theme.SectionTitle("Chat history")
+                FilledTonalButton(onClick = onGoOther) { Text("Back to Chat") }
             }
             var query by remember { mutableStateOf("") }
             val shownItems = if (query.isBlank()) items else items.filter { com.travelmate.app.logic.ChatLog.matches(query, com.travelmate.app.logic.ChatLog.Line(it.mine, it.big, it.small, it.time)) }
@@ -439,8 +507,9 @@ fun ConversationScreen(
             val todayDate = remember { java.time.LocalDate.now() }
             val dayFmt = remember { java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM) }
             LazyColumn(Modifier.weight(1f).fillMaxWidth(), reverseLayout = true, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                item(key = "past") { PastConversationsCard(com.travelmate.app.data.ConvKind.CHAT, pastRefresh, ai, gateway, onMessage = { message = it }, onSpeak = { t, code -> speak(t, code)?.let { message = it } }) }
                 if (items.isEmpty()) item {
-                    Text("Nothing yet. Use the Speak tab to translate what people say around you, or Talk for a two-way conversation.",
+                    Text("The Chat you are in now is empty. Go back to Chat to write or talk. Speak and Talk keep their own history on their own tabs.",
                         style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(8.dp))
                 } else if (shownItems.isEmpty()) item { Text("Nothing matches.", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(8.dp)) }
                 shownItems.forEachIndexed { i, c ->
@@ -468,11 +537,11 @@ fun ConversationScreen(
             AppCard {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("Saved on this phone: ${saved.size}", style = MaterialTheme.typography.bodyMedium)
-                    TextButton(enabled = saved.isNotEmpty() || mine.isNotEmpty(), onClick = {
+                    TextButton(enabled = saved.isNotEmpty() || chatLines.isNotEmpty(), onClick = {
                         SessionChat.clear()
-                        com.travelmate.app.data.ConversationStore(ctx).also { it.clear(com.travelmate.app.data.ConvKind.SPEAK); it.clear(com.travelmate.app.data.ConvKind.TALK) }
+                        com.travelmate.app.data.ConversationStore(ctx).also { it.clear(com.travelmate.app.data.ConvKind.SPEAK); it.clear(com.travelmate.app.data.ConvKind.TALK); it.clear(com.travelmate.app.data.ConvKind.CHAT) }
                         scope.launch { dao.deleteAll() }
-                    }) { Text("Clear all (also past Speak and Talk conversations)") }
+                    }) { Text("Clear all (live text and the history of Speak, Talk and Chat)") }
                 }
                 Text("Delete saved text after", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -9,7 +9,10 @@ import android.os.Looper
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
+import com.travelmate.app.logic.BestResult
 import com.travelmate.app.logic.SpeechErrors
+import com.travelmate.app.logic.SpeechRetry
+import com.travelmate.app.logic.SpeechTuning
 import com.travelmate.app.logic.SpeechPlan
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -32,6 +35,8 @@ class PushToTalk(private val ctx: Context) {
         val onLevel: (Float) -> Unit = {},
         /** Plain words saying which recogniser is in use (offline or online). */
         val onEngine: (String) -> Unit = {},
+        /** Called when nothing was caught and listening quietly starts again by itself (show "I did not catch that, listening again"). */
+        val onRetry: (String) -> Unit = {},
     )
 
     /** True when the last error can only be fixed in the phone's speech or Google app settings (show an "Open speech settings" button). */
@@ -47,6 +52,7 @@ class PushToTalk(private val ctx: Context) {
     private var heardSoFar = ""             // offline engine: finished phrases of this turn
     private var latest = ""                 // the newest partial text, used if you finish early
     private var finish: Runnable? = null
+    private var retries = 0                 // automatic "listen again" tries used this turn
 
     var listening = false
         private set
@@ -60,7 +66,7 @@ class PushToTalk(private val ctx: Context) {
         langName = languageName
         hint = if (lang == "en") SpeechErrors.GOOGLE_HINT else SpeechErrors.DEFAULT_HINT
         val id = ++session
-        delivered = false; heardSoFar = ""; latest = ""; listening = true; needsSettings = false
+        delivered = false; heardSoFar = ""; latest = ""; listening = true; needsSettings = false; retries = 0
 
         fun deliver(text: String) {
             main.post {
@@ -124,11 +130,11 @@ class PushToTalk(private val ctx: Context) {
                     main.post {
                         if (id != session || delivered) return@post
                         finish?.let(main::removeCallbacks); finish = null          // still talking
-                        latest = text; l.onPartial((heardSoFar + " " + text).trim()); l.onLevel(0.8f)
-                        main.postDelayed({ if (id == session && !delivered) l.onLevel(0.2f) }, 300)
+                        latest = text; l.onPartial((heardSoFar + " " + text).trim())
                     }
                 },
                 onError = { fail(it) },
+                onLevel = { v -> main.post { if (id == session && !delivered) l.onLevel(v) } },
             )
             main.post { if (id != session || delivered) s?.stop() else vosk = s }
         }
@@ -159,9 +165,18 @@ class PushToTalk(private val ctx: Context) {
         pendingDeliver = deliver
         runCatching { recognizer?.destroy() }
         recognizer = rec
+        val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang)                                          // the language picked on screen, never the phone's default
+            .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, engine == SpeechPlan.Engine.ON_DEVICE)   // asking the online service for "offline" is what made English fail on phones without an offline pack
+            .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+            .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, SpeechTuning.MAX_RESULTS)                   // several guesses; the most confident is used
+            .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, SpeechTuning.COMPLETE_SILENCE_MS)   // slow speakers: wait through longer pauses
+            .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, SpeechTuning.POSSIBLY_COMPLETE_SILENCE_MS)
+            .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, SpeechTuning.MINIMUM_LENGTH_MS)
         rec.setRecognitionListener(object : RecognitionListener {
             override fun onResults(results: Bundle?) {
-                deliver(results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull() ?: latest)
+                deliver(BestResult.pick(results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION), results?.getFloatArray(SpeechRecognizer.CONFIDENCE_SCORES)) ?: latest)
             }
             override fun onPartialResults(partialResults: Bundle?) {
                 val t = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull() ?: return
@@ -169,7 +184,14 @@ class PushToTalk(private val ctx: Context) {
             }
             override fun onError(error: Int) {
                 // if something was already heard, use it rather than complaining
-                if (latest.isNotBlank() && (error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT)) deliver(latest)
+                val silent = error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT
+                if (latest.isNotBlank() && silent) deliver(latest)
+                else if (SpeechRetry.shouldRetry(silent, latest.isNotBlank(), retries)) {
+                    // nothing caught: quietly listen again instead of failing
+                    retries++
+                    main.post { if (id == session && !delivered) l.onRetry(SpeechRetry.RETRYING) }
+                    main.postDelayed({ if (id == session && !delivered && recognizer === rec) runCatching { rec.startListening(i) }.onFailure { fail(SpeechRetry.CATCH_FAIL) } }, SpeechRetry.DELAY_MS)
+                }
                 else if (SpeechPlan.fallbackAfter(error) && index + 1 < plan.size) {
                     // no pack for this language in this recogniser: use the next one (the normal online service)
                     main.post { if (id == session && !delivered) runEngine(plan, index + 1, lang, id, l, deliver, fail) }
@@ -182,13 +204,6 @@ class PushToTalk(private val ctx: Context) {
             override fun onEndOfSpeech() {}
             override fun onEvent(eventType: Int, params: Bundle?) {}
         })
-        val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
-            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang)
-            .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, engine == SpeechPlan.Engine.ON_DEVICE)   // asking the online service for "offline" is what made English fail on phones without an offline pack
-            .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
-            .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
-            .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1800L)
         runCatching { rec.startListening(i) }.onFailure { fail("Could not start listening: ${it.message}") }
     }
 
@@ -201,6 +216,6 @@ class PushToTalk(private val ctx: Context) {
 
     private companion object {
         const val MAX_TURN_MS = 25_000L
-        const val END_PAUSE_MS = 1_100L
+        const val END_PAUSE_MS = SpeechTuning.OFFLINE_END_PAUSE_MS
     }
 }

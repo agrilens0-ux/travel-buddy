@@ -118,6 +118,19 @@ fun LiveListenScreen(
         pastRefresh++
         ended = c
     }
+    var showHistory by remember { mutableStateOf(false) }
+    if (showHistory) HistoryDialog(com.travelmate.app.data.ConvKind.SPEAK, pastRefresh, ai, gateway, onMessage = { message = it }, onClose = { showHistory = false })
+    // read each new translation aloud (off by default: the speaker can be heard by the microphone, so headphones are best)
+    val speakAloud = rememberSpeaker()
+    var readAloud by remember { mutableStateOf(false) }
+    val newest = saved.maxByOrNull { it.timeMillis }
+    var lastSpoken by remember { mutableStateOf(newest?.id) }
+    LaunchedEffect(newest?.id) {
+        if (newest != null && newest.id != lastSpoken) {
+            lastSpoken = newest.id
+            if (readAloud && running) speakAloud(newest.english, "en")?.let { message = it }
+        }
+    }
     ended?.let { c -> SummaryDialog(c, ended = true, ai = ai, gateway = gateway, onMessage = { message = it }, onClose = { ended = null }) }
 
     if (notice != null) AlertDialog(
@@ -128,6 +141,8 @@ fun LiveListenScreen(
 
     Column(Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         ScreenHeader("Speak","Listens in the background and translates what people say", PageIcons.Speak)
+        TabIntro("Speak: someone speaks, you see and hear the translation. One way only. For two people taking turns, use Talk.")
+        TabActions(onHistory = { showHistory = true }, endEnabled = running || saved.isNotEmpty(), onEnd = { endConversation() })
         if (packs.isEmpty()) {
             AppCard {
                 Text("Talk to people in their own language", style = MaterialTheme.typography.titleMedium)
@@ -169,7 +184,7 @@ fun LiveListenScreen(
                 if (status.contains("speech service") || status.contains("speech recognition"))
                     FilledTonalButton(onClick = { com.travelmate.app.speech.SpeechHelp.openSettings(ctx)?.let { message = it } }) { Text("Open speech settings") }
             }
-            EndConversationButton(enabled = running || saved.isNotEmpty(), onClick = { endConversation() })
+            LabeledCheck(readAloud, { readAloud = it }, "Read each translation aloud (headphones work best)")
             if (message.isNotEmpty()) Text(message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             TextButton(onClick = { scope.launch { notice = runCatching { lang.translate(NOTICE_EN, "en", active) }.getOrElse { "Could not translate: ${it.message}" } } }) {
                 Text("Tell them I am using a translator")
@@ -192,7 +207,6 @@ fun LiveListenScreen(
                 lines.forEach { t ->
                     androidx.compose.runtime.key(t.id) { ConvLineBubble(com.travelmate.app.data.ConvLine(false, t.original, t.english, t.timeMillis), langName) }
                 }
-                PastConversationsCard(com.travelmate.app.data.ConvKind.SPEAK, pastRefresh, ai, gateway, onMessage = { message = it })
             }
         }
     }
@@ -206,9 +220,10 @@ fun ChatHub(
 ) {
     val tab = ChatView.tab
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        ScreenHeader("Chat", "Type or pick a phrase and hear it in their language", PageIcons.Chat)
+        ScreenHeader("Chat", "Type or talk, both sides translated", PageIcons.Chat)
+        TabIntro("Chat: a written conversation. Type or talk for yourself and for the other person; both sides are translated.")
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(selected = tab == ChatTab.TYPE, onClick = { ChatView.tab = ChatTab.TYPE }, label = { Text("Type") })
+            FilterChip(selected = tab == ChatTab.TYPE, onClick = { ChatView.tab = ChatTab.TYPE }, label = { Text("Write or talk") })
             FilterChip(selected = tab == ChatTab.PHRASES, onClick = { ChatView.tab = ChatTab.PHRASES }, label = { Text("Phrases") })
             FilterChip(selected = tab == ChatTab.HISTORY, onClick = { ChatView.tab = ChatTab.HISTORY }, label = { Text("History") })
         }
