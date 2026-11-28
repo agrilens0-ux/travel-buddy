@@ -33,7 +33,8 @@
         "costa-rica",
         "mauritius",
         "rio-de-janeiro",
-        "seychelles"
+        "seychelles",
+        "zanzibar"
       ]
     },
     {
@@ -78,18 +79,23 @@
         "bruges",
         "uk-buckingham-windsor",
         "budapest",
+        "cairo-giza",
         "south-africa-cape-town",
+        "cappadocia",
         "cartagena-colombia",
         "chiang-mai",
         "costa-rica",
         "dolomites",
         "sweden-drottningholm-palace",
+        "dubai",
         "ireland-dublin-west",
         "dubrovnik-croatian-coast",
         "edinburgh-highlands",
+        "fiji",
         "florence-tuscany",
         "denmark-frederiksborg-castle",
         "galapagos",
+        "great-ocean-road",
         "south-korea-gyeongbokgung",
         "hallstatt",
         "hanoi-ha-long",
@@ -97,6 +103,7 @@
         "iguazu",
         "imperial-city-hue",
         "istanbul",
+        "kruger-park",
         "kyoto",
         "kyoto-imperial-palace",
         "lake-como",
@@ -105,6 +112,8 @@
         "london",
         "machu-picchu-cusco",
         "maldives-private-atolls",
+        "marrakech",
+        "masai-mara",
         "mauritius",
         "mexico-city-yucatan",
         "munich-bavaria",
@@ -116,6 +125,7 @@
         "paris",
         "bhutan-punakha-dzong",
         "patagonia-torres-del-paine",
+        "petra-jordan",
         "prague",
         "monaco-princes-palace",
         "new-zealand-queenstown-fiordland",
@@ -128,6 +138,7 @@
         "norway-royal-palace-fjords",
         "sahara-desert",
         "yosemite-san-francisco",
+        "serengeti",
         "seychelles",
         "sintra",
         "swiss-alps",
@@ -138,10 +149,12 @@
         "ubud-royal-palace-bali",
         "venice",
         "versailles",
+        "victoria-falls",
         "vienna",
         "wadi-rum",
         "wahiba-sands",
-        "poland-wawel-royal-castle"
+        "poland-wawel-royal-castle",
+        "zanzibar"
       ]
     }
   ],
@@ -222,24 +235,30 @@
         "austrian-alps",
         "banff",
         "borneo",
+        "cairo-giza",
+        "cappadocia",
         "chiang-mai",
         "costa-rica",
         "dolomites",
         "ireland-dublin-west",
         "edinburgh-highlands",
         "galapagos",
+        "great-ocean-road",
         "hallstatt",
         "hanoi-ha-long",
         "iguazu",
         "imperial-city-hue",
         "istanbul",
+        "kruger-park",
         "machu-picchu-cusco",
+        "marrakech",
         "mexico-city-yucatan",
         "munich-bavaria",
         "namib-desert",
         "national-palace-museum-taipei",
         "palawan",
         "patagonia-torres-del-paine",
+        "petra-jordan",
         "prague",
         "new-zealand-queenstown-fiordland",
         "raja-ampat",
@@ -247,10 +266,12 @@
         "norway-royal-palace-fjords",
         "sahara-desert",
         "yosemite-san-francisco",
+        "serengeti",
         "sintra",
         "swiss-alps",
         "australia-sydney-whitsundays",
         "forbidden-city-beijing",
+        "victoria-falls",
         "wadi-rum",
         "wahiba-sands"
       ]
@@ -273,8 +294,11 @@
         "cartagena-colombia",
         "costa-rica",
         "sweden-drottningholm-palace",
+        "dubai",
         "ireland-dublin-west",
         "dubrovnik-croatian-coast",
+        "fiji",
+        "great-ocean-road",
         "hallstatt",
         "hanoi-ha-long",
         "iguazu",
@@ -296,7 +320,8 @@
         "swiss-alps",
         "australia-sydney-whitsundays",
         "ubud-royal-palace-bali",
-        "wahiba-sands"
+        "wahiba-sands",
+        "zanzibar"
       ]
     },
     {
@@ -316,6 +341,7 @@
         "budapest",
         "south-africa-cape-town",
         "dolomites",
+        "dubai",
         "florence-tuscany",
         "denmark-frederiksborg-castle",
         "south-korea-gyeongbokgung",
@@ -366,11 +392,13 @@
         "bruges",
         "uk-buckingham-windsor",
         "budapest",
+        "cappadocia",
         "cartagena-colombia",
         "dolomites",
         "sweden-drottningholm-palace",
         "dubrovnik-croatian-coast",
         "edinburgh-highlands",
+        "fiji",
         "florence-tuscany",
         "denmark-frederiksborg-castle",
         "south-korea-gyeongbokgung",
@@ -383,6 +411,8 @@
         "liwa-desert",
         "machu-picchu-cusco",
         "maldives-private-atolls",
+        "marrakech",
+        "masai-mara",
         "mauritius",
         "greece-rhodes-palace",
         "paris",
@@ -394,6 +424,7 @@
         "netherlands-royal-palace",
         "sahara-desert",
         "yosemite-san-francisco",
+        "serengeti",
         "seychelles",
         "sintra",
         "swiss-alps",
@@ -404,7 +435,8 @@
         "vienna",
         "wadi-rum",
         "wahiba-sands",
-        "poland-wawel-royal-castle"
+        "poland-wawel-royal-castle",
+        "zanzibar"
       ]
     },
     {
@@ -414,11 +446,17 @@
         "jaipur",
         "algarve",
         "banff",
+        "cairo-giza",
         "chiang-mai",
         "costa-rica",
+        "dubai",
+        "fiji",
         "galapagos",
+        "great-ocean-road",
         "hong-kong",
+        "kruger-park",
         "london",
+        "masai-mara",
         "mauritius",
         "munich-bavaria",
         "new-york-city",
@@ -427,7 +465,8 @@
         "yosemite-san-francisco",
         "swiss-alps",
         "australia-sydney-whitsundays",
-        "tokyo"
+        "tokyo",
+        "victoria-falls"
       ]
     },
     {
@@ -452,7 +491,9 @@
         "bruges",
         "uk-buckingham-windsor",
         "budapest",
+        "cairo-giza",
         "south-africa-cape-town",
+        "cappadocia",
         "cartagena-colombia",
         "chiang-mai",
         "sweden-drottningholm-palace",
@@ -471,6 +512,7 @@
         "lisbon",
         "london",
         "machu-picchu-cusco",
+        "marrakech",
         "mexico-city-yucatan",
         "munich-bavaria",
         "national-palace-museum-taipei",
@@ -478,6 +520,7 @@
         "greece-rhodes-palace",
         "paris",
         "bhutan-punakha-dzong",
+        "petra-jordan",
         "prague",
         "singapore-raffles",
         "rio-de-janeiro",
@@ -494,7 +537,8 @@
         "venice",
         "versailles",
         "vienna",
-        "poland-wawel-royal-castle"
+        "poland-wawel-royal-castle",
+        "zanzibar"
       ]
     },
     {
@@ -510,11 +554,15 @@
         "costa-rica",
         "galapagos",
         "iguazu",
+        "kruger-park",
+        "masai-mara",
         "namib-desert",
         "palawan",
         "patagonia-torres-del-paine",
         "new-zealand-queenstown-fiordland",
         "raja-ampat",
+        "serengeti",
+        "victoria-falls",
         "wadi-rum"
       ]
     }
@@ -543,16 +591,20 @@
         "austrian-alps",
         "banff",
         "iceland-retreat-bessastadir",
+        "cairo-giza",
         "south-africa-cape-town",
         "cartagena-colombia",
         "chiang-mai",
         "costa-rica",
         "dolomites",
+        "dubai",
         "galapagos",
+        "great-ocean-road",
         "hallstatt",
         "imperial-city-hue",
         "liwa-desert",
         "maldives-private-atolls",
+        "masai-mara",
         "mexico-city-yucatan",
         "palawan",
         "patagonia-torres-del-paine",
@@ -561,9 +613,11 @@
         "raja-ampat",
         "kandy-royal-palace",
         "sahara-desert",
+        "serengeti",
         "swiss-alps",
         "grand-palace-bangkok",
-        "wahiba-sands"
+        "wahiba-sands",
+        "zanzibar"
       ]
     },
     {
@@ -584,15 +638,19 @@
         "austrian-alps",
         "banff",
         "iceland-retreat-bessastadir",
+        "cairo-giza",
         "south-africa-cape-town",
         "cartagena-colombia",
         "chiang-mai",
         "costa-rica",
         "dolomites",
+        "dubai",
         "galapagos",
+        "great-ocean-road",
         "imperial-city-hue",
         "liwa-desert",
         "maldives-private-atolls",
+        "masai-mara",
         "mexico-city-yucatan",
         "palawan",
         "patagonia-torres-del-paine",
@@ -601,9 +659,11 @@
         "raja-ampat",
         "kandy-royal-palace",
         "sahara-desert",
+        "serengeti",
         "swiss-alps",
         "grand-palace-bangkok",
-        "wahiba-sands"
+        "wahiba-sands",
+        "zanzibar"
       ]
     },
     {
@@ -624,11 +684,14 @@
         "austrian-alps",
         "iceland-retreat-bessastadir",
         "borneo",
+        "cairo-giza",
         "south-africa-cape-town",
         "cartagena-colombia",
         "costa-rica",
         "dolomites",
+        "dubai",
         "galapagos",
+        "great-ocean-road",
         "hanoi-ha-long",
         "iguazu",
         "imperial-city-hue",
@@ -637,10 +700,12 @@
         "lisbon",
         "liwa-desert",
         "maldives-private-atolls",
+        "marrakech",
         "mexico-city-yucatan",
         "palawan",
         "bhutan-punakha-dzong",
         "patagonia-torres-del-paine",
+        "petra-jordan",
         "new-zealand-queenstown-fiordland",
         "singapore-raffles",
         "raja-ampat",
@@ -667,11 +732,14 @@
         "borneo",
         "bruges",
         "budapest",
+        "cairo-giza",
         "south-africa-cape-town",
+        "cappadocia",
         "cartagena-colombia",
         "costa-rica",
         "florence-tuscany",
         "galapagos",
+        "great-ocean-road",
         "south-korea-gyeongbokgung",
         "hanoi-ha-long",
         "iguazu",
@@ -682,11 +750,13 @@
         "lake-como",
         "lisbon",
         "maldives-private-atolls",
+        "marrakech",
         "mexico-city-yucatan",
         "new-york-city",
         "palawan",
         "paris",
         "bhutan-punakha-dzong",
+        "petra-jordan",
         "monaco-princes-palace",
         "new-zealand-queenstown-fiordland",
         "singapore-raffles",
@@ -725,10 +795,12 @@
         "bruges",
         "uk-buckingham-windsor",
         "budapest",
+        "cappadocia",
         "sweden-drottningholm-palace",
         "ireland-dublin-west",
         "dubrovnik-croatian-coast",
         "edinburgh-highlands",
+        "fiji",
         "florence-tuscany",
         "denmark-frederiksborg-castle",
         "galapagos",
@@ -737,12 +809,14 @@
         "iguazu",
         "imperial-city-hue",
         "istanbul",
+        "kruger-park",
         "kyoto",
         "kyoto-imperial-palace",
         "lake-como",
         "lisbon",
         "london",
         "machu-picchu-cusco",
+        "marrakech",
         "mauritius",
         "munich-bavaria",
         "namib-desert",
@@ -751,6 +825,7 @@
         "palawan",
         "paris",
         "bhutan-punakha-dzong",
+        "petra-jordan",
         "prague",
         "monaco-princes-palace",
         "singapore-raffles",
@@ -765,6 +840,7 @@
         "ubud-royal-palace-bali",
         "venice",
         "versailles",
+        "victoria-falls",
         "vienna",
         "wadi-rum",
         "poland-wawel-royal-castle"
@@ -789,15 +865,18 @@
         "bruges",
         "uk-buckingham-windsor",
         "budapest",
+        "cappadocia",
         "dolomites",
         "sweden-drottningholm-palace",
         "ireland-dublin-west",
         "dubrovnik-croatian-coast",
         "edinburgh-highlands",
+        "fiji",
         "florence-tuscany",
         "denmark-frederiksborg-castle",
         "south-korea-gyeongbokgung",
         "hallstatt",
+        "kruger-park",
         "lake-como",
         "lisbon",
         "london",
@@ -816,13 +895,16 @@
         "netherlands-royal-palace",
         "norway-royal-palace-fjords",
         "yosemite-san-francisco",
+        "serengeti",
         "seychelles",
         "sintra",
         "australia-sydney-whitsundays",
         "ubud-royal-palace-bali",
         "versailles",
+        "victoria-falls",
         "vienna",
-        "poland-wawel-royal-castle"
+        "poland-wawel-royal-castle",
+        "zanzibar"
       ]
     },
     {
@@ -845,11 +927,14 @@
         "sweden-drottningholm-palace",
         "ireland-dublin-west",
         "edinburgh-highlands",
+        "fiji",
         "denmark-frederiksborg-castle",
         "hallstatt",
+        "kruger-park",
         "lake-como",
         "london",
         "machu-picchu-cusco",
+        "masai-mara",
         "mauritius",
         "munich-bavaria",
         "namib-desert",
@@ -862,13 +947,16 @@
         "netherlands-royal-palace",
         "kandy-royal-palace",
         "norway-royal-palace-fjords",
+        "serengeti",
         "seychelles",
         "sintra",
         "swiss-alps",
         "australia-sydney-whitsundays",
         "ubud-royal-palace-bali",
         "versailles",
-        "poland-wawel-royal-castle"
+        "victoria-falls",
+        "poland-wawel-royal-castle",
+        "zanzibar"
       ]
     },
     {
@@ -891,12 +979,15 @@
         "sweden-drottningholm-palace",
         "ireland-dublin-west",
         "edinburgh-highlands",
+        "fiji",
         "denmark-frederiksborg-castle",
         "hallstatt",
         "iguazu",
+        "kruger-park",
         "lake-como",
         "london",
         "machu-picchu-cusco",
+        "masai-mara",
         "mauritius",
         "munich-bavaria",
         "namib-desert",
@@ -909,13 +1000,16 @@
         "netherlands-royal-palace",
         "kandy-royal-palace",
         "norway-royal-palace-fjords",
+        "serengeti",
         "seychelles",
         "sintra",
         "swiss-alps",
         "australia-sydney-whitsundays",
         "ubud-royal-palace-bali",
         "versailles",
-        "poland-wawel-royal-castle"
+        "victoria-falls",
+        "poland-wawel-royal-castle",
+        "zanzibar"
       ]
     },
     {
@@ -938,21 +1032,26 @@
         "bruges",
         "uk-buckingham-windsor",
         "budapest",
+        "cappadocia",
         "dolomites",
         "sweden-drottningholm-palace",
         "ireland-dublin-west",
         "dubrovnik-croatian-coast",
         "edinburgh-highlands",
+        "fiji",
         "florence-tuscany",
         "denmark-frederiksborg-castle",
         "south-korea-gyeongbokgung",
         "hallstatt",
         "iguazu",
         "istanbul",
+        "kruger-park",
         "lake-como",
         "lisbon",
         "london",
         "machu-picchu-cusco",
+        "marrakech",
+        "masai-mara",
         "mauritius",
         "munich-bavaria",
         "namib-desert",
@@ -960,6 +1059,7 @@
         "greece-rhodes-palace",
         "paris",
         "bhutan-punakha-dzong",
+        "petra-jordan",
         "prague",
         "monaco-princes-palace",
         "singapore-raffles",
@@ -968,6 +1068,7 @@
         "netherlands-royal-palace",
         "norway-royal-palace-fjords",
         "yosemite-san-francisco",
+        "serengeti",
         "seychelles",
         "sintra",
         "swiss-alps",
@@ -976,9 +1077,11 @@
         "ubud-royal-palace-bali",
         "venice",
         "versailles",
+        "victoria-falls",
         "vienna",
         "wadi-rum",
-        "poland-wawel-royal-castle"
+        "poland-wawel-royal-castle",
+        "zanzibar"
       ]
     },
     {
@@ -1005,7 +1108,10 @@
         "bruges",
         "uk-buckingham-windsor",
         "budapest",
+        "cairo-giza",
+        "cappadocia",
         "dubrovnik-croatian-coast",
+        "fiji",
         "florence-tuscany",
         "south-korea-gyeongbokgung",
         "hallstatt",
@@ -1017,6 +1123,8 @@
         "kyoto-imperial-palace",
         "lake-como",
         "lisbon",
+        "marrakech",
+        "masai-mara",
         "mauritius",
         "munich-bavaria",
         "namib-desert",
@@ -1025,6 +1133,7 @@
         "greece-rhodes-palace",
         "paris",
         "bhutan-punakha-dzong",
+        "petra-jordan",
         "prague",
         "monaco-princes-palace",
         "singapore-raffles",
@@ -1034,6 +1143,7 @@
         "netherlands-royal-palace",
         "sahara-desert",
         "yosemite-san-francisco",
+        "serengeti",
         "seychelles",
         "sintra",
         "australia-sydney-whitsundays",
@@ -1045,7 +1155,8 @@
         "vienna",
         "wadi-rum",
         "wahiba-sands",
-        "poland-wawel-royal-castle"
+        "poland-wawel-royal-castle",
+        "zanzibar"
       ]
     },
     {
@@ -1066,8 +1177,12 @@
         "atacama-desert",
         "spain-barcelona-seville",
         "iceland-retreat-bessastadir",
+        "cairo-giza",
         "south-africa-cape-town",
+        "cappadocia",
         "chiang-mai",
+        "dubai",
+        "great-ocean-road",
         "south-korea-gyeongbokgung",
         "hanoi-ha-long",
         "hong-kong",
@@ -1076,6 +1191,7 @@
         "kyoto-imperial-palace",
         "liwa-desert",
         "maldives-private-atolls",
+        "marrakech",
         "mauritius",
         "mexico-city-yucatan",
         "national-palace-museum-taipei",
@@ -1083,6 +1199,7 @@
         "paris",
         "bhutan-punakha-dzong",
         "patagonia-torres-del-paine",
+        "petra-jordan",
         "new-zealand-queenstown-fiordland",
         "singapore-raffles",
         "raja-ampat",
@@ -1115,12 +1232,15 @@
         "austrian-alps",
         "banff",
         "iceland-retreat-bessastadir",
+        "cairo-giza",
         "south-africa-cape-town",
         "cartagena-colombia",
         "chiang-mai",
         "costa-rica",
         "dolomites",
+        "dubai",
         "galapagos",
+        "great-ocean-road",
         "hallstatt",
         "hong-kong",
         "liwa-desert",
@@ -1138,7 +1258,8 @@
         "grand-palace-bangkok",
         "vienna",
         "wahiba-sands",
-        "poland-wawel-royal-castle"
+        "poland-wawel-royal-castle",
+        "zanzibar"
       ]
     },
     {
@@ -1196,18 +1317,23 @@
     "bruges",
     "uk-buckingham-windsor",
     "budapest",
+    "cairo-giza",
     "south-africa-cape-town",
+    "cappadocia",
     "cartagena-colombia",
     "chiang-mai",
     "costa-rica",
     "dolomites",
     "sweden-drottningholm-palace",
+    "dubai",
     "ireland-dublin-west",
     "dubrovnik-croatian-coast",
     "edinburgh-highlands",
+    "fiji",
     "florence-tuscany",
     "denmark-frederiksborg-castle",
     "galapagos",
+    "great-ocean-road",
     "south-korea-gyeongbokgung",
     "hallstatt",
     "hanoi-ha-long",
@@ -1215,6 +1341,7 @@
     "iguazu",
     "imperial-city-hue",
     "istanbul",
+    "kruger-park",
     "kyoto",
     "kyoto-imperial-palace",
     "lake-como",
@@ -1223,6 +1350,8 @@
     "london",
     "machu-picchu-cusco",
     "maldives-private-atolls",
+    "marrakech",
+    "masai-mara",
     "mauritius",
     "mexico-city-yucatan",
     "munich-bavaria",
@@ -1234,6 +1363,7 @@
     "paris",
     "bhutan-punakha-dzong",
     "patagonia-torres-del-paine",
+    "petra-jordan",
     "prague",
     "monaco-princes-palace",
     "new-zealand-queenstown-fiordland",
@@ -1246,6 +1376,7 @@
     "norway-royal-palace-fjords",
     "sahara-desert",
     "yosemite-san-francisco",
+    "serengeti",
     "seychelles",
     "sintra",
     "swiss-alps",
@@ -1256,10 +1387,12 @@
     "ubud-royal-palace-bali",
     "venice",
     "versailles",
+    "victoria-falls",
     "vienna",
     "wadi-rum",
     "wahiba-sands",
-    "poland-wawel-royal-castle"
+    "poland-wawel-royal-castle",
+    "zanzibar"
   ],
   "labels": [
     {
@@ -1645,12 +1778,41 @@
         2,
         3,
         4,
+        10,
+        11,
+        12
+      ],
+      "plannerIso": null,
+      "id": "cairo-giza",
+      "label": "Oct to Apr"
+    },
+    {
+      "continent": "Africa",
+      "months": [
+        1,
+        2,
+        3,
+        4,
         11,
         12
       ],
       "plannerIso": null,
       "id": "south-africa-cape-town",
       "label": "Nov to Apr"
+    },
+    {
+      "continent": "Middle East",
+      "months": [
+        4,
+        5,
+        6,
+        9,
+        10,
+        11
+      ],
+      "plannerIso": "tr",
+      "id": "cappadocia",
+      "label": "Apr to Jun, Sep to Nov"
     },
     {
       "continent": "Americas",
@@ -1720,6 +1882,19 @@
       "label": "May to Sep"
     },
     {
+      "continent": "Middle East",
+      "months": [
+        1,
+        2,
+        3,
+        11,
+        12
+      ],
+      "plannerIso": "ae",
+      "id": "dubai",
+      "label": "Nov to Mar"
+    },
+    {
       "continent": "Europe",
       "months": [
         5,
@@ -1756,6 +1931,20 @@
       "plannerIso": "gb",
       "id": "edinburgh-highlands",
       "label": "May to Sep"
+    },
+    {
+      "continent": "Oceania",
+      "months": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "plannerIso": null,
+      "id": "fiji",
+      "label": "May to Oct"
     },
     {
       "continent": "Europe",
@@ -1796,6 +1985,20 @@
       "plannerIso": null,
       "id": "galapagos",
       "label": "Dec to May"
+    },
+    {
+      "continent": "Oceania",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        11,
+        12
+      ],
+      "plannerIso": "au",
+      "id": "great-ocean-road",
+      "label": "Nov to Apr"
     },
     {
       "continent": "Asia",
@@ -1889,6 +2092,19 @@
       "plannerIso": "tr",
       "id": "istanbul",
       "label": "Apr to May, Sep to Nov"
+    },
+    {
+      "continent": "Africa",
+      "months": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "plannerIso": null,
+      "id": "kruger-park",
+      "label": "May to Sep"
     },
     {
       "continent": "Asia",
@@ -1997,6 +2213,34 @@
       "plannerIso": "mv",
       "id": "maldives-private-atolls",
       "label": "Nov to Apr"
+    },
+    {
+      "continent": "Africa",
+      "months": [
+        3,
+        4,
+        5,
+        9,
+        10,
+        11
+      ],
+      "plannerIso": null,
+      "id": "marrakech",
+      "label": "Mar to May, Sep to Nov"
+    },
+    {
+      "continent": "Africa",
+      "months": [
+        1,
+        2,
+        7,
+        8,
+        9,
+        10
+      ],
+      "plannerIso": null,
+      "id": "masai-mara",
+      "label": "Jan to Feb, Jul to Oct"
     },
     {
       "continent": "Africa",
@@ -2149,6 +2393,20 @@
       "plannerIso": null,
       "id": "patagonia-torres-del-paine",
       "label": "Nov to Mar"
+    },
+    {
+      "continent": "Middle East",
+      "months": [
+        3,
+        4,
+        5,
+        9,
+        10,
+        11
+      ],
+      "plannerIso": null,
+      "id": "petra-jordan",
+      "label": "Mar to May, Sep to Nov"
     },
     {
       "continent": "Europe",
@@ -2329,6 +2587,21 @@
     {
       "continent": "Africa",
       "months": [
+        1,
+        2,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "plannerIso": null,
+      "id": "serengeti",
+      "label": "Jan to Feb, Jun to Oct"
+    },
+    {
+      "continent": "Africa",
+      "months": [
         4,
         5,
         6,
@@ -2469,6 +2742,19 @@
       "label": "Apr to Oct"
     },
     {
+      "continent": "Africa",
+      "months": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "plannerIso": null,
+      "id": "victoria-falls",
+      "label": "May to Sep"
+    },
+    {
       "continent": "Europe",
       "months": [
         4,
@@ -2525,6 +2811,22 @@
       "plannerIso": null,
       "id": "poland-wawel-royal-castle",
       "label": "May to Oct, Dec"
+    },
+    {
+      "continent": "Africa",
+      "months": [
+        1,
+        2,
+        6,
+        7,
+        8,
+        9,
+        10,
+        12
+      ],
+      "plannerIso": null,
+      "id": "zanzibar",
+      "label": "Jun to Oct, Dec to Feb"
     }
   ]
 }

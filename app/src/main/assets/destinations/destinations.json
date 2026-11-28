@@ -3445,5 +3445,963 @@
   },
   "image": "https://commons.wikimedia.org/wiki/File:Pangong_Tso_2.jpg",
   "photoCredit": "KennyOMG, CC BY-SA 4.0, via Wikimedia Commons"
+ },
+ {
+  "id": "petra-jordan",
+  "moods": [
+   "culture",
+   "explorer"
+  ],
+  "name": "Petra and Jordan",
+  "city": "Petra, Amman & Wadi Rum",
+  "region": "Ma'an & Aqaba",
+  "country": "Jordan",
+  "countryCode": "JO",
+  "isIndia": false,
+  "tagline": "The rose-red Nabataean city, carved in rock",
+  "description": "Petra is a UNESCO World Heritage Site and one of the great ancient cities. It is usually combined with Wadi Rum desert, Amman and the Dead Sea.",
+  "bestSeason": "March to May and September to November are the most comfortable; summer is very hot and winter can be cold, with occasional rain",
+  "months": [
+   "March",
+   "April",
+   "May",
+   "September",
+   "October",
+   "November"
+  ],
+  "longDescription": "Petra was the capital of the Nabataean kingdom. You enter along the Siq, a narrow gorge about 1.2 km long, which opens onto the Treasury (Al-Khazneh). Beyond are the Street of Facades, the Theatre and the royal tombs; a climb of several hundred steps leads to the Monastery (Ad-Deir). Many visitors spend two days in Petra to see it in different light. Jordan is also known for its desert at Wadi Rum, the salty Dead Sea, the Roman ruins of Jerash and the capital, Amman. Entry rules and the Jordan Pass (which can combine visa fee and entry tickets) change, so check before you go.",
+  "guide": {
+   "bestDays": "1 to 2 days in Petra; 5 to 7 days for the Jordan circuit with Wadi Rum, Amman and the Dead Sea.",
+   "highlights": [
+    "The Siq and the Treasury",
+    "Monastery (Ad-Deir) climb",
+    "Royal Tombs and the Street of Facades",
+    "Petra by Night, on certain evenings (check before you go)",
+    "Wadi Rum jeep tour and desert camp",
+    "Dead Sea float",
+    "Jerash Roman city and Amman Citadel"
+   ],
+   "routes": [
+    "Classic Jordan circuit: Amman, Jerash, Dead Sea, Petra, Wadi Rum, Aqaba or back to Amman.",
+    "Petra in two days: Siq and Treasury day one, the Monastery and High Place of Sacrifice day two.",
+    "Jordan Trail hiking sections: multi-day walks for experienced hikers (check conditions)."
+   ],
+   "bookAhead": [
+    "Wadi Rum camp and jeep tour",
+    "Hotels near Petra in spring and autumn",
+    "Petra by Night tickets, if you want them (check dates before you go)",
+    "Jordan Pass, which should be bought before arrival if you plan to use it (check before you go)"
+   ],
+   "budget": "Mid-range. Hotels and meals are reasonable, while entry fees for Petra are among the higher costs (check before you go).",
+   "gettingAround": "Hire a car with driver, rent a car or use the JETT buses between Amman, Petra and Aqaba. Amman to Petra is about three hours by road. Wadi Rum jeeps are arranged with Bedouin guides at the visitor centre.",
+   "food": [
+    "Mansaf, lamb with yoghurt sauce and rice, the national dish",
+    "Falafel, hummus and fresh flatbread",
+    "Maqluba, an upside-down rice dish",
+    "Zarb, Bedouin food cooked underground in Wadi Rum",
+    "Knafeh, a cheese and syrup pastry, and sweet mint tea"
+   ],
+   "itinerary": [
+    {
+     "title": "Amman",
+     "text": "Arrive in Amman, see the Citadel and the Roman Theatre, and have a first falafel and hummus lunch."
+    },
+    {
+     "title": "Jerash and Dead Sea",
+     "text": "Morning at the Roman ruins of Jerash, then the Dead Sea to float in the afternoon."
+    },
+    {
+     "title": "Petra",
+     "text": "Enter at opening time, walk the Siq to the Treasury, then the Street of Facades and the royal tombs."
+    },
+    {
+     "title": "Petra Monastery",
+     "text": "Climb to the Monastery in the early morning, then walk back down to the main trail. Rest in the afternoon."
+    },
+    {
+     "title": "Wadi Rum",
+     "text": "Drive to Wadi Rum, take a jeep tour in the late afternoon and watch the sunset. Sleep in a desert camp."
+    },
+    {
+     "title": "Return",
+     "text": "Early walk or camel ride, then drive to Aqaba or back to Amman for your flight."
+    }
+   ]
+  },
+  "image": "https://commons.wikimedia.org/wiki/File:Al-Khazneh_(The_Treasury)_2,_Petra,_Jordan.jpg",
+  "photoCredit": "Vyacheslav Argenberg, CC BY 4.0, via Wikimedia Commons"
+ },
+ {
+  "id": "dubai",
+  "moods": [
+   "indulgence",
+   "family",
+   "escape"
+  ],
+  "name": "Dubai and Abu Dhabi",
+  "city": "Dubai & Abu Dhabi",
+  "region": "Emirates",
+  "country": "United Arab Emirates",
+  "countryCode": "AE",
+  "isIndia": false,
+  "tagline": "Record-breaking towers, desert dunes and shopping malls",
+  "description": "Dubai is known for the Burj Khalifa, huge malls and a desert safari. Abu Dhabi, an hour and a half away, has the Sheikh Zayed Mosque and the Louvre Abu Dhabi.",
+  "bestSeason": "November to March is warm and pleasant; summer (June to September) is extremely hot, so most activities move indoors",
+  "months": [
+   "November",
+   "December",
+   "January",
+   "February",
+   "March"
+  ],
+  "longDescription": "Dubai has the Burj Khalifa (about 828 m, the tallest building in the world since 2010), Dubai Mall, the Dubai Fountain, the Palm Jumeirah and Dubai Marina. The old side of town around the Creek has the Al Fahidi district, abra boats and the Gold and Spice souks. A desert safari brings dune driving and a camp dinner. Abu Dhabi is a day trip for the Sheikh Zayed Grand Mosque and the Louvre Abu Dhabi. Dress modestly in mosques and public places, and check local rules on alcohol and conduct before you go.",
+  "guide": {
+   "bestDays": "4 to 5 days; 3 if you are only passing through.",
+   "highlights": [
+    "Burj Khalifa observation deck at sunset",
+    "Dubai Mall and the Dubai Fountain show",
+    "Old Dubai: Al Fahidi, abra crossing, Gold and Spice souks",
+    "Desert safari with a dinner camp",
+    "Sheikh Zayed Grand Mosque in Abu Dhabi",
+    "Louvre Abu Dhabi",
+    "Palm Jumeirah and Dubai Marina walk"
+   ],
+   "routes": [
+    "Dubai in 3 days: Downtown and Burj Khalifa, Old Dubai and the Creek, desert safari.",
+    "Abu Dhabi day trip by car, bus or tour, about 1.5 to 2 hours each way.",
+    "Add Ras Al Khaimah or Fujairah for mountains and beaches (check driving times)."
+   ],
+   "bookAhead": [
+    "Burj Khalifa tickets, cheaper if booked early",
+    "Desert safari operator",
+    "Abu Dhabi mosque visits (free, check opening times and dress code)",
+    "Hotels in December and January, which are peak season"
+   ],
+   "budget": "High. Hotels are the main cost; some food and transport are good value (check before you go).",
+   "gettingAround": "The Dubai Metro and trams are clean and cheap; taxis and ride apps (Careem, Uber) are easy. Use a Nol card for public transport. Between cities use a bus, taxi or tour.",
+   "food": [
+    "Shawarma and falafel from small cafes",
+    "Machboos, spiced rice with meat or fish",
+    "Hummus, mutabbal and fresh bread",
+    "Luqaimat, sweet fried dumplings",
+    "Karak chai, spiced milk tea"
+   ],
+   "itinerary": [
+    {
+     "title": "Downtown Dubai",
+     "text": "Burj Khalifa observation deck, Dubai Mall and the Dubai Fountain show in the evening."
+    },
+    {
+     "title": "Old Dubai",
+     "text": "Al Fahidi district, an abra across the Creek, then the Gold and Spice souks. Dinner by the Creek."
+    },
+    {
+     "title": "Desert evening",
+     "text": "Free morning at the beach. In the afternoon, a desert safari with dune driving, sunset and a camp dinner."
+    },
+    {
+     "title": "Abu Dhabi",
+     "text": "Sheikh Zayed Grand Mosque in the morning, then the Louvre Abu Dhabi and a walk on the Corniche. Return in the evening."
+    },
+    {
+     "title": "Palm and Marina",
+     "text": "A walk around the Palm Jumeirah and Dubai Marina, and a farewell dinner by the water."
+    }
+   ]
+  },
+  "image": "https://commons.wikimedia.org/wiki/File:Dubai_Skyline_mit_Burj_Khalifa_(18241030269).jpg",
+  "photoCredit": "Tim Reckmann from Hamm, Deutschland, CC BY 2.0, via Wikimedia Commons"
+ },
+ {
+  "id": "cappadocia",
+  "moods": [
+   "romance",
+   "explorer",
+   "culture"
+  ],
+  "name": "Cappadocia",
+  "city": "Goreme & Urgup",
+  "region": "Central Anatolia",
+  "country": "Turkey",
+  "countryCode": "TR",
+  "isIndia": false,
+  "tagline": "Fairy chimneys, cave hotels and sunrise hot air balloons",
+  "description": "Cappadocia is a volcanic landscape of rock towers and valleys, with cave houses, rock churches and underground cities. Balloon flights at sunrise are the famous activity.",
+  "bestSeason": "April to June and September to November for comfortable days; winters are cold and often snowy; midsummer is hot at midday",
+  "months": [
+   "April",
+   "May",
+   "June",
+   "September",
+   "October",
+   "November"
+  ],
+  "longDescription": "Goreme is the usual base, with cave hotels and a UNESCO-listed open-air museum of rock-cut churches. The valleys, such as Rose, Red, Love and Pigeon Valley, are good for easy walks. Underground cities such as Derinkuyu and Kaymakli were dug out as shelters. Balloon flights depend on the weather: wind can cancel them, so leave a spare morning. You fly into Kayseri or Nevsehir airports, or take an overnight bus from other Turkish cities.",
+  "guide": {
+   "bestDays": "2 to 3 days.",
+   "highlights": [
+    "Hot air balloon flight at sunrise (weather permitting)",
+    "Goreme Open Air Museum",
+    "Rose Valley and Red Valley walks at sunset",
+    "Derinkuyu or Kaymakli underground city",
+    "Uchisar Castle viewpoint",
+    "Ihlara Valley walk",
+    "Pottery in Avanos"
+   ],
+   "routes": [
+    "Red tour: Goreme Open Air Museum, Uchisar, Pasabag and Avanos.",
+    "Green tour: Derinkuyu underground city, Ihlara Valley and Selime Monastery.",
+    "Self-guided valley walks with a map from Goreme."
+   ],
+   "bookAhead": [
+    "Balloon flight, ideally a few days before and with a free day spare",
+    "Cave hotels in spring and autumn",
+    "Domestic flights to Kayseri or Nevsehir (check)",
+    "Day tours (red and green), usually same-day booking"
+   ],
+   "budget": "Mid-range. Cave hotels can be costly in season, while meals and local tours are affordable. Balloon flights are the biggest single cost (check before you go).",
+   "gettingAround": "Walk in Goreme, hire an ATV or scooter carefully, or take a tour or taxi to other villages. A rental car gives freedom for the valleys. Dolmus (shared minibus) runs between villages.",
+   "food": [
+    "Testi kebab, meat cooked in a sealed clay pot",
+    "Manti, small dumplings with yoghurt",
+    "Gozleme, thin flatbread with filling",
+    "Local Cappadocian wines",
+    "Turkish tea and baklava"
+   ],
+   "itinerary": [
+    {
+     "title": "Arrive and sunset",
+     "text": "Arrive, check in to a cave hotel and walk to a viewpoint above Goreme at sunset."
+    },
+    {
+     "title": "Balloons and valleys",
+     "text": "Sunrise balloon flight if the weather allows. Afterwards breakfast, rest, then a walk in Rose Valley and Red Valley."
+    },
+    {
+     "title": "Open air museum and underground city",
+     "text": "Goreme Open Air Museum in the morning, then Derinkuyu underground city in the afternoon."
+    },
+    {
+     "title": "Pottery and onward",
+     "text": "A pottery workshop in Avanos, then a flight or bus to your next stop."
+    }
+   ]
+  },
+  "image": "https://commons.wikimedia.org/wiki/File:Cappadocia_Aerial_View_Landscape.jpg",
+  "photoCredit": "Benh LIEU SONG (Flickr), CC BY-SA 4.0, via Wikimedia Commons"
+ },
+ {
+  "id": "marrakech",
+  "moods": [
+   "culture",
+   "romance",
+   "explorer"
+  ],
+  "name": "Marrakech and the Atlas",
+  "city": "Marrakech",
+  "region": "Marrakech-Safi",
+  "country": "Morocco",
+  "countryCode": "MA",
+  "isIndia": false,
+  "tagline": "Souks, riads and the Atlas Mountains on the doorstep",
+  "description": "Marrakech is a lively imperial city with a maze-like medina. The Atlas Mountains and Sahara camps are within reach for day trips and longer tours.",
+  "bestSeason": "March to May and September to November are warm and clear; July and August are very hot; winter days are mild but nights can be cold",
+  "months": [
+   "March",
+   "April",
+   "May",
+   "September",
+   "October",
+   "November"
+  ],
+  "longDescription": "The heart of Marrakech is the medina, with its walls, souks and the big Jemaa el-Fnaa square, where food stalls, storytellers and musicians gather in the evening. The Koutoubia Mosque, Bahia Palace, Saadian Tombs and Majorelle Garden are the usual sights. Many travellers stay in a riad, a traditional house with an inner courtyard. Day trips go to the Atlas Mountains and Ourika Valley, or the sea at Essaouira. A longer desert trip crosses the High Atlas to Ait Benhaddou and the dunes of Merzouga. Bargaining is normal in the souks, and the dates of Ramadan change each year, which can affect opening hours.",
+  "guide": {
+   "bestDays": "3 days in Marrakech; 5 to 7 with a desert trip.",
+   "highlights": [
+    "Jemaa el-Fnaa square at sunset and in the evening",
+    "Souks, tanneries and craft stalls",
+    "Koutoubia Mosque, Bahia Palace and the Saadian Tombs",
+    "Majorelle Garden",
+    "A hammam visit",
+    "Atlas Mountains day trip (Imlil or Ourika Valley)",
+    "Essaouira day trip"
+   ],
+   "routes": [
+    "Marrakech to Merzouga Sahara camp, 3 days: Ait Benhaddou, Dades gorges, Merzouga dunes.",
+    "Atlas day trip: Imlil village for Berber lunch and walks.",
+    "Marrakech, Essaouira coast and back, by road in about 2.5 to 3 hours each way."
+   ],
+   "bookAhead": [
+    "Riad rooms in peak months",
+    "Desert tour with a reliable operator",
+    "Majorelle Garden tickets, to avoid queues (check)",
+    "Hammam or cooking class"
+   ],
+   "budget": "Budget to mid-range. Riads, food and tours are good value, but bargaining is expected in shops (check before you go).",
+   "gettingAround": "The medina is on foot; the lanes are too narrow for cars. Use petit taxis (agree the price or ask for the meter) and ride apps outside the medina. Trains and CTM buses link Marrakech to other cities.",
+   "food": [
+    "Tagine, slow-cooked meat and vegetables in a clay pot",
+    "Couscous, traditionally a Friday dish",
+    "Pastilla, a sweet and savoury pie",
+    "Harira soup",
+    "Mint tea and msemen pancakes"
+   ],
+   "itinerary": [
+    {
+     "title": "Medina",
+     "text": "Walk the souks in the morning, then Bahia Palace and the Saadian Tombs. Jemaa el-Fnaa in the evening for food stalls."
+    },
+    {
+     "title": "Gardens and hammam",
+     "text": "Majorelle Garden, a lunch on a rooftop terrace, and a hammam in the afternoon."
+    },
+    {
+     "title": "Atlas day",
+     "text": "A day trip to the Atlas Mountains for a walk and Berber lunch, returning for sunset in Marrakech."
+    },
+    {
+     "title": "Essaouira or desert",
+     "text": "Take a day trip to Essaouira for the harbour, or begin a 3-day desert tour via Ait Benhaddou."
+    }
+   ]
+  },
+  "image": "https://commons.wikimedia.org/wiki/File:Mosqu%C3%A9e_de_la_Koutoubia_-_marakesh.jpg",
+  "photoCredit": "Baca12, CC BY-SA 4.0, via Wikimedia Commons"
+ },
+ {
+  "id": "cairo-giza",
+  "moods": [
+   "culture",
+   "family",
+   "explorer"
+  ],
+  "name": "Cairo, Giza and the Nile",
+  "city": "Cairo, Giza, Luxor & Aswan",
+  "region": "Cairo & Upper Egypt",
+  "country": "Egypt",
+  "countryCode": "EG",
+  "isIndia": false,
+  "tagline": "The pyramids, the Sphinx and the temples along the Nile",
+  "description": "The Pyramids of Giza are the headline, with Islamic Cairo's bazaars and mosques. Many trips continue south to Luxor and Aswan.",
+  "bestSeason": "October to April is cooler; December to February is the most comfortable; summer is very hot, especially in Luxor and Aswan",
+  "months": [
+   "October",
+   "November",
+   "December",
+   "January",
+   "February",
+   "March",
+   "April"
+  ],
+  "longDescription": "The Giza pyramids and the Sphinx are on the edge of Cairo, and the new Grand Egyptian Museum is near them (check its opening status before you go). In the city, the Egyptian Museum in Tahrir, Islamic Cairo's Khan el-Khalili bazaar and the Citadel are the main stops. Saqqara and Dahshur are day trips. South along the Nile, Luxor has Karnak and the Valley of the Kings; Aswan has Philae temple, and Abu Simbel is a long drive south. Ancient sites are hot and open; wear a hat and carry water. Tipping (baksheesh) is expected for many small services.",
+  "guide": {
+   "bestDays": "3 to 4 days in Cairo; 7 to 10 days with Luxor, Aswan and Abu Simbel.",
+   "highlights": [
+    "Pyramids of Giza and the Sphinx",
+    "Grand Egyptian Museum and the Egyptian Museum",
+    "Khan el-Khalili and Islamic Cairo",
+    "Saqqara step pyramid",
+    "Karnak and Luxor temples",
+    "Valley of the Kings",
+    "Philae temple in Aswan and Abu Simbel"
+   ],
+   "routes": [
+    "Classic Egypt: Cairo (3 nights), Luxor (2 nights), Aswan (2 nights), by flight, sleeper train or Nile cruise.",
+    "Nile cruise: usually a 3 or 4 night sailing between Luxor and Aswan, with stops at temples.",
+    "Day trip from Cairo to Saqqara and Dahshur, or to Alexandria by train."
+   ],
+   "bookAhead": [
+    "Nile cruise and cabin type, months ahead for winter",
+    "Domestic flights or the sleeper train between Cairo and Luxor",
+    "Valley of the Kings special tomb tickets, which are sold separately",
+    "Abu Simbel tour, usually an early morning convoy or flight"
+   ],
+   "budget": "Budget to mid-range. Hotels and food are good value; entrance fees for foreign visitors can add up (check before you go).",
+   "gettingAround": "Use ride apps (Uber) or arranged drivers in Cairo, and the metro for short city hops. Fly or take the overnight train to Luxor. A private guide and driver for the main sites can save time.",
+   "food": [
+    "Koshari, rice, lentils and pasta with spicy tomato sauce",
+    "Ful medames and ta'ameya (Egyptian falafel) for breakfast",
+    "Molokhia, a green soup",
+    "Grilled kebab and kofta",
+    "Kunafa and fresh sugarcane juice"
+   ],
+   "itinerary": [
+    {
+     "title": "Pyramids",
+     "text": "Go early to the Giza pyramids and the Sphinx, then a visit to the Grand Egyptian Museum if open. Dinner with a view of the pyramids."
+    },
+    {
+     "title": "Egyptian Museum and Islamic Cairo",
+     "text": "The Tahrir museum for Tutankhamun-era treasures, then Khan el-Khalili and Al-Azhar area in the evening."
+    },
+    {
+     "title": "Saqqara",
+     "text": "A day trip to Saqqara and Dahshur for the step pyramid and the Bent Pyramid, returning by afternoon."
+    },
+    {
+     "title": "Fly to Luxor",
+     "text": "Fly south and visit Karnak and Luxor temple, with sunset on the Nile."
+    },
+    {
+     "title": "Valley of the Kings",
+     "text": "West bank day: the Valley of the Kings, Hatshepsut's temple and the Colossi of Memnon."
+    },
+    {
+     "title": "Aswan",
+     "text": "Travel to Aswan by train, car or cruise, and take a boat to Philae temple. An optional early start for Abu Simbel."
+    }
+   ]
+  },
+  "image": "https://commons.wikimedia.org/wiki/File:All_Gizah_Pyramids.jpg",
+  "photoCredit": "Ricardo Liberato, CC BY-SA 2.0, via Wikimedia Commons"
+ },
+ {
+  "id": "serengeti",
+  "moods": [
+   "wild",
+   "explorer",
+   "romance"
+  ],
+  "name": "Serengeti and Ngorongoro",
+  "city": "Arusha, Serengeti & Ngorongoro Crater",
+  "region": "Northern Tanzania",
+  "country": "Tanzania",
+  "countryCode": "TZ",
+  "isIndia": false,
+  "tagline": "Endless plains, the wildebeest migration and a crater full of animals",
+  "description": "The northern Tanzania safari circuit centres on Serengeti National Park and Ngorongoro Crater, with Tarangire and Lake Manyara as common extra stops.",
+  "bestSeason": "June to October is the dry season with the easiest game viewing; January to March is calving season in the south; the long rains (about March to May) are quieter and cheaper",
+  "months": [
+   "January",
+   "February",
+   "June",
+   "July",
+   "August",
+   "September",
+   "October"
+  ],
+  "longDescription": "The Serengeti is famous for the Great Migration: more than a million wildebeest and many zebra follow the rains in a circular route through the Serengeti and into Kenya's Masai Mara. Calving takes place in the south around January to March; river crossings in the north happen roughly July to October, but they are never guaranteed. Ngorongoro Crater is a huge caldera that holds a rich concentration of wildlife in a small area. Safaris are in 4x4 vehicles with a driver-guide, from lodges, tented camps or mobile camps. Park fees and lodges are costly, so plan the budget with an operator.",
+  "guide": {
+   "bestDays": "5 to 7 days for Serengeti, Ngorongoro, Tarangire and Manyara; 3 days minimum for Serengeti and the crater.",
+   "highlights": [
+    "Game drives in the central Serengeti (lions, leopards, elephants)",
+    "The wildebeest migration in the right season",
+    "Ngorongoro Crater game drive",
+    "Tarangire National Park for elephants and baobab trees",
+    "Lake Manyara for birds and tree-climbing lions",
+    "Hot air balloon at dawn over the Serengeti",
+    "Visit to a Maasai community with an ethical operator"
+   ],
+   "routes": [
+    "Northern circuit: Arusha, Tarangire, Serengeti, Ngorongoro, back to Arusha, 6 to 7 days.",
+    "Fly-in safari: short flights between Arusha and Serengeti airstrips, saving driving time.",
+    "Migration chasing: choose a camp in the south (Ndutu) in January to March and in the north in July to October."
+   ],
+   "bookAhead": [
+    "Safari operator and lodge, 6 to 12 months ahead for July to October",
+    "Park fees, which are included in most packages (check before you go)",
+    "Balloon flight over the Serengeti",
+    "Domestic flights between parks"
+   ],
+   "budget": "High to very high. Park fees, a private vehicle and lodges make this one of the pricier trips in Africa; camping safaris and shared tours cost less (check before you go).",
+   "gettingAround": "Fly into Kilimanjaro or Arusha. Operators provide a 4x4 safari vehicle and driver-guide for the whole trip. Short bush flights are an option between airstrips.",
+   "food": [
+    "Ugali, a stiff maize porridge, with stew",
+    "Nyama choma, grilled meat",
+    "Pilau, spiced rice",
+    "Chapati and mishkaki (skewers)",
+    "Lodge meals and bush breakfasts"
+   ],
+   "itinerary": [
+    {
+     "title": "Arusha to Tarangire",
+     "text": "Drive from Arusha to Tarangire for a first game drive among elephants and baobabs."
+    },
+    {
+     "title": "To the Serengeti",
+     "text": "Drive over the Ngorongoro highlands into the Serengeti, with game viewing on the way."
+    },
+    {
+     "title": "Central Serengeti",
+     "text": "A full day of game drives to find lions, leopards and cheetahs. A bush breakfast if offered."
+    },
+    {
+     "title": "Migration area",
+     "text": "Move to the north or south depending on the season to follow the herds."
+    },
+    {
+     "title": "Ngorongoro Crater",
+     "text": "Early descent into the crater for a half-day game drive and a picnic lunch."
+    },
+    {
+     "title": "Return",
+     "text": "Drive back to Arusha for flights or a final night."
+    }
+   ]
+  },
+  "image": "https://commons.wikimedia.org/wiki/File:Acacia_Tree_Savanna_Serengeti_Nov26_A7CR_16374.jpg",
+  "photoCredit": "This Photo was taken by Timothy A. Gonsalves. Feel free to use my photos, but p, CC BY-SA 4.0, via Wikimedia Commons"
+ },
+ {
+  "id": "masai-mara",
+  "moods": [
+   "wild",
+   "family",
+   "romance"
+  ],
+  "name": "Masai Mara",
+  "city": "Nairobi & Masai Mara",
+  "region": "Narok County",
+  "country": "Kenya",
+  "countryCode": "KE",
+  "isIndia": false,
+  "tagline": "Big cats, big herds and river crossings in Kenya's best-known reserve",
+  "description": "The Masai Mara is Kenya's classic safari destination. Lions, elephants, cheetahs and, from about July to October, the wildebeest migration all draw visitors.",
+  "bestSeason": "July to October for the migration and the dry season; January and February are also dry and good for game viewing; April and May are the wettest",
+  "months": [
+   "January",
+   "February",
+   "July",
+   "August",
+   "September",
+   "October"
+  ],
+  "longDescription": "The Mara is a savanna in southwest Kenya, joined to Tanzania's Serengeti. Safaris are in 4x4 vehicles from lodges or tented camps, and some conservancies around the reserve have fewer vehicles and allow night drives or walks (rules vary, so check before you go). The Mara River crossings by the wildebeest herds are dramatic but unpredictable. A dawn balloon flight is a popular add-on. Visits to Maasai communities vary in quality; choose operators who share income fairly.",
+  "guide": {
+   "bestDays": "3 to 5 days in the Mara; add Nairobi, Lake Nakuru or Amboseli for a longer trip.",
+   "highlights": [
+    "Game drives for lions, elephants, cheetahs and giraffes",
+    "Mara River crossings in migration season",
+    "Hot air balloon flight at sunrise",
+    "Walks and night drives in conservancies (rules vary)",
+    "Maasai community visit with a responsible operator",
+    "Nairobi: Giraffe Centre and the elephant orphanage (check opening hours)"
+   ],
+   "routes": [
+    "Nairobi, Masai Mara by road (about 5 to 6 hours) or by a short flight, then back.",
+    "Kenya circuit: Nairobi, Lake Nakuru or Naivasha, Masai Mara, 7 days.",
+    "Add Amboseli for Kilimanjaro views and elephants."
+   ],
+   "bookAhead": [
+    "Camp or lodge, 6 to 9 months ahead for July to October",
+    "Flights or road transfers from Nairobi",
+    "Balloon flights",
+    "Conservancy fees (check before you go)"
+   ],
+   "budget": "High. Camp rates, park fees and flights are costly, especially in the migration months (check before you go).",
+   "gettingAround": "Fly or drive from Nairobi's Wilson Airport to a Mara airstrip. Game drives are in the camp's safari vehicle. Do not leave the vehicle except where your guide says it is safe.",
+   "food": [
+    "Nyama choma, grilled meat",
+    "Ugali with sukuma wiki (greens)",
+    "Chapati and samosas",
+    "Kenyan tea and coffee",
+    "Bush dinners and camp meals"
+   ],
+   "itinerary": [
+    {
+     "title": "Fly to the Mara",
+     "text": "Early flight or drive from Nairobi, then an afternoon game drive."
+    },
+    {
+     "title": "Full day of game drives",
+     "text": "Morning and afternoon drives to look for lions, cheetahs and large herds. Picnic lunch."
+    },
+    {
+     "title": "Mara River",
+     "text": "Visit the river crossing points in migration season, with patience. Sundowner on the plains."
+    },
+    {
+     "title": "Balloon and return",
+     "text": "Optional dawn balloon flight, breakfast, then a fly or drive back to Nairobi."
+    }
+   ]
+  },
+  "image": "https://commons.wikimedia.org/wiki/File:Male_lion_resting_Maasai_Mara_Kenya.jpg",
+  "photoCredit": "Smtunli, CC BY-SA 4.0, via Wikimedia Commons"
+ },
+ {
+  "id": "victoria-falls",
+  "moods": [
+   "explorer",
+   "family",
+   "wild"
+  ],
+  "name": "Victoria Falls",
+  "city": "Livingstone & Victoria Falls town",
+  "region": "Zambezi River",
+  "country": "Zambia",
+  "countryCode": "ZM",
+  "isIndia": false,
+  "tagline": "One of the largest waterfalls in the world, on the Zambia and Zimbabwe border",
+  "description": "Victoria Falls (Mosi-oa-Tunya, 'the smoke that thunders') is about 1.7 km wide. You can see it from either side of the Zambezi river.",
+  "bestSeason": "March to May has the biggest flow and heavy spray; June to October is drier and more comfortable; rafting is best at low water, roughly August to December",
+  "months": [
+   "May",
+   "June",
+   "July",
+   "August",
+   "September"
+  ],
+  "longDescription": "Victoria Falls is a UNESCO World Heritage Site shared by Zambia and Zimbabwe. The views are different on each side: Zimbabwe offers the full-length views, while Zambia lets you get close at the Knife-Edge Bridge and, at low water, to Devil's Pool on the lip of the falls (check season and safety before you go). Activities include a Zambezi sunset cruise, a helicopter flight, white-water rafting, bungee jumping from the bridge and a day trip to Chobe National Park in Botswana. You can cross between the two countries on foot or by taxi over the bridge; check visa rules, including the KAZA UniVisa, before you go.",
+  "guide": {
+   "bestDays": "2 to 3 days.",
+   "highlights": [
+    "Walk the rainforest trail along the falls",
+    "Knife-Edge Bridge and Victoria Falls Bridge",
+    "Helicopter flight over the falls",
+    "Zambezi sunset cruise",
+    "White-water rafting in the gorge",
+    "Devil's Pool, in the low-water season (check)",
+    "Chobe National Park day trip"
+   ],
+   "routes": [
+    "Both sides of the falls in one day: start in Zimbabwe, cross the bridge for the Zambian views.",
+    "Victoria Falls plus Chobe: a day safari and river cruise in Botswana.",
+    "Southern Africa combination: Victoria Falls, Chobe and Okavango Delta."
+   ],
+   "bookAhead": [
+    "Rafting and Devil's Pool, which has limited places",
+    "Helicopter flights, a day ahead in busy months",
+    "Lodge near the river, in the dry season",
+    "Visa information and the KAZA UniVisa (check before you go)"
+   ],
+   "budget": "Mid-range to high. Activities cost a lot, but guest houses and meals can be modest (check before you go).",
+   "gettingAround": "Fly into Victoria Falls (Zimbabwe) or Livingstone (Zambia). The towns are small and taxis are inexpensive. Tours to Chobe go by road with a border crossing.",
+   "food": [
+    "Nshima, Zambian maize meal with relish",
+    "Braai, grilled meats",
+    "Fresh Zambezi bream",
+    "Mopane worms, if you are adventurous",
+    "African coffee and tea"
+   ],
+   "itinerary": [
+    {
+     "title": "The falls",
+     "text": "Walk the rainforest path along the Zimbabwe side in the morning, and the Victoria Falls Bridge in the afternoon."
+    },
+    {
+     "title": "Zambia side",
+     "text": "Cross the border to Livingstone, visit the Knife-Edge Bridge and have a Zambezi sunset cruise."
+    },
+    {
+     "title": "Adventure or Chobe",
+     "text": "Either white-water rafting or a day trip to Chobe National Park for a river safari."
+    }
+   ]
+  },
+  "image": "https://commons.wikimedia.org/wiki/File:Cataratas_Victoria,_Zambia-Zimbabue,_2018-07-27,_DD_05.jpg",
+  "photoCredit": "Diego Delso, CC BY-SA 4.0, via Wikimedia Commons"
+ },
+ {
+  "id": "zanzibar",
+  "moods": [
+   "escape",
+   "romance",
+   "culture"
+  ],
+  "name": "Zanzibar",
+  "city": "Stone Town & Nungwi",
+  "region": "Zanzibar Archipelago",
+  "country": "Tanzania",
+  "countryCode": "TZ",
+  "isIndia": false,
+  "tagline": "Spice island, old Swahili town and white-sand beaches",
+  "description": "Zanzibar combines the historic Stone Town with beaches in the north and east, spice tours and a Swahili, Arab and Indian cultural mix.",
+  "bestSeason": "June to October is dry and cooler; December to February is hot and dry; the main rains (about March to May) and the short rains (November) bring downpours",
+  "months": [
+   "June",
+   "July",
+   "August",
+   "September",
+   "October",
+   "December",
+   "January",
+   "February"
+  ],
+  "longDescription": "Stone Town is a UNESCO World Heritage Site with narrow lanes, carved wooden doors and a history of the spice and slave trade. On the island you can visit spice farms, the Jozani Forest (home of red colobus monkeys), Prison Island with its giant tortoises and take dhow cruises at sunset. The north coast (Nungwi, Kendwa) has beaches that stay swimmable at all tides, while on the east coast the sea goes far out at low tide. Zanzibar is mostly Muslim, so dress modestly in Stone Town and away from the beach.",
+  "guide": {
+   "bestDays": "4 to 6 days; add a safari on the mainland for a classic safari-and-beach trip.",
+   "highlights": [
+    "Stone Town walk: House of Wonders, Old Fort, doors and markets",
+    "Spice tour at a farm",
+    "Prison Island giant tortoises",
+    "Jozani Forest red colobus monkeys",
+    "Dhow sunset cruise",
+    "Beaches at Nungwi, Kendwa, Paje",
+    "Forodhani Gardens night food market"
+   ],
+   "routes": [
+    "Stone Town and spice day, then beach days on the north or east coast.",
+    "Safari and beach: fly from the Serengeti or Arusha to Zanzibar after a safari.",
+    "Island day trips by boat: Mnemba Atoll snorkelling or Prison Island (check operators)."
+   ],
+   "bookAhead": [
+    "Hotels on the beach in July, August and December",
+    "Ferries between Dar es Salaam and Zanzibar, or flights (check schedules)",
+    "Mnemba or dolphin boat trips",
+    "Spice tour or cooking class (can be booked on arrival)"
+   ],
+   "budget": "Mid-range. Beach resorts range widely; local food and daily tours can be cheap (check before you go).",
+   "gettingAround": "Fly to Zanzibar from the mainland (about 20 to 30 minutes from Dar es Salaam) or take the fast ferry, about two hours. On the island use taxis, dala-dala minibuses or a hired driver. Agree the price first.",
+   "food": [
+    "Zanzibar pizza, a thin stuffed pancake from the night market",
+    "Fresh grilled seafood and octopus",
+    "Urojo, a spicy mix soup",
+    "Biryani and pilau with local spices",
+    "Fresh coconut and sugar cane juice"
+   ],
+   "itinerary": [
+    {
+     "title": "Stone Town",
+     "text": "Walk the old lanes, the House of Wonders and the Old Fort. Eat at Forodhani night market."
+    },
+    {
+     "title": "Spices and tortoises",
+     "text": "A spice farm tour in the morning and a boat to Prison Island in the afternoon. A dhow sunset cruise."
+    },
+    {
+     "title": "Jozani and east coast",
+     "text": "Visit Jozani Forest for the red colobus monkeys, then relax on the east coast beaches."
+    },
+    {
+     "title": "North coast",
+     "text": "Move to Nungwi or Kendwa for beach time, snorkelling or a boat trip."
+    }
+   ]
+  },
+  "image": "https://commons.wikimedia.org/wiki/File:Bathers_on_Nungwi_Beach,_Zanzibar,_Tanzania.jpg",
+  "photoCredit": "Paul W, CC0, via Wikimedia Commons"
+ },
+ {
+  "id": "kruger-park",
+  "moods": [
+   "wild",
+   "family",
+   "explorer"
+  ],
+  "name": "Kruger National Park",
+  "city": "Skukuza & Hazyview",
+  "region": "Mpumalanga & Limpopo",
+  "country": "South Africa",
+  "countryCode": "ZA",
+  "isIndia": false,
+  "tagline": "Easy, wild safari with the Big Five and a scenic canyon route",
+  "description": "Kruger is one of Africa's largest game reserves. You can self-drive between rest camps or join guided drives. The Panorama Route is a good add-on.",
+  "bestSeason": "May to September is the dry season, when animals gather at water and the bush is thin; summer (November to March) is hot and green with baby animals and many birds",
+  "months": [
+   "May",
+   "June",
+   "July",
+   "August",
+   "September"
+  ],
+  "longDescription": "Kruger covers about 19,500 square kilometres in northeast South Africa and holds lions, leopards, elephants, rhinos and buffalo (the Big Five). Many visitors self-drive between rest camps and use guided sunrise or sunset drives. Private reserves next to Kruger offer luxury lodges and off-road driving. The nearby Panorama Route has Blyde River Canyon, God's Window and Bourke's Luck Potholes. Kruger is in a malaria-risk area: ask your doctor about precautions before you travel.",
+  "guide": {
+   "bestDays": "3 to 5 days in the park, with an extra day for the Panorama Route.",
+   "highlights": [
+    "Early morning self-drive or guided game drive",
+    "Night drive from a rest camp",
+    "Walking safari with a ranger",
+    "Big Five sightings and elephants at waterholes",
+    "Blyde River Canyon and God's Window",
+    "Private reserve stay (such as Sabi Sand) for a luxury option"
+   ],
+   "routes": [
+    "Southern Kruger self-drive: Skukuza, Lower Sabie and Satara rest camps.",
+    "Panorama Route plus Kruger: Johannesburg, Blyde River Canyon, then into the park.",
+    "Fly-in luxury: flights from Johannesburg to a private reserve airstrip (check availability)."
+   ],
+   "bookAhead": [
+    "Rest camp accommodation, many months ahead for school holidays",
+    "Sunrise and sunset game drives",
+    "Private reserve lodges",
+    "Rental car and flights from Johannesburg or Cape Town"
+   ],
+   "budget": "Budget to high. Self-drive stays in rest camps are among the cheapest safaris in Africa, while private lodges are very expensive (check before you go).",
+   "gettingAround": "A normal car works on most paved and gravel roads; keep to the speed limit and stay in the car except where permitted. Fly to Mbombela (Kruger Mpumalanga) or Skukuza, or drive about five to six hours from Johannesburg.",
+   "food": [
+    "Braai, South African barbecue",
+    "Boerewors, spiced sausage",
+    "Biltong, dried cured meat",
+    "Bobotie, spiced minced meat bake",
+    "Potjiekos, stew cooked in a cast iron pot"
+   ],
+   "itinerary": [
+    {
+     "title": "Enter the park",
+     "text": "Drive in through a gate, check in to a rest camp, and take a first afternoon game drive. Evening braai."
+    },
+    {
+     "title": "Early drive",
+     "text": "Leave the camp at gate opening for the best light and animal activity. Break at a picnic spot, then a sunset drive."
+    },
+    {
+     "title": "Another rest camp",
+     "text": "Drive to a second rest camp, stopping at waterholes. A night drive if available."
+    },
+    {
+     "title": "Panorama Route",
+     "text": "Leave the park for Blyde River Canyon and God's Window before heading back to Johannesburg."
+    }
+   ]
+  },
+  "image": "https://commons.wikimedia.org/wiki/File:Kruger_National_Park_(ZA),_Elefant_--_2024_--_0649.jpg",
+  "photoCredit": "Dietmar Rabich, CC BY-SA 4.0, via Wikimedia Commons"
+ },
+ {
+  "id": "great-ocean-road",
+  "moods": [
+   "explorer",
+   "family",
+   "escape"
+  ],
+  "name": "Great Ocean Road",
+  "city": "Melbourne to Port Campbell",
+  "region": "Victoria",
+  "country": "Australia",
+  "countryCode": "AU",
+  "isIndia": false,
+  "tagline": "A scenic coastal drive with limestone stacks and rainforest",
+  "description": "The Great Ocean Road follows Victoria's coast for about 243 km. It was built by returned soldiers after the First World War and passes surf beaches, rainforest and the Twelve Apostles.",
+  "bestSeason": "November to April for warmer, drier days; winter is wild, cold and quieter, with storm views",
+  "months": [
+   "November",
+   "December",
+   "January",
+   "February",
+   "March",
+   "April"
+  ],
+  "longDescription": "The road starts near Torquay, home of Bells Beach, and winds past Lorne, Apollo Bay and the Otway rainforest to the limestone stacks around Port Campbell. Visitors stop at the Twelve Apostles and Loch Ard Gorge, walk in the Otway National Park, and look for koalas along the way. Melbourne to the Twelve Apostles is roughly four hours of driving without stops, so most people take two days with an overnight stay. Winds and rain can change quickly, and some cliff viewing areas can close in storms.",
+  "guide": {
+   "bestDays": "2 to 3 days with an overnight stay; 1 day is too rushed.",
+   "highlights": [
+    "Twelve Apostles at sunrise or sunset",
+    "Loch Ard Gorge and the London Arch area",
+    "Otway National Park, waterfalls and koalas near Kennett River",
+    "Cape Otway Lightstation",
+    "Apollo Bay and Lorne beaches",
+    "Bells Beach for surf watching",
+    "Phillip Island penguin parade as an extension (check)"
+   ],
+   "routes": [
+    "Melbourne to Port Campbell by the coast road, overnight, return via inland roads or the same way.",
+    "Great Ocean Road and Grampians loop, 4 to 5 days.",
+    "Guided small-group day tour from Melbourne (long day, check what is included)."
+   ],
+   "bookAhead": [
+    "Accommodation in Apollo Bay, Lorne and Port Campbell, in summer and school holidays",
+    "Rental car",
+    "Phillip Island penguin parade viewing platforms, if you add it (check)",
+    "Helicopter flight over the Twelve Apostles"
+   ],
+   "budget": "Mid-range to high. Rental car, fuel and coastal accommodation add up; camping and caravan parks are cheaper (check before you go).",
+   "gettingAround": "Drive yourself: the road is winding, drive on the left, and take breaks. Rental cars are available in Melbourne. Coach tours and some regional trains help if you do not drive.",
+   "food": [
+    "Fresh seafood and fish and chips on the coast",
+    "Victorian cheese and dairy",
+    "Local wines and craft beers in the region",
+    "Flat white coffee",
+    "Meat pies at bakeries along the road"
+   ],
+   "itinerary": [
+    {
+     "title": "Melbourne to Apollo Bay",
+     "text": "Leave early, stop at Bells Beach and Lorne, then walk to a waterfall. Overnight in Apollo Bay."
+    },
+    {
+     "title": "Otways and the Apostles",
+     "text": "Morning in the Otways, with koalas at Kennett River and the Cape Otway lighthouse. Reach the Twelve Apostles for sunset."
+    },
+    {
+     "title": "Loch Ard Gorge and return",
+     "text": "Visit Loch Ard Gorge in the morning, then drive back to Melbourne by the inland route."
+    }
+   ]
+  },
+  "image": "https://commons.wikimedia.org/wiki/File:Princetown_(AU),_Port_Campbell_National_Park,_Twelve_Apostles_--_2019_--_0969.jpg",
+  "photoCredit": "Dietmar Rabich, CC BY-SA 4.0, via Wikimedia Commons"
+ },
+ {
+  "id": "fiji",
+  "moods": [
+   "escape",
+   "romance",
+   "family"
+  ],
+  "name": "Fiji",
+  "city": "Nadi, Mamanuca & Yasawa Islands",
+  "region": "Fiji",
+  "country": "Fiji",
+  "countryCode": "FJ",
+  "isIndia": false,
+  "tagline": "Warm-water islands, coral reefs and the friendly Bula greeting",
+  "description": "Fiji is a South Pacific country of more than 300 islands. Visitors fly into Nadi and head to resort islands, coral reefs and village life.",
+  "bestSeason": "May to October is the drier, cooler season; November to April is hot, humid and wetter, with cyclone risk",
+  "months": [
+   "May",
+   "June",
+   "July",
+   "August",
+   "September",
+   "October"
+  ],
+  "longDescription": "Most visitors arrive at Nadi on the main island, Viti Levu, and go on to the Mamanuca or Yasawa islands by boat, or to the Coral Coast. The islands offer snorkelling, diving, kayaking and relaxation. Fijian villages welcome visitors who respect local customs, such as dressing modestly and not wearing hats in villages; a kava ceremony is a traditional welcome. Cyclones can occur between November and April, so check forecasts if you travel in that period.",
+  "guide": {
+   "bestDays": "7 to 10 days; 3 to 4 days if you are stopping on the way to somewhere else.",
+   "highlights": [
+    "Snorkelling and diving on the reef",
+    "Island hopping in the Mamanuca group",
+    "Yasawa Islands beaches and Blue Lagoon area",
+    "Village visit with a kava welcome",
+    "Sabeto Mud Pool and hot springs near Nadi",
+    "Coral Coast beach days",
+    "Shark dive in Beqa Lagoon, with a licensed operator"
+   ],
+   "routes": [
+    "Nadi to the Mamanucas by boat or seaplane (30 to 90 minutes), 4 to 5 nights.",
+    "Yasawa Flyer catamaran island pass, hopping between several islands.",
+    "Viti Levu and the Coral Coast by road, with a stay at Pacific Harbour for adventure sports."
+   ],
+   "bookAhead": [
+    "Resorts and the Yasawa Flyer, in July and August and school holidays",
+    "Dive trips and shark dives",
+    "Seaplane or helicopter transfers",
+    "Flights into Nadi, which is the main international airport"
+   ],
+   "budget": "Mid-range to high. Resort islands include transfers and often meals, but they are costly; backpacker-style stays in the Yasawas cost less (check before you go).",
+   "gettingAround": "Fly into Nadi. From Denarau Marina the Yasawa Flyer and other boats reach the islands. Taxis and local buses are used on Viti Levu. Resorts arrange island transfers.",
+   "food": [
+    "Kokoda, raw fish marinated in lime and coconut milk",
+    "Lovo, food cooked in an earth oven",
+    "Rourou, taro leaves in coconut milk",
+    "Fresh tropical fruit",
+    "Kava, the traditional drink, served at ceremonies"
+   ],
+   "itinerary": [
+    {
+     "title": "Arrive in Nadi",
+     "text": "Land, shop for sunscreen and snacks, and transfer to Denarau. Overnight near Nadi."
+    },
+    {
+     "title": "Island boat",
+     "text": "Take the boat to your island. Settle in, swim and watch the sunset."
+    },
+    {
+     "title": "Snorkel and village",
+     "text": "A snorkel trip in the morning and a village visit with a kava welcome in the afternoon."
+    },
+    {
+     "title": "Reef day",
+     "text": "A dive or snorkel on the reef, then a free afternoon on the beach."
+    },
+    {
+     "title": "Return",
+     "text": "Boat back to Nadi for onward flights, or add another island."
+    }
+   ]
+  },
+  "image": "https://commons.wikimedia.org/wiki/File:Bounty_Island_beach_Fiji.jpg",
+  "photoCredit": "JaredWiltshire, CC BY-SA 3.0, via Wikimedia Commons"
  }
 ]
