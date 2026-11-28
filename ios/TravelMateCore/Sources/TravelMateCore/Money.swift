@@ -213,7 +213,10 @@ public enum ExpenseReport {
     }
 
     public static func build(_ expenses: [Expense], from: Int64, to: Int64, businessOnly: Bool, home: String, ledger: String? = nil) -> Report {
-        let chosen = expenses.enumerated().filter { $0.element.category != Insights.settlement && $0.element.dateMillis >= from && $0.element.dateMillis <= to && (!businessOnly || $0.element.business) && (ledger == nil || Ledgers.of($0.element).lowercased() == ledger!.lowercased()) }
+        let wanted = ledger?.lowercased()
+        func inRange(_ e: Expense) -> Bool { e.category != Insights.settlement && e.dateMillis >= from && e.dateMillis <= to }
+        func inLedger(_ e: Expense) -> Bool { wanted == nil || Ledgers.of(e).lowercased() == wanted! }
+        let chosen = expenses.enumerated().filter { inRange($0.element) && (!businessOnly || $0.element.business) && inLedger($0.element) }
             .sorted { $0.element.dateMillis != $1.element.dateMillis ? $0.element.dateMillis < $1.element.dateMillis : $0.offset < $1.offset }.map { $0.element }
         let lines = chosen.map { Line(expense: $0, homeMinor: homeAmount($0, home)) }
         var catOrder: [String] = []; var byCat: [String: Int64] = [:]; var loose: [String: Int64] = [:]; var total: Int64 = 0; var biz: Int64 = 0

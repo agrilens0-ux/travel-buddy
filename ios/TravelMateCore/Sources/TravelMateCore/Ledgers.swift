@@ -143,7 +143,10 @@ public enum CurrencyPairs {
     public static func search(_ all: [String], _ query: String, prefer: [String] = []) -> [String] {
         let q = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         func uniq(_ a: [String]) -> [String] { var s = Set<String>(); return a.filter { s.insert($0).inserted } }
-        if q.isEmpty { return uniq(prefer.filter { all.contains($0) }.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } } + all) }
+        if q.isEmpty {
+            let wanted: [String] = prefer.filter { all.contains($0) }
+            return uniq(wanted + all)
+        }
         func rank(_ c: String) -> Int {
             let code = c.lowercased(); let n = name(c).lowercased()
             if code == q { return 0 }
