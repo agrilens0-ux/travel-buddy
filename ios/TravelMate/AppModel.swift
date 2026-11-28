@@ -9,6 +9,8 @@ final class Stores {
     let profile: ProfileStore, groups: GroupStore, expenses: ExpenseStore, rates: RateStore, documents: DocumentStore
     let plan: PlanStore, checkIn: CheckInStore, packing: PackingStore, medical: MedicalStore, extras: BackupExtras, places: PlacesStore, chat: ChatStore, phrases: PhraseCacheBox, ai: AiSettingsStore, aiBox: AiGatewayBox, clients: ClientStore, stays: StayStore, facts: FactsStore, rateWatch: RateWatch, nearby: NearbyStore, country: CountryService
 
+    let savedPlans: SavedPlansStore     // planner package: saved Trip Planner plans
+
     init(root: URL, decoy: Bool, keyService: String? = nil) {
         self.root = root; self.decoy = decoy
         try? FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
@@ -22,6 +24,7 @@ final class Stores {
         aiBox = AiGatewayBox(AiGatewayService(settings: ai, cache: AiCache(directory: root)))
         aiBox.service.tidy()
         clients = ClientStore(directory: root); stays = StayStore(directory: root); facts = FactsStore(directory: root); rateWatch = RateWatch(directory: root); nearby = NearbyStore(directory: root); country = CountryService()
+        savedPlans = SavedPlansStore(directory: root)      // planner package
     }
 }
 

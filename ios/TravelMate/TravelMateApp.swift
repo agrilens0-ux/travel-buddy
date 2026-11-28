@@ -15,6 +15,7 @@ struct TravelMateApp: App {
                     RootView(decoy: model.mode == .decoy)
                         .environment(s.profile).environment(s.groups).environment(s.expenses).environment(s.rates).environment(s.documents)
                         .environment(s.plan).environment(s.checkIn).environment(s.packing).environment(s.medical).environment(s.places).environment(s.chat).environment(s.phrases).environment(s.ai).environment(s.aiBox).environment(s.clients).environment(s.stays).environment(s.facts).environment(s.rateWatch).environment(s.nearby).environment(s.country)
+                        .environment(s.savedPlans)   // planner package
                         .environment(settings)
                         .id(model.generation)
                 } else {
