@@ -28,6 +28,20 @@ class StillWatch(private val radiusM: Double = RADIUS_M, private val stillAfterM
     }
 }
 
+/**
+ * The on/off switch of "Take me back". When it is off nothing runs: no GPS, no compass, no breadcrumbs, no screen-awake lock.
+ * (This feature has no background service: it only runs while its screen is open. The switch is remembered, so it stays off next time.)
+ */
+data class BackState(val enabled: Boolean = true, val recording: Boolean = false, val retrace: Boolean = false) {
+    /** Whether the live position and compass should be listened to. */
+    val liveGps: Boolean get() = enabled
+    /** Whether a new breadcrumb may be saved. Needs the feature on AND the user's own breadcrumb switch on. */
+    val mayRecord: Boolean get() = enabled && recording
+    /** Everything stops: guidance, breadcrumbs and retracing. */
+    fun turnedOff() = BackState(enabled = false, recording = false, retrace = false)
+    fun turnedOn() = copy(enabled = true)
+}
+
 object FollowGuard {
     enum class Battery { OK, SAVE, STOP }
 

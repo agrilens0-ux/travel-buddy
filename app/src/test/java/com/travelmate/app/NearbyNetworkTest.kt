@@ -46,7 +46,7 @@ class NearbyNetworkTest {
     }
 
     @Before fun setUp() { Nearby.resetThrottle(); Nearby.readTimeoutMs = 600 }
-    @After fun tearDown() { servers.forEach { runCatching { it.close() } }; servers.clear(); Nearby.servers = original; Nearby.readTimeoutMs = 25_000; Nearby.resetThrottle() }
+    @After fun tearDown() { servers.forEach { runCatching { it.close() } }; servers.clear(); Nearby.servers = original; Nearby.readTimeoutMs = null; Nearby.resetThrottle() }
 
     private fun fetch() = runBlocking { Nearby.fetch(10.7769, 106.7009, 1000) }
     private fun failure(): String = try { fetch(); "no failure" } catch (e: NearbyException) { e.message.orEmpty() }

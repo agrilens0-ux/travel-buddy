@@ -69,6 +69,7 @@ fun DirectionsCard(pins: List<Pin>, route: Route?, onRoute: (Route?) -> Unit, on
     var following by remember { mutableStateOf(false) }
     var voice by remember { mutableStateOf(true) }
     var showSteps by remember { mutableStateOf(false) }
+    var moreDir by remember { mutableStateOf(false) }
     val speak = rememberSpeaker()
 
     fun fetch(to: RouteRequest, m: String) {
@@ -145,8 +146,8 @@ fun DirectionsCard(pins: List<Pin>, route: Route?, onRoute: (Route?) -> Unit, on
 
     AppCard(title = "Directions") {
         if (route == null) {
-            HintText("Pick where you want to go. The route is asked for once, while you are online, and then it can be followed with no internet.")
-            if (pins.isEmpty() && dest == null) Text("Save a place first (for example your hotel) in Saved places below.", style = MaterialTheme.typography.bodyMedium)
+            Text("1  Pick a place", style = MaterialTheme.typography.titleSmall)
+            if (pins.isEmpty() && dest == null) Text("No places yet. Press \"More options\" below and save your hotel first.", style = MaterialTheme.typography.bodyMedium)
             // the most useful route of all: the way back to the hotel, saved while there is signal, so it works when there is none
             pins.firstOrNull { it.home }?.let { h ->
                 Button(enabled = !busy && online, modifier = Modifier.fillMaxWidth(), onClick = {
@@ -164,11 +165,13 @@ fun DirectionsCard(pins: List<Pin>, route: Route?, onRoute: (Route?) -> Unit, on
             }
             dest?.let { d ->
                 if (pins.none { it.name == d.name }) Text("To: ${d.name}", style = MaterialTheme.typography.titleSmall)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("2  Press Go", style = MaterialTheme.typography.titleSmall)
+                Button(enabled = !busy && online, onClick = { fetch(d, mode) }) { Text(if (busy) "Finding the route…" else "Go (${if (mode == Routing.WALK) "walking" else "driving"})") }
+                TextButton(onClick = { moreDir = !moreDir }) { Text(if (moreDir) "Hide more options" else "More options: walk or drive") }
+                if (moreDir) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(selected = mode == Routing.WALK, onClick = { mode = Routing.WALK }, label = { Text("Walk") })
                     FilterChip(selected = mode == Routing.DRIVE, onClick = { mode = Routing.DRIVE }, label = { Text("Drive") })
                 }
-                Button(enabled = !busy && online, onClick = { fetch(d, mode) }) { Text(if (busy) "Finding the route…" else "Get directions") }
                 if (!online) Text("Offline: a new route cannot be asked for.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                 HintText("This sends only your start and end points to the free OpenStreetMap routing service.")
             }
@@ -188,16 +191,20 @@ fun DirectionsCard(pins: List<Pin>, route: Route?, onRoute: (Route?) -> Unit, on
                     Text(route.steps.getOrNull(p.stepIndex)?.text ?: "", style = MaterialTheme.typography.headlineSmall)
                     Text("in ${Routing.distanceText(p.toNextM)}  ·  ${Routing.distanceText(p.remainingM)} left", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
                 }
-                LabeledCheck(voice, { voice = it }, "Speak the directions")
             }
             if (!following && route.steps.isNotEmpty()) Text("First: ${route.steps.first().text}", style = MaterialTheme.typography.bodyMedium)
+            Text(if (following) "3  Following you. Follow the blue line." else "3  Follow the blue line on the map", style = MaterialTheme.typography.titleSmall)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (following) OutlinedButton(onClick = { following = false }) { Text("Stop") }
-                else FilledTonalButton(onClick = { if (Where.hasPermission(ctx)) { following = true; spokenStep = -1; spokenNear = -1 } else live.request() }) { Text("Follow me") }
-                TextButton(onClick = { showSteps = !showSteps }) { Text(if (showSteps) "Hide steps" else "All steps") }
+                if (following) Button(onClick = { following = false }) { Text("Stop following") }
+                else Button(onClick = { if (Where.hasPermission(ctx)) { following = true; spokenStep = -1; spokenNear = -1 } else live.request() }) { Text("Start following me") }
                 TextButton(onClick = { RouteStore.save(ctx, null); onRoute(null); following = false; dest = null }) { Text("Clear route") }
             }
-            if (showSteps) route.steps.forEachIndexed { i, s ->
+            TextButton(onClick = { moreDir = !moreDir }) { Text(if (moreDir) "Hide more options" else "More options: voice, all steps") }
+            if (moreDir) {
+                LabeledCheck(voice, { voice = it }, "Speak the directions")
+                TextButton(onClick = { showSteps = !showSteps }) { Text(if (showSteps) "Hide steps" else "Show all steps") }
+            }
+            if (moreDir && showSteps) route.steps.forEachIndexed { i, s ->
                 Column(Modifier.fillMaxWidth()) {
                     Text("${i + 1}. ${s.text}", style = MaterialTheme.typography.bodyMedium)
                     if (s.distanceM > 0) Text(Routing.distanceText(s.distanceM), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

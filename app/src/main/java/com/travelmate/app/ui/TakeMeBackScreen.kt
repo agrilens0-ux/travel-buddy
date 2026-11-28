@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import com.travelmate.app.data.AppDb
 import com.travelmate.app.data.Crumb
 import com.travelmate.app.data.Pin
+import com.travelmate.app.logic.BackState
 import com.travelmate.app.logic.Geo
 import com.travelmate.app.logic.LatLon
 import com.travelmate.app.logic.Nav
@@ -69,19 +70,23 @@ fun TakeMeBackScreen(db: AppDb, lang: com.travelmate.app.lang.LangManager, count
     val clip = LocalClipboardManager.current
     val pins by db.pins().all().collectAsState(initial = emptyList())
     val crumbsDb by db.crumbs().all().collectAsState(initial = emptyList())
-    val loc = rememberFix(active = true)
+    // the on/off switch is remembered on the phone; when it is off, no GPS, compass, breadcrumbs or screen lock run at all
+    val backPrefs = remember { ctx.applicationContext.getSharedPreferences("tm_back", Context.MODE_PRIVATE) }
+    var st by remember { mutableStateOf(BackState(enabled = backPrefs.getBoolean("enabled", true))) }
+    fun setState(n: BackState) { st = n; backPrefs.edit().putBoolean("enabled", n.enabled).apply() }
+    val loc = rememberFix(active = st.liveGps)
     val fix by loc.fix
     val granted by loc.granted
-    val heading by rememberHeading(active = true, around = fix)
+    val heading by rememberHeading(active = st.liveGps, around = fix)
 
     var chosenId by remember { mutableLongStateOf(-1L) }
-    var retrace by remember { mutableStateOf(false) }
-    var recording by remember { mutableStateOf(false) }
+    val retrace = st.retrace
+    val recording = st.recording
     var message by remember { mutableStateOf("") }
 
-    // keep the screen awake while this is open, so the arrow keeps working while you walk
+    // keep the screen awake while this is open and on, so the arrow keeps working while you walk
     val view = LocalView.current
-    DisposableEffect(Unit) { view.keepScreenOn = true; onDispose { view.keepScreenOn = false } }
+    DisposableEffect(st.enabled) { view.keepScreenOn = st.enabled; onDispose { view.keepScreenOn = false } }
 
     val places = pins.map { SafePlace(it.name, it.kind, LatLon(it.lat, it.lon), it.home) }
     val picked = pins.firstOrNull { it.id == chosenId }?.let { SafePlace(it.name, it.kind, LatLon(it.lat, it.lon), it.home) }
@@ -94,9 +99,9 @@ fun TakeMeBackScreen(db: AppDb, lang: com.travelmate.app.lang.LangManager, count
     }
 
     // leave breadcrumbs: a new crumb only when you have really moved, and never more than 3,000
-    LaunchedEffect(fix, recording) {
+    LaunchedEffect(fix, st.mayRecord) {
         val f = fix ?: return@LaunchedEffect
-        if (recording && Trail.shouldRecord(trail.lastOrNull(), f.point, f.accuracyM)) {
+        if (st.mayRecord && Trail.shouldRecord(trail.lastOrNull(), f.point, f.accuracyM)) {
             db.crumbs().insert(Crumb(lat = f.lat, lon = f.lon, timeMillis = System.currentTimeMillis()))
             db.crumbs().trim(Trail.MAX_POINTS)
         }
@@ -107,15 +112,26 @@ fun TakeMeBackScreen(db: AppDb, lang: com.travelmate.app.lang.LangManager, count
             com.travelmate.app.ui.theme.ScreenHeader("Take me back", "GPS only: no internet, map or signal needed", com.travelmate.app.ui.theme.PageIcons.Back)
             com.travelmate.app.ui.theme.HintText("Your position never leaves the phone.")
         }
+        item {
+            if (st.enabled) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("Take me back is ON. It only runs while this screen is open.", Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+                    androidx.compose.material3.OutlinedButton(onClick = { setState(st.turnedOff()); message = "Turned off. The GPS, compass and breadcrumbs are stopped." }) { Text("Turn off") }
+                }
+            } else AppCard(title = "Take me back is OFF") {
+                Text("Nothing is running: no GPS, no compass, no breadcrumbs, and the screen can turn off as usual. It stays off until you turn it on again.", style = MaterialTheme.typography.bodyMedium)
+                Button(onClick = { setState(st.turnedOn()); message = "" }) { Text("Turn on") }
+            }
+        }
 
-        if (!granted) item {
+        if (!granted && st.enabled) item {
             AppCard(title = "Location needed") {
                 Text("To point you the right way, the phone needs to know where you are. This stays on the phone.", style = MaterialTheme.typography.bodyMedium)
                 Button(onClick = loc.request) { Text("Allow location") }
                 TextButton(onClick = { message = Launch.start(ctx, Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:${ctx.packageName}")), "Open Settings > Apps > Travel Buddy > Permissions.") ?: "" }) { Text("If nothing happens, open app settings") }
             }
         }
-        if (granted && pins.isEmpty()) item {
+        if (granted && st.enabled && pins.isEmpty()) item {
             AppCard(title = "Save your hotel first") {
                 Text("Save your hotel, the airport or another safe place once, and this button can always bring you back, even with no signal.", style = MaterialTheme.typography.bodyMedium)
                 val f = fix
@@ -123,12 +139,12 @@ fun TakeMeBackScreen(db: AppDb, lang: com.travelmate.app.lang.LangManager, count
                 TextButton(onClick = { onOpen("Trip", "Maps") }) { Text("Or pick it on the map") }
             }
         }
-        if (granted) {
+        if (granted && st.enabled) {
             // destination chips
             if (pins.isNotEmpty()) item {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(pins.filter { it.kind != "other" || it.home }.ifEmpty { pins }, key = { it.id }) { p ->
-                        FilterChip(selected = !retrace && destination?.first == p.name, onClick = { chosenId = p.id; retrace = false },
+                        FilterChip(selected = !retrace && destination?.first == p.name, onClick = { chosenId = p.id; st = st.copy(retrace = false) },
                             label = { Text((if (p.home) "★ " else "") + SafePlaces.kindLabel(p.kind) + ": " + p.name) })
                     }
                 }
@@ -178,12 +194,12 @@ fun TakeMeBackScreen(db: AppDb, lang: com.travelmate.app.lang.LangManager, count
                             Text("Leave breadcrumbs while I walk", style = MaterialTheme.typography.titleSmall)
                             Text("Records points only while this screen is open and only when you have moved. Stays on the phone.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        Switch(recording, { recording = it })
+                        Switch(recording, { st = st.copy(recording = it) })
                     }
                     Text(if (trail.isEmpty()) "No trail yet." else "${trail.size} points, about ${Geo.format(Trail.length(trail) / 1000)} walked.", style = MaterialTheme.typography.bodyMedium)
                     if (trail.isNotEmpty()) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilterChip(selected = retrace, onClick = { retrace = !retrace }, label = { Text("Retrace my steps") })
-                        TextButton(onClick = { scope.launch { db.crumbs().deleteAll() }; retrace = false }) { Text("Clear trail") }
+                        FilterChip(selected = retrace, onClick = { st = st.copy(retrace = !st.retrace) }, label = { Text("Retrace my steps") })
+                        TextButton(onClick = { scope.launch { db.crumbs().deleteAll() }; st = st.copy(retrace = false) }) { Text("Clear trail") }
                         TextButton(onClick = {
                             val home = pins.firstOrNull { it.home }
                             val gpx = com.travelmate.app.logic.Gpx.build(crumbsDb, "Travel Buddy walk", home?.let { it.name to LatLon(it.lat, it.lon) })

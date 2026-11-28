@@ -64,6 +64,8 @@ fun NearbyScreen(db: AppDb, onOpen: (String, String) -> Unit = { _, _ -> }) {
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
     var radius by remember { mutableStateOf(1000) }
+    var failed by remember { mutableStateOf(false) }
+    var showCount by remember { mutableStateOf(30) }
     var job by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     val meta = remember { NearbyMeta(ctx) }
     var savedAt by remember { mutableStateOf(meta.at) }
@@ -72,11 +74,12 @@ fun NearbyScreen(db: AppDb, onOpen: (String, String) -> Unit = { _, _ -> }) {
     // measure from where you are; if the phone has no position, from the hotel
     val ref: LatLon? = fix?.point ?: hotel?.let { LatLon(it.lat, it.lon) }
     val refName = if (fix != null) "you" else hotel?.name ?: ""
-    fun byDistance(l: List<com.travelmate.app.data.Place>) = l.map { it to (ref?.let { r -> Nav.distanceM(r, LatLon(it.lat, it.lon)) } ?: 0.0) }.sortedBy { it.second }.take(30)
+    fun byDistance(l: List<com.travelmate.app.data.Place>) = l.map { it to (ref?.let { r -> Nav.distanceM(r, LatLon(it.lat, it.lon)) } ?: 0.0) }.sortedBy { it.second }
     // "Vegetarian" is a view of the food places: those the map marks first, then those with nothing marked (shown honestly as unknown)
     val vegView = if (category == Nearby.VEG) Nearby.vegetarianView(places) else null
-    val shown = if (vegView != null) byDistance(vegView.first) else byDistance(places.filter { it.category == category })
-    val unknownVeg = if (vegView != null) byDistance(vegView.second) else emptyList()
+    val shownAll = if (vegView != null) byDistance(vegView.first) else byDistance(places.filter { it.category == category })
+    val shown = shownAll.take(showCount)
+    val unknownVeg = if (vegView != null) byDistance(vegView.second).take(showCount) else emptyList()
     val notesStore = remember { com.travelmate.app.nearby.PlaceNotesStore(ctx) }
     var notes by remember { mutableStateOf(notesStore.load()) }
     var selected by remember { mutableStateOf<com.travelmate.app.data.Place?>(null) }
@@ -95,14 +98,14 @@ fun NearbyScreen(db: AppDb, onOpen: (String, String) -> Unit = { _, _ -> }) {
         }
         item {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(listOf(500 to "500 m", 1000 to "1 km", 2000 to "2 km")) { (m, l) -> FilterChip(selected = radius == m, onClick = { radius = m }, label = { Text(l) }) }
+                items(listOf(500 to "500 m", 1000 to "1 km", 2000 to "2 km", 5000 to "5 km")) { (m, l) -> FilterChip(selected = radius == m, onClick = { radius = m }, label = { Text(l) }) }
             }
             fun update(force: Boolean) {
                 val r = ref ?: return
                 if (!force && Nearby.isFresh(meta.lat, meta.lon, meta.at, meta.radius, r.lat, r.lon, radius)) {
                     message = "Your saved list already covers this spot and is under 6 hours old, so nothing was downloaded."; return
                 }
-                busy = true; message = ""
+                busy = true; message = ""; failed = false
                 job = scope.launch {
                     message = try {
                         val quick = minOf(500, radius)
@@ -122,20 +125,23 @@ fun NearbyScreen(db: AppDb, onOpen: (String, String) -> Unit = { _, _ -> }) {
                             try {
                                 val more = Nearby.fetch(r.lat, r.lon, wide)
                                 if (more.isNotEmpty()) {
-                                    db.places().deleteAll(); db.places().putAll(more)        // replaced only after a good answer, never wiped by an empty one
-                                    found = more; used = wide
+                                    // the quick search found the closest places for sure; the wide one may have been cut off, so keep both
+                                    val all = Nearby.capNearest(Nearby.merge(found, more), r.lat, r.lon)
+                                    db.places().deleteAll(); db.places().putAll(all)        // replaced only after a good answer, never wiped by an empty one
+                                    found = all; used = wide
                                     meta.save(r.lat, r.lon, used); savedAt = meta.at
                                 }
                             } catch (e: NearbyException) { if (found.isEmpty()) throw e else wideError = e.message }
                         }
-                        val dist = if (used >= 1000) "${used / 1000} km" else "$used m"
+                        val dist = Nearby.radiusText(used)
+                        failed = wideError != null
                         when {
                             found.isEmpty() -> "No places were found here. Your saved list was kept."
-                            wideError != null -> "Saved ${found.size} places within $dist of $refName. The wider search did not finish: $wideError"
-                            else -> "Saved ${found.size} places within $dist of $refName."
+                            wideError != null -> "Found ${found.size} places within $dist of $refName (you asked for ${Nearby.radiusText(radius)}). The wider search did not finish: $wideError"
+                            else -> "Found ${found.size} places within $dist of $refName (${Nearby.countsText(found)}). Saved for offline use."
                         }
                     } catch (e: kotlinx.coroutines.CancellationException) { "Cancelled. Your saved list was kept."
-                    } catch (e: NearbyException) { (e.message ?: "Could not update.") + if (places.isNotEmpty()) " Your saved list is still here." else "" }
+                    } catch (e: NearbyException) { failed = true; (e.message ?: "Could not update.") + if (places.isNotEmpty()) " Your saved list is still here." else "" }
                     busy = false; job = null
                 }
             }
@@ -149,6 +155,10 @@ fun NearbyScreen(db: AppDb, onOpen: (String, String) -> Unit = { _, _ -> }) {
                 Text("Waiting for your position, or pin your hotel on the map.", style = MaterialTheme.typography.bodySmall)
             } else if (!online) Text("You are offline. The saved list below is still available.", style = MaterialTheme.typography.bodySmall)
             if (message.isNotEmpty()) Text(message, style = MaterialTheme.typography.bodySmall)
+            if (failed && !busy) {
+                Text("The free public places servers are often overloaded. This is not a problem with your phone.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Button(enabled = ref != null && online, onClick = { update(true) }) { Text("Retry") }
+            }
         }
         item {
             var wiki by remember { mutableStateOf(com.travelmate.app.nearby.Wiki.decode(meta.wiki)) }
@@ -185,7 +195,7 @@ fun NearbyScreen(db: AppDb, onOpen: (String, String) -> Unit = { _, _ -> }) {
         item {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(Nearby.labels.entries.toList()) { (k, v) ->
-                    FilterChip(selected = category == k, onClick = { category = k }, label = { Text(v) },
+                    FilterChip(selected = category == k, onClick = { category = k; showCount = 30 }, label = { Text(v) },
                         leadingIcon = { androidx.compose.material3.Icon(categoryIcon(k), contentDescription = null, Modifier.size(18.dp)) })
                 }
             }
@@ -198,7 +208,11 @@ fun NearbyScreen(db: AppDb, onOpen: (String, String) -> Unit = { _, _ -> }) {
         } else if (shown.isEmpty() && category == Nearby.VEG) item {
             AppCard(title = "None marked vegetarian") { Text("No food place nearby is marked vegetarian or vegan on the map. The places below have nothing marked; ask the staff.", style = MaterialTheme.typography.bodyMedium) }
         }
+        if (shownAll.isNotEmpty()) item {
+            Text("${shownAll.size} found in this list" + (if (savedAt > 0) ", within ${Nearby.radiusText(meta.radius)} of where the list was made" else "") + ", nearest first." + (if (shownAll.size > shown.size) " Showing ${shown.size}." else ""), style = MaterialTheme.typography.bodySmall)
+        }
         items(shown, key = { it.first.id }) { (p, d) -> PlaceRow(p, d, if (ref != null) refName else null, notes[p.id]) { selected = p } }
+        if (shownAll.size > shown.size) item { androidx.compose.material3.OutlinedButton(onClick = { showCount += 30 }) { Text("Show 30 more") } }
         if (unknownVeg.isNotEmpty()) {
             item { Text("Food places with nothing marked about vegetarian food", style = MaterialTheme.typography.titleSmall) }
             items(unknownVeg, key = { "u" + it.first.id }) { (p, d) -> PlaceRow(p, d, if (ref != null) refName else null, notes[p.id]) { selected = p } }
