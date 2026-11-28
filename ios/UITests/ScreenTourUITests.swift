@@ -1,6 +1,6 @@
 import XCTest
 
-/// Opens every screen reachable from the six tabs (Home, Money, Translate, AI, Trip, More), takes a picture of each,
+/// Opens every screen reachable from the five tabs (Home, Money, Translate, Trip, More), takes a picture of each,
 /// and fails if the app crashes. Pictures go to /tmp/tm-shots so the build can keep them.
 final class ScreenTourUITests: XCTestCase {
     let app = XCUIApplication()
@@ -63,7 +63,6 @@ final class ScreenTourUITests: XCTestCase {
         let hubs: [(String, [String])] = [
             ("Money", ["Expenses", "Group", "Currency"]),
             ("Translate", ["Speak", "Talk", "Camera", "Phrases"]),
-            ("AI", ["Assistant", "Guide", "Planner", "Insight"]),
             ("Trip", ["Maps", "Nearby", "Back", "Plan", "Ready", "Packing"]),
         ]
         for (tab, subs) in hubs {

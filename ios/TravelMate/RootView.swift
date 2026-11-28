@@ -1,7 +1,7 @@
 import SwiftUI
 import TravelMateCore
 
-/// The app shell, laid out like the Android app: six tabs (Home, Money, Translate, AI, Trip, More). Money, Translate, AI and Trip have
+/// The app shell, laid out like the Android app: five tabs (Home, Money, Translate, Trip, More). Money, Translate, AI and Trip have
 /// a row of sub-tabs under the top bar, the same names as on Android. The duress (decoy) PIN opens a smaller shell.
 struct RootView: View {
     var decoy = false
@@ -22,7 +22,6 @@ struct RootView: View {
                     HomeView().tabItem { Label("Home", systemImage: "house.fill") }
                     MoneyTab().tabItem { Label("Money", systemImage: "wallet.pass.fill") }
                     TranslateTab().tabItem { Label("Translate", systemImage: "character.bubble.fill") }
-                    AiTab().tabItem { Label("AI", systemImage: "brain.head.profile") }
                     TripTab().tabItem { Label("Trip", systemImage: "safari.fill") }
                     MoreView().tabItem { Label("More", systemImage: "ellipsis") }
                 }
@@ -114,18 +113,6 @@ struct TranslateTab: View {
     }
 }
 
-struct AiTab: View {
-    var body: some View {
-        SubTabHost(title: "AI", names: ["Assistant", "Guide", "Planner", "Insight"]) { name in
-            switch name {
-            case "Guide": AskGuideView(kind: .guide)
-            case "Planner": PlanDayView()
-            case "Insight": InsightView()
-            default: AssistantView()
-            }
-        }
-    }
-}
 
 struct TripTab: View {
     var decoy = false
@@ -199,6 +186,14 @@ struct MoreView: View {
                             MoreRow(title: "SOS", hint: "Emergency numbers, medical card, tell someone", icon: "phone.fill") { SosView() }
                         }
                     } else {
+                        // ---- SECTION: AI helpers (on iPhone these live here because the tab bar holds at most five tabs; on Android they are the AI tab) ----
+                        BrandCard(title: "AI and planning") {
+                            MoreRow(title: "Assistant", hint: "Ask in plain words, works with no internet", icon: "sparkles") { AssistantView() }
+                            MoreRow(title: "Guide", hint: "Ask the AI guide (needs your own key)", icon: "brain.head.profile") { AskGuideView(kind: .guide) }
+                            MoreRow(title: "Trip planner", hint: "A day-by-day plan with the estimated spending", icon: "map.fill") { TripPlannerView() }
+                            MoreRow(title: "Plan my day", hint: "A relaxed day around your hotel", icon: "sun.max.fill") { PlanDayView() }
+                            MoreRow(title: "What might they mean?", hint: "Understand a sign or a message", icon: "questionmark.bubble.fill") { InsightView() }
+                        }
                         // ---- SECTION: Places and trips (Destinations, Where to go this month, My trips: added by their agents) ----
                         BrandCard(title: "Places and trips") {
                             MoreRow(title: "Destinations", hint: "Handpicked places around the world, with their best months", icon: "globe.europe.africa.fill") { DestinationsView() }

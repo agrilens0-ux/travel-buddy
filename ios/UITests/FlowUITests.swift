@@ -69,7 +69,7 @@ final class FlowUITests: XCTestCase {
     }
 
     func testAssistantAnswersAndTaxiCardShows() {
-        openTab("AI")
+        openMore("Assistant")
         type("For example: I lost my passport", "I lost my passport")
         app.buttons["Ask"].tap()
         XCTAssertTrue(has("passport", timeout: 8) && has("Answer"), "no answer"); snap("assistant_answer")
