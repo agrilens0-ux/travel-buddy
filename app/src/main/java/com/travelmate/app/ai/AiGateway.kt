@@ -21,6 +21,7 @@ class AiGateway(
 
     companion object {
         const val MAX_SAVED = 150
+        const val IMAGE_TOKENS = 1600L      // rough allowance for one photo when checking the monthly limit
         private const val DAY = 86_400_000L
 
         fun defaultBackend(p: Provider, s: AiSettings): AiBackend = when (p) {
@@ -84,6 +85,24 @@ class AiGateway(
             cache.put(AiCacheEntry(hash(p, model, sys, user), kind.name, user, r.text.trim(), System.currentTimeMillis()))
             cache.trim(MAX_SAVED)
         }
+        return r
+    }
+
+    /**
+     * Sends ONE photo to the chosen service and returns its answer. Never saved in the answer cache.
+     * Call this only after the user tapped to send. The photo should already be a small JPEG.
+     */
+    suspend fun askImage(system: String, user: String, jpeg: ByteArray, maxTokens: Long): AiResult {
+        val p = settings.provider
+        val model = settings.model(p)
+        val key = settings.apiKey(p) ?: throw AiException("No API key saved for ${p.label}. Add it in More > Settings.")
+        if (model.isBlank()) throw AiException("Choose a model for ${p.label} in Settings.")
+        if (p == Provider.CUSTOM && !p.validBase(settings.customBase)) throw AiException("Enter the service's web address (it must start with https://) in Settings.")
+        val worst = Pricing.estimateTokens(system + user) + IMAGE_TOKENS + maxTokens
+        if (settings.usedTokensTotal() + worst > settings.tokenCap)
+            throw AiException("This could pass your monthly limit of ${settings.tokenCap / 1000}K tokens. Raise it in Settings.")
+        val r = backendFor(p).askImage(key, model, systemFor(system), user, jpeg, maxTokens)
+        settings.record(p, r.inputTokens, r.outputTokens)
         return r
     }
 

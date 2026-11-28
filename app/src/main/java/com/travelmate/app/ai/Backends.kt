@@ -15,6 +15,10 @@ interface AiBackend {
 
     /** The models this key can use. Listing models costs nothing, so it doubles as a free key check. */
     suspend fun listModels(key: String): List<String>
+
+    /** Asks about one photo (JPEG bytes). Only backends that accept images implement this. */
+    suspend fun askImage(key: String, model: String, system: String, user: String, jpeg: ByteArray, maxTokens: Long): AiResult =
+        throw AiException("This AI service cannot read photos. Choose Gemini, Claude or ChatGPT in Settings.")
 }
 
 internal object Http {
@@ -38,15 +42,23 @@ internal object Http {
     /** Turns a failed response into a plain message. The response text is never shown whole, and the key never appears. */
     fun failure(r: Response): AiException {
         val text = r.body.lowercase()
-        val msg = runCatching { JSONObject(r.body).optJSONObject("error")?.optString("message").orEmpty() }.getOrDefault("")
+        val err = runCatching { JSONObject(r.body).optJSONObject("error") }.getOrNull()
+        val msg = err?.optString("message").orEmpty().replace(Regex("""AIza[\w-]{10,}|sk-[\w-]{10,}"""), "[key]")
+        val status = err?.optString("status").orEmpty()
+        val why = if (msg.isNotBlank()) " The service said: \"${msg.take(160)}\"" else ""
         return AiException(
             when {
-                r.status == 401 || r.status == 403 || "api_key_invalid" in text || "api key not valid" in text || "invalid_api_key" in text ->
-                    "Your API key was rejected. Check it in Settings."
-                r.status == 404 -> "That model or address was not found. Pick another model in Settings."
-                r.status == 429 -> "Too many requests, or your plan's quota is used up. Wait a bit or check your plan."
+                "api_key_invalid" in text || "api key not valid" in text || "invalid_api_key" in text || "invalid x-api-key" in text || "incorrect api key" in text ->
+                    "The key is not valid. It was rejected by the service. Copy the whole key again from the provider's page and paste it in Settings."
+                r.status == 401 -> "The key was rejected (not accepted by the service). Check it in Settings.$why"
+                r.status == 403 && ("free_tier_verification_required" in text || "location" in text) ->
+                    "The service says this account or region cannot use it yet (needs verification, billing or a supported country).$why"
+                r.status == 403 -> "The key was refused (permission denied). It may be blocked, or its account has no access or no billing.$why"
+                status == "FAILED_PRECONDITION" -> "The service says this account or region cannot use it yet (a free plan may not exist in your country; billing may be needed).$why"
+                r.status == 404 -> "Model not found. That model name does not exist for this key (it may be retired). Pick another model in Settings.$why"
+                r.status == 429 -> "Quota used up or too many requests. Wait a minute, or check the plan and limits of your account.$why"
                 r.status >= 500 -> "The AI service is having trouble right now. Try again shortly."
-                else -> "The request was refused by the service" + if (msg.isNotBlank()) ": ${msg.take(160)}" else " (${r.status})."
+                else -> "The request was refused by the service (${r.status}).$why"
             }
         )
     }
@@ -79,6 +91,21 @@ class OpenAiBackend(private val base: String, private val official: Boolean) : A
             parse(r.body)
         }
 
+    override suspend fun askImage(key: String, model: String, system: String, user: String, jpeg: ByteArray, maxTokens: Long): AiResult =
+        withContext(Dispatchers.IO) {
+            val body = JSONObject().put("model", model)
+                .put("messages", JSONArray()
+                    .put(JSONObject().put("role", "system").put("content", system))
+                    .put(JSONObject().put("role", "user").put("content", JSONArray()
+                        .put(JSONObject().put("type", "text").put("text", user))
+                        .put(JSONObject().put("type", "image_url").put("image_url", JSONObject().put("url", "data:image/jpeg;base64," + java.util.Base64.getEncoder().encodeToString(jpeg)))))))
+                .put(if (official) "max_completion_tokens" else "max_tokens", maxOf(maxTokens, 1500L))
+                .toString()
+            val r = Http.call("POST", "$base/chat/completions", headers(key), body, 90_000)
+            if (r.status !in 200..299) throw Http.failure(r)
+            parse(r.body)
+        }
+
     internal fun parse(body: String): AiResult {
         val j = try { JSONObject(body) } catch (e: JSONException) { throw AiException("The service sent a reply the app could not read.") }
         val choice = j.optJSONArray("choices")?.optJSONObject(0)
@@ -101,22 +128,42 @@ class OpenAiBackend(private val base: String, private val official: Boolean) : A
 
 class GeminiBackend(private val base: String) : AiBackend {
     private fun headers(key: String) = mapOf("x-goog-api-key" to key, "Content-Type" to "application/json")
-    private fun modelPath(model: String) = "models/" + model.removePrefix("models/")
 
-    override suspend fun ask(key: String, model: String, system: String, user: String, maxTokens: Long, effort: Effort, economy: Boolean): AiResult =
-        withContext(Dispatchers.IO) {
-            fun body(noThinking: Boolean) = JSONObject()
+    companion object {
+        /** The request web address. The key goes in the x-goog-api-key header, never in the address. */
+        fun url(base: String, model: String) = "${base.trimEnd('/')}/models/${model.removePrefix("models/")}:generateContent"
+
+        /** Only the 2.5 flash family accepts "thinkingBudget: 0". Other models are left alone so they never reject the request. */
+        fun canSkipThinking(model: String, economy: Boolean, effort: Effort) =
+            (economy || effort == Effort.LOW) && model.removePrefix("models/").startsWith("gemini-2.5") && "pro" !in model
+
+        fun body(system: String, user: String, jpeg: ByteArray?, maxTokens: Long, noThinking: Boolean): String {
+            val parts = JSONArray().put(JSONObject().put("text", user))
+            if (jpeg != null) parts.put(JSONObject().put("inline_data", JSONObject().put("mime_type", "image/jpeg").put("data", java.util.Base64.getEncoder().encodeToString(jpeg))))
+            // Newer models think silently and that counts against the limit, so leave room for it.
+            val out = if (noThinking) maxTokens else maxOf(maxTokens, 1024L)
+            return JSONObject()
                 .put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", system))))
-                .put("contents", JSONArray().put(JSONObject().put("role", "user").put("parts", JSONArray().put(JSONObject().put("text", user)))))
-                .put("generationConfig", JSONObject().put("maxOutputTokens", maxTokens).also {
+                .put("contents", JSONArray().put(JSONObject().put("role", "user").put("parts", parts)))
+                .put("generationConfig", JSONObject().put("maxOutputTokens", out).also {
                     if (noThinking) it.put("thinkingConfig", JSONObject().put("thinkingBudget", 0))
                 })
                 .toString()
+        }
+    }
 
-            // Fast "flash" models can skip hidden thinking, which saves tokens. Other models keep it.
-            val canSkip = (economy || effort == Effort.LOW) && "flash" in model
-            var r = Http.call("POST", "$base/${modelPath(model)}:generateContent", headers(key), body(canSkip))
-            if (r.status == 400 && canSkip && "thinking" in r.body.lowercase()) r = Http.call("POST", "$base/${modelPath(model)}:generateContent", headers(key), body(false))
+    override suspend fun ask(key: String, model: String, system: String, user: String, maxTokens: Long, effort: Effort, economy: Boolean): AiResult =
+        withContext(Dispatchers.IO) {
+            val canSkip = canSkipThinking(model, economy, effort)
+            var r = Http.call("POST", url(base, model), headers(key), body(system, user, null, maxTokens, canSkip))
+            if (r.status == 400 && canSkip && "thinking" in r.body.lowercase()) r = Http.call("POST", url(base, model), headers(key), body(system, user, null, maxTokens, false))
+            if (r.status !in 200..299) throw Http.failure(r)
+            parse(r.body)
+        }
+
+    override suspend fun askImage(key: String, model: String, system: String, user: String, jpeg: ByteArray, maxTokens: Long): AiResult =
+        withContext(Dispatchers.IO) {
+            val r = Http.call("POST", url(base, model), headers(key), body(system, user, jpeg, maxTokens, false), 90_000)
             if (r.status !in 200..299) throw Http.failure(r)
             parse(r.body)
         }
@@ -156,7 +203,32 @@ class GeminiBackend(private val base: String) : AiBackend {
 
 // ============================ Claude (official SDK) ============================
 
-class ClaudeBackend(private val client: ClaudeClient) : AiBackend {
+class ClaudeBackend(private val client: ClaudeClient, private val base: String = "https://api.anthropic.com") : AiBackend {
+    companion object {
+        fun imageBody(model: String, system: String, user: String, jpeg: ByteArray, maxTokens: Long): String = JSONObject()
+            .put("model", model).put("max_tokens", maxTokens).put("system", system)
+            .put("messages", JSONArray().put(JSONObject().put("role", "user").put("content", JSONArray()
+                .put(JSONObject().put("type", "image").put("source", JSONObject().put("type", "base64").put("media_type", "image/jpeg").put("data", java.util.Base64.getEncoder().encodeToString(jpeg))))
+                .put(JSONObject().put("type", "text").put("text", user)))))
+            .toString()
+
+        fun parseMessage(body: String): AiResult {
+            val j = try { JSONObject(body) } catch (e: JSONException) { throw AiException("The service sent a reply the app could not read.") }
+            val arr = j.optJSONArray("content")
+            val text = if (arr == null) "" else (0 until arr.length()).joinToString("") { arr.optJSONObject(it)?.takeIf { b -> b.optString("type") == "text" }?.optString("text").orEmpty() }
+            val u = j.optJSONObject("usage")
+            return AiResult(text, u?.optLong("input_tokens") ?: 0L, u?.optLong("output_tokens") ?: 0L, j.optString("stop_reason") == "refusal")
+        }
+    }
+
+    override suspend fun askImage(key: String, model: String, system: String, user: String, jpeg: ByteArray, maxTokens: Long): AiResult =
+        withContext(Dispatchers.IO) {
+            val r = Http.call("POST", "$base/v1/messages", mapOf("x-api-key" to key, "anthropic-version" to "2023-06-01", "content-type" to "application/json"),
+                imageBody(model, system, user, jpeg, maxTokens), 90_000)
+            if (r.status !in 200..299) throw Http.failure(r)
+            parseMessage(r.body)
+        }
+
     override suspend fun ask(key: String, model: String, system: String, user: String, maxTokens: Long, effort: Effort, economy: Boolean) =
         client.ask(key, model, system, user, maxTokens, effort)
 

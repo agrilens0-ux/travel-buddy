@@ -44,7 +44,33 @@ import com.travelmate.app.docs.EventReminders
 import com.travelmate.app.lang.LangData
 import com.travelmate.app.ui.theme.AppCard
 import java.time.LocalDate
+import androidx.compose.ui.graphics.asImageBitmap
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/** A small preview-sized bitmap of a photo file, turned upright using its EXIF orientation. */
+private fun decodePhoto(f: java.io.File, maxEdge: Int): android.graphics.Bitmap? {
+    val b = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    android.graphics.BitmapFactory.decodeFile(f.path, b)
+    if (b.outWidth <= 0) return null
+    val o = android.graphics.BitmapFactory.Options().apply { inSampleSize = com.travelmate.app.ai.GuidePhoto.sampleSize(b.outWidth, b.outHeight, maxEdge) }
+    val bmp = android.graphics.BitmapFactory.decodeFile(f.path, o) ?: return null
+    val deg = when (runCatching { android.media.ExifInterface(f.path).getAttributeInt(android.media.ExifInterface.TAG_ORIENTATION, 1) }.getOrDefault(1)) {
+        android.media.ExifInterface.ORIENTATION_ROTATE_90 -> 90f
+        android.media.ExifInterface.ORIENTATION_ROTATE_180 -> 180f
+        android.media.ExifInterface.ORIENTATION_ROTATE_270 -> 270f
+        else -> 0f
+    }
+    val (tw, th) = com.travelmate.app.ai.GuidePhoto.targetSize(bmp.width, bmp.height, maxEdge)
+    val scaled = if (tw != bmp.width) android.graphics.Bitmap.createScaledBitmap(bmp, tw, th, true) else bmp
+    return if (deg == 0f) scaled else android.graphics.Bitmap.createBitmap(scaled, 0, 0, scaled.width, scaled.height, android.graphics.Matrix().apply { postRotate(deg) }, true)
+}
+
+/** The photo as a small JPEG (long edge at most 1280 px) for sending. Location data in the file is not included. */
+private fun photoJpeg(f: java.io.File): ByteArray? {
+    val bmp = decodePhoto(f, com.travelmate.app.ai.GuidePhoto.MAX_EDGE) ?: return null
+    return java.io.ByteArrayOutputStream().also { bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 80, it) }.toByteArray()
+}
 
 /** What is about to be sent, shown to the user for approval. Nothing leaves the phone before they tap Send. */
 private data class Pending(
@@ -86,6 +112,73 @@ fun GuideScreen(settings: AiSettings, gateway: AiGateway, country: String?, even
     val ready = settings.enabled && settings.hasKey(provider)
     val countryName = if (settings.includeCountry && !country.isNullOrBlank()) LangData.countryName(country) else ""
     val where = listOf(city.trim(), countryName).filter { it.isNotEmpty() }.joinToString(", ")
+
+    // ---------------- camera option: photograph something and have it explained ----------------
+    var cameraMode by remember { mutableStateOf(false) }
+    var photoFile by remember { mutableStateOf<java.io.File?>(null) }
+    var takingFile by remember { mutableStateOf<java.io.File?>(null) }
+    val photoPreview = remember(photoFile) { photoFile?.let { f -> runCatching { decodePhoto(f, 600)?.asImageBitmap() }.getOrNull() } }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { java.io.File(ctx.cacheDir, "guidecam").deleteRecursively() } }
+
+    fun newPhoto(f: java.io.File) { photoFile?.delete(); photoFile = f; answer = ""; status = ""; usageLine = "" }
+    val takePhoto = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.TakePicture()) { ok ->
+        val f = takingFile; takingFile = null
+        if (ok && f != null) newPhoto(f) else f?.delete()
+    }
+    val pickPhoto = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) scope.launch {
+            val f = withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching {
+                    val dir = java.io.File(ctx.cacheDir, "guidecam").apply { mkdirs() }
+                    java.io.File.createTempFile("pick", ".jpg", dir).also { out ->
+                        ctx.contentResolver.openInputStream(uri)?.use { i -> out.outputStream().use { o -> i.copyTo(o) } }
+                    }
+                }.getOrNull()
+            }
+            if (f != null) newPhoto(f) else status = "Could not open that photo."
+        }
+    }
+    fun snapPhoto() {
+        val dir = java.io.File(ctx.cacheDir, "guidecam").apply { mkdirs() }
+        val f = java.io.File.createTempFile("guide", ".jpg", dir)
+        takingFile = f
+        takePhoto.launchExternal(androidx.core.content.FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", f))
+    }
+    fun cancelPhoto() { photoFile?.delete(); photoFile = null }
+
+    fun sendPhoto() {
+        val f = photoFile ?: return
+        working = true; answer = ""; status = "Sending the photo to ${provider.label}…"
+        scope.launch {
+            try {
+                val jpeg = withContext(kotlinx.coroutines.Dispatchers.IO) { photoJpeg(f) } ?: throw AiException("Could not read the photo.")
+                val r = gateway.askImage(com.travelmate.app.ai.GuidePhoto.SYSTEM, com.travelmate.app.ai.GuidePhoto.question(where), jpeg, com.travelmate.app.ai.GuidePhoto.MAX_TOKENS)
+                usageLine = "Used ${r.inputTokens + r.outputTokens} tokens. This month: ${settings.usedTokensTotal()} of ${settings.tokenCap} tokens."
+                status = ""
+                when {
+                    r.refused -> status = "The service declined to explain that photo."
+                    r.text.isBlank() -> status = "The service sent an empty answer. Try again, or try another model in Settings."
+                    else -> { answer = r.text.trim(); cancelPhoto() }
+                }
+            } catch (e: AiException) { status = e.message ?: "Something went wrong." }
+            catch (e: Exception) { status = "Something went wrong (${e.javaClass.simpleName})." }
+            working = false
+        }
+    }
+
+    /** Offline fallback: read the writing in the photo on the phone. Nothing is uploaded. */
+    fun readOnPhone() {
+        val f = photoFile ?: return
+        working = true; answer = ""; status = "Reading the text on this phone…"
+        scope.launch {
+            try {
+                val blocks = com.travelmate.app.ocr.Ocr.read(ctx, androidx.core.content.FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", f), com.travelmate.app.ocr.Ocr.Script.LATIN)
+                answer = com.travelmate.app.ai.GuidePhoto.offlineText(blocks); status = ""; cancelPhoto()
+            } catch (e: Exception) { status = "Could not read the photo on this phone." }
+            working = false
+        }
+    }
+
 
     fun prepare() {
         status = ""; answer = ""; plan = null
@@ -148,11 +241,12 @@ fun GuideScreen(settings: AiSettings, gateway: AiGateway, country: String?, even
                     Button(onClick = onOpenSettings) { Text("Open Settings") }
                 }
             } else {
-              AppCard(title = if (planMode) "Plan my day" else "Ask a question") {
+              AppCard(title = if (cameraMode) "Photo guide" else if (planMode) "Plan my day" else "Ask a question") {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton(onClick = { planMode = false; pending = null }) { Text(if (!planMode) "● Ask a question" else "Ask a question") }
-                        TextButton(onClick = { planMode = true; pending = null }) { Text(if (planMode) "● Plan my day" else "Plan my day") }
+                    Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                        TextButton(onClick = { planMode = false; cameraMode = false; pending = null }) { Text(if (!planMode && !cameraMode) "● Ask" else "Ask") }
+                        TextButton(onClick = { planMode = true; cameraMode = false; pending = null }) { Text(if (planMode && !cameraMode) "● Plan my day" else "Plan my day") }
+                        TextButton(onClick = { cameraMode = true; pending = null }) { Text(if (cameraMode) "● Camera" else "Camera") }
                     }
                 }
                 Text("${provider.label} · ${settings.model(provider)}" + if (settings.economy) " · economy" else "", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -161,7 +255,14 @@ fun GuideScreen(settings: AiSettings, gateway: AiGateway, country: String?, even
                 OutlinedTextField(city, { city = it }, label = { Text("City or area (optional)") }, modifier = Modifier.fillMaxWidth())
                 if (countryName.isNotEmpty()) Text("Country that will be included: $countryName", style = MaterialTheme.typography.bodySmall)
 
-                if (!planMode) {
+                if (cameraMode) {
+                    Text("Take a photo of a monument, building, place, object, artwork or sign. You get what it is, its history, why it matters and visiting tips.", style = MaterialTheme.typography.bodyMedium)
+                    Text(com.travelmate.app.ai.GuidePhoto.sendNotice(provider.label).replace("Tap Send and this", "The photo stays on your phone until you tap Send. Then it"), style = MaterialTheme.typography.bodySmall)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(enabled = !working, onClick = { snapPhoto() }) { Text("Take photo") }
+                        androidx.compose.material3.FilledTonalButton(enabled = !working, onClick = { pickPhoto.launchExternal(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly)) }) { Text("Choose photo") }
+                    }
+                } else if (!planMode) {
                     OutlinedTextField(question, { question = it }, label = { Text("Ask anything about where you are") }, modifier = Modifier.fillMaxWidth(),
                         trailingIcon = { IconButton(onClick = voice) { Icon(Icons.Filled.Mic, "Speak your question") } })
                 } else {
@@ -176,10 +277,24 @@ fun GuideScreen(settings: AiSettings, gateway: AiGateway, country: String?, even
                     OutlinedTextField(busy, { busy = it }, label = { Text("Busy times, e.g. meeting 15:00-17:00") }, modifier = Modifier.fillMaxWidth())
                     OutlinedTextField(notes, { notes = it }, label = { Text("Anything else (optional)") }, modifier = Modifier.fillMaxWidth())
                 }
-                Button(enabled = !working && pending == null, onClick = { prepare() }) { Text("Review before sending") }
+                if (!cameraMode) Button(enabled = !working && pending == null, onClick = { prepare() }) { Text("Review before sending") }
               }
             }
             if (status.isNotEmpty()) Text(status, style = MaterialTheme.typography.bodySmall)
+        }
+
+        if (cameraMode && photoFile != null) item {
+            AppCard(title = "This photo will be sent to ${provider.label}") {
+                photoPreview?.let { androidx.compose.foundation.Image(it, "Your photo", Modifier.fillMaxWidth().padding(bottom = 4.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit) }
+                Text(com.travelmate.app.ai.GuidePhoto.sendNotice(provider.label), style = MaterialTheme.typography.bodySmall)
+                if (!online) Text("You are offline. You can still read the writing in the photo on this phone.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(enabled = !working && online, onClick = { sendPhoto() }) { Text("Send") }
+                    androidx.compose.material3.OutlinedButton(enabled = !working, onClick = { readOnPhone() }) { Text("Read text only") }
+                    TextButton(enabled = !working, onClick = { cancelPhoto() }) { Text("Cancel") }
+                }
+                Text("\"Read text only\" works with no internet and sends nothing. It can read writing but cannot tell what a building or object is.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
 
         pending?.let { p ->
