@@ -587,7 +587,6 @@
         "egypt-abdeen-palace",
         "al-alam-palace-muscat",
         "angkor-siem-reap",
-        "atacama-desert",
         "austrian-alps",
         "banff",
         "iceland-retreat-bessastadir",
@@ -634,7 +633,6 @@
         "egypt-abdeen-palace",
         "al-alam-palace-muscat",
         "angkor-siem-reap",
-        "atacama-desert",
         "austrian-alps",
         "banff",
         "iceland-retreat-bessastadir",
@@ -786,7 +784,6 @@
         "gulmarg",
         "algarve",
         "amalfi-coast",
-        "annapurna",
         "atacama-desert",
         "santorini-athens",
         "spain-barcelona-seville",
@@ -810,7 +807,6 @@
         "imperial-city-hue",
         "istanbul",
         "kruger-park",
-        "kyoto",
         "kyoto-imperial-palace",
         "lake-como",
         "lisbon",
@@ -1016,7 +1012,6 @@
       "month": 9,
       "name": "September",
       "ids": [
-        "kerala-backwaters",
         "ladakh",
         "algarve",
         "amalfi-coast",
@@ -1119,7 +1114,6 @@
         "hong-kong",
         "iguazu",
         "istanbul",
-        "kyoto",
         "kyoto-imperial-palace",
         "lake-como",
         "lisbon",
@@ -1227,8 +1221,6 @@
         "egypt-abdeen-palace",
         "al-alam-palace-muscat",
         "angkor-siem-reap",
-        "annapurna",
-        "atacama-desert",
         "austrian-alps",
         "banff",
         "iceland-retreat-bessastadir",
@@ -1243,9 +1235,9 @@
         "great-ocean-road",
         "hallstatt",
         "hong-kong",
+        "kyoto",
         "liwa-desert",
         "maldives-private-atolls",
-        "mauritius",
         "mexico-city-yucatan",
         "national-palace-museum-taipei",
         "palawan",
@@ -1459,14 +1451,13 @@
         1,
         2,
         3,
-        9,
         10,
         11,
         12
       ],
       "plannerIso": "in",
       "id": "kerala-backwaters",
-      "label": "Sep to Mar"
+      "label": "Oct to Mar"
     },
     {
       "continent": "Asia",
@@ -1598,31 +1589,26 @@
       "months": [
         3,
         4,
-        5,
         10,
-        11,
-        12
+        11
       ],
       "plannerIso": null,
       "id": "annapurna",
-      "label": "Mar to May, Oct to Dec"
+      "label": "Mar to Apr, Oct to Nov"
     },
     {
       "continent": "Americas",
       "months": [
-        1,
-        2,
         3,
         4,
         5,
         9,
         10,
-        11,
-        12
+        11
       ],
       "plannerIso": null,
       "id": "atacama-desert",
-      "label": "Sep to May"
+      "label": "Mar to May, Sep to Nov"
     },
     {
       "continent": "Europe",
@@ -2111,13 +2097,12 @@
       "months": [
         3,
         4,
-        5,
-        10,
-        11
+        11,
+        12
       ],
       "plannerIso": "jp",
       "id": "kyoto",
-      "label": "Mar to May, Oct to Nov"
+      "label": "Mar to Apr, Nov to Dec"
     },
     {
       "continent": "Asia",
@@ -2251,12 +2236,11 @@
         8,
         9,
         10,
-        11,
-        12
+        11
       ],
       "plannerIso": null,
       "id": "mauritius",
-      "label": "May to Dec"
+      "label": "May to Nov"
     },
     {
       "continent": "Americas",
