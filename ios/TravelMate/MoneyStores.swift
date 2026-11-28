@@ -42,16 +42,52 @@ final class RateStore {
     }
 }
 
+/// The expense headings you created (even while still empty) and the one you used last. Kept in a private file; they travel in the backup as the
+/// `tm_ledgers` settings (keys `names` and `last`), the same as on Android. Group expenses are never filed under these headings.
+@Observable
+final class LedgerStore {
+    struct Saved: Codable { var names: String?; var last: String? }
+    private(set) var saved = Saved()
+    private let file: JSONFile<Saved>
+
+    init(directory: URL) { file = JSONFile(directory, "ledgers.json"); saved = file.load() ?? Saved() }
+
+    /// The headings created by hand (at most 30).
+    var created: [String] { Ledgers.decodeNames(saved.names) }
+    /// The heading used last, or Personal.
+    var last: String { Ledgers.clean(saved.last ?? "") ?? Ledgers.defaultName }
+
+    func setLast(_ v: String) { saved.last = Ledgers.clean(v) ?? Ledgers.defaultName; file.save(saved) }
+
+    /// Adds a heading (ignoring case duplicates) and returns its stored spelling, or nil if the text was blank.
+    @discardableResult
+    func create(_ name: String, known: [String]) -> String? {
+        guard let n = Ledgers.canonical(name, known: known + created) else { return nil }
+        if !created.contains(where: { $0.lowercased() == n.lowercased() }) { saved.names = Ledgers.encodeNames(created + [n]); file.save(saved) }
+        return n
+    }
+
+    /// Puts back the values that came from a backup (a missing one leaves the current value alone, like Android).
+    func restore(names: String?, last: String?) {
+        if let n = names { saved.names = n }
+        if let l = last { saved.last = l }
+        file.save(saved)
+    }
+}
+
 /// The person's own expenses, saved in the app's private folder.
 @Observable
 final class ExpenseStore {
     private(set) var expenses: [Expense] = []
     private let url: URL
     private var nextId: Int64 = 1
+    /// The headings created by hand and the last one used.
+    let ledgers: LedgerStore
 
     init(directory: URL? = nil) {
         let dir = directory ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        ledgers = LedgerStore(directory: dir)
         url = dir.appendingPathComponent("expenses.json")
         if let d = try? Data(contentsOf: url), let e = try? JSONDecoder().decode([Expense].self, from: d) { expenses = e; nextId = (e.map { $0.id }.max() ?? 0) + 1 }
     }
@@ -60,15 +96,23 @@ final class ExpenseStore {
 
     /// Adds an expense. The home-currency amount is fixed now at today's rate, so later rate changes never alter old totals.
     @discardableResult
-    func add(title: String, amountMinor: Int64, currency: String, category: String, paidBy: String, participants: String, business: Bool, payment: String, home: String, rates: [String: Double], at: Int64 = Int64(Date().timeIntervalSince1970 * 1000)) -> Bool {
+    func add(title: String, amountMinor: Int64, currency: String, category: String, paidBy: String, participants: String, business: Bool, payment: String, home: String, rates: [String: Double], at: Int64 = Int64(Date().timeIntervalSince1970 * 1000), heading: String = Ledgers.defaultName) -> Bool {
         let t = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !t.isEmpty, amountMinor > 0, CurrencyLogic.isCode(currency.uppercased()) else { return false }
         let cur = currency.uppercased()
         var homeMinor: Int64? = nil
         if cur == home.uppercased() { homeMinor = amountMinor }
         else if let v = CurrencyLogic.convert(Double(amountMinor) / 100, from: cur, to: home, rates: rates) { homeMinor = Int64((v * 100).rounded()) }
-        expenses.append(Expense(id: nextId, title: t, amountMinor: amountMinor, currency: cur, category: category, paidBy: paidBy, participants: participants, dateMillis: at, business: business, payment: payment, homeMinor: homeMinor, homeCurrency: home.uppercased()))
+        // the Business heading always means a business expense, like on Android
+        let isBusiness = business || heading.lowercased() == Ledgers.business.lowercased()
+        expenses.append(Expense(id: nextId, title: t, amountMinor: amountMinor, currency: cur, category: category, paidBy: paidBy, participants: participants, dateMillis: at, business: isBusiness, payment: payment, homeMinor: homeMinor, homeCurrency: home.uppercased(), ledger: Ledgers.stored(heading)))
         nextId += 1; save(); return true
+    }
+
+    /// Records that `from` paid `to` back, so the debt is cleared. It is not spending. It goes under `heading`, so it clears that heading's debts and no other.
+    func addSettlement(from: String, to: String, amountMinor: Int64, currency: String, heading: String, at: Int64 = Int64(Date().timeIntervalSince1970 * 1000)) {
+        expenses.append(Expense(id: nextId, title: "\(from) paid \(to) back", amountMinor: amountMinor, currency: currency, category: Insights.settlement, paidBy: from, participants: to, dateMillis: at, business: false, payment: "", homeMinor: nil, homeCurrency: "", ledger: Ledgers.stored(heading)))
+        nextId += 1; save()
     }
 
     func delete(_ id: Int64) { expenses.removeAll { $0.id == id }; save() }

@@ -42,7 +42,8 @@ public struct BackupFile {
         var f = BackupFile(); f.exportedAt = i64o(j, "exportedAt")
         f.expenses = try rows(j, "expenses").map { o in
             Expense(id: try i64(o, "id"), title: try str(o, "title"), amountMinor: try i64(o, "amountMinor"), currency: try str(o, "currency"), category: try str(o, "category"), paidBy: try str(o, "paidBy"),
-                    participants: try str(o, "participants"), dateMillis: try i64(o, "dateMillis"), business: bool(o, "business"), payment: nstr(o, "payment") ?? "", homeMinor: nnum(o, "homeMinor"), homeCurrency: nstr(o, "homeCurrency") ?? "") }
+                    participants: try str(o, "participants"), dateMillis: try i64(o, "dateMillis"), business: bool(o, "business"), payment: nstr(o, "payment") ?? "", homeMinor: nnum(o, "homeMinor"), homeCurrency: nstr(o, "homeCurrency") ?? "",
+                    ledger: nstr(o, "ledger") ?? (bool(o, "business") ? "Business" : "")) }   // an older backup has no heading: business ones go under "Business", like the Android migration
         f.events = try rows(j, "events").map { o in
             PlanEvent(id: try i64(o, "id"), title: try str(o, "title"), timeMillis: try i64(o, "timeMillis"), notes: nstr(o, "notes") ?? "", placeName: nstr(o, "placeName"), lat: ndbl(o, "lat"), lon: ndbl(o, "lon"), clientId: nnum(o, "clientId")) }
         f.documents = try rows(j, "documents").map { o in
@@ -87,6 +88,26 @@ public struct BackupFile {
         return f
     }
 
+    // MARK: expense headings in the settings (file tm_ledgers: "names" = created headings, "last" = the one used last)
+    public static let ledgerSettingsFile = "tm_ledgers"
+
+    /// The heading settings of this backup. Like Android, only text values up to 4000 characters are accepted.
+    public func ledgerSettings() -> (names: String?, last: String?) {
+        guard let part = (passthrough["settings"] as? [String: Any])?[Self.ledgerSettingsFile] as? [String: Any] else { return (nil, nil) }
+        func ok(_ k: String) -> String? { guard let s = part[k] as? String, s.count <= 4000 else { return nil }; return s }
+        return (ok("names"), ok("last"))
+    }
+
+    /// Puts the heading settings into the settings section (other settings are kept). Nothing set means the part is left out.
+    public mutating func setLedgerSettings(names: String?, last: String?) {
+        var settings = (passthrough["settings"] as? [String: Any]) ?? [:]
+        var part: [String: Any] = [:]
+        if let n = names { part["names"] = n }
+        if let l = last { part["last"] = l }
+        if part.isEmpty { settings.removeValue(forKey: Self.ledgerSettingsFile) } else { settings[Self.ledgerSettingsFile] = part }
+        if settings.isEmpty { passthrough.removeValue(forKey: "settings") } else { passthrough["settings"] = settings }
+    }
+
     // MARK: writing
     private static func nul<T>(_ v: T?) -> Any { v.map { $0 as Any } ?? NSNull() }
 
@@ -98,7 +119,7 @@ public struct BackupFile {
         j["pins"] = pins.map { p -> [String: Any] in ["id": p.id, "name": p.name, "lat": p.lat, "lon": p.lon, "note": p.note, "home": p.home, "kind": p.kind] }
         if let s = passthrough["settings"] { j["settings"] = s }
         j["expenses"] = expenses.map { e -> [String: Any] in ["id": e.id, "title": e.title, "amountMinor": e.amountMinor, "currency": e.currency, "category": e.category, "paidBy": e.paidBy, "participants": e.participants,
-                                                               "dateMillis": e.dateMillis, "business": e.business, "payment": e.payment, "homeMinor": Self.nul(e.homeMinor), "homeCurrency": e.homeCurrency] }
+                                                               "dateMillis": e.dateMillis, "business": e.business, "payment": e.payment, "homeMinor": Self.nul(e.homeMinor), "homeCurrency": e.homeCurrency, "ledger": e.ledger] }
         j["events"] = events.map { e -> [String: Any] in ["id": e.id, "title": e.title, "timeMillis": e.timeMillis, "notes": e.notes, "clientId": Self.nul(e.clientId), "placeName": Self.nul(e.placeName), "lat": Self.nul(e.lat), "lon": Self.nul(e.lon)] }
         j["documents"] = documents.map { d -> [String: Any] in ["id": d.item.id, "type": d.item.type, "title": d.item.title, "number": d.item.number, "holder": d.item.holder, "expiryDay": Self.nul(d.item.expiryDay), "notes": d.item.notes, "photo": d.photoBase64] }
         j["packing"] = packing.map { p -> [String: Any] in ["id": p.id, "kind": p.kind, "category": p.category, "text": p.text, "done": p.done] }

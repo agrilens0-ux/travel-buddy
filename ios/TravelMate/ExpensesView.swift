@@ -1,120 +1,344 @@
 import SwiftUI
+import UIKit
 import TravelMateCore
 
-struct ExpensesView: View {
-    @Environment(ExpenseStore.self) private var store
-    @Environment(RateStore.self) private var rates
-    @State private var adding = false
-    @State private var businessOnly = false
+// The Expenses screen, built like the Android one: heading chips with totals, three modes (Add and history, Summary, Build report),
+// the add form with "Which heading?", who pays whom, and the report that is shared as PDF or CSV. Gold on obsidian (Brand).
 
+/// A small round-cornered choice, like the Android filter chip.
+struct MoneyChip: View {
+    let text: String
+    let selected: Bool
+    let action: () -> Void
     var body: some View {
-        let report = ExpenseReport.build(store.expenses, from: .min, to: .max, businessOnly: businessOnly, home: rates.homeCurrency)
-        List {
-            Section("Total (\(rates.homeCurrency))") {
-                Text(money(report.totalHomeMinor, report.homeCurrency)).font(.title2.bold())
-                ForEach(report.byCategory, id: \.label) { c in HStack { Text(c.label); Spacer(); Text(money(c.minor, report.homeCurrency)) } }
-                if !report.notConverted.isEmpty {
-                    Text("Not in the total (no \(rates.homeCurrency) amount known): " + report.notConverted.sorted { $0.key < $1.key }.map { money($0.value, $0.key) }.joined(separator: ", ")).font(.footnote).foregroundStyle(.orange)
-                }
-                Toggle("Business only", isOn: $businessOnly)
-            }
-            let owes = Splitter.settle(store.expenses.filter { $0.category != Insights.settlement })
-            if !owes.isEmpty {
-                Section("Who owes whom") { ForEach(Array(owes.enumerated()), id: \.offset) { _, t in Text("\(t.from) pays \(t.to)  \(money(t.amountMinor, t.currency))") } }
-            }
-            Section("Expenses") {
-                if report.lines.isEmpty { Text("No expenses yet.").foregroundStyle(.secondary) }
-                ForEach(report.lines.reversed(), id: \.expense.id) { l in
-                    VStack(alignment: .leading) {
-                        HStack { Text(l.expense.title).font(.headline); Spacer(); Text(money(l.expense.amountMinor, l.expense.currency)) }
-                        Text(Insights.categoryOf(l.expense).rawValue + (l.expense.business ? " · business" : "")).font(.footnote).foregroundStyle(.secondary)
-                    }.swipeActions { Button("Delete", role: .destructive) { store.delete(l.expense.id) } }
-                }
-            }
-            if !report.lines.isEmpty {
-                Section { ShareLink("Share as spreadsheet (CSV)", item: csvFile(report)) }
-            }
-        }
-        .navigationTitle("Expenses")
-        .toolbar { Button { adding = true } label: { Image(systemName: "plus") }.accessibilityLabel("Add expense") }
-        .sheet(isPresented: $adding) { AddExpenseSheet() }
-        .task { await rates.refresh() }
-    }
-
-    private func csvFile(_ r: ExpenseReport.Report) -> URL {
-        let f = FileManager.default.temporaryDirectory.appendingPathComponent("TravelMate expenses.csv")
-        try? ExpenseReport.csv(r).write(to: f, atomically: true, encoding: .utf8)
-        return f
+        Button(action: action) {
+            Text(text).font(.subheadline.weight(.medium)).foregroundStyle(selected ? Brand.ink : Brand.ivory)
+                .padding(.horizontal, 14).padding(.vertical, 8)
+                .background(selected ? AnyShapeStyle(Brand.goldGradient) : AnyShapeStyle(Color.clear), in: Capsule())
+                .overlay(Capsule().stroke(Brand.gold.opacity(selected ? 0 : 0.35), lineWidth: 1))
+        }.buttonStyle(.plain)
     }
 }
 
-struct AddExpenseSheet: View {
-    @Environment(\.dismiss) private var dismiss
+/// A row of chips that scrolls sideways.
+struct MoneyChipRow<Content: View>: View {
+    @ViewBuilder var content: () -> Content
+    var body: some View { ScrollView(.horizontal, showsIndicators: false) { HStack(spacing: 8) { content() } } }
+}
+
+struct MoneyFieldStyle: ViewModifier {
+    func body(content: Content) -> some View {
+        content.padding(12).foregroundStyle(Brand.ivory).background(Brand.cardRaised, in: RoundedRectangle(cornerRadius: 12))
+    }
+}
+extension View { func moneyField() -> some View { modifier(MoneyFieldStyle()) } }
+
+struct MoneyHeader: View {
+    let title: String, subtitle: String
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title).font(Brand.display(34)).foregroundStyle(Brand.gold)
+            Text(subtitle).font(.subheadline).foregroundStyle(Brand.muted)
+        }.frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+struct MoneyHint: View {
+    let text: String
+    init(_ t: String) { text = t }
+    var body: some View { Text(text).font(.footnote).foregroundStyle(Brand.muted).frame(maxWidth: .infinity, alignment: .leading) }
+}
+
+/// The phone's share sheet for a file (Files, Mail, AirDrop...).
+struct MoneyShareItem: Identifiable { let id = UUID(); let url: URL }
+struct MoneyShareSheet: UIViewControllerRepresentable {
+    let url: URL
+    func makeUIViewController(context: Context) -> UIActivityViewController { UIActivityViewController(activityItems: [url], applicationActivities: nil) }
+    func updateUIViewController(_ vc: UIActivityViewController, context: Context) {}
+}
+
+/// The printable report as a PDF (A4 pages, plain text).
+enum MoneyReportPdf {
+    static func make(title: String, sections: [TripSheet.Section]) -> Data {
+        let page = CGRect(x: 0, y: 0, width: 595, height: 842); let r = UIGraphicsPDFRenderer(bounds: page)
+        return r.pdfData { ctx in
+            var y: CGFloat = 50; ctx.beginPage()
+            func draw(_ s: String, _ font: UIFont) { let h = font.lineHeight + 2; if y + h > page.height - 50 { ctx.beginPage(); y = 50 }; (s as NSString).draw(at: CGPoint(x: 50, y: y), withAttributes: [.font: font]); y += h }
+            draw(title, .boldSystemFont(ofSize: 20)); y += 6
+            for s in sections { y += 8; draw(s.title, .boldSystemFont(ofSize: 14)); for l in s.lines { for w in TripSheet.wrap(l, width: 85) { draw(w, .systemFont(ofSize: 11)) } } }
+        }
+    }
+}
+
+struct ExpensesView: View {
+    enum Mode { case add, summary, report }
+
+    @Environment(AppModel.self) private var model
     @Environment(ExpenseStore.self) private var store
     @Environment(RateStore.self) private var rates
+    @AppStorage("tm_allowance") private var allowanceRaw = ""
+
+    // which heading is shown (nil = all), which one a new expense goes under, and the mode
+    @State private var selected: String? = nil
+    @State private var formLedger = ""
+    @State private var mode = Mode.add
+    // the add form
     @State private var title = ""
     @State private var amount = ""
     @State private var currency = ""
+    @State private var paidBy = "Me"
+    @State private var people = "Me"
     @State private var business = false
     @State private var payment = ""
-    @State private var friends = ""
-    @State private var paidBy = ""
+    @State private var newHeading = ""
     @State private var error = ""
+    // the report
+    @State private var period = ExpenseReport.Period.month
+    @State private var repLedger: String? = nil
+    @State private var businessOnly = true
+    @State private var reportMsg = ""
+    @State private var share: MoneyShareItem? = nil
+
+    private func money(_ v: Double, _ home: String) -> String { CurrencyLogic.format(v, code: home) + " " + home }
 
     var body: some View {
-        NavigationStack {
-            Form {
-                TextField("What was it for?", text: $title)
-                TextField("Amount", text: $amount).keyboardType(.decimalPad)
-                TextField("Currency (3 letters)", text: $currency).textInputAutocapitalization(.characters)
-                Picker("Paid with", selection: $payment) { Text("—").tag(""); Text("Cash").tag("Cash"); Text("Card").tag("Card") }
-                Toggle("Business expense", isOn: $business)
-                Section("Split with friends (optional)") {
-                    TextField("Names, separated by commas", text: $friends)
-                    TextField("Who paid (blank = me)", text: $paidBy)
+        let home = rates.homeCurrency; let rateMap = rates.rates
+        let all = store.expenses
+        let created = store.ledgers.created
+        let headings = Ledgers.names(all, extra: created)
+        let items = Ledgers.filter(all, ledger: selected)
+        ScrollView {
+            VStack(spacing: 12) {
+                MoneyHeader(title: "Expenses", subtitle: "Add what you spend, split it, see where it goes")
+                chips(all: all, created: created, home: home, rateMap: rateMap)
+                switch mode {
+                case .summary: summaryCard(items: items, home: home, rateMap: rateMap)
+                case .add:
+                    addForm(headings: headings)
+                    spendingCard(items: items, home: home, rateMap: rateMap)
+                    payCard(items: items)
+                    historyCards(items: items, home: home, rateMap: rateMap)
+                case .report: reportCard(all: all, headings: headings, home: home)
                 }
-                if !error.isEmpty { Text(error).foregroundStyle(.red) }
+            }.padding(16)
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .background(Brand.obsidian.ignoresSafeArea())
+        .navigationTitle("Expenses").navigationBarTitleDisplayMode(.inline)
+        .sheet(item: $share) { MoneyShareSheet(url: $0.url) }
+        .task { await rates.refresh() }
+        .onAppear { if formLedger.isEmpty { formLedger = store.ledgers.last }; if currency.isEmpty { currency = rates.homeCurrency } }
+    }
+
+    // MARK: heading chips and modes
+
+    @ViewBuilder private func chips(all: [Expense], created: [String], home: String, rateMap: [String: Double]) -> some View {
+        let sums = Ledgers.totals(all, home: home, rates: rateMap, extra: created)
+        VStack(alignment: .leading, spacing: 8) {
+            MoneyChipRow {
+                MoneyChip(text: "All (\(CurrencyLogic.format(sums.reduce(0) { $0 + $1.total }, code: home)) \(home))", selected: selected == nil) { selected = nil }
+                ForEach(sums, id: \.name) { l in
+                    MoneyChip(text: "\(l.name) (\(CurrencyLogic.format(l.total, code: home)) \(home))", selected: selected?.lowercased() == l.name.lowercased()) { selected = l.name; formLedger = l.name }
+                }
             }
-            .navigationTitle("Add expense")
-            .onAppear { if currency.isEmpty { currency = rates.homeCurrency } }
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) { Button("Save") { save() } }
+            if let s = selected { MoneyHint("Showing only \"\(s)\". Totals, allowance and who pays whom use this heading only.") }
+            MoneyChipRow {
+                MoneyChip(text: "Add and history", selected: mode == .add) { mode = .add }
+                MoneyChip(text: "Summary", selected: mode == .summary) { mode = .summary }
+                MoneyChip(text: "Build report", selected: mode == .report) { if mode != .report { repLedger = selected }; mode = .report }
             }
         }
     }
 
-    private func save() {
-        guard let minor = Splitter.parseMinor(amount) else { error = "Enter the amount as a number, like 12.50."; return }
-        guard CurrencyLogic.isCode(currency.uppercased()) else { error = "Currency is three letters, like USD."; return }
-        let payer = paidBy.trimmingCharacters(in: .whitespaces).isEmpty ? "Me" : paidBy
-        let people = friends.trimmingCharacters(in: .whitespaces).isEmpty ? "" : "Me, " + friends
-        if store.add(title: title, amountMinor: minor, currency: currency, category: "", paidBy: payer, participants: people, business: business, payment: payment, home: rates.homeCurrency, rates: rates.rates) { dismiss() }
-        else { error = "Add a short description." }
+    // MARK: summary
+
+    private func dayText(_ d: Int64) -> String {
+        let c = ExpiryLogic.civil(fromEpochDay: d)
+        return "\(c.day) \(["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][c.month - 1]) \(c.year)"
     }
-}
 
-struct CurrencyView: View {
-    @Environment(RateStore.self) private var rates
-    @State private var amount = "100"
-    @State private var from = "USD"
-    @State private var to = ""
-
-    var body: some View {
-        let target = to.isEmpty ? rates.homeCurrency : to
-        Form {
-            Section("Convert") {
-                TextField("Amount", text: $amount).keyboardType(.decimalPad)
-                TextField("From", text: $from).textInputAutocapitalization(.characters)
-                TextField("To (blank = home)", text: $to).textInputAutocapitalization(.characters)
-                if let a = Double(amount.replacingOccurrences(of: ",", with: ".")), let v = CurrencyLogic.convert(a, from: from, to: target, rates: rates.rates) {
-                    Text("\(CurrencyLogic.format(a, code: from)) \(from.uppercased()) = \(CurrencyLogic.format(v, code: target)) \(target.uppercased())").font(.title3.bold())
-                } else if rates.rates.isEmpty { Text("No rates yet. Connect to the internet once.").foregroundStyle(.orange) }
-                else { Text("Check the amount and the currency codes.").foregroundStyle(.secondary) }
+    @ViewBuilder private func summaryCard(items: [Expense], home: String, rateMap: [String: Double]) -> some View {
+        let sm = ExpenseSummary.build(items, home: home, rates: rateMap)
+        BrandCard(title: "Summary" + (selected.map { ": \($0)" } ?? ": all headings")) {
+            MoneyHint("In \(home), at the rate saved with each expense (or today's saved rates for older ones). Paying a friend back is not counted.")
+            if sm.count == 0 { Text("Nothing spent yet.").foregroundStyle(Brand.ivory) }
+            else {
+                Text("\(sm.count) expense\(sm.count == 1 ? "" : "s"), total \(money(sm.total, home))").font(.headline).foregroundStyle(Brand.ivory)
+                if !sm.notConverted.isEmpty {
+                    Text("Not added in (no \(home) rate known): " + sm.notConverted.sorted { $0.key < $1.key }.map { "\(Splitter.format($0.value)) \($0.key)" }.joined(separator: ", ")).font(.footnote).foregroundStyle(Brand.danger)
+                }
+                Text("Business \(money(sm.business, home))  |  Personal \(money(sm.personal, home))").foregroundStyle(Brand.ivory)
+                group("By heading", sm.byLedger.map { "\($0.name): \(money($0.amount, home))" })
+                group("By category", sm.byCategory.map { "\($0.name): \(money($0.amount, home))" })
+                group("By payment method", sm.byPayment.map { "\($0.name): \(money($0.amount, home))" })
+                group("By day", sm.byDay.prefix(14).map { "\(dayText($0.day)): \(money($0.amount, home))" })
+                if sm.byDay.count > 14 { Text("Showing the latest 14 days.").font(.caption).foregroundStyle(Brand.muted) }
             }
-            Section("Home currency") { TextField("Home currency", text: Binding(get: { rates.homeCurrency }, set: { if CurrencyLogic.isCode($0.uppercased()) { rates.homeCurrency = $0.uppercased() } })).textInputAutocapitalization(.characters) }
-            Section { Text(rates.fetchedAt.map { "Rates saved \($0.formatted(date: .abbreviated, time: .shortened)). " } ?? "No rates saved yet. ").font(.footnote); Text(Rates.credit).font(.footnote).foregroundStyle(.secondary); if !rates.message.isEmpty { Text(rates.message).font(.footnote) } }
         }
-        .navigationTitle("Currency").task { await rates.refresh() }
+    }
+
+    @ViewBuilder private func group(_ title: String, _ lines: [String]) -> some View {
+        Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(Brand.gold).padding(.top, 8)
+        ForEach(Array(lines.enumerated()), id: \.offset) { _, l in Text(l).font(.footnote).foregroundStyle(Brand.ivory) }
+    }
+
+    // MARK: add form
+
+    @ViewBuilder private func addForm(headings: [String]) -> some View {
+        BrandCard(title: "Add expense") {
+            TextField("What for", text: $title).moneyField()
+            HStack(spacing: 8) {
+                TextField("Amount", text: $amount).keyboardType(.decimalPad).moneyField()
+                TextField("Cur", text: $currency).textInputAutocapitalization(.characters).autocorrectionDisabled().moneyField().frame(width: 90)
+                    .onChange(of: currency) { _, v in let u = String(v.uppercased().prefix(3)); if u != v { currency = u } }
+            }
+            TextField("Paid by", text: $paidBy).moneyField()
+            TextField("Shared by (comma separated)", text: $people).moneyField()
+            Text("Which heading?").font(.footnote).foregroundStyle(Brand.muted)
+            MoneyChipRow { ForEach(headings, id: \.self) { h in MoneyChip(text: h, selected: formLedger.lowercased() == h.lowercased()) { formLedger = h } } }
+            HStack(spacing: 8) {
+                TextField("New heading, e.g. Group: Goa trip", text: $newHeading).moneyField()
+                    .onChange(of: newHeading) { _, v in if v.count > Ledgers.maxLen { newHeading = String(v.prefix(Ledgers.maxLen)) } }
+                Button("Add heading") {
+                    if let n = store.ledgers.create(newHeading, known: headings) { formLedger = n; selected = n }
+                    newHeading = ""
+                }.disabled(newHeading.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty).foregroundStyle(Brand.gold)
+            }
+            Toggle("Business expense", isOn: $business).tint(Brand.gold).foregroundStyle(Brand.ivory)
+            HStack(spacing: 8) {
+                Text("Paid with").font(.footnote).foregroundStyle(Brand.muted)
+                ForEach(["Cash", "Card"], id: \.self) { p in MoneyChip(text: p, selected: payment == p) { payment = payment == p ? "" : p } }
+            }
+            if !error.isEmpty { Text(error).foregroundStyle(Brand.danger) }
+            Button("Save") { save(headings: headings) }.buttonStyle(GoldButtonStyle())
+        }
+    }
+
+    private func save(headings: [String]) {
+        let minor = Splitter.parseMinor(amount)
+        if title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { error = "Enter what it was for"; return }
+        guard let m = minor else { error = "Enter a valid amount, like 12.50"; return }
+        if currency.count != 3 { error = "Currency is 3 letters, like USD"; return }
+        if Splitter.names(people).isEmpty { error = "Add at least one person"; return }
+        error = ""
+        // a typed new heading counts even if "Add heading" was not tapped; the Business heading always means a business expense
+        let typed = newHeading.trimmingCharacters(in: .whitespacesAndNewlines)
+        let heading = Ledgers.canonical(typed.isEmpty ? formLedger : newHeading, known: headings) ?? Ledgers.defaultName
+        if !typed.isEmpty { store.ledgers.create(heading, known: headings); formLedger = heading; newHeading = "" }
+        let who = paidBy.trimmingCharacters(in: .whitespacesAndNewlines)
+        if store.add(title: title, amountMinor: m, currency: currency, category: Insights.categorize(title).rawValue, paidBy: who.isEmpty ? "Me" : who, participants: people, business: business, payment: payment, home: rates.homeCurrency, rates: rates.rates, heading: heading) {
+            store.ledgers.setLast(heading)
+            title = ""; amount = ""
+        } else { error = "Enter what it was for" }
+    }
+
+    // MARK: spending, who pays whom, history
+
+    @ViewBuilder private func spendingCard(items: [Expense], home: String, rateMap: [String: Double]) -> some View {
+        let settings = Allowance.decode(allowanceRaw)
+        let days = Array(Insights.byDay(items, home: home, rates: rateMap, zone: .current).prefix(7))
+        let persons = Insights.perPerson(items, home: home, rates: rateMap)
+        BrandCard(title: "Spending") {
+            if settings.enabled {
+                let st = Allowance.status(settings, items, day: DocumentReminders.localToday(), home: home, rates: rateMap, zone: .current)
+                Text(settings.dailyHome > 0
+                     ? (st.overDaily ? "Today: \(money(st.spent, home)), over the daily allowance by \(money(-st.left, home))" : "Today: \(money(st.spent, home)), \(money(st.left, home)) left of \(money(settings.dailyHome, home))")
+                     : "Today: \(money(st.spent, home))").foregroundStyle(st.over ? Brand.danger : Brand.ivory)
+                ForEach(Array(st.overCaps.enumerated()), id: \.offset) { _, c in Text("\(c.cat.rawValue) is over its limit: \(money(c.value, home)) of \(money(c.cap, home))").font(.footnote).foregroundStyle(Brand.danger) }
+            }
+            NavigationLink(settings.enabled ? "Change daily allowance" : "Set a daily allowance (per-diem)") { AllowanceView() }.foregroundStyle(Brand.gold)
+            if !days.isEmpty { group("By day", days.map { "\(dayText($0.day).split(separator: " ").prefix(2).joined(separator: " ")): \(money($0.amount, home))" }) }
+            if persons.count > 1 { group("Each person's share", persons.map { "\($0.name): \(money($0.amount, home))" }) }
+        }
+    }
+
+    @ViewBuilder private func payCard(items: [Expense]) -> some View {
+        let transfers = Splitter.settle(items)
+        BrandCard(title: "Who pays whom") {
+            if transfers.isEmpty { Text("Everyone is even.").foregroundStyle(Brand.ivory) }
+            ForEach(Array(transfers.enumerated()), id: \.offset) { _, t in
+                HStack {
+                    Text("\(t.from) pays \(t.to)  \(Splitter.format(t.amountMinor)) \(t.currency)").foregroundStyle(Brand.ivory)
+                    Spacer()
+                    // records the repayment, so the debt is cleared and the list stays accurate. It is not counted as spending.
+                    Button("Mark paid") { store.addSettlement(from: t.from, to: t.to, amountMinor: t.amountMinor, currency: t.currency, heading: selected ?? formLedger) }.foregroundStyle(Brand.gold)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private func historyCards(items: [Expense], home: String, rateMap: [String: Double]) -> some View {
+        Text("History").font(Brand.display(24)).foregroundStyle(Brand.gold).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 4)
+        MoneyHint("Expenses shared with a group in Groups are kept in that group, separate from these headings.")
+        if items.isEmpty { MoneyHint(selected == nil ? "Nothing spent yet." : "Nothing under \"\(selected!)\" yet.") }
+        ForEach(items.reversed()) { e in
+            BrandCard {
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("\(e.title)\(e.business ? "  [business]" : "")\(e.payment.isEmpty ? "" : "  [\(e.payment.lowercased())]")\(selected == nil ? "  {\(Ledgers.of(e))}" : "")").font(.subheadline.weight(.semibold)).foregroundStyle(Brand.ivory)
+                        Text("\(Splitter.format(e.amountMinor)) \(e.currency)\(approx(e, home, rateMap)), paid by \(e.paidBy)").font(.footnote).foregroundStyle(Brand.muted)
+                    }
+                    Spacer()
+                    Button("Delete") { store.delete(e.id) }.foregroundStyle(Brand.gold)
+                }
+            }
+        }
+    }
+
+    private func approx(_ e: Expense, _ home: String, _ rateMap: [String: Double]) -> String {
+        if e.currency == home { return "" }
+        guard let v = Insights.homeValue(e, home: home, rates: rateMap) else { return "" }
+        return "  (about \(CurrencyLogic.format(v, code: home)) \(home))"
+    }
+
+    // MARK: build report
+
+    @ViewBuilder private func reportCard(all: [Expense], headings: [String], home: String) -> some View {
+        let nowMs = Int64(Date().timeIntervalSince1970 * 1000)
+        let from = ExpenseReport.start(period, now: nowMs)
+        let rep = ExpenseReport.build(all, from: from, to: nowMs + 86_400_000, businessOnly: businessOnly, home: home, ledger: repLedger)
+        // how many expenses the period holds in all, so an empty "business only" report can say why it is empty
+        let everyKind = ExpenseReport.build(all, from: from, to: nowMs + 86_400_000, businessOnly: false, home: home, ledger: repLedger).lines.count
+        BrandCard(title: "Build report") {
+            MoneyHint("Choose the heading and the period. The report below updates as you choose. Then save it as a PDF or a spreadsheet file, or send it to your employer or accountant. Totals are in \(home).")
+            Text("Heading").font(.footnote.weight(.semibold)).foregroundStyle(Brand.muted)
+            MoneyChipRow {
+                MoneyChip(text: "All headings", selected: repLedger == nil) { repLedger = nil }
+                ForEach(headings, id: \.self) { h in MoneyChip(text: h, selected: repLedger?.lowercased() == h.lowercased()) { repLedger = h } }
+            }
+            Text("Period").font(.footnote.weight(.semibold)).foregroundStyle(Brand.muted)
+            MoneyChipRow { ForEach(ExpenseReport.Period.allCases, id: \.label) { p in MoneyChip(text: p.label, selected: period == p) { period = p } } }
+            Toggle("Business expenses only", isOn: $businessOnly).tint(Brand.gold).foregroundStyle(Brand.ivory)
+            Text("\(rep.lines.count) expense\(rep.lines.count == 1 ? "" : "s") · total \(Splitter.format(rep.totalHomeMinor)) \(home)" +
+                 (rep.notConverted.isEmpty ? "" : " (plus \(rep.notConverted.sorted { $0.key < $1.key }.map { "\(Splitter.format($0.value)) \($0.key)" }.joined(separator: ", ")) not converted)")).font(.subheadline.weight(.semibold)).foregroundStyle(Brand.ivory)
+            if !rep.lines.isEmpty {
+                if !businessOnly { Text("Business \(Splitter.format(rep.businessHomeMinor)) \(home)  |  Personal \(Splitter.format(rep.totalHomeMinor - rep.businessHomeMinor)) \(home)").foregroundStyle(Brand.ivory) }
+                group("By category", rep.byCategory.map { "\($0.label): \(Splitter.format($0.minor)) \(home)" })
+            }
+            if rep.lines.isEmpty && businessOnly && everyKind > 0 {
+                Text("No expense in this period is marked \"Business expense\". Untick \"Business expenses only\" to include the \(everyKind) other\(everyKind == 1 ? "" : "s"), or tick \"Business expense\" when you add one.").font(.footnote).foregroundStyle(Brand.danger)
+            } else if rep.lines.isEmpty && everyKind == 0 { Text("Nothing was spent in this period.").font(.footnote).foregroundStyle(Brand.muted) }
+            Button("Save / share PDF") { sharePdf(rep) }.buttonStyle(GoldButtonStyle()).disabled(rep.lines.isEmpty).opacity(rep.lines.isEmpty ? 0.4 : 1)
+            Button("Save / share CSV") { shareCsv(rep) }.buttonStyle(GoldButtonStyle()).disabled(rep.lines.isEmpty).opacity(rep.lines.isEmpty ? 0.4 : 1)
+            if !reportMsg.isEmpty { Text(reportMsg).font(.footnote).foregroundStyle(Brand.ivory) }
+            MoneyHint("Saving opens your phone's share sheet: pick Files, iCloud Drive or an email app to keep the file.")
+            MoneyHint("Receipt photos are not kept by Travel Buddy, so keep the paper receipts.")
+        }
+    }
+
+    private func sharePdf(_ rep: ExpenseReport.Report) {
+        let f = FileManager.default.temporaryDirectory.appendingPathComponent("travelmate-expense-report.pdf")
+        do {
+            try MoneyReportPdf.make(title: "Expense report", sections: ExpenseReport.sections(rep, periodText: period.label, businessOnly: businessOnly)).write(to: f, options: .atomic)
+            model.expectExternal(); reportMsg = ""; share = MoneyShareItem(url: f)
+        } catch { reportMsg = "Could not make the report: \(error.localizedDescription)" }
+    }
+
+    private func shareCsv(_ rep: ExpenseReport.Report) {
+        let f = FileManager.default.temporaryDirectory.appendingPathComponent("travelmate-expenses.csv")
+        do {
+            try ExpenseReport.csv(rep, withHeading: true).write(to: f, atomically: true, encoding: .utf8)
+            model.expectExternal(); reportMsg = ""; share = MoneyShareItem(url: f)
+        } catch { reportMsg = "Could not make the report: \(error.localizedDescription)" }
     }
 }
