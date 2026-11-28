@@ -23,7 +23,9 @@ final class FlowUITests: XCTestCase {
     }
 
     private func openTab(_ name: String, file: StaticString = #filePath, line: UInt = #line) {
-        let tab = app.tabBars.buttons[name]; XCTAssertTrue(tab.waitForExistence(timeout: 10), "no tab \(name)", file: file, line: line); tab.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        let tab = app.tabBars.buttons[name]; XCTAssertTrue(tab.waitForExistence(timeout: 10), "no tab \(name)", file: file, line: line); 
+        if app.keyboards.count > 0 { if app.keyboards.buttons["Hide keyboard"].exists { app.keyboards.buttons["Hide keyboard"].tap() } else { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.06)).tap() }; _ = app.keyboards.element.waitForNonExistence(timeout: 2) }
+        tab.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
     }
     private func openSub(_ name: String, file: StaticString = #filePath, line: UInt = #line) {
         let b = app.buttons["sub-\(name)"]; XCTAssertTrue(b.waitForExistence(timeout: 5), "no sub-tab \(name)", file: file, line: line); b.tap()

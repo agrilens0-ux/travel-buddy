@@ -33,6 +33,7 @@ final class ScreenTourUITests: XCTestCase {
     private func openTab(_ tab: String) -> Bool {
         let t = app.tabBars.buttons[tab]
         guard t.waitForExistence(timeout: 10) else { log.append("MISSING TAB \(tab)"); XCTFail("tab \(tab) missing"); return false }
+        if app.keyboards.count > 0 { if app.keyboards.buttons["Hide keyboard"].exists { app.keyboards.buttons["Hide keyboard"].tap() } else { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.06)).tap() }; _ = app.keyboards.element.waitForNonExistence(timeout: 2) }
         t.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); return true
     }
 
