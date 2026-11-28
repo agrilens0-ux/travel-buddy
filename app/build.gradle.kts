@@ -33,7 +33,7 @@ android {
         minSdk = 26
         targetSdk = 34
         versionCode = (project.findProperty("tmVersionCode") as String?)?.toInt() ?: 25      // raise with every build you hand out, so a newer APK always installs over an older one
-        versionName = "0.15.1"
+        versionName = "0.16.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Default: one APK that installs on any ARM phone, 32-bit or 64-bit. For smaller single-type files build with
         // -Parm64only or -Parm32only.
