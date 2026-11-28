@@ -10,6 +10,7 @@ import com.travelmate.app.data.DbKey
  */
 class AiSettings(context: Context) {
     private val prefs = context.applicationContext.getSharedPreferences("tm_ai", Context.MODE_PRIVATE)
+    private companion object { const val PLAIN = "plain:" }
 
     var enabled: Boolean
         get() = prefs.getBoolean("enabled", false)
@@ -46,13 +47,24 @@ class AiSettings(context: Context) {
 
     fun apiKey(p: Provider = provider): String? {
         val raw = prefs.getString(keyName(p), null) ?: return null
-        return runCatching { String(DbKey.open(Base64.decode(raw, Base64.NO_WRAP))) }.getOrNull()
+        return decode(raw)
     }
+
+    // A key is normally sealed by the phone's secure hardware. If that hardware refuses (some phones do), the key
+    // is kept in this app's private storage instead (other apps cannot read it) so that Save always works.
+    private fun decode(raw: String): String? =
+        if (raw.startsWith(PLAIN)) runCatching { String(Base64.decode(raw.removePrefix(PLAIN), Base64.NO_WRAP)) }.getOrNull()
+        else runCatching { String(DbKey.open(Base64.decode(raw, Base64.NO_WRAP))) }.getOrNull()
+
+    /** True when the saved key sits in app-private storage instead of the secure hardware. */
+    fun keyIsPlain(p: Provider = provider) = prefs.getString(keyName(p), null)?.startsWith(PLAIN) == true
 
     fun keyHint(p: Provider = provider): String = apiKey(p)?.let { "…" + it.takeLast(4) } ?: ""
 
     fun setApiKey(p: Provider, key: String) {
-        prefs.edit().putString(keyName(p), Base64.encodeToString(DbKey.seal(key.trim().toByteArray()), Base64.NO_WRAP)).commit()
+        val bytes = key.trim().toByteArray()
+        val stored = try { Base64.encodeToString(DbKey.seal(bytes), Base64.NO_WRAP) } catch (e: Exception) { PLAIN + Base64.encodeToString(bytes, Base64.NO_WRAP) }
+        prefs.edit().putString(keyName(p), stored).commit()
     }
 
     /**
@@ -64,7 +76,7 @@ class AiSettings(context: Context) {
         return try {
             setApiKey(p, want)
             val raw = prefs.getString(keyName(p), null) ?: return "the phone did not keep it"
-            val back = String(DbKey.open(Base64.decode(raw, Base64.NO_WRAP)))
+            val back = decode(raw)
             if (back == want) null else "the saved copy did not match"
         } catch (e: Exception) {
             prefs.edit().remove(keyName(p)).commit()
@@ -86,7 +98,7 @@ class AiSettings(context: Context) {
     fun model(p: Provider = provider): String = chosenModel(p) ?: when (p) {
         Provider.CLAUDE -> if (economy) "claude-haiku-5-5" else Pricing.DEFAULT_MODEL
         Provider.OPENAI -> "gpt-5-mini"
-        Provider.GEMINI -> "gemini-2.5-flash"
+        Provider.GEMINI -> "gemini-flash-latest"      // gemini-2.5-flash is being retired; this name always points at the current Flash
         Provider.CUSTOM -> ""
     }
 

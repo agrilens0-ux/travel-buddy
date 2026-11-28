@@ -46,7 +46,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private data class Found(val original: String, val english: String)
+private data class Found(val original: String, val english: String, val lines: List<String> = emptyList())
 
 /** Point the camera at a menu, sign or document and read it in English. Everything happens on the phone. */
 @Composable
@@ -62,6 +62,7 @@ fun CameraScreen(lang: LangManager, onNeedPack: () -> Unit = {}, rates: com.trav
     var typed by remember { mutableStateOf("") }
     var place by remember { mutableStateOf("") }
     var savedKeys by remember { mutableStateOf(setOf<String>()) }
+    var showLines by remember { mutableStateOf(false) }
     // menu mode: prices in the sign's currency are shown in your home currency, using the rates saved on the phone
     val rateMap = remember(rates) { rates?.rates().orEmpty() }
     val localCur = com.travelmate.app.logic.CurrencyLogic.currencyOf(country)
@@ -86,7 +87,13 @@ fun CameraScreen(lang: LangManager, onNeedPack: () -> Unit = {}, rates: com.trav
                 if (blocks.isEmpty()) { message = "No text found. Try a closer, steadier photo with good light." }
                 else {
                     message = "Translating…"
-                    results = blocks.map { b -> Found(b, runCatching { lang.translate(b, active, "en") }.getOrDefault("(could not translate)")) }
+                    // One summary: all the text read together and translated as one piece (long text in a few big pieces).
+                    val parts = com.travelmate.app.logic.CameraSummary.chunks(blocks).map { c ->
+                        runCatching { lang.translate(c, active, "en") }.getOrDefault("(could not translate)")
+                    }
+                    results = listOf(Found(com.travelmate.app.logic.CameraSummary.joinOriginal(blocks),
+                        com.travelmate.app.logic.CameraSummary.joinTranslated(parts), blocks))
+                    showLines = false
                     message = ""
                 }
             } catch (e: Exception) {
@@ -167,8 +174,14 @@ fun CameraScreen(lang: LangManager, onNeedPack: () -> Unit = {}, rates: com.trav
             }
             items(results) { r ->
                 AppCard {
+                    if (r.lines.size > 1) Text("Summary of the whole photo", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                     Text(r.english, style = MaterialTheme.typography.titleMedium)
-                    Text(r.original, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    if (r.lines.size > 1) {
+                        TextButton(onClick = { showLines = !showLines }) { Text(if (showLines) "Hide the original lines" else "Show the original line by line") }
+                        if (showLines) r.lines.forEach { l ->
+                            Text(l, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
+                        }
+                    } else Text(r.original, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 2.dp))
                     val key = r.original + "\u0000" + r.english
                     TextButton(enabled = key !in savedKeys, onClick = {

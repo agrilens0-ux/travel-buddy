@@ -112,18 +112,23 @@ fun SettingsScreen(settings: AiSettings, gateway: AiGateway) {
                 Text(provider.keyHelp + ". Paste it once. It is stored encrypted by the phone's secure hardware, never shown again, never put in backups, and sent only to that service when you ask something.", style = MaterialTheme.typography.bodySmall)
                 if (provider == Provider.CUSTOM) OutlinedTextField(customBase, { customBase = it; settings.customBase = it }, label = { Text("Service web address, e.g. https://api.groq.com/openai/v1") },
                     singleLine = true, modifier = Modifier.fillMaxWidth())
-                if (hasKey) Text("Key saved ($hint)", color = MaterialTheme.colorScheme.primary)
+                if (hasKey) Text("Key saved ($hint)" + if (remember(tick, provider) { settings.keyIsPlain(provider) }) ". This phone's secure hardware would not take it, so it is kept in the app's private storage." else "", color = MaterialTheme.colorScheme.primary)
                 else if (remember(tick, provider) { settings.keyUnreadable(provider) }) Text("A key is stored but this phone can no longer read it. Paste it again.", color = MaterialTheme.colorScheme.error)
                 OutlinedTextField(keyInput, { keyInput = it.trim() }, label = { Text(if (hasKey) "Paste a new key to replace it" else "Paste API key") },
                     visualTransformation = PasswordVisualTransformation(), singleLine = true, modifier = Modifier.fillMaxWidth())
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(onClick = {
                         msg = when {
-                            !provider.looksLikeKey(keyInput) -> "That does not look like a ${provider.label} key" + (provider.keyPrefix?.let { " (it should start with $it)" } ?: "") + "."
+                            keyInput.isBlank() -> "Paste your key first."
+                            keyInput.any { it.isWhitespace() } -> "The key has a space or line break in it. Paste only the key."
                             else -> {
+                                // Always store what was pasted. A key that looks unusual is saved too, with a note.
+                                val odd = !provider.looksLikeKey(keyInput)
                                 val err = settings.saveAndVerify(provider, keyInput); tick++
-                                if (err == null) { keyInput = ""; "Key saved. Tap \"Load my models\" to check it for free." }
-                                else "The key could NOT be saved: $err. Your phone's secure storage refused it. Restart the phone and try again."
+                                if (err == null) {
+                                    keyInput = ""
+                                    "Key saved." + (if (odd) " It does not look like a usual ${provider.label} key" + (provider.keyPrefix?.let { " (they start with $it)" } ?: "") + ", so use Test to check it." else " Tap Test to check it.")
+                                } else "The key could NOT be saved: $err. Restart the phone and try again."
                             }
                         }
                     }) { Text("Save key") }
@@ -163,7 +168,7 @@ fun SettingsScreen(settings: AiSettings, gateway: AiGateway) {
                             } catch (e: AiException) { e.message ?: "Test failed." } catch (e: Exception) { "Test failed: ${e.javaClass.simpleName}" }
                             busy = false
                         }
-                    }) { Text("Send test message") }
+                    }) { Text("Test") }
                     if (models.isNotEmpty()) androidx.compose.foundation.layout.Box {
                         OutlinedButton(onClick = { modelMenu = true }) { Text("Choose"); Icon(Icons.Filled.ArrowDropDown, null) }
                         DropdownMenu(expanded = modelMenu, onDismissRequest = { modelMenu = false }) {

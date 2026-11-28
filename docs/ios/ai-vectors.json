@@ -121,27 +121,27 @@
   "failures": [
     {
       "body": "",
-      "message": "Your API key was rejected. Check it in Settings.",
+      "message": "The key was rejected (not accepted by the service). Check it in Settings.",
       "status": 401
     },
     {
       "body": "",
-      "message": "Your API key was rejected. Check it in Settings.",
+      "message": "The key was refused (permission denied). It may be blocked, or its account has no access or no billing.",
       "status": 403
     },
     {
       "body": "{\"error\":{\"message\":\"API key not valid. Please pass a valid API key.\"}}",
-      "message": "Your API key was rejected. Check it in Settings.",
+      "message": "The key is not valid. It was rejected by the service. Copy the whole key again from the provider's page and paste it in Settings.",
       "status": 400
     },
     {
       "body": "",
-      "message": "That model or address was not found. Pick another model in Settings.",
+      "message": "Model not found. That model name does not exist for this key (it may be retired). Pick another model in Settings.",
       "status": 404
     },
     {
       "body": "",
-      "message": "Too many requests, or your plan's quota is used up. Wait a bit or check your plan.",
+      "message": "Quota used up or too many requests. Wait a minute, or check the plan and limits of your account.",
       "status": 429
     },
     {
@@ -156,7 +156,7 @@
     },
     {
       "body": "{\"error\":{\"message\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}}",
-      "message": "The request was refused by the service: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "message": "The request was refused by the service (400). The service said: \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"",
       "status": 400
     },
     {
