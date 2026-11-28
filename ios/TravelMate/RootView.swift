@@ -10,6 +10,7 @@ struct RootView: View {
             AiHubView().tabItem { Label("AI", systemImage: "sparkles") }
             MoreView(decoy: decoy).tabItem { Label("More", systemImage: "ellipsis") }
         }
+        .modifier(TripLinkHandler())     // destinations package: imports a trip opened from a travelbuddy:// link or a shared trip file
     }
 }
 
@@ -48,6 +49,13 @@ struct MoreView: View {
                     NavigationLink("My travels") { TravelsView() }
                     NavigationLink("Taxi card") { TaxiCardView() }
                     NavigationLink("Trip sheet (PDF)") { TripSheetView() }
+                }
+                // destinations package
+                Section("Destinations and trips") {
+                    NavigationLink("Destinations") { DestinationsView() }
+                    NavigationLink("Where to go this month") { MonthGuideView() }
+                    NavigationLink("My trips") { MyTripsView() }
+                    NavigationLink("Pickup name card") { PickupCardView() }
                 }
                 Section("Safety") {
                     NavigationLink("SOS and check-in") { SosView() }

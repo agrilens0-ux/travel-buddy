@@ -22,6 +22,7 @@ struct TravelMateApp: App {
                 if phase != .active { Rectangle().fill(.background).ignoresSafeArea().overlay(Image(systemName: "lock.fill").font(.largeTitle).foregroundStyle(.secondary)) }
             }
             .environment(model)
+            .onOpenURL { TripLink.shared.take($0) }          // destinations package: travelbuddy://trip?code=... links and shared trip files
             .onChange(of: phase) { _, p in if p == .background { model.didLeave() } else if p == .active { model.didReturn() } }
         }
     }

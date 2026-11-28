@@ -13,7 +13,11 @@ targets:
   TravelMate:
     type: application
     platform: iOS
-    sources: [TravelMate]
+    sources:
+      - TravelMate
+      # destinations package: the Android asset folder (places, moods, photos), referenced as a folder and NOT copied
+      - path: ../app/src/main/assets/destinations
+        type: folder
     dependencies:
       - package: TravelMateCore
       - package: MapLibre

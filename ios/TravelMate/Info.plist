@@ -6,6 +6,54 @@
 	<array>
 		<string>_travelmate._tcp</string>
 	</array>
+	<!-- destinations package: travelbuddy://trip?code=... links and shared trip files (.json or .xptrip) open My trips -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>dev.manicule.travelmate.trip-link</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>travelbuddy</string>
+			</array>
+		</dict>
+	</array>
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>Trip file</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>dev.manicule.travelbuddy.trip</string>
+				<string>public.json</string>
+			</array>
+		</dict>
+	</array>
+	<key>UTExportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>dev.manicule.travelbuddy.trip</string>
+			<key>UTTypeDescription</key>
+			<string>Trip file</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.json</string>
+			</array>
+			<key>UTTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>xptrip</string>
+				</array>
+			</dict>
+		</dict>
+	</array>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>TravelMate finds friends of your group on the same Wi-Fi, to swap the group's encrypted update with them. Nothing goes over the internet.</string>
 </dict>
