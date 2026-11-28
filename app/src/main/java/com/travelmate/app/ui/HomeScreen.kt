@@ -288,28 +288,6 @@ fun HomeScreen(
             }
         }
 
-        // ---- smart suggestions and an honest "what works now" ----
-        if (!decoy && maps != null && ai != null) item {
-            val tc = rememberTravelContext(db, lang, maps, rates, ai, country)
-            val tips = remember(tc.online, tc.offline, tc.batteryPercent, tc.nextPlanMillis, tc.mode, tc.notificationsOn) { com.travelmate.app.logic.Capabilities.suggestions(tc) }
-            val caps = remember(tc.online, tc.offline, tc.notificationsOn, tc.keyForAiSaved) { com.travelmate.app.logic.Capabilities.evaluate(tc) }
-            var showAll by remember { mutableStateOf(false) }
-            AppCard(title = if (tc.online) "Right now" else "Right now (offline)") {
-                if (tips.isEmpty()) Text("Everything important is ready.", style = MaterialTheme.typography.bodyMedium)
-                tips.forEach { s ->
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(s.text, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                        TextButton(onClick = { onOpen(s.group, s.sub) }) { Text("Open") }
-                    }
-                }
-                TextButton(onClick = { showAll = !showAll }) { Text(if (showAll) "Hide what works now" else "What works right now?") }
-                if (showAll) caps.forEach { c ->
-                    val mark = when (c.status) { com.travelmate.app.logic.Status.READY -> "✓"; com.travelmate.app.logic.Status.LIMITED -> "~"; else -> "✗" }
-                    Text("$mark ${c.name}: ${c.detail}", style = MaterialTheme.typography.bodySmall)
-                }
-            }
-        }
-
         // ---- arrival: set up language, money and safety info for the country you are in ----
         if (showArrival && countryName != null) item {
             val langs = LangData.suggest(country)
@@ -350,6 +328,23 @@ fun HomeScreen(
             }
         }
 
+        // ---- hero: the next thing on your trip, with the place you are in ----
+        if (loaded) item {
+            val daysTo = nextEvent?.let { java.time.temporal.ChronoUnit.DAYS.between(today, java.time.Instant.ofEpochMilli(it.timeMillis).atZone(java.time.ZoneId.systemDefault()).toLocalDate()) }
+            AppCard(title = "Next up", accent = MaterialTheme.colorScheme.secondaryContainer) {
+                if (nextEvent == null) {
+                    Text("Nothing planned yet.", style = MaterialTheme.typography.titleMedium)
+                    TextButton(onClick = { onOpen("Trip", "Plan") }) { Text("Plan something") }
+                } else {
+                    Text(nextEvent.title, style = MaterialTheme.typography.titleLarge)
+                    Text(timeFmt.format(Date(nextEvent.timeMillis)), style = MaterialTheme.typography.bodyMedium)
+                    if (daysTo != null) Text(when { daysTo <= 0L -> "Today"; daysTo == 1L -> "Tomorrow"; else -> "In $daysTo days" }, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                    TextButton(onClick = { onOpen("Trip", "Plan") }) { Text("Open my plan") }
+                }
+            }
+        }
+
+        item { Text("Quick actions", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(top = 4.dp)) }
         // ---- quick actions ----
         item {
             if (!decoy) {
@@ -361,6 +356,7 @@ fun HomeScreen(
                 mode.tiles.chunked(3).forEach { row ->
                     Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         row.forEach { t -> QuickAction(t.label, tileIcon(t.key), Modifier.weight(1f), tileColor(t.key)) { onOpen(t.group, t.sub) } }
+                        repeat(3 - row.size) { androidx.compose.foundation.layout.Spacer(Modifier.weight(1f)) }     // keep every tile the same width on a short last row
                     }
                 }
                 androidx.compose.foundation.layout.Row(
@@ -378,16 +374,25 @@ fun HomeScreen(
             } else QuickAction("Add expense", Icons.Filled.Mic, Modifier.fillMaxWidth()) { onOpen("Money", "Expenses") }
         }
 
-        // ---- one quiet invitation to browse places ----
-        if (!decoy) item {
-            com.travelmate.app.ui.theme.AppCard(title = "Dreaming of your next trip?") {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(com.travelmate.app.R.drawable.ic_buddy_mark), null, Modifier.size(40.dp))
-                    Text("Browse places, see the best months to go, and keep a wishlist.", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        item { Text("Today", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(top = 4.dp)) }
+        // ---- smart suggestions and an honest "what works now" ----
+        if (!decoy && maps != null && ai != null) item {
+            val tc = rememberTravelContext(db, lang, maps, rates, ai, country)
+            val tips = remember(tc.online, tc.offline, tc.batteryPercent, tc.nextPlanMillis, tc.mode, tc.notificationsOn) { com.travelmate.app.logic.Capabilities.suggestions(tc) }
+            val caps = remember(tc.online, tc.offline, tc.notificationsOn, tc.keyForAiSaved) { com.travelmate.app.logic.Capabilities.evaluate(tc) }
+            var showAll by remember { mutableStateOf(false) }
+            AppCard(title = if (tc.online) "Right now" else "Right now (offline)") {
+                if (tips.isEmpty()) Text("Everything important is ready.", style = MaterialTheme.typography.bodyMedium)
+                tips.forEach { s ->
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(s.text, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                        TextButton(onClick = { onOpen(s.group, s.sub) }) { Text("Open") }
+                    }
                 }
-                Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { onOpen("More", "Destinations") }, modifier = Modifier.weight(1f)) { Text("Destinations") }
-                    FilledTonalButton(onClick = { onOpen("More", "Seasons") }, modifier = Modifier.weight(1f)) { Text("This month") }
+                TextButton(onClick = { showAll = !showAll }) { Text(if (showAll) "Hide what works now" else "What works right now?") }
+                if (showAll) caps.forEach { c ->
+                    val mark = when (c.status) { com.travelmate.app.logic.Status.READY -> "✓"; com.travelmate.app.logic.Status.LIMITED -> "~"; else -> "✗" }
+                    Text("$mark ${c.name}: ${c.detail}", style = MaterialTheme.typography.bodySmall)
                 }
             }
         }
@@ -395,19 +400,6 @@ fun HomeScreen(
         if (!loaded) item { Text("Loading your trip…", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
 
         if (loaded) {
-        // ---- next up ----
-        item {
-            AppCard(title = "Next up") {
-                if (nextEvent == null) {
-                    Text("Nothing planned.", style = MaterialTheme.typography.bodyMedium)
-                    TextButton(onClick = { onOpen("Trip", "Plan") }) { Text("Plan something") }
-                } else {
-                    Text(nextEvent.title, style = MaterialTheme.typography.titleMedium)
-                    Text(timeFmt.format(Date(nextEvent.timeMillis)), style = MaterialTheme.typography.bodySmall)
-                }
-            }
-        }
-
         // ---- spending ----
         item {
             AppCard(title = "Trip spending") {
@@ -441,20 +433,6 @@ fun HomeScreen(
 
         }
 
-        // ---- travel mode and battery ----
-        if (!decoy) item {
-            AppCard(title = "Tips for a ${mode.label.lowercase()} trip") {
-                mode.tips.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
-                Text("Battery saver", style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 6.dp))
-                androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(listOf(com.travelmate.app.logic.LowPowerLogic.AUTO, com.travelmate.app.logic.LowPowerLogic.ON, com.travelmate.app.logic.LowPowerLogic.OFF)) { m ->
-                        androidx.compose.material3.FilterChip(selected = lpMode == m, onClick = { lpMode = m; trip.lowPower = m }, label = { Text(com.travelmate.app.logic.LowPowerLogic.label(m)) })
-                    }
-                }
-                Text("Auto turns on at 20% battery or less, when not charging.", style = MaterialTheme.typography.bodySmall)
-            }
-        }
-
         // ---- emergency ----
         item {
             val numbers = EmergencyData.forCountry(country).take(2)
@@ -471,6 +449,35 @@ fun HomeScreen(
                 TextButton(onClick = { onOpen("More", "Safety") }) { Text("More numbers and help card") }
             }
         }
+        item { Text("More for your trip", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(top = 4.dp)) }
+        // ---- one quiet invitation to browse places ----
+        if (!decoy) item {
+            com.travelmate.app.ui.theme.AppCard(title = "Dreaming of your next trip?") {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(com.travelmate.app.R.drawable.ic_buddy_mark), null, Modifier.size(40.dp))
+                    Text("Browse places, see the best months to go, and keep a wishlist.", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                }
+                Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = { onOpen("AI", "Destinations") }, modifier = Modifier.weight(1f)) { Text("Destinations") }
+                    FilledTonalButton(onClick = { onOpen("AI", "Seasons") }, modifier = Modifier.weight(1f)) { Text("This month") }
+                }
+            }
+        }
+
+        // ---- travel mode and battery ----
+        if (!decoy) item {
+            AppCard(title = "Tips for a ${mode.label.lowercase()} trip") {
+                mode.tips.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
+                Text("Battery saver", style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 6.dp))
+                androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(listOf(com.travelmate.app.logic.LowPowerLogic.AUTO, com.travelmate.app.logic.LowPowerLogic.ON, com.travelmate.app.logic.LowPowerLogic.OFF)) { m ->
+                        androidx.compose.material3.FilterChip(selected = lpMode == m, onClick = { lpMode = m; trip.lowPower = m }, label = { Text(com.travelmate.app.logic.LowPowerLogic.label(m)) })
+                    }
+                }
+                Text("Auto turns on at 20% battery or less, when not charging.", style = MaterialTheme.typography.bodySmall)
+            }
+        }
+
         item { com.travelmate.app.ui.theme.BrandFooter() }
     }
 }
@@ -498,7 +505,7 @@ private fun QuickAction(label: String, icon: androidx.compose.ui.graphics.vector
                 Modifier.size(46.dp).clip(androidx.compose.foundation.shape.CircleShape).androidx_background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(tint.copy(alpha = 0.22f), tint.copy(alpha = 0.08f)))),
                 contentAlignment = Alignment.Center,
             ) { Icon(icon, null, tint = tint, modifier = Modifier.size(25.dp)) }
-            Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSecondaryContainer, maxLines = 1)
+            Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSecondaryContainer, maxLines = 2, minLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         }
     }
 }
