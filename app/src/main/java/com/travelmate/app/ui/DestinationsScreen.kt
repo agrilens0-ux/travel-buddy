@@ -408,8 +408,10 @@ private fun DestinationDetail(s: Destination, wish: WishState, onBack: () -> Uni
                 Text("Gold months are the best ones. The ring marks this month.", color = Ivory.copy(alpha = 0.45f), fontSize = 12.sp)
             }
 
+            GuideSections(s)
+
             if (iso != null) {
-                GoldButton("See a sample itinerary", onClick = { onOpenPlanner(iso) })
+                GoldButton(if (s.guide.itinerary.isEmpty()) "See a sample itinerary" else "Open the Trip planner for ${s.country}", onClick = { onOpenPlanner(iso) })
                 QuietButton("Add to my trip planner", onClick = { onOpenPlanner(iso) })
             }
             Row(
@@ -425,6 +427,39 @@ private fun DestinationDetail(s: Destination, wish: WishState, onBack: () -> Uni
             DestinationFooter()
         }
     }
+}
+
+/** The trip guide of a place: days to spend, highlights, classic routes, what to book, budget, getting around, food and the day-by-day plan. Only the parts that exist are shown. */
+@Composable
+private fun GuideSections(s: Destination) {
+    val g = s.guide
+    if (g.isEmpty) return
+    @Composable fun Card(title: String, content: @Composable () -> Unit) {
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(CardColor).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(title, color = Gold, fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            content()
+        }
+    }
+    @Composable fun Bullets(items: List<String>) {
+        items.forEach { Text("•  $it", color = Ivory.copy(alpha = 0.85f), fontSize = 14.sp, lineHeight = 20.sp) }
+    }
+    @Composable fun Plain(text: String) = Text(text, color = Ivory.copy(alpha = 0.85f), fontSize = 14.sp, lineHeight = 20.sp)
+    if (g.bestDays.isNotBlank()) Card("How long to stay") { Plain(g.bestDays) }
+    if (g.highlights.isNotEmpty()) Card("Best things to do") { Bullets(g.highlights) }
+    if (g.routes.isNotEmpty()) Card("Classic routes and tours") { Bullets(g.routes) }
+    if (g.itinerary.isNotEmpty()) Card("Day by day") {
+        g.itinerary.forEachIndexed { i, d ->
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text("Day ${i + 1}" + if (d.title.isNotBlank()) ": ${d.title}" else "", color = GoldBright, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                Plain(d.text)
+            }
+        }
+    }
+    if (g.bookAhead.isNotEmpty()) Card("Book ahead") { Bullets(g.bookAhead) }
+    if (g.budget.isNotBlank()) Card("Budget") { Plain(g.budget) }
+    if (g.gettingAround.isNotBlank()) Card("Getting around") { Plain(g.gettingAround) }
+    if (g.food.isNotEmpty()) Card("Local food to try") { Bullets(g.food) }
+    if (s.photoCredit.isNotBlank()) Text("Photo: ${s.photoCredit}", color = Ivory.copy(alpha = 0.4f), fontSize = 11.sp)
 }
 
 @Composable
@@ -472,9 +507,13 @@ fun BestPlacesByMonthScreen(onOpenDestination: (id: String) -> Unit) {
                 item(key = "h-india") { Text("India", color = Gold, fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.padding(top = 6.dp)) }
                 items(india, key = { "i-" + it.id }) { s -> SmallPlaceCard(s, wish.has(s.id), { wish.toggle(s.id) }) { onOpenDestination(s.id) } }
             }
-            if (abroad.isNotEmpty()) {
-                item(key = "h-intl") { Text("International", color = Gold, fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.padding(top = 6.dp)) }
-                items(abroad, key = { "w-" + it.id }) { s -> SmallPlaceCard(s, wish.has(s.id), { wish.toggle(s.id) }) { onOpenDestination(s.id) } }
+            // International places grouped by area of the world, so a long month stays easy to scan
+            Destinations.CONTINENTS.forEach { area ->
+                val inArea = abroad.filter { Destinations.continent(it.countryCode) == area }
+                if (inArea.isNotEmpty()) {
+                    item(key = "h-$area") { Text(area, color = Gold, fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.padding(top = 6.dp)) }
+                    items(inArea, key = { "w-" + it.id }) { s -> SmallPlaceCard(s, wish.has(s.id), { wish.toggle(s.id) }) { onOpenDestination(s.id) } }
+                }
             }
             item { Spacer(Modifier.height(8.dp)); DestinationFooter() }
         }

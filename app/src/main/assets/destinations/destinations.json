@@ -1268,5 +1268,657 @@
   "months": ["May", "June", "July", "August", "September", "October", "December"],
   "image": "https://images.unsplash.com/photo-1519197924294-4ba991a11128?auto=format&fit=crop&w=1800&q=85",
   "longDescription": "Wawel Hill has a cathedral, state rooms and a dragon legend, and Wilanów has baroque halls and large gardens. Express trains connect the cities in roughly two and a half to three hours. Tickets for some rooms are limited. Winter is cold and brings Christmas markets."
+ },
+ {
+  "id": "machu-picchu-cusco",
+  "moods": [
+   "explorer",
+   "culture",
+   "romance"
+  ],
+  "name": "Machu Picchu and Cusco",
+  "city": "Cusco & Aguas Calientes",
+  "region": "Cusco Region",
+  "country": "Peru",
+  "countryCode": "PE",
+  "isIndia": false,
+  "tagline": "Inca citadel in the Andes and the old Inca capital",
+  "description": "Machu Picchu is a 15th-century Inca site high in the Andes. Most visitors base themselves in Cusco and the Sacred Valley first, then go on to the ruins.",
+  "bestSeason": "May to September is the dry season with the clearest views; the wettest months are roughly November to March",
+  "months": [
+   "May",
+   "June",
+   "July",
+   "August",
+   "September"
+  ],
+  "longDescription": "Machu Picchu is a UNESCO World Heritage Site above the Urubamba river. Cusco, the old Inca capital, sits at about 3,400 m, so most people spend a day or two in Cusco and the lower Sacred Valley (Pisac, Ollantaytambo) to get used to the altitude before the ruins. The ruins are reached by train to Aguas Calientes (also called Machu Picchu Pueblo) and then a short bus ride, or on foot on a multi-day Inca Trail trek. The dry season is busy and the wet season is greener and quieter but cloudier and muddier.",
+  "guide": {
+   "bestDays": "5 to 7 days: 2 in Cusco, 1 to 2 in the Sacred Valley, 1 for Machu Picchu, plus a spare day. A 4-day Inca Trail trek needs about 6 to 8 days in total.",
+   "highlights": [
+    "Machu Picchu citadel and the views from the Sun Gate or Huayna Picchu / Machu Picchu Mountain (extra ticket)",
+    "Cusco Plaza de Armas, the Qorikancha temple site and the San Pedro market",
+    "Sacred Valley: Pisac market and ruins, Ollantaytambo fortress, Moray terraces, Maras salt pans",
+    "Sacsayhuaman, the stone fortress above Cusco",
+    "Rainbow Mountain (Vinicunca): a long, high day trek that suits fit walkers"
+   ],
+   "routes": [
+    "Classic Inca Trail: a 4-day guided trek that ends at the Sun Gate. It needs a permit booked months ahead (check before you go).",
+    "Salkantay trek: a 4 to 5 day mountain alternative with more freedom to book late.",
+    "Train and bus day trip: Cusco or Ollantaytambo by train to Aguas Calientes, then a bus to the site, back the same day or after a night in Aguas Calientes.",
+    "Sacred Valley loop: Pisac, Ollantaytambo, Moray and Maras in one or two days by car with a driver."
+   ],
+   "bookAhead": [
+    "Machu Picchu entry tickets are timed and limited (check before you go)",
+    "Train seats to Aguas Calientes, especially in July and August",
+    "Inca Trail permits: many months ahead for the dry season",
+    "Huayna Picchu or Machu Picchu Mountain add-on tickets"
+   ],
+   "budget": "Mid-range to higher. Peru is cheap for food and local travel, but the Machu Picchu entry, train and a guided trek make this a bigger spend than most of South America (check prices before you go).",
+   "gettingAround": "Fly to Cusco from Lima (about 1.5 hours). Use taxis in Cusco and a hired driver or shared minibus in the Sacred Valley. The only rail route to Aguas Calientes runs from Cusco area stations and Ollantaytambo.",
+   "food": [
+    "Ceviche, fresh raw fish in lime juice (best near the coast, also served in Cusco)",
+    "Lomo saltado, stir-fried beef with chips and rice",
+    "Aji de gallina, creamy shredded chicken",
+    "Quinoa soup and coca tea, a common help for altitude",
+    "Chicha morada, a purple corn drink"
+   ],
+   "itinerary": [
+    {
+     "title": "Arrive in Cusco and rest",
+     "text": "Land in Cusco and take it easy because of the altitude. Walk slowly around the Plaza de Armas, drink water and tea, and eat a light dinner."
+    },
+    {
+     "title": "Cusco old town",
+     "text": "Visit the Qorikancha temple site, the San Pedro market and the Cathedral area. In the afternoon go up to Sacsayhuaman for the views over the city."
+    },
+    {
+     "title": "Sacred Valley",
+     "text": "Drive to Pisac for the ruins and market, have lunch in the valley, then see Ollantaytambo fortress. Sleep in Ollantaytambo, which is close to the morning train."
+    },
+    {
+     "title": "Train to Aguas Calientes",
+     "text": "Take an early train to Aguas Calientes, then the bus up to Machu Picchu. Follow the circuit on your timed ticket and allow 3 to 4 hours at the site. Stay the night in Aguas Calientes, or return by train."
+    },
+    {
+     "title": "Second visit or Moray and Maras",
+     "text": "Either use a second Machu Picchu entry or climb a nearby peak, or go back to the valley for Moray terraces and the Maras salt pans on the way to Cusco."
+    },
+    {
+     "title": "Spare day in Cusco",
+     "text": "Shopping for alpaca textiles, a cooking class, or the Rainbow Mountain day trip if you feel well adapted to the altitude."
+    }
+   ]
+  },
+  "image": "https://commons.wikimedia.org/wiki/File:Machu_Picchu,_Per%C3%BA,_2015-07-30,_DD_47.JPG",
+  "photoCredit": "Diego Delso, CC BY-SA 4.0, via Wikimedia Commons"
+ },
+ {
+  "id": "mexico-city-yucatan",
+  "moods": [
+   "culture",
+   "escape",
+   "explorer"
+  ],
+  "name": "Mexico City and the Yucatan",
+  "city": "Mexico City, Merida & Chichen Itza",
+  "region": "Mexico City & Yucatan Peninsula",
+  "country": "Mexico",
+  "countryCode": "MX",
+  "isIndia": false,
+  "tagline": "Aztec and Maya history, huge food scene, and Caribbean cenotes",
+  "description": "A classic two-part trip: Mexico City for museums, markets and food, then the Yucatan for Maya ruins, colonial Merida and swimming in cenotes.",
+  "bestSeason": "November to April is the dry, cooler season. The Yucatan has a hurricane season from about June to November, and summer is hot and humid",
+  "months": [
+   "November",
+   "December",
+   "January",
+   "February",
+   "March",
+   "April"
+  ],
+  "longDescription": "Mexico City sits at about 2,240 m and is one of the largest cities in the Americas, with an enormous historic centre, world-class museums and street food. Teotihuacan, with its great pyramids, is a day trip. The Yucatan Peninsula has Maya sites such as Chichen Itza (UNESCO), Uxmal and Tulum, the colonial city of Merida, and cenotes, which are natural limestone sinkholes you can swim in. Many people fly between the two regions.",
+  "guide": {
+   "bestDays": "8 to 10 days: 4 in Mexico City, 4 to 6 in the Yucatan.",
+   "highlights": [
+    "Zocalo, the Cathedral and the Templo Mayor ruins",
+    "National Museum of Anthropology in Chapultepec Park",
+    "Teotihuacan pyramids, about an hour from the city",
+    "Frida Kahlo Museum (Casa Azul) in Coyoacan",
+    "Xochimilco boat ride on the old canals",
+    "Chichen Itza, Uxmal or Ek Balam Maya sites, and a swim in a cenote",
+    "Merida old town and its Sunday street life"
+   ],
+   "routes": [
+    "Mexico City, Teotihuacan and Coyoacan: the usual first four days.",
+    "Yucatan loop by rental car: Merida, Uxmal, Chichen Itza, Valladolid, cenotes, then the Caribbean coast (Tulum).",
+    "Guided day trip to Chichen Itza from Merida, Valladolid or the coast, often combined with a cenote and a lunch stop."
+   ],
+   "bookAhead": [
+    "Casa Azul (Frida Kahlo Museum) tickets, often timed and sold out on the day",
+    "Teotihuacan balloon flights, if you want one (early morning)",
+    "Rental car for the Yucatan, in high season",
+    "Flights between Mexico City and Merida or Cancun"
+   ],
+   "budget": "Budget to mid-range. Food, taxis and local museums are good value; beach areas on the Caribbean coast cost much more (check before you go).",
+   "gettingAround": "In Mexico City use the metro, ride apps and licensed taxis. Between the two regions fly (about 2 hours). In the Yucatan a rental car or a driver gives the most freedom; long-distance buses are comfortable and common.",
+   "food": [
+    "Tacos al pastor and tacos de suadero from street stalls",
+    "Mole, a rich sauce of chilies, spices and chocolate, in Puebla and Oaxaca style",
+    "Chilaquiles for breakfast",
+    "Cochinita pibil, slow-roast pork, in the Yucatan",
+    "Tamales, elote (street corn) and fresh agua fresca"
+   ],
+   "itinerary": [
+    {
+     "title": "Historic centre",
+     "text": "Arrive and walk the Zocalo, the Cathedral and the Templo Mayor ruins. Eat tacos for dinner and see Bellas Artes lit up at night."
+    },
+    {
+     "title": "Anthropology museum and Chapultepec",
+     "text": "Spend the morning at the National Museum of Anthropology, then walk Chapultepec Park and the castle on the hill. Evening in Roma or Condesa for dinner."
+    },
+    {
+     "title": "Teotihuacan",
+     "text": "Go early to the pyramids of the Sun and the Moon, before the heat and the crowds. Back in the city in the afternoon for a rest and a market visit."
+    },
+    {
+     "title": "Coyoacan and Xochimilco",
+     "text": "Casa Azul in the morning, then lunch in Coyoacan market. Finish with a boat ride on the Xochimilco canals."
+    },
+    {
+     "title": "Fly to Merida",
+     "text": "Short flight to Merida. Walk the main square and the cathedral, and have a Yucatan dinner. Evenings are cooler for a stroll."
+    },
+    {
+     "title": "Uxmal or Chichen Itza",
+     "text": "A day trip by car or tour to a Maya site. Chichen Itza is the famous one; go at opening time. Stop at a cenote to swim on the way back."
+    },
+    {
+     "title": "Valladolid and cenotes",
+     "text": "Drive east to Valladolid, a pretty colonial town, and swim in nearby cenotes. Stay the night in town."
+    },
+    {
+     "title": "Coast and departure",
+     "text": "Continue to the Caribbean coast (Tulum area) for a beach day and the clifftop ruins, then fly home from Cancun."
+    }
+   ]
+  },
+  "image": "https://commons.wikimedia.org/wiki/File:Chichen_Itza_3.jpg",
+  "photoCredit": "Daniel Schwen, CC BY-SA 4.0, via Wikimedia Commons"
+ },
+ {
+  "id": "new-york-city",
+  "moods": [
+   "culture",
+   "family",
+   "indulgence"
+  ],
+  "name": "New York City",
+  "city": "New York",
+  "region": "New York",
+  "country": "United States",
+  "countryCode": "US",
+  "isIndia": false,
+  "tagline": "Skyscrapers, museums, Broadway and food from everywhere",
+  "description": "New York City is made of five boroughs, but visitors mostly spend their time in Manhattan and a walk over the Brooklyn Bridge. It rewards walking, the subway and a lot of food stops.",
+  "bestSeason": "April to June and September to November are mild; December is festive but cold and busy; July and August are hot and humid",
+  "months": [
+   "April",
+   "May",
+   "June",
+   "September",
+   "October",
+   "November"
+  ],
+  "longDescription": "Manhattan packs in Central Park, the Metropolitan Museum of Art, Times Square and Broadway theatres, the Empire State Building and the Statue of Liberty ferry. Brooklyn adds the Brooklyn Bridge walk and food neighbourhoods. The subway runs all day and night and is the quickest way to travel. Many attractions have timed tickets, so book ahead for the ones you care about.",
+  "guide": {
+   "bestDays": "4 to 5 days for the main sights, a week if you like museums and neighbourhoods.",
+   "highlights": [
+    "Statue of Liberty and Ellis Island by ferry",
+    "Central Park and the Metropolitan Museum of Art",
+    "Brooklyn Bridge walk and DUMBO views",
+    "Empire State Building or another high viewpoint at sunset",
+    "Broadway or an off-Broadway show",
+    "9/11 Memorial and Museum",
+    "High Line park and Chelsea Market",
+    "Museum of Modern Art (MoMA)"
+   ],
+   "routes": [
+    "Classic first-timer route: Midtown and Times Square, Central Park and the Met, Lower Manhattan with the Statue of Liberty, Brooklyn Bridge on the last day.",
+    "Food walk: Chinatown, Little Italy, Lower East Side and Greenwich Village in a day.",
+    "Day trips: Hudson Valley or the Hamptons by train or car in summer (check before you go)."
+   ],
+   "bookAhead": [
+    "Statue of Liberty ferry tickets, and the crown if you want it, which sells out early",
+    "Observation decks and museums with timed entry",
+    "Broadway shows, especially weekends",
+    "Popular restaurants, a week or more ahead"
+   ],
+   "budget": "High. Hotels and food are among the most expensive in the US, and a tip of about 18 to 20 percent is expected in restaurants. Many museums have free or pay-what-you-wish times (check before you go).",
+   "gettingAround": "Subway and buses by tap-to-pay card or phone. Walk a lot. Taxis and ride apps are good late at night. Do not drive in Manhattan.",
+   "food": [
+    "A pizza slice from a corner shop",
+    "Bagel with cream cheese or lox",
+    "Pastrami on rye at a classic deli",
+    "New York cheesecake",
+    "Street-cart halal chicken and rice, hot dogs and pretzels"
+   ],
+   "itinerary": [
+    {
+     "title": "Midtown",
+     "text": "Start at Grand Central, walk to the New York Public Library and Bryant Park, then Rockefeller Center and a high viewpoint. Times Square at night."
+    },
+    {
+     "title": "Central Park and the Met",
+     "text": "Walk Central Park from the south, with a stop at Bethesda Terrace. Spend the afternoon at the Metropolitan Museum of Art, then an evening show."
+    },
+    {
+     "title": "Lower Manhattan",
+     "text": "Morning ferry to the Statue of Liberty and Ellis Island. Afterwards visit the 9/11 Memorial, then walk toward Wall Street and the Staten Island Ferry at sunset."
+    },
+    {
+     "title": "Brooklyn",
+     "text": "Walk the Brooklyn Bridge in the morning for the skyline, explore DUMBO, then eat in Williamsburg or along Smith Street."
+    },
+    {
+     "title": "High Line and downtown",
+     "text": "High Line park and Chelsea Market, then Greenwich Village, SoHo and a last pizza slice before leaving."
+    }
+   ]
+  },
+  "image": "https://commons.wikimedia.org/wiki/File:Brooklyn_Bridge_and_the_Lower_Manhattan_skyline_from_Pebble_Beach,_New_York.jpg",
+  "photoCredit": "Christian David, CC BY-SA 4.0, via Wikimedia Commons"
+ },
+ {
+  "id": "yosemite-san-francisco",
+  "moods": [
+   "explorer",
+   "family",
+   "romance"
+  ],
+  "name": "San Francisco and Yosemite",
+  "city": "San Francisco & Yosemite Valley",
+  "region": "California",
+  "country": "United States",
+  "countryCode": "US",
+  "isIndia": false,
+  "tagline": "A hilly bay city, the coast road, and granite cliffs and waterfalls",
+  "description": "A good California road trip: a few days in San Francisco, then Yosemite National Park with its valley, waterfalls and giant sequoia groves.",
+  "bestSeason": "April to June for waterfalls at their fullest; September and October for calmer, drier days. Summer is busy, and some high roads in Yosemite close in winter",
+  "months": [
+   "April",
+   "May",
+   "June",
+   "September",
+   "October"
+  ],
+  "longDescription": "San Francisco has the Golden Gate Bridge, cable cars, Alcatraz Island and many distinct neighbourhoods; the city is hilly and often cool and foggy, even in summer. Yosemite is a US national park of granite cliffs such as El Capitan and Half Dome, and waterfalls that are strongest in spring snowmelt. The drive from San Francisco takes roughly four hours. Entry and reservation rules for Yosemite change by season, so check the park website before you go.",
+  "guide": {
+   "bestDays": "3 days in San Francisco and 2 to 3 days in Yosemite.",
+   "highlights": [
+    "Golden Gate Bridge, walked or cycled, and the view from the Marin Headlands",
+    "Alcatraz Island tour",
+    "Cable car ride and the Painted Ladies",
+    "Yosemite Valley floor: Tunnel View, Yosemite Falls, Mirror Lake",
+    "Glacier Point and Mariposa Grove of giant sequoias",
+    "Coast road (Highway 1) for a day: Half Moon Bay, Monterey, Big Sur"
+   ],
+   "routes": [
+    "San Francisco to Yosemite by car or a guided coach tour, 2 nights in or near the park.",
+    "Pacific Coast Highway road trip: San Francisco to Monterey and Big Sur, then inland (check road closures before you go).",
+    "Bay Area day trips: Muir Woods redwoods and Sausalito."
+   ],
+   "bookAhead": [
+    "Alcatraz tickets, often weeks ahead",
+    "Yosemite lodging and campgrounds, many months ahead for summer",
+    "Park entry reservations in busy periods (check before you go)",
+    "Muir Woods parking or shuttle reservation (check before you go)"
+   ],
+   "budget": "High. California hotels are costly, and rooms in or near Yosemite are scarce and pricey in summer; a rental car adds to the total.",
+   "gettingAround": "Walk, use the Muni transit, cable cars and ride apps in San Francisco. A rental car is the easy way to see Yosemite and the coast. Inside Yosemite Valley a free shuttle bus runs on the main loop.",
+   "food": [
+    "Sourdough bread and clam chowder in a bread bowl",
+    "Mission-style burrito",
+    "Dungeness crab in season (roughly late autumn to spring)",
+    "Dim sum in Chinatown",
+    "Fresh Californian produce and wine from nearby Napa or Sonoma"
+   ],
+   "itinerary": [
+    {
+     "title": "San Francisco classics",
+     "text": "Cable car to Fisherman's Wharf, then walk or ride a bike across the Golden Gate Bridge. Dinner in North Beach."
+    },
+    {
+     "title": "Alcatraz and neighbourhoods",
+     "text": "Morning ferry to Alcatraz. Afternoon in the Mission district for murals and a burrito, then sunset at Twin Peaks."
+    },
+    {
+     "title": "Drive to Yosemite",
+     "text": "Drive east through the Central Valley and into the park, with a stop at Tunnel View for the first big view. Check in and have an early dinner."
+    },
+    {
+     "title": "Yosemite Valley",
+     "text": "Walk to Lower Yosemite Fall, cycle the valley floor and stop at the meadows for views of El Capitan and Half Dome. Quiet evening."
+    },
+    {
+     "title": "Glacier Point and back",
+     "text": "Drive up to Glacier Point (open seasonally) for the best valley view, then visit the Mariposa Grove or the giant sequoias before the drive back."
+    }
+   ]
+  },
+  "image": "https://commons.wikimedia.org/wiki/File:Tunnel_View,_Yosemite_Valley,_Yosemite_NP_-_Diliff.jpg",
+  "photoCredit": "Diliff, CC BY-SA 3.0, via Wikimedia Commons"
+ },
+ {
+  "id": "rio-de-janeiro",
+  "moods": [
+   "escape",
+   "culture",
+   "family"
+  ],
+  "name": "Rio de Janeiro",
+  "city": "Rio de Janeiro",
+  "region": "Rio de Janeiro State",
+  "country": "Brazil",
+  "countryCode": "BR",
+  "isIndia": false,
+  "tagline": "Beaches under granite peaks, and Christ the Redeemer above the city",
+  "description": "Rio mixes city beaches, forested hills and views. Corcovado and Sugarloaf are the famous viewpoints, and Copacabana and Ipanema are the best-known beaches.",
+  "bestSeason": "May to October is cooler and drier; December to March is hot and humid and includes Carnival, which falls in February or March",
+  "months": [
+   "May",
+   "June",
+   "July",
+   "August",
+   "September",
+   "October"
+  ],
+  "longDescription": "Rio sits between the ocean and steep green hills. The statue of Christ the Redeemer stands on Corcovado, about 700 m high, and the Sugarloaf cable car climbs two peaks above the bay. The beaches of Copacabana and Ipanema are social places for walking, swimming and sunset. Samba, football and Carnival are part of local life. Take normal big-city care: leave valuables at the hotel and do not display phones on the beach.",
+  "guide": {
+   "bestDays": "3 to 4 days. Add 2 to 3 days for Paraty or Ilha Grande on the coast.",
+   "highlights": [
+    "Christ the Redeemer on Corcovado",
+    "Sugarloaf Mountain cable car at sunset",
+    "Copacabana and Ipanema beaches",
+    "Santa Teresa neighbourhood, the Selaron steps and the tram area",
+    "Tijuca Forest National Park walks and waterfalls",
+    "Maracana stadium tour",
+    "Day trip to Paraty or Ilha Grande (check before you go)"
+   ],
+   "routes": [
+    "Classic first day: Corcovado in the morning (clear sky is best), lunch in Santa Teresa, Sugarloaf at sunset.",
+    "Beach and city day: Copacabana, Ipanema, Arpoador rock at sunset.",
+    "Costa Verde trip: Rio to Paraty by road, a night or two, then Ilha Grande by boat."
+   ],
+   "bookAhead": [
+    "Christ the Redeemer tickets, in high season (check before you go)",
+    "Sugarloaf cable car at sunset",
+    "Carnival tickets and rooms months ahead",
+    "Samba school rehearsal tickets, if you want one"
+   ],
+   "budget": "Mid-range. Cheaper than Europe for food and local transport, but hotel prices rise sharply at New Year and Carnival (check before you go).",
+   "gettingAround": "The metro is clean and connects the main beaches to the centre. Ride apps are widely used; avoid hailing late-night cars on the street. Take a taxi or ride app for viewpoints.",
+   "food": [
+    "Feijoada, black bean and pork stew, traditionally on Saturdays",
+    "Pao de queijo, warm cheese bread",
+    "Acai bowl on the beach",
+    "Churrasco, grilled meats at a rodizio",
+    "Caipirinha, a lime and cachaca drink (the national cocktail)"
+   ],
+   "itinerary": [
+    {
+     "title": "Corcovado and Santa Teresa",
+     "text": "Go up to Christ the Redeemer early for clear light. Lunch in Santa Teresa, then walk the Selaron steps in Lapa."
+    },
+    {
+     "title": "Sugarloaf and Copacabana",
+     "text": "Morning on Copacabana beach and its promenade. In the late afternoon take the cable car up Sugarloaf and stay for sunset."
+    },
+    {
+     "title": "Ipanema and Tijuca",
+     "text": "Walk to a waterfall in Tijuca Forest in the morning, then spend the afternoon on Ipanema and watch sunset from Arpoador rock."
+    },
+    {
+     "title": "Culture day",
+     "text": "Visit the Museum of Tomorrow and the Rio Art Museum in the port area, then a samba evening in Lapa."
+    }
+   ]
+  },
+  "image": "https://commons.wikimedia.org/wiki/File:Unique_Moment_with_the_Moon_and_Christ_the_Redeemer_3.jpg",
+  "photoCredit": "Donatas Dabravolskas, CC BY-SA 4.0, via Wikimedia Commons"
+ },
+ {
+  "id": "patagonia-torres-del-paine",
+  "moods": [
+   "explorer",
+   "wild"
+  ],
+  "name": "Patagonia and Torres del Paine",
+  "city": "Puerto Natales & Torres del Paine",
+  "region": "Magallanes",
+  "country": "Chile",
+  "countryCode": "CL",
+  "isIndia": false,
+  "tagline": "Granite towers, glaciers and the famous W trek",
+  "description": "Torres del Paine National Park in southern Chile has jagged peaks, turquoise lakes and glaciers. The W trek is the classic multi-day walk, with shorter day options.",
+  "bestSeason": "November to March is the main walking season, with long days; weather and wind change fast at any time",
+  "months": [
+   "November",
+   "December",
+   "January",
+   "February",
+   "March"
+  ],
+  "longDescription": "Torres del Paine is a national park reached from Puerto Natales, about a two-hour drive away. The famous sights are the three granite Torres towers, the Cuernos, the Grey Glacier and Lake Pehoe. The W trek takes about four to five days between refugios (mountain lodges) and campsites; the O Circuit goes around the whole massif and takes longer. Wind and rain can come in any season, so pack layers and waterproofs. Many people add Perito Moreno Glacier in Argentina by bus from Puerto Natales to El Calafate.",
+  "guide": {
+   "bestDays": "4 to 5 days for the W trek, 7 to 10 for the O Circuit, 3 days if you only want day walks.",
+   "highlights": [
+    "Base of the Towers walk, a long day hike to the viewpoint below the Torres",
+    "Grey Glacier by boat or lakeside walk",
+    "French Valley viewpoint on the W trek",
+    "Lake Pehoe and the Cuernos peaks",
+    "Wildlife such as guanacos and condors",
+    "Optional Perito Moreno Glacier in Argentina"
+   ],
+   "routes": [
+    "W trek: usually west to east or east to west, 4 to 5 days, refugios or camping.",
+    "O Circuit: the full loop around the massif, about 7 to 10 days, more remote on the back side.",
+    "Day trips from Puerto Natales: Base of the Towers or the Grey Glacier boat (check before you go)."
+   ],
+   "bookAhead": [
+    "Refugio beds and campsites in the park: book many months ahead for the main season",
+    "Park entry registration, which can be required in advance (check before you go)",
+    "Flights to Punta Arenas or Puerto Natales",
+    "Bus across the border to El Calafate, if you add it"
+   ],
+   "budget": "High. Remote location, limited lodging and park services make this one of the pricier trips in South America (check before you go).",
+   "gettingAround": "Fly to Punta Arenas, then take a bus or shared transfer to Puerto Natales. From there buses and shuttles run to the park gates. Boats and shuttles inside the park connect trail ends.",
+   "food": [
+    "Cordero al palo, spit-roast Patagonian lamb",
+    "Centolla, southern king crab",
+    "Pisco sour, the Chilean version",
+    "Calafate berry sour or jam, a regional treat",
+    "Hearty refugio meals and packed lunches on the trail"
+   ],
+   "itinerary": [
+    {
+     "title": "Puerto Natales",
+     "text": "Arrive, collect any rented gear, stock up on trail snacks and check the weather. Early night before the park."
+    },
+    {
+     "title": "Pehoe and Grey Glacier",
+     "text": "Travel into the park and start the W trek at the Grey side with a walk to the glacier lookout. Sleep in a refugio or tent."
+    },
+    {
+     "title": "Pehoe to French Valley",
+     "text": "Walk along the Pehoe lake to the French Valley area and its viewpoints, with the Cuernos peaks above."
+    },
+    {
+     "title": "Cuernos and the valley",
+     "text": "A long day along Lake Nordenskjold toward the Chileno area, with the most dramatic views of the granite horns."
+    },
+    {
+     "title": "Base of the Towers",
+     "text": "An early start for the final climb to the viewpoint below the Torres, then walk out and return to Puerto Natales."
+    }
+   ]
+  },
+  "image": "https://commons.wikimedia.org/wiki/File:Cuernos_del_Paine_in_Torres_del_Paine_National_Park.jpg",
+  "photoCredit": "Pedro Szekely from Los Angeles, USA, CC BY-SA 2.0, via Wikimedia Commons"
+ },
+ {
+  "id": "cartagena-colombia",
+  "moods": [
+   "romance",
+   "culture",
+   "escape"
+  ],
+  "name": "Cartagena",
+  "city": "Cartagena de Indias",
+  "region": "Bolivar",
+  "country": "Colombia",
+  "countryCode": "CO",
+  "isIndia": false,
+  "tagline": "Colourful walled colonial city on the Caribbean coast",
+  "description": "Cartagena's old city is surrounded by 16th and 17th century walls. It is a good base for walking, Caribbean food and boat trips to nearby islands.",
+  "bestSeason": "December to April is the drier season; September to November is the wettest. It is hot and humid all year",
+  "months": [
+   "December",
+   "January",
+   "February",
+   "March",
+   "April"
+  ],
+  "longDescription": "The walled city of Cartagena is a UNESCO World Heritage Site with colonial houses, squares and balconies covered in flowers. The fort of San Felipe de Barajas guards the city, and Getsemani, just outside the walls, is known for street art and nightlife. The Rosario Islands are a boat ride away. Because it is hot, plan sightseeing early and late and rest in the middle of the day.",
+  "guide": {
+   "bestDays": "3 to 4 days.",
+   "highlights": [
+    "Walk the old city walls at sunset",
+    "Castillo San Felipe de Barajas",
+    "Plaza Santo Domingo, Plaza de Bolivar and the clock tower",
+    "Getsemani murals and plazas",
+    "Boat day to the Rosario Islands or Playa Blanca",
+    "Cooking class or a market visit"
+   ],
+   "routes": [
+    "Old city and Getsemani on foot in one day.",
+    "Boat day: Rosario Islands with snorkelling and lunch.",
+    "Coffee-region add-on: fly from Cartagena to Medellin or Pereira (check before you go)."
+   ],
+   "bookAhead": [
+    "Rosario Islands boat tour, a day or two ahead is fine, more in peak season",
+    "Hotels in the old city for December to January",
+    "Flights if you add Medellin or the coffee region"
+   ],
+   "budget": "Mid-range. Food and local transport are good value; old-city hotels and island boat trips cost more (check before you go).",
+   "gettingAround": "The old city is compact and walkable. Taxis and ride apps are used for the fort, Bocagrande and the airport. Boats leave from the old port for the islands.",
+   "food": [
+    "Arepa de huevo, a fried corn pocket with egg",
+    "Ceviche and fried fish with coconut rice",
+    "Patacones, fried plantain slices",
+    "Fresh fruit juices",
+    "Cazuela de mariscos, seafood stew"
+   ],
+   "itinerary": [
+    {
+     "title": "Old city",
+     "text": "Walk the old walls, Plazas of Bolivar and Santo Domingo and the cathedral area in the cooler morning. Rest at midday, then see the sunset from the walls."
+    },
+    {
+     "title": "Fort and Getsemani",
+     "text": "Visit the Castillo San Felipe de Barajas early. Afternoon in Getsemani for murals, then dinner on one of the plazas."
+    },
+    {
+     "title": "Rosario Islands",
+     "text": "Take a boat day with snorkelling and a beach lunch. Return before dark."
+    },
+    {
+     "title": "Slow day",
+     "text": "A cooking class or market visit, last shopping for handicrafts, and a final seafood dinner."
+    }
+   ]
+  },
+  "image": "https://commons.wikimedia.org/wiki/File:Torre_del_Reloj_-_Cartagena_de_Indias.jpg",
+  "photoCredit": "Jestrada17, CC BY-SA 4.0, via Wikimedia Commons"
+ },
+ {
+  "id": "galapagos",
+  "moods": [
+   "wild",
+   "explorer",
+   "family"
+  ],
+  "name": "Galapagos Islands",
+  "city": "Santa Cruz & San Cristobal",
+  "region": "Galapagos Province",
+  "country": "Ecuador",
+  "countryCode": "EC",
+  "isIndia": false,
+  "tagline": "Volcanic islands where wildlife shows no fear of people",
+  "description": "The Galapagos are Pacific islands about 1,000 km from mainland Ecuador, famous for giant tortoises, sea lions, marine iguanas and birds found nowhere else.",
+  "bestSeason": "December to May is warm with calmer, clearer water; June to November is cooler and drier. Wildlife can be seen in every month",
+  "months": [
+   "December",
+   "January",
+   "February",
+   "March",
+   "April",
+   "May"
+  ],
+  "longDescription": "The islands lie about 1,000 km west of Ecuador and are reached by flights from Quito or Guayaquil. Most of the land is a national park and visitors must follow the park rules and walk with a licensed guide on park trails. You can base yourself on one island and take day trips, or take a multi-day boat cruise. Wildlife includes giant tortoises, sea lions, marine iguanas, blue-footed boobies and Galapagos penguins. A park entry fee and a transit control card are required (check before you go).",
+  "guide": {
+   "bestDays": "5 to 8 days. A boat cruise is usually 4 to 8 days.",
+   "highlights": [
+    "Charles Darwin Research Station and giant tortoises on Santa Cruz",
+    "Snorkelling with sea lions and turtles",
+    "Tortuga Bay beach and marine iguanas",
+    "Blue-footed boobies on North Seymour or Espanola (cruise itineraries)",
+    "Kicker Rock (Leon Dormido) snorkelling trip from San Cristobal"
+   ],
+   "routes": [
+    "Land-based island hopping: base on Santa Cruz, San Cristobal and Isabela with day trips.",
+    "Small-ship cruise: a set 4, 5 or 8 day route that reaches the farther islands (book months ahead).",
+    "Mix of both: a few cruise days followed by days on land."
+   ],
+   "bookAhead": [
+    "Cruises and flights from the mainland, many months ahead in the high seasons",
+    "Day tours such as Kicker Rock or Los Tuneles on Isabela",
+    "Park entry and transit control card (check before you go)",
+    "Hotels on Isabela and San Cristobal in busy months"
+   ],
+   "budget": "High. Flights, park fees and boat tours make the Galapagos one of the pricier trips in South America; land-based stays cost less than cruises (check before you go).",
+   "gettingAround": "Fly from Quito or Guayaquil to Baltra or San Cristobal. Between islands use public speedboats (about two hours) or inter-island flights. Local taxis and water taxis connect harbours and trailheads.",
+   "food": [
+    "Fresh seafood, such as grilled fish with plantain and rice",
+    "Ceviche",
+    "Encebollado, a fish and onion soup, a coastal Ecuador favourite",
+    "Local coffee from the highlands"
+   ],
+   "itinerary": [
+    {
+     "title": "Arrive in Santa Cruz",
+     "text": "Fly in, pay the park fees, then go to Puerto Ayora. Visit the Charles Darwin Research Station and see the giant tortoises."
+    },
+    {
+     "title": "Highlands and beach",
+     "text": "Visit the tortoise reserve in the highlands, then walk to Tortuga Bay in the afternoon."
+    },
+    {
+     "title": "Island boat to Isabela",
+     "text": "Take the speedboat to Isabela, check in, and visit the flamingo lagoon and the volcano views."
+    },
+    {
+     "title": "Snorkel day",
+     "text": "A guided snorkel trip such as Los Tuneles from Isabela, with a chance to see turtles, rays and sea horses."
+    },
+    {
+     "title": "Return",
+     "text": "Back to Santa Cruz by boat, then fly to the mainland."
+    }
+   ]
+  },
+  "image": "https://commons.wikimedia.org/wiki/File:Gal%C3%A1pagos_sea_lions_Isabela.jpg",
+  "photoCredit": "Charles J. Sharp, CC BY-SA 3.0, via Wikimedia Commons"
  }
 ]
