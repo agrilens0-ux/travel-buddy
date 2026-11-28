@@ -22,10 +22,15 @@ final class FlowUITests: XCTestCase {
         add(XCTAttachment(screenshot: shot))
     }
 
+    private func dismissKeyboard() {
+        guard app.keyboards.count > 0 else { return }
+        for n in ["Return", "return", "Done", "done", "Go", "go", "Search", "search", "Next", "next"] where app.keyboards.buttons[n].exists { app.keyboards.buttons[n].tap(); break }
+        if app.keyboards.count > 0 { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.06)).tap() }
+        _ = app.keyboards.element.waitForNonExistence(timeout: 2)
+    }
     private func openTab(_ name: String, file: StaticString = #filePath, line: UInt = #line) {
         let tab = app.tabBars.buttons[name]; XCTAssertTrue(tab.waitForExistence(timeout: 10), "no tab \(name)", file: file, line: line); 
-        if app.keyboards.count > 0 { if app.keyboards.buttons["Hide keyboard"].exists { app.keyboards.buttons["Hide keyboard"].tap() } else { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.06)).tap() }; _ = app.keyboards.element.waitForNonExistence(timeout: 2) }
-        tab.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        dismissKeyboard(); tab.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
     }
     private func openSub(_ name: String, file: StaticString = #filePath, line: UInt = #line) {
         let b = app.buttons["sub-\(name)"]; XCTAssertTrue(b.waitForExistence(timeout: 5), "no sub-tab \(name)", file: file, line: line); b.tap()
@@ -40,7 +45,7 @@ final class FlowUITests: XCTestCase {
     private func type(_ field: String, _ text: String) {
         let f = app.textFields[field]; XCTAssertTrue(f.waitForExistence(timeout: 5), "no field \(field)"); f.tap()
         if let old = f.value as? String, old != field, !old.isEmpty { f.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count)) }
-        f.typeText(text)
+        f.typeText(text); dismissKeyboard()
     }
     private func has(_ text: String, timeout: TimeInterval = 5) -> Bool {
         app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", text)).firstMatch.waitForExistence(timeout: timeout)
