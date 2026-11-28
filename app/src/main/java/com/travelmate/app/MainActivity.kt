@@ -340,8 +340,9 @@ class MainActivity : FragmentActivity() {
         val inMore = !decoy && group.name == "More"
         // the page to show: under More it is the chosen detail page (or the menu)
         val page = if (inMore) (moreDetail ?: "Menu") else tab
-        androidx.activity.compose.BackHandler(enabled = searchOpen || (inMore && moreDetail != null)) {
-            if (searchOpen) searchOpen = false else moreDetail = null
+        // Back steps out one level at a time: search, then a page under More, then any other tab goes Home; only Home closes the app
+        androidx.activity.compose.BackHandler(enabled = searchOpen || (inMore && moreDetail != null) || g != 0 || s != 0) {
+            if (searchOpen) searchOpen = false else if (inMore && moreDetail != null) moreDetail = null else { g = 0; s = 0; moreDetail = null }
         }
 
         // Senior mode makes all text larger. Other modes leave the phone's own setting alone.
@@ -377,7 +378,17 @@ class MainActivity : FragmentActivity() {
                 }
             },
             bottomBar = {
-                com.travelmate.app.ui.CapFontScale(1.2f) { NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                // the keyboard has its own room: the bar steps aside while typing
+                val rootView = androidx.compose.ui.platform.LocalView.current
+                var keyboardOpen by remember { mutableStateOf(false) }
+                androidx.compose.runtime.DisposableEffect(rootView) {
+                    val l = android.view.ViewTreeObserver.OnGlobalLayoutListener {
+                        keyboardOpen = androidx.core.view.ViewCompat.getRootWindowInsets(rootView)?.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime()) == true
+                    }
+                    rootView.viewTreeObserver.addOnGlobalLayoutListener(l)
+                    onDispose { rootView.viewTreeObserver.removeOnGlobalLayoutListener(l) }
+                }
+                if (!keyboardOpen) com.travelmate.app.ui.CapFontScale(1.2f) { NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                     groups.forEachIndexed { i, gr ->
                         NavigationBarItem(selected = g == i, onClick = { g = i; s = 0; moreDetail = null; searchOpen = false }, icon = { Icon(gr.icon, gr.name) }, label = { Text(gr.name, maxLines = 1, softWrap = false) })
                     }

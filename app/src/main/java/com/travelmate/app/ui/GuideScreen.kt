@@ -243,10 +243,10 @@ fun GuideScreen(settings: AiSettings, gateway: AiGateway, country: String?, even
             } else {
               AppCard(title = if (cameraMode) "Photo guide" else if (planMode) "Plan my day" else "Ask a question") {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                        TextButton(onClick = { planMode = false; cameraMode = false; pending = null }) { Text(if (!planMode && !cameraMode) "● Ask" else "Ask") }
-                        TextButton(onClick = { planMode = true; cameraMode = false; pending = null }) { Text(if (planMode && !cameraMode) "● Plan my day" else "Plan my day") }
-                        TextButton(onClick = { cameraMode = true; pending = null }) { Text(if (cameraMode) "● Camera" else "Camera") }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        androidx.compose.material3.FilterChip(selected = !planMode && !cameraMode, onClick = { planMode = false; cameraMode = false; pending = null }, label = { Text("Ask") })
+                        androidx.compose.material3.FilterChip(selected = planMode && !cameraMode, onClick = { planMode = true; cameraMode = false; pending = null }, label = { Text("Plan my day") })
+                        androidx.compose.material3.FilterChip(selected = cameraMode, onClick = { cameraMode = true; pending = null }, label = { Text("Camera") })
                     }
                 }
                 Text("${provider.label} · ${settings.model(provider)}" + if (settings.economy) " · economy" else "", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

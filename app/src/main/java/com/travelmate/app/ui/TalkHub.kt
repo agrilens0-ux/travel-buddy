@@ -225,7 +225,7 @@ fun ChatHub(
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(selected = tab == ChatTab.TYPE, onClick = { ChatView.tab = ChatTab.TYPE }, label = { Text("Write or talk") })
             FilterChip(selected = tab == ChatTab.PHRASES, onClick = { ChatView.tab = ChatTab.PHRASES }, label = { Text("Phrases") })
-            FilterChip(selected = tab == ChatTab.HISTORY, onClick = { ChatView.tab = ChatTab.HISTORY }, label = { Text("History") })
+            FilterChip(selected = tab == ChatTab.HISTORY, onClick = { ChatView.tab = ChatTab.HISTORY }, label = { Text("Search and export") })
         }
         Box(Modifier.weight(1f)) {
             when (tab) {

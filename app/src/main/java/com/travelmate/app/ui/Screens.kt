@@ -1,5 +1,6 @@
 package com.travelmate.app.ui
 
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -482,8 +483,8 @@ fun ExpensesScreen(
                     }
                     Column(horizontalAlignment = Alignment.End) {
                         if (groupDb != null && groupList.isNotEmpty() && e.category != com.travelmate.app.logic.Insights.SETTLEMENT)
-                            TextButton(onClick = { sendTarget = e to null }) { Text("Send to group") }
-                        TextButton(onClick = { scope.launch { dao.delete(e) }; peopleStore.links = com.travelmate.app.logic.GroupBridge.forget(peopleStore.links, e.id); links = peopleStore.links }) { Text("Delete") }
+                            TextButton(onClick = { sendTarget = e to null }, modifier = Modifier.defaultMinSize(minHeight = 40.dp)) { Text("Send to group") }
+                        TextButton(onClick = { scope.launch { dao.delete(e) }; peopleStore.links = com.travelmate.app.logic.GroupBridge.forget(peopleStore.links, e.id); links = peopleStore.links }, modifier = Modifier.defaultMinSize(minHeight = 40.dp)) { Text("Delete") }
                     }
                 }
             }
