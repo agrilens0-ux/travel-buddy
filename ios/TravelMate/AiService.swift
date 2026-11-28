@@ -109,8 +109,9 @@ struct AiBackend {
     }
 
     func geminiBody(system: String, user: String, maxTokens: Int64, noThinking: Bool) -> [String: Any] {
+        // newer models think silently and that counts against the limit, so leave room for it
         let out: Int64 = noThinking ? maxTokens : Swift.max(maxTokens, 1024)
-        var cfg: [String: Any] = ["maxOutputTokens": out]      // newer models think silently and that counts against the limit; if noThinking { cfg["thinkingConfig"] = ["thinkingBudget": 0] }
+        var cfg: [String: Any] = ["maxOutputTokens": out]; if noThinking { cfg["thinkingConfig"] = ["thinkingBudget": 0] }
         return ["systemInstruction": ["parts": [["text": system]]], "contents": [["role": "user", "parts": [["text": user]]]], "generationConfig": cfg]
     }
 
