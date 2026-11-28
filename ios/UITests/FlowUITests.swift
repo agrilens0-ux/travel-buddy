@@ -23,7 +23,7 @@ final class FlowUITests: XCTestCase {
     }
 
     private func openTab(_ name: String, file: StaticString = #filePath, line: UInt = #line) {
-        let tab = app.tabBars.buttons[name]; XCTAssertTrue(tab.waitForExistence(timeout: 10), "no tab \(name)", file: file, line: line); tab.tap()
+        let tab = app.tabBars.buttons[name]; XCTAssertTrue(tab.waitForExistence(timeout: 10), "no tab \(name)", file: file, line: line); tab.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
     }
     private func openSub(_ name: String, file: StaticString = #filePath, line: UInt = #line) {
         let b = app.buttons["sub-\(name)"]; XCTAssertTrue(b.waitForExistence(timeout: 5), "no sub-tab \(name)", file: file, line: line); b.tap()
@@ -32,6 +32,7 @@ final class FlowUITests: XCTestCase {
         openTab("More")
         var row = app.buttons["more-\(name)"]; var n = 0
         while !(row.exists && row.isHittable) && n < 8 { app.swipeUp(); row = app.buttons["more-\(name)"]; n += 1 }
+        if !row.exists { try? app.debugDescription.write(toFile: "\(dir)/missing_row_\(name.replacingOccurrences(of: " ", with: "_")).txt", atomically: true, encoding: .utf8); snap("missing_row_\(name.replacingOccurrences(of: " ", with: "_"))") }
         XCTAssertTrue(row.exists, "no row \(name)", file: file, line: line); row.tap()
     }
     private func type(_ field: String, _ text: String) {

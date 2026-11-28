@@ -120,7 +120,7 @@ final class LanExchangeTests: XCTestCase {
         raw.newConnectionHandler = { c in c.start(queue: q); c.receive(minimumIncompleteLength: 1, maximumLength: 64) { _, _, _, _ in c.send(content: Data("junk junk junk".utf8), completion: .contentProcessed { _ in }) } }
         let jp: UInt16 = await withCheckedContinuation { cont in var done = false; raw.stateUpdateHandler = { s in if case .ready = s, !done { done = true; cont.resume(returning: raw.port!.rawValue) } }; raw.start(queue: q) }
         defer { raw.cancel() }
-        do { _ = try await LanExchange.ask(host: "127.0.0.1", port: jp, mine: Data(count: 10), readSeconds: 2); XCTFail("junk must be refused") } catch { XCTAssertTrue((error as? LanError)?.message.contains("not a TravelMate") ?? false) }
+        do { _ = try await LanExchange.ask(host: "127.0.0.1", port: jp, mine: Data(count: 10), readSeconds: 2); XCTFail("junk must be refused") } catch { XCTAssertTrue((error as? LanError)?.message.contains("not a Travel Buddy") ?? false) }
     }
 
     func testABigGroupFileTravelsInOnePiece() async throws {

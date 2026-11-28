@@ -33,7 +33,7 @@ final class ScreenTourUITests: XCTestCase {
     private func openTab(_ tab: String) -> Bool {
         let t = app.tabBars.buttons[tab]
         guard t.waitForExistence(timeout: 10) else { log.append("MISSING TAB \(tab)"); XCTFail("tab \(tab) missing"); return false }
-        t.tap(); return true
+        t.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); return true
     }
 
     private func crashed(_ what: String) -> Bool {
