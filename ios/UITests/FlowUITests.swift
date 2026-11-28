@@ -12,6 +12,7 @@ final class FlowUITests: XCTestCase {
             for b in ["Allow While Using App", "Allow", "OK"] where alert.buttons[b].exists { alert.buttons[b].tap(); return true }
             return false
         }
+        app.launchArguments += ["-tm_welcome_done", "YES"]       // the welcome page has its own test in the screen tour
         app.launch()
     }
 
@@ -21,11 +22,17 @@ final class FlowUITests: XCTestCase {
         add(XCTAttachment(screenshot: shot))
     }
 
+    private func openTab(_ name: String, file: StaticString = #filePath, line: UInt = #line) {
+        let tab = app.tabBars.buttons[name]; XCTAssertTrue(tab.waitForExistence(timeout: 10), "no tab \(name)", file: file, line: line); tab.tap()
+    }
+    private func openSub(_ name: String, file: StaticString = #filePath, line: UInt = #line) {
+        let b = app.buttons["sub-\(name)"]; XCTAssertTrue(b.waitForExistence(timeout: 5), "no sub-tab \(name)", file: file, line: line); b.tap()
+    }
     private func openMore(_ name: String, file: StaticString = #filePath, line: UInt = #line) {
-        let tab = app.tabBars.buttons["More"]; XCTAssertTrue(tab.waitForExistence(timeout: 10), file: file, line: line); tab.tap()
-        var cell = app.cells.containing(.staticText, identifier: name).firstMatch; var n = 0
-        while !(cell.exists && cell.isHittable) && n < 8 { app.swipeUp(); cell = app.cells.containing(.staticText, identifier: name).firstMatch; n += 1 }
-        XCTAssertTrue(cell.exists, "no row \(name)", file: file, line: line); cell.tap()
+        openTab("More")
+        var row = app.buttons["more-\(name)"]; var n = 0
+        while !(row.exists && row.isHittable) && n < 8 { app.swipeUp(); row = app.buttons["more-\(name)"]; n += 1 }
+        XCTAssertTrue(row.exists, "no row \(name)", file: file, line: line); row.tap()
     }
     private func type(_ field: String, _ text: String) {
         let f = app.textFields[field]; XCTAssertTrue(f.waitForExistence(timeout: 5), "no field \(field)"); f.tap()
@@ -37,7 +44,8 @@ final class FlowUITests: XCTestCase {
     }
 
     func testClientThenMeetingAppearsInPlan() {
-        openMore("Clients and meetings")
+        openTab("Home"); app.buttons["Business"].tap()            // Meetings and Clients are tabs under Trip in Business mode
+        openTab("Trip"); openSub("Clients")
         app.buttons["Add client"].tap()
         type("Name", "Flow Tester"); type("Company", "Hanoi Silk")
         app.buttons["Save"].tap()
@@ -50,24 +58,22 @@ final class FlowUITests: XCTestCase {
     }
 
     func testExpenseAddedAndFoundBySearch() {
-        openMore("Expenses")
+        openTab("Money")
         app.buttons["Add expense"].tap()
         type("What was it for?", "Flowlunch"); type("Amount", "12.50"); type("Currency (3 letters)", "USD")
         app.buttons["Save"].tap()
         snap("expense_list"); XCTAssertTrue(has("Flowlunch"), "expense not in list")
-        app.navigationBars.buttons.element(boundBy: 0).tap()
-        app.cells.containing(.staticText, identifier: "Search everything").firstMatch.tap()
+        openMore("Search everything")
         let s = app.searchFields.firstMatch; XCTAssertTrue(s.waitForExistence(timeout: 5)); s.tap(); s.typeText("Flowlunch")
         XCTAssertTrue(has("Flowlunch"), "search did not find the expense"); snap("search_result")
     }
 
     func testAssistantAnswersAndTaxiCardShows() {
-        openMore("Ask for help")
+        openTab("AI")
         type("For example: I lost my passport", "I lost my passport")
         app.buttons["Ask"].tap()
         XCTAssertTrue(has("passport", timeout: 8) && has("Answer"), "no answer"); snap("assistant_answer")
-        app.navigationBars.buttons.element(boundBy: 0).tap()
-        app.cells.containing(.staticText, identifier: "Taxi card").firstMatch.tap()
+        openMore("Taxi card")
         type("Hotel name", "Grand Hanoi")
         app.buttons["Show the driver"].tap()
         XCTAssertTrue(has("Please take me to this address"), "taxi card not shown"); XCTAssertTrue(has("Grand Hanoi")); snap("taxi_card")
@@ -80,14 +86,12 @@ final class FlowUITests: XCTestCase {
         app.buttons["Save"].tap()
         XCTAssertTrue(has("FR"), "stay not listed"); snap("stay_added")
         app.navigationBars.buttons.element(boundBy: 0).tap()
-        app.cells.containing(.staticText, identifier: "Privacy and storage").firstMatch.tap()
+        openMore("Privacy and storage")
         XCTAssertTrue(has("Protection score") || has("Storage used"), "privacy screen empty"); snap("privacy")
     }
 
     private func openAiSettings() {
-        let tab = app.tabBars.buttons["AI"]; XCTAssertTrue(tab.waitForExistence(timeout: 10)); tab.tap()
-        let cell = app.cells.containing(.staticText, identifier: "AI settings, key and limits").firstMatch
-        XCTAssertTrue(cell.waitForExistence(timeout: 5), "no AI settings row"); cell.tap()
+        openMore("AI settings")
     }
 
     func testAiKeySavesAndSurvivesRestart() {

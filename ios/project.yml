@@ -13,7 +13,11 @@ targets:
   TravelMate:
     type: application
     platform: iOS
-    sources: [TravelMate]
+    sources:
+      - TravelMate
+      # Cormorant Garamond (SIL Open Font License), shared with the Android app; registered in Info.plist (UIAppFonts)
+      - path: ../app/src/main/res/font/cormorant_garamond.ttf
+        buildPhase: resources
     dependencies:
       - package: TravelMateCore
       - package: MapLibre
@@ -24,8 +28,8 @@ targets:
         CURRENT_PROJECT_VERSION: "1"
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_FILE: TravelMate/Info.plist
-        INFOPLIST_KEY_UILaunchScreen_Generation: YES
-        INFOPLIST_KEY_CFBundleDisplayName: TravelMate
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_KEY_CFBundleDisplayName: "Travel Buddy"
         INFOPLIST_KEY_NSMicrophoneUsageDescription: "TravelMate listens only between your two taps in Talk, so it can translate what is said."
         INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: "TravelMate turns what you or the other person says into text so it can be translated. It stays on the phone when the phone can do it."
         INFOPLIST_KEY_NSCameraUsageDescription: "TravelMate uses the camera only to scan a group invitation QR code. Nothing is saved or sent."
