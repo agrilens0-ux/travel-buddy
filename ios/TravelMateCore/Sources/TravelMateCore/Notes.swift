@@ -85,7 +85,7 @@ public enum NotesLogic {
 // MARK: finished conversations
 
 /// Which tab a conversation belongs to. Speak and Talk each keep their own.
-public enum ConvKind: String { case speak = "SPEAK", talk = "TALK" }
+public enum ConvKind: String { case speak = "SPEAK", talk = "TALK", chat = "CHAT" }
 
 /// One line of a conversation. `spoken` is what was said in its own language, `translated` is the other language.
 public struct ConvLine: Equatable, Identifiable {
@@ -146,7 +146,7 @@ public enum ConvSummary {
         "The text may contain translation mistakes; do not invent details that are not in it."
     public static let aiMaxTokens: Int64 = 700
 
-    private static func kindName(_ k: ConvKind) -> String { k == .speak ? "Speak" : "Talk" }
+    private static func kindName(_ k: ConvKind) -> String { switch k { case .speak: return "Speak"; case .talk: return "Talk"; case .chat: return "Chat" } }
 
     public static func title(kind: ConvKind, langName: String, endedAt: Int64, fmt: (Int64) -> String) -> String { "\(kindName(kind)) conversation, \(langName), \(fmt(endedAt))" }
 
@@ -164,7 +164,7 @@ public enum ConvSummary {
         var s = "When: \(fmt(c.startedAt)) to \(fmt(c.endedAt))\n"
         s += "Languages: \(langName) and English\n"
         s += "Lines: \(c.lines.count)"
-        if c.kind == .talk { s += " (them \(theirs), you \(yours))" }
+        if c.kind != .speak { s += " (them \(theirs), you \(yours))" }
         s += "\n\n"
         for l in c.lines.prefix(maxLines) { s += lineText(l, langName: langName) + "\n" }
         if c.lines.count > maxLines { s += "…and \(c.lines.count - maxLines) more lines not shown here.\n" }

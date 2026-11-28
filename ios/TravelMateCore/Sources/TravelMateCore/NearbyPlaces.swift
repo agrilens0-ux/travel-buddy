@@ -22,11 +22,56 @@ public enum Nearby {
     /// The Overpass question for everything useful within radiusM metres. Places drawn as a building outline ("way") are included for food, clubs and bars.
     public static func query(lat: Double, lon: Double, radiusM: Int = 1000) -> String {
         let a = "(around:\(radiusM),\(JFormat.fixed(lat, 5)),\(JFormat.fixed(lon, 5)))"
-        return "[out:json][timeout:25];(" +
+        return "[out:json][timeout:\(queryTimeoutSec(radiusM))]\(radiusM > smallRadiusM ? "[maxsize:268435456]" : "");(" +
             "node\(a)[amenity~\"^(restaurant|cafe|fast_food|nightclub|bar|pub|hospital|clinic|pharmacy|atm|bank|police|taxi)$\"];" +
             "way\(a)[amenity~\"^(restaurant|cafe|fast_food|nightclub|bar|pub)$\"];" +
             "node\(a)[highway=bus_stop];node\(a)[railway~\"^(station|subway_entrance|tram_stop)$\"];" +
-            ");out center body 300;"
+            ");out center body \(outLimit(radiusM));"
+    }
+
+    /// Radii up to this use the original small query (kept identical to Android). Bigger ones get more time, more room and more rows.
+    public static let smallRadiusM = 2000
+    /// How long the server may work on the question. A 5 km circle in a big city is a lot of data.
+    public static func queryTimeoutSec(_ radiusM: Int) -> Int { radiusM <= smallRadiusM ? 25 : 60 }
+    /// The most rows asked for. Overpass cuts the list at this number in no particular order, so it is set high for big circles.
+    public static func outLimit(_ radiusM: Int) -> Int { radiusM <= smallRadiusM ? 300 : 1500 }
+    /// How long to wait for one server before trying the next, in milliseconds. Bigger circles take the server longer.
+    public static func readTimeoutMs(_ radiusM: Int) -> Int { radiusM <= 1000 ? 15_000 : radiusM <= smallRadiusM ? 25_000 : 45_000 }
+
+    /// The most places kept per kind, nearest first, so one busy kind (food) cannot crowd out the others and the saved list stays small.
+    public static let caps: [String: Int] = [FOOD: 250, BAR: 120, CLUB: 80, HOSPITAL: 100, PHARMACY: 100, ATM: 120, TRANSPORT: 150, POLICE: 60]
+
+    /// Keeps the nearest `caps` places of each kind, and returns everything sorted by distance from the point (ties keep their earlier order).
+    public static func capNearest(_ places: [Place], lat: Double, lon: Double) -> [Place] {
+        var seen = Set<Int64>()
+        let unique = places.filter { seen.insert($0.id).inserted }
+        func dist(_ p: Place) -> Double { Geo.distanceKm(lat, lon, p.lat, p.lon) }
+        let sorted = JText.stableSorted(unique) { dist($0) < dist($1) }
+        var kinds: [String] = []; var by: [String: [Place]] = [:]
+        for p in sorted { if by[p.category] == nil { kinds.append(p.category) }; by[p.category, default: []].append(p) }
+        let kept = kinds.flatMap { Array(by[$0]!.prefix(caps[$0] ?? 100)) }
+        return JText.stableSorted(kept) { dist($0) < dist($1) }
+    }
+
+    /// Joins two lists of the same area (for example the quick small search and the wide one). A place in both counts once; `newer` wins.
+    public static func merge(_ older: [Place], _ newer: [Place]) -> [Place] { var seen = Set<Int64>(); return (newer + older).filter { seen.insert($0.id).inserted } }
+
+    /// "250 m", "1 km", "2.5 km".
+    public static func radiusText(_ m: Int) -> String { m < 1000 ? "\(m) m" : m % 1000 == 0 ? "\(m / 1000) km" : "\(JFormat.fixed(Double(m) / 1000.0, 1)) km" }
+
+    /// "Food 40, Bars and pubs 12 ..." for the kinds that have places.
+    public static func countsText(_ places: [Place]) -> String {
+        var n: [String: Int] = [:]; for p in places { n[p.category, default: 0] += 1 }
+        return labels.filter { $0.0 != VEG && (n[$0.0] ?? 0) > 0 }.map { "\($0.1) \(n[$0.0]!)" }.joined(separator: ", ")
+    }
+
+    /// Overpass sometimes answers 200 but says in a "remark" that it ran out of time or memory, with nothing or a cut-off list. Then the next server should be asked.
+    public static func isBusyReply(_ json: String) -> Bool {
+        guard let o = (try? JSONSerialization.jsonObject(with: Data(json.utf8))) as? [String: Any] else { return false }
+        let remark = ((o["remark"] as? String) ?? "").lowercased()
+        if remark.isEmpty { return false }
+        let failed = remark.contains("timed out") || remark.contains("out of memory") || remark.contains("too busy") || remark.contains("runtime error")
+        return failed && ((o["elements"] as? [Any])?.count ?? 0) == 0
     }
 
     /// What the map says about vegetarian food at a place. Only what is written on the map; UNKNOWN means nobody has written anything.

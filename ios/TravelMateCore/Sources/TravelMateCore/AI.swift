@@ -277,13 +277,27 @@ public enum AiReplies {
         return AiResult(text: text, inputTokens: num(u?["input_tokens"]), outputTokens: num(u?["output_tokens"]), refused: (j["stop_reason"] as? String) == "refusal")
     }
 
+    static let keyLike = Rx.make("AIza[A-Za-z0-9_\\-]{10,}|sk-[A-Za-z0-9_\\-]{10,}")
+
+    /// Turns a failed response into a plain message. The response text is never shown whole, and the key never appears.
     public static func failure(status: Int, body: String) -> AiError {
         let text = body.lowercased()
-        let msg = (((try? JSONSerialization.jsonObject(with: Data(body.utf8))) as? [String: Any])?["error"] as? [String: Any])?["message"] as? String ?? ""
-        if status == 401 || status == 403 || text.contains("api_key_invalid") || text.contains("api key not valid") || text.contains("invalid_api_key") { return AiError("Your API key was rejected. Check it in Settings.") }
-        if status == 404 { return AiError("That model or address was not found. Pick another model in Settings.") }
-        if status == 429 { return AiError("Too many requests, or your plan's quota is used up. Wait a bit or check your plan.") }
+        let err = ((try? JSONSerialization.jsonObject(with: Data(body.utf8))) as? [String: Any])?["error"] as? [String: Any]
+        let msg = Rx.replace(keyLike, in: err?["message"] as? String ?? "") { _ in "[key]" }
+        let st = err?["status"] as? String ?? ""
+        let why = msg.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "" : " The service said: \"\(Nearby.take(msg, 160))\""
+        if text.contains("api_key_invalid") || text.contains("api key not valid") || text.contains("invalid_api_key") || text.contains("invalid x-api-key") || text.contains("incorrect api key") {
+            return AiError("The key is not valid. It was rejected by the service. Copy the whole key again from the provider's page and paste it in Settings.")
+        }
+        if status == 401 { return AiError("The key was rejected (not accepted by the service). Check it in Settings.\(why)") }
+        if status == 403 && (text.contains("free_tier_verification_required") || text.contains("location")) {
+            return AiError("The service says this account or region cannot use it yet (needs verification, billing or a supported country).\(why)")
+        }
+        if status == 403 { return AiError("The key was refused (permission denied). It may be blocked, or its account has no access or no billing.\(why)") }
+        if st == "FAILED_PRECONDITION" { return AiError("The service says this account or region cannot use it yet (a free plan may not exist in your country; billing may be needed).\(why)") }
+        if status == 404 { return AiError("Model not found. That model name does not exist for this key (it may be retired). Pick another model in Settings.\(why)") }
+        if status == 429 { return AiError("Quota used up or too many requests. Wait a minute, or check the plan and limits of your account.\(why)") }
         if status >= 500 { return AiError("The AI service is having trouble right now. Try again shortly.") }
-        return AiError("The request was refused by the service" + (msg.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? " (\(status))." : ": \(String(msg.prefix(160)))"))
+        return AiError("The request was refused by the service (\(status)).\(why)")
     }
 }

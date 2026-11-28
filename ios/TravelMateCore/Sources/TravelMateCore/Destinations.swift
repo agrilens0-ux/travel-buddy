@@ -11,11 +11,32 @@ public struct Destination: Equatable, Identifiable {
     /// Photo address (Unsplash). Empty means no photo; the app uses the bundled copy when there is one.
     public var image: String
     public var moods: [String]
+    /// Optional trip guide (new places have it, older ones may not).
+    public var guide: DestinationGuide
+    /// Photo credit line for a photo that is not from Unsplash (author, licence, source). Empty for Unsplash photos.
+    public var photoCredit: String
     public init(id: String, name: String, city: String = "", region: String = "", country: String, countryCode: String = "", isIndia: Bool = false, tagline: String = "",
-                description: String = "", longDescription: String = "", bestSeason: String = "", months: [Int] = [], image: String = "", moods: [String] = []) {
+                description: String = "", longDescription: String = "", bestSeason: String = "", months: [Int] = [], image: String = "", moods: [String] = [],
+                guide: DestinationGuide = DestinationGuide(), photoCredit: String = "") {
+        self.guide = guide; self.photoCredit = photoCredit
         self.id = id; self.name = name; self.city = city; self.region = region; self.country = country; self.countryCode = countryCode; self.isIndia = isIndia
         self.tagline = tagline; self.description = description; self.longDescription = longDescription; self.bestSeason = bestSeason; self.months = months; self.image = image; self.moods = moods
     }
+}
+
+/// One day of a sample itinerary: a short title and one plain paragraph.
+public struct GuideDay: Equatable { public var title: String, text: String
+    public init(title: String, text: String) { self.title = title; self.text = text } }
+
+/// The trip-planning part of a place. Every field is optional, so places without a guide still work.
+public struct DestinationGuide: Equatable {
+    public var bestDays = "", budget = "", gettingAround = ""
+    public var highlights: [String] = [], routes: [String] = [], bookAhead: [String] = [], food: [String] = []
+    public var itinerary: [GuideDay] = []
+    public init(bestDays: String = "", highlights: [String] = [], routes: [String] = [], bookAhead: [String] = [], budget: String = "", gettingAround: String = "", food: [String] = [], itinerary: [GuideDay] = []) {
+        self.bestDays = bestDays; self.highlights = highlights; self.routes = routes; self.bookAhead = bookAhead; self.budget = budget; self.gettingAround = gettingAround; self.food = food; self.itinerary = itinerary
+    }
+    public var isEmpty: Bool { bestDays.isEmpty && highlights.isEmpty && routes.isEmpty && bookAhead.isEmpty && budget.isEmpty && gettingAround.isEmpty && food.isEmpty && itinerary.isEmpty }
 }
 
 /// One travel mood such as Romance. `description` is one plain line for the caption.
@@ -59,6 +80,25 @@ public enum Destinations {
         }
     }
 
+    private static func strings(_ v: Any?) -> [String] {
+        ((v as? [Any]) ?? []).map { x -> String in
+            switch x { case let t as String: return t.trimmingCharacters(in: .whitespacesAndNewlines)
+            case let n as NSNumber: return CFGetTypeID(n) == CFBooleanGetTypeID() ? (n.boolValue ? "true" : "false") : n.stringValue
+            default: return "" }
+        }.filter { !$0.isEmpty }
+    }
+
+    private static func parseGuide(_ o: [String: Any]?) -> DestinationGuide {
+        guard let o = o else { return DestinationGuide() }
+        let days = ((o["itinerary"] as? [Any]) ?? []).compactMap { x -> GuideDay? in
+            guard let d = x as? [String: Any] else { return nil }
+            let g = GuideDay(title: s(d, "title"), text: s(d, "text"))
+            return g.text.isEmpty ? nil : g
+        }
+        return DestinationGuide(bestDays: s(o, "bestDays"), highlights: strings(o["highlights"]), routes: strings(o["routes"]), bookAhead: strings(o["bookAhead"]),
+                                budget: s(o, "budget"), gettingAround: s(o, "gettingAround"), food: strings(o["food"]), itinerary: days)
+    }
+
     /// Reads the bundled JSON text. Entries without a name, id or country are skipped. Never throws.
     public static func parse(_ json: String) -> [Destination] {
         guard let arr = (try? JSONSerialization.jsonObject(with: Data(json.utf8))) as? [Any] else { return [] }
@@ -85,7 +125,8 @@ public enum Destinations {
             }()
             out.append(Destination(id: id, name: name, city: s(o, "city"), region: s(o, "region"), country: country, countryCode: s(o, "countryCode").uppercased(), isIndia: isIndia,
                                    tagline: s(o, "tagline"), description: s(o, "description"), longDescription: s(o, "longDescription"), bestSeason: s(o, "bestSeason"),
-                                   months: months, image: s(o, "image"), moods: moods))
+                                   months: months, image: s(o, "image"), moods: moods,
+                                   guide: parseGuide(o["guide"] as? [String: Any]), photoCredit: s(o, "photoCredit")))
         }
         return ordered(out)
     }
@@ -128,8 +169,8 @@ public enum Destinations {
 
     private static let continentTable: [String: String] = {
         var m: [String: String] = [:]
-        for (codes, name) in [("AT BE CH CZ DK ES FR GB GR IS IT MC NL NO PL PT SE", "Europe"), ("BT CN IN ID JP KR LK MV MY NP PH SG TH TW VN", "Asia"),
-                              ("AE JO OM TR", "Middle East"), ("EG MA MU NA SC ZA", "Africa"), ("AR BR CA CL CR US", "Americas"), ("AU NZ PF", "Oceania")] {
+        for (codes, name) in [("AT BE CH CZ DE DK ES FR GB GR HR HU IE IS IT MC NL NO PL PT SE", "Europe"), ("BT CN HK IN ID JP KH KR LK MV MY NP PH SG TH TW VN", "Asia"),
+                              ("AE JO OM TR", "Middle East"), ("EG KE MA MU NA SC TZ ZA ZM", "Africa"), ("AR BR CA CL CO CR EC MX PE US", "Americas"), ("AU FJ NZ PF", "Oceania")] {
             for c in codes.split(separator: " ") { m[String(c)] = name }
         }
         return m
