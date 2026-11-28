@@ -6,6 +6,7 @@ import TravelMateCore
 final class Stores {
     let decoy: Bool
     let root: URL
+    let notes: NotesStore, convs: ConversationStore, talk: TalkChat      // notes package: Notes, finished Speak/Talk conversations, live Talk lines (memory only)
     let profile: ProfileStore, groups: GroupStore, expenses: ExpenseStore, rates: RateStore, documents: DocumentStore
     let plan: PlanStore, checkIn: CheckInStore, packing: PackingStore, medical: MedicalStore, extras: BackupExtras, places: PlacesStore, chat: ChatStore, phrases: PhraseCacheBox, ai: AiSettingsStore, aiBox: AiGatewayBox, clients: ClientStore, stays: StayStore, facts: FactsStore, rateWatch: RateWatch, nearby: NearbyStore, country: CountryService
 
@@ -14,6 +15,7 @@ final class Stores {
     init(root: URL, decoy: Bool, keyService: String? = nil) {
         self.root = root; self.decoy = decoy
         try? FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        notes = NotesStore(directory: root); convs = ConversationStore(directory: root); talk = TalkChat()      // notes package
         let tag = decoy ? ".decoy" : ""
         profile = ProfileStore(directory: root); groups = GroupStore(directory: root); expenses = ExpenseStore(directory: root); rates = RateStore(directory: root)
         documents = DocumentStore(directory: root.appendingPathComponent("vault"), key: VaultKey.load(service: "dev.manicule.travelmate.vault" + tag), remind: !decoy)
@@ -23,6 +25,7 @@ final class Stores {
         ai = decoy ? AiSettingsStore(defaults: UserDefaults(suiteName: "tm_decoy_ai")!, secrets: MemorySecretStore()) : AiSettingsStore()
         aiBox = AiGatewayBox(AiGatewayService(settings: ai, cache: AiCache(directory: root)))
         aiBox.service.tidy()
+        chat.onPurge = { [convs] before in convs.purgeOlderThan(before) }; chat.purge()      // notes package: finished conversations follow the same "keep for N days" rule
         clients = ClientStore(directory: root); stays = StayStore(directory: root); facts = FactsStore(directory: root); rateWatch = RateWatch(directory: root); nearby = NearbyStore(directory: root); country = CountryService()
         savedPlans = SavedPlansStore(directory: root)      // planner package
     }

@@ -209,6 +209,7 @@ struct MoreView: View {
                         // ---- SECTION: Papers and travel info ----
                         BrandCard(title: "Papers and travel info") {
                             MoreRow(title: "Documents", hint: "Passport, visa, tickets, insurance and cards", icon: "doc.text.fill") { DocumentsView() }
+                            MoreRow(title: "Notes", hint: "Saved conversations, camera translations and your own notes", icon: "note.text") { NotesView() }
                             MoreRow(title: "Country essentials", hint: "Plugs, driving side, tipping, dialling", icon: "powerplug.fill") { CountryGuideView() }
                             MoreRow(title: "Time and calls", hint: "Home time, other cities, jet lag", icon: "clock.fill") { TimeView() }
                             MoreRow(title: "My travels", hint: "Days abroad and Schengen days", icon: "airplane") { TravelsView() }

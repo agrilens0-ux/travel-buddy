@@ -10,6 +10,8 @@ final class ChatStore {
     private(set) var own: [String] = []
     private let url: URL
     private let defaults: UserDefaults
+    /// Called with the oldest time worth keeping, so finished conversations can be purged by the same rule.
+    var onPurge: ((Int64) -> Void)?
     var retentionDays: Int { didSet { defaults.set(retentionDays, forKey: "tm_chat_days"); purge() } }
 
     init(directory: URL, defaults: UserDefaults = .standard) {
@@ -27,6 +29,8 @@ final class ChatStore {
     /// Removes lines older than the chosen number of days. 0 days (never save) keeps nothing.
     func purge(now: Int64 = Int64(Date().timeIntervalSince1970 * 1000)) {
         let keepFrom = now - Int64(max(retentionDays, 0)) * 86_400_000
+        // finished conversations (Notes package) follow the same days; "Do not save" does not erase ones you ended on purpose
+        if retentionDays > 0 { onPurge?(keepFrom) }
         let kept = lines.filter { $0.time >= keepFrom }
         if kept.count != lines.count { lines = kept; save() }
     }

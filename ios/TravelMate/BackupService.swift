@@ -18,6 +18,7 @@ enum BackupService {
         f.passthrough = s.extras.sections
         // money package: the expense headings travel in the settings as tm_ledgers (names, last), the same as Android
         f.setLedgerSettings(names: s.expenses.ledgers.saved.names, last: s.expenses.ledgers.saved.last)
+        f.notes = s.notes.notes                                            // notes package: same "notes" key as Android
         return f
     }
 
@@ -43,6 +44,7 @@ enum BackupService {
             let me = s.profile.profile.userId
             s.groups.replaceAll(g.map { var x = $0; x.myId = me; return x })
         }
+        if let n = f.notes { s.notes.replaceAll(n) }                      // notes package: only a backup that has notes replaces the notes (like Android)
         s.extras.set(f.passthrough)
         let led = f.ledgerSettings(); s.expenses.ledgers.restore(names: led.names, last: led.last)   // money package: headings created by hand
         return f.expenses.count + f.events.count + f.documents.count + f.packing.count + f.pins.count + (f.passthrough.values.compactMap { $0 as? [Any] }.reduce(0) { $0 + $1.count })

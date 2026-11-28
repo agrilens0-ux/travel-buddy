@@ -19,6 +19,8 @@ public struct BackupFile {
     public var profile: Profile? = nil
     /// nil = the backup has no group section at all (an older backup): current groups are left alone on restore.
     public var groups: [StoredGroup]? = nil
+    /// Notes (notes package). nil = the backup has no notes key (an older backup): current notes are left alone on restore, like Android.
+    public var notes: [Note]? = nil
     /// Sections kept as they were: pins, vault, contacts, clients, stays, settings.
     public var passthrough: [String: Any] = [:]
     static let passthroughKeys = ["vault", "contacts", "settings"]
@@ -84,6 +86,7 @@ public struct BackupFile {
             }
             f.groups = out
         }
+        if j["notes"] != nil { f.notes = NotesLogic.fromJSON(j["notes"]) }                   // notes package: same "notes" key as Android
         for k in passthroughKeys { if let v = j[k] { f.passthrough[k] = v } }
         return f
     }
@@ -135,6 +138,7 @@ public struct BackupFile {
             j["gnotices"] = gs.flatMap { g in g.state.notices.keys.sorted(by: kLess).map { k -> [String: Any] in let n = g.state.notices[k]!
                 return ["g": g.meta.groupId, "i": n.id, "k": n.kind, "tx": n.text, "la": Self.nul(n.lat), "lo": Self.nul(n.lon), "au": n.authorId, "at": n.atMillis, "t": n.updatedAt, "x": n.deleted] } }
         }
+        if let n = notes { j["notes"] = NotesLogic.toJSON(n) }                                // notes package
         return try JSONSerialization.data(withJSONObject: j, options: [.sortedKeys])
     }
 
