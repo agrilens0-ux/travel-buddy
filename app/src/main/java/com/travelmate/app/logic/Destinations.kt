@@ -77,9 +77,11 @@ object Destinations {
         list.sortedWith(compareBy<Destination>({ !it.isIndia }, { fold(it.name) }, { it.id }))
 
     // ------------------------------------------------------------------ search
-    /** Lower case, with accents removed: "Île" and "ile" match. */
+    /** Lower case, with accents removed: "Île" and "ile" match. Letters that do not split into base + accent are mapped by hand (ø, ð, đ, ı, ł, æ, ß). */
     fun fold(s: String): String =
         Normalizer.normalize(s, Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "").lowercase().trim()
+            .replace("ø", "o").replace("ð", "d").replace("đ", "d").replace("ı", "i").replace("ł", "l")
+            .replace("æ", "ae").replace("ß", "ss")
 
     /** Every word you type must appear in the name, city, region, country or tagline. An empty search gives everything. */
     fun search(list: List<Destination>, query: String): List<Destination> {

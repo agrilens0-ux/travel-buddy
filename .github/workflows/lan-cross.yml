@@ -1,6 +1,7 @@
 name: Android and iPhone talk over Wi-Fi sync
 on:
   push:
+    branches: [main]
     paths: ["ios/TravelMateCore/**", "app/src/main/java/com/travelmate/app/logic/Lan*.kt", "app/src/main/java/com/travelmate/app/logic/GroupLan.kt", "app/src/main/java/com/travelmate/app/logic/Group*.kt", "app/src/test/java/com/travelmate/app/LanCrossTest.kt", "docs/ios/**", "docs/LAN_SYNC.md", ".github/workflows/lan-cross.yml"]
   workflow_dispatch:
 jobs:

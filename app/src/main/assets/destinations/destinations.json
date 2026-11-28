@@ -13,7 +13,7 @@
   "countryCode": "FR",
   "isIndia": false,
   "tagline": "French capital on the Seine, known for art and food",
-  "description": "Paris is France's capital, with major museums, historic boulevards and a strong cafe culture. It suits city breaks of several days.",
+  "description": "Paris is France's capital, with major museums, historic boulevards and a strong café culture. It suits city breaks of several days.",
   "bestSeason": "April to June and September to November, mild weather and autumn colour",
   "months": ["April", "May", "June", "September", "October", "November"],
   "image": "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=1800&q=85",
@@ -60,7 +60,7 @@
   "bestSeason": "December to April for skiing, and July to September for walking and mountain trails",
   "months": ["December", "January", "February", "March", "April", "July", "August", "September"],
   "image": "https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?auto=format&fit=crop&w=1800&q=85",
-  "longDescription": "Zermatt lies beneath the Matterhorn and is car-free, while St. Moritz is a long-established resort in the Engadin valley. Winter visitors ski and take mountain trains; summer visitors hike, cycle and ride cable cars to viewpoints. The Swiss rail network makes scenic journeys simple, though prices are high. Snow reliability is best from December to March."
+  "longDescription": "Zermatt lies beneath the Matterhorn and has no petrol cars (visitors come by train from Täsch and local vehicles are electric), while St. Moritz is a long-established resort in the Engadin valley. Winter visitors ski and take mountain trains; summer visitors hike, cycle and ride cable cars to viewpoints. The Swiss rail network makes scenic journeys simple, though prices are high. Snow reliability is best from December to March."
  },
  {
   "id": "spain-barcelona-seville",
@@ -76,12 +76,12 @@
   "country": "Spain",
   "countryCode": "ES",
   "isIndia": false,
-  "tagline": "Spanish city trip with Gaudi, palaces and island coves",
+  "tagline": "Spanish city trip with Gaudí, palaces and island coves",
   "description": "This route links Barcelona, Seville and the island of Mallorca. It combines architecture, old royal sites and beaches.",
   "bestSeason": "April to June and September to November, warm and sunny with gentle breezes",
   "months": ["April", "May", "June", "September", "October", "November"],
   "image": "",
-  "longDescription": "Barcelona is known for Gaudi's buildings, the Gothic Quarter and its seafront, while Seville has the Alcazar palace, flamenco and orange-lined streets. Mallorca adds rocky coves and coastal walks for a few relaxed days. High-speed trains connect Barcelona and Seville in a few hours. Seville gets very hot in midsummer, so spring and autumn are more comfortable."
+  "longDescription": "Barcelona is known for Gaudí's buildings, the Gothic Quarter and its seafront, while Seville has the Real Alcázar palace, flamenco and orange trees along its streets. Mallorca adds rocky coves and coastal walks for a few relaxed days. High-speed AVE trains link Barcelona and Seville in about five and a half hours at best. Seville gets very hot in midsummer, so spring and autumn are more comfortable."
  },
  {
   "id": "maldives-private-atolls",
@@ -97,11 +97,11 @@
   "countryCode": "MV",
   "isIndia": false,
   "tagline": "Island resorts on coral atolls in the Indian Ocean",
-  "description": "The Maldives are low coral atolls with one resort per island, centred on lagoons and reefs. Baa and Noonu are two northern atolls.",
-  "bestSeason": "November to April, dry northeast monsoon with clear water",
+  "description": "The Maldives are low coral atolls where most resorts occupy their own island, centred on lagoons and reefs. Baa and Noonu are two atolls in the northern half of the country.",
+  "bestSeason": "November to April, drier northeast monsoon; rain and rough seas increase from April",
   "months": ["November", "December", "January", "February", "March", "April"],
   "image": "",
-  "longDescription": "Most visitors arrive by seaplane or short flight and stay on a single resort island. Days are spent snorkelling, diving, swimming and boating over clear lagoons; Baa Atoll has a protected marine reserve known for manta rays. Food and drink are mostly resort based, and prices are high. The dry northeast monsoon brings the calmest seas and best visibility."
+  "longDescription": "Most visitors arrive by seaplane or short flight and stay on a single resort island. Days are spent snorkelling, diving, swimming and boating over clear lagoons; Baa Atoll is a UNESCO biosphere reserve, and Hanifaru Bay there is known for gatherings of manta rays. Food and drink are mostly resort based, and prices are high. The southwest monsoon, roughly April to October, brings more rain and rougher water; diving is often best from January to April."
  },
  {
   "id": "ubud-royal-palace-bali",
@@ -131,18 +131,18 @@
    "romance",
    "culture"
   ],
-  "name": "Imperial City of Hue",
+  "name": "Imperial City of Huế",
   "city": "Huế",
   "region": "Perfume River Valley, Central Vietnam",
   "country": "Vietnam",
   "countryCode": "VN",
   "isIndia": false,
-  "tagline": "Walled citadel of the Nguyen emperors in central Vietnam",
-  "description": "Hue's Imperial City is a moated citadel beside the Perfume River. It was the capital of Vietnam under the Nguyen dynasty.",
+  "tagline": "Walled citadel of the Nguyễn emperors in central Vietnam",
+  "description": "Huế's Imperial City lies inside a moated citadel beside the Perfume River. It was the capital of Vietnam under the Nguyễn dynasty from 1802 to 1945.",
   "bestSeason": "January to April, mild spring weather; May is also workable",
   "months": ["January", "February", "March", "April", "May"],
   "image": "",
-  "longDescription": "The citadel contains gates, halls, courtyards and temples built in the nineteenth century, some restored after war damage. Visitors usually allow half a day inside, then visit royal tombs along the river by boat or bike. Hue is also known for its local cooking. Cooler, drier weather falls early in the year; autumn brings heavy rain."
+  "longDescription": "The citadel contains gates, halls, courtyards and temples built from the early nineteenth century; many buildings were destroyed in the 1968 Tet Offensive and restoration is still under way. Visitors usually allow half a day inside, then visit royal tombs along the river by boat or bike. Huế is also known for its local cooking. Cooler, drier weather falls early in the year; autumn brings heavy rain."
  },
  {
   "id": "australia-sydney-whitsundays",
@@ -160,10 +160,10 @@
   "isIndia": false,
   "tagline": "Australian harbour city plus tropical reef islands",
   "description": "This trip pairs Sydney with the Whitsunday Islands off Queensland. It covers a big city, beaches and the Great Barrier Reef.",
-  "bestSeason": "September to May, warm weather and generally good reef visibility",
-  "months": ["September", "October", "November", "December", "January", "February", "March", "April", "May"],
+  "bestSeason": "June to November, the dry season in the Whitsundays with clear water; Sydney is mild in spring and cool in winter",
+  "months": ["June", "July", "August", "September", "October", "November"],
   "image": "",
-  "longDescription": "Sydney offers the Opera House, harbour ferries, the Bondi to Coogee coastal walk and the Rocks district. From Hamilton Island you can sail, snorkel and visit Whitehaven Beach. Flights link the two places. Summer is hot and humid in Queensland, with a stinger season at sea, while winter is cooler and drier."
+  "longDescription": "Sydney offers the Opera House, harbour ferries, the Bondi to Coogee coastal walk and the Rocks district. From Hamilton Island you can sail, snorkel and visit Whitehaven Beach. Flights link the two places. Summer is hot, humid and wetter in Queensland, and stinger-suit season at sea runs roughly October to May, while winter is cooler and drier."
  },
  {
   "id": "new-zealand-queenstown-fiordland",
@@ -220,11 +220,11 @@
   "countryCode": "AT",
   "isIndia": false,
   "tagline": "Lakeside Austrian village below limestone peaks",
-  "description": "Hallstatt is a small village on the shore of Hallstatter See in Austria's Salzkammergut. It is a UNESCO World Heritage site.",
+  "description": "Hallstatt is a small village on the shore of Hallstätter See in Austria's Salzkammergut. It lies within the UNESCO-listed Hallstatt-Dachstein / Salzkammergut Cultural Landscape.",
   "bestSeason": "May to October for lakeside walking, and December to February for snowy scenery",
   "months": ["May", "June", "July", "August", "September", "October", "December", "January"],
   "image": "https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=1800&q=85",
-  "longDescription": "The village has a single main square, narrow lanes and a church above the water. Visitors take lake boats, ride the funicular to the salt mine and walk to viewpoints. Day trippers fill the centre in the middle of the day, so staying overnight is quieter. Winter is cold but the village stays open."
+  "longDescription": "The village has a small main square, narrow lanes and a church above the water. Visitors take lake boats, ride the funicular up to the salt mine and walk to viewpoints. Day trippers, many arriving by coach, fill the centre in the middle of the day, so staying overnight is quieter. Winter is cold and snowy but the village stays open."
  },
  {
   "id": "lake-como",
@@ -260,11 +260,11 @@
   "countryCode": "FR",
   "isIndia": false,
   "tagline": "Former French royal palace and gardens near Paris",
-  "description": "Versailles is a palace complex about 20 km southwest of Paris. It includes the Hall of Mirrors and extensive formal gardens.",
+  "description": "Versailles is a palace complex about 16 km southwest of Paris. It includes the Hall of Mirrors and extensive formal gardens.",
   "bestSeason": "April to October, gardens in leaf and fountain displays running",
   "months": ["April", "May", "June", "July", "August", "September", "October"],
   "image": "https://images.unsplash.com/photo-1551634979-2b11f8c946fe?auto=format&fit=crop&w=1800&q=85",
-  "longDescription": "The palace was the seat of the French court from the late seventeenth century. Visitors tour the state rooms and the Hall of Mirrors, then walk or cycle through the gardens and visit the smaller Trianon palaces. A day trip by suburban train from Paris is easy. Fountain displays run on selected days in the warm months."
+  "longDescription": "The palace was the seat of the French court from 1682 until 1789. Visitors tour the state rooms and the Hall of Mirrors, then walk or cycle through the gardens and visit the smaller Trianon palaces. A day trip by suburban train from Paris is easy. Fountain displays run on selected days in the warm months."
  },
  {
   "id": "venice",
@@ -280,11 +280,11 @@
   "countryCode": "IT",
   "isIndia": false,
   "tagline": "Italian city built on canals in a lagoon",
-  "description": "Venice is a city of islands and canals in northern Italy. It has no cars, and visitors move on foot or by boat.",
+  "description": "Venice is a city of islands and canals in northern Italy. Its historic centre has no cars, and visitors move on foot or by boat.",
   "bestSeason": "April, May, September and October, pleasant weather; November is also possible",
   "months": ["April", "May", "September", "October", "November"],
   "image": "https://images.unsplash.com/photo-1514890547357-a9ee288728e0?auto=format&fit=crop&w=1800&q=85",
-  "longDescription": "Main sights include St Mark's Square, the Doge's Palace, the Grand Canal and the Rialto Bridge. Vaporetto water buses serve the main routes, and gondola rides are offered at set prices. Quieter islands such as Burano and Torcello are short boat trips away. Winter brings fog and occasional high water, while midsummer is crowded and hot."
+  "longDescription": "Main sights include St Mark's Square, the Doge's Palace, the Grand Canal and the Rialto Bridge. Vaporetto water buses serve the main routes, and gondola rides have an official fixed rate per boat (about 90 euros for 30 minutes in daytime). Quieter islands such as Burano and Torcello are short boat trips away. Winter brings fog and occasional high water, while midsummer is crowded and hot."
  },
  {
   "id": "dolomites",
@@ -295,16 +295,16 @@
   ],
   "name": "Dolomites",
   "city": "Cortina d'Ampezzo",
-  "region": "South Tyrol & Trentino",
+  "region": "Veneto, South Tyrol & Trentino",
   "country": "Italy",
   "countryCode": "IT",
   "isIndia": false,
   "tagline": "Italian mountain range with pale rock peaks",
-  "description": "The Dolomites are a mountain range in northeast Italy, listed by UNESCO. Cortina d'Ampezzo is a well-known base.",
+  "description": "The Dolomites are a mountain range in northeast Italy, a UNESCO World Heritage site since 2009. Cortina d'Ampezzo, in the Veneto, is a well-known base.",
   "bestSeason": "June to September for walking and wildflowers, and December to March for skiing",
   "months": ["June", "July", "August", "September", "December", "January", "February", "March"],
   "image": "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1800&q=85",
-  "longDescription": "In summer the area has marked hiking trails, mountain huts and cable cars. In winter it forms a large linked ski region. The rock often turns pink and orange at sunset, an effect locals call Enrosadira. Mountain roads close or need chains in snow."
+  "longDescription": "In summer the area has marked hiking trails, mountain huts and cable cars. In winter it forms a large linked ski region. The pale rock often glows pink and orange at sunset, an effect known locally as Enrosadira. Mountain roads close or need chains in snow."
  },
  {
   "id": "seychelles",
@@ -320,11 +320,11 @@
   "countryCode": "SC",
   "isIndia": false,
   "tagline": "Indian Ocean islands with granite boulders and beaches",
-  "description": "The Seychelles are an island group east of Africa. Mahe and La Digue are among the most visited islands.",
-  "bestSeason": "April, May, October and November when seas are calm; December and January also suit",
-  "months": ["April", "May", "October", "November", "December", "January"],
+  "description": "The Seychelles are an island group in the Indian Ocean, east of mainland Africa. Mahé and La Digue are among the most visited islands.",
+  "bestSeason": "April, May and October when winds are light and seas calm; May to September is the cooler, drier southeast monsoon",
+  "months": ["April", "May", "June", "July", "August", "September", "October"],
   "image": "",
-  "longDescription": "Mahe has the capital, Victoria, and many beaches, while La Digue is small enough to explore by bicycle and has Anse Source d'Argent. Visitors snorkel, hike in the forest and take inter-island ferries or flights. Hotels are generally expensive. The sea is calmest between the monsoon seasons."
+  "longDescription": "Mahé has the capital, Victoria, and many beaches, while La Digue is small enough to explore on foot or by bicycle and has Anse Source d'Argent. Visitors snorkel, hike in the forest and take inter-island ferries or flights. Hotels are generally expensive. The northwest monsoon, roughly November to March, is the warmer and wetter season, and winds are lightest between the monsoons."
  },
  {
   "id": "kandy-royal-palace",
@@ -340,11 +340,11 @@
   "countryCode": "LK",
   "isIndia": false,
   "tagline": "Hill city in Sri Lanka with the last royal palace",
-  "description": "Kandy was the final royal capital of Sri Lanka. It has a lake, a palace complex and the Temple of the Tooth.",
-  "bestSeason": "December to April for dry weather; July and August also bring a festival season",
-  "months": ["December", "January", "February", "March", "April", "July", "August"],
+  "description": "Kandy was the last capital of the Sinhalese kings, until the British took it in 1815. It has a lake, a palace complex and the Temple of the Tooth.",
+  "bestSeason": "January to April for the driest weather; the Esala Perahera procession falls in July or August",
+  "months": ["January", "February", "March", "April", "July", "August"],
   "image": "",
-  "longDescription": "The old palace stands beside the Temple of the Tooth, which draws pilgrims daily. Kandy is also a base for botanical gardens, tea country and the rock fortress at Sigiriya, about three hours away. Evenings often include cultural dance shows. The dry season in the central hills is roughly December to April."
+  "longDescription": "The old palace stands beside the Temple of the Tooth, which draws pilgrims daily; part of the palace is now a museum. Kandy is also a base for the botanical gardens at Peradeniya, tea country and the rock fortress at Sigiriya, roughly two to two and a half hours away by road. Evenings often include Kandyan dance shows. The driest weather in Kandy is roughly January to April, and November is the wettest month."
  },
  {
   "id": "grand-palace-bangkok",
@@ -380,11 +380,11 @@
   "countryCode": "CN",
   "isIndia": false,
   "tagline": "Vast former imperial palace in central Beijing",
-  "description": "The Forbidden City is a large palace complex that housed Chinese emperors for about five centuries. It lies at the heart of Beijing.",
+  "description": "The Forbidden City is a large palace complex that housed Chinese emperors from 1420 until the early twentieth century. It lies at the heart of Beijing.",
   "bestSeason": "April, May, September and October, clear skies and mild weather; November also works",
   "months": ["April", "May", "September", "October", "November"],
   "image": "",
-  "longDescription": "The complex has hundreds of halls and courtyards arranged along a north-south axis, and today is open as the Palace Museum. Tickets are limited and usually booked online in advance. Allow a half day and wear comfortable shoes. Spring and autumn offer clearer skies than the hot summer or cold winter."
+  "longDescription": "The complex has hundreds of halls and courtyards arranged along a north-south axis, and today is open as the Palace Museum. Entry tickets are timed, tied to your passport and booked online in advance; the museum is normally closed on Mondays. Allow a half day and wear comfortable shoes. Spring and autumn offer clearer skies than the hot summer or cold winter."
  },
  {
   "id": "kyoto-imperial-palace",
@@ -400,11 +400,11 @@
   "countryCode": "JP",
   "isIndia": false,
   "tagline": "Former home of Japan's emperors within a Kyoto park",
-  "description": "The Kyoto Imperial Palace is a walled compound in the middle of a large public park. It served as the imperial residence until 1868.",
+  "description": "The Kyoto Imperial Palace is a walled compound in the middle of a large public park. It served as the imperial residence until 1869, when the emperor moved to Tokyo.",
   "bestSeason": "March to May for blossom, and October to November for autumn leaves",
   "months": ["March", "April", "May", "October", "November"],
   "image": "",
-  "longDescription": "The grounds can be visited on free guided tours or by self-guided walk, depending on the season and booking rules. Buildings are plain wood in a traditional court style, set around gravel courtyards. The surrounding park has plum, cherry and maple trees. Spring blossom and autumn leaves are the busiest times."
+  "longDescription": "Entry to the grounds is free, and the palace is closed on Mondays and at the turn of the year. Buildings are plain wood in a traditional court style, set around gravel courtyards. The surrounding park, Kyoto Gyoen, has a plum grove and cherry trees. Spring blossom and autumn leaves are the busiest times; check the Imperial Household Agency site for current visiting rules."
  },
  {
   "id": "national-palace-museum-taipei",
@@ -421,10 +421,10 @@
   "isIndia": false,
   "tagline": "Taipei museum of Chinese imperial art",
   "description": "The National Palace Museum in Taipei holds a large collection of Chinese imperial objects, including painting, bronze and jade. It sits in the hills of the Shilin district.",
-  "bestSeason": "October to April, milder and drier weather",
-  "months": ["October", "November", "December", "January", "February", "March", "April"],
+  "bestSeason": "October to December, the most comfortable and least rainy part of the year; February to April is damp",
+  "months": ["October", "November", "December"],
   "image": "",
-  "longDescription": "The collection came from the former imperial palaces in Beijing and Shenyang. Visitors usually allow three to four hours, and highlights include the jadeite cabbage and carved pieces of ivory and stone. Exhibits rotate regularly, so some items are not always on view. The weather in Taipei is cooler and drier from October to April."
+  "longDescription": "The collection grew out of the imperial collections of the Ming and Qing courts, held in Beijing's Forbidden City, and was moved to Taiwan in 1948 and 1949. Visitors usually allow three to four hours. Highlights include the Jadeite Cabbage, a nineteenth-century Qing carving, and the Meat-shaped Stone. Only a small share of the holdings is shown at once and exhibits rotate, so some items are not always on view. Autumn is the most comfortable and driest season in Taipei, while spring is damp."
  },
  {
   "id": "al-alam-palace-muscat",
@@ -464,7 +464,7 @@
   "bestSeason": "May to October, drier with gentle trade winds",
   "months": ["May", "June", "July", "August", "September", "October"],
   "image": "https://images.unsplash.com/photo-1512100356356-de1b84283e18?auto=format&fit=crop&w=1800&q=85",
-  "longDescription": "Visitors stay in overwater bungalows or on the small islets, and spend time snorkelling, kayaking and taking lagoon tours. Mount Otemanu rises in the centre of the island and is not generally climbed. Prices are high and most food is imported. May to October is the drier season."
+  "longDescription": "Visitors stay in overwater bungalows or on the small islets, and spend time snorkelling, kayaking and taking lagoon tours. Mount Otemanu, about 727 m high, rises in the centre of the island. Prices are high. Roughly May to October is the drier season."
  },
  {
   "id": "palawan",
@@ -480,11 +480,11 @@
   "countryCode": "PH",
   "isIndia": false,
   "tagline": "Philippine island group with limestone cliffs and clear water",
-  "description": "Palawan is a long island in the western Philippines. El Nido and Coron are the main bases for island trips.",
+  "description": "Palawan is a long island and province in the western Philippines. El Nido, on the main island, and Coron, in the Calamian Islands to the north, are the main bases for island trips.",
   "bestSeason": "December to April, dry season with clear water; May is also possible",
   "months": ["December", "January", "February", "March", "April", "May"],
   "image": "https://images.unsplash.com/photo-1518509562904-e7ef99cdcc86?auto=format&fit=crop&w=1800&q=85",
-  "longDescription": "Boat tours visit lagoons, small beaches and snorkelling spots below steep limestone cliffs. Coron adds wreck diving and Kayangan Lake. Travel is mainly by small flights or ferries, and some places have limited electricity. The dry season gives the calmest sea."
+  "longDescription": "Boat tours visit lagoons, small beaches and snorkelling spots below steep limestone cliffs. Coron adds wreck diving and Kayangan Lake. Travel is mainly by flights from Puerto Princesa, El Nido or Coron airports, or by ferry, and remote spots can have limited electricity. The dry season gives the calmest sea."
  },
  {
   "id": "algarve",
@@ -562,11 +562,11 @@
   "countryCode": "IN",
   "isIndia": true,
   "tagline": "Kashmir ski resort and mountain meadow",
-  "description": "Gulmarg is a hill resort in Jammu and Kashmir, India, with skiing in winter and green meadows in summer. It is in Baramulla district.",
+  "description": "Gulmarg is a hill resort in the Union Territory of Jammu and Kashmir, India, with skiing in winter and green meadows in summer. It is in Baramulla district.",
   "bestSeason": "December to March for snow, and May to September for green meadows",
   "months": ["December", "January", "February", "March", "May", "June", "July", "August"],
   "image": "https://images.unsplash.com/photo-1595815771614-ade9d652a65d?auto=format&fit=crop&w=1800&q=85",
-  "longDescription": "A high cable car carries visitors toward Apharwat Peak, and winter brings snow for skiing and snowboarding. In summer the meadows suit walks, horse rides and picnics. Check current travel advisories and road conditions before planning. Srinagar is the nearest airport, around two hours by road."
+  "longDescription": "A high cable car carries visitors toward Apharwat Peak, and winter brings snow for skiing and snowboarding. In summer the meadows suit walks, horse rides and picnics. Check current travel advisories and road conditions before planning. Srinagar is the nearest airport, about 50 km away, and the road trip takes roughly one to two hours."
  },
  {
   "id": "banff",
@@ -602,11 +602,11 @@
   "countryCode": "AT",
   "isIndia": false,
   "tagline": "Tyrol mountains with ski towns and hiking trails",
-  "description": "The Austrian Alps in Tyrol include Kitzbuhel and the city of Innsbruck. They suit both winter sports and summer walking.",
+  "description": "The Austrian Alps in Tyrol include Kitzbühel and the city of Innsbruck. They suit both winter sports and summer walking.",
   "bestSeason": "June to September for hiking, and December to March for skiing",
   "months": ["June", "July", "August", "September", "December", "January", "February", "March"],
   "image": "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1800&q=85",
-  "longDescription": "Kitzbuhel is a historic town with a famous ski race, while Innsbruck is a city with mountains rising straight behind it. Summer visitors hike, cycle and swim in lakes, and winter visitors ski. Trains and buses connect most valleys. Many guesthouses close briefly in spring and late autumn."
+  "longDescription": "Kitzbühel is a medieval town known for the Hahnenkamm ski races on the Streif course, while Innsbruck is a city with mountains rising straight behind it. Summer visitors hike, cycle and swim in lakes, and winter visitors ski. Trains and buses connect most valleys. Many guesthouses close briefly in spring and late autumn."
  },
  {
   "id": "udaipur",
@@ -646,7 +646,7 @@
   "bestSeason": "April, May and September to November, mild weather",
   "months": ["April", "May", "September", "October", "November"],
   "image": "https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?auto=format&fit=crop&w=1800&q=85",
-  "longDescription": "Key sites include Hagia Sophia, the Blue Mosque and Topkapi Palace, all within walking distance. Ferries cross the Bosphorus between the European and Asian sides, and the Grand Bazaar is nearby. Dress modestly for mosques. Summer is hot and crowded, and winter can be damp."
+  "longDescription": "Key sites include Hagia Sophia, the Blue Mosque and Topkapı Palace, all within walking distance. Ferries cross the Bosphorus between the European and Asian sides, and the Grand Bazaar is nearby. Dress modestly for mosques. Summer is hot and crowded, and winter can be damp."
  },
  {
   "id": "kyoto",
@@ -727,7 +727,7 @@
   "bestSeason": "December to April, dry season with good wildlife viewing",
   "months": ["December", "January", "February", "March", "April"],
   "image": "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1800&q=85",
-  "longDescription": "Manuel Antonio combines a beach with rainforest trails where sloths and monkeys are often seen. Arenal has a volcano, hot springs and hanging bridges. Guided walks improve wildlife spotting. The dry season is easiest for travel, while the green season brings daily rain."
+  "longDescription": "Manuel Antonio combines a beach with rainforest trails where sloths and monkeys are often seen. Arenal has a volcano, dormant since 2010, with hot springs and hanging bridges nearby. Guided walks improve wildlife spotting. The dry season is easiest for travel, while the green season brings daily rain."
  },
  {
   "id": "kerala-backwaters",
@@ -745,10 +745,10 @@
   "isIndia": true,
   "tagline": "Inland waterways of southern India with houseboats",
   "description": "The Kerala backwaters are a network of lagoons and canals along the coast. Alleppey and Kumarakom are common starting points.",
-  "bestSeason": "September to March for comfortable weather, and July and August for the monsoon",
+  "bestSeason": "September to March for comfortable weather; the southwest monsoon brings heavy rain from about June to August",
   "months": ["September", "October", "November", "December", "January", "February", "March"],
   "image": "https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=1800&q=85",
-  "longDescription": "Visitors take houseboat cruises or smaller canoe trips past villages, rice fields and coconut palms. Meals of local fish and rice are cooked on board. Boats usually run overnight or for a day, and booking through a recognised operator is wise. Monsoon rains arrive from June, but some travellers choose that period for the green scenery."
+  "longDescription": "Visitors take houseboat cruises or smaller canoe trips past villages, rice fields and coconut palms. Meals of local fish and rice are cooked on board. Houseboats can be hired for a day cruise or an overnight stay, and booking through a recognised operator is wise. Monsoon rains arrive from June, but some travellers choose that period for the green scenery."
  },
  {
   "id": "amazon-rainforest",
@@ -764,11 +764,11 @@
   "countryCode": "BR",
   "isIndia": false,
   "tagline": "Brazilian rainforest region around Manaus",
-  "description": "The Amazon around Manaus is where the Rio Negro meets the Solimoes. It is reached by air and then by river boat.",
-  "bestSeason": "June to November at lower water for walking, and December to May at high water for canoe trips through flooded forest",
+  "description": "The Amazon around Manaus is where the Rio Negro meets the Solimões. It is reached by air and then by river boat.",
+  "bestSeason": "June to November, the drier season with falling water and river beaches; December to May is the rainy season, with the river highest around May and June",
   "months": ["June", "July", "August", "September", "October", "November"],
   "image": "https://images.unsplash.com/photo-1516026672322-bc52d61a55d5?auto=format&fit=crop&w=1800&q=85",
-  "longDescription": "Typical activities include river cruises, jungle walks with guides, fishing, and swimming with river dolphins. Water levels change greatly through the year, changing which trails and channels are open. Insect repellent and long sleeves are essential. Manaus has an opera house and a busy river port."
+  "longDescription": "Typical activities include river cruises, jungle walks with guides, fishing, and boat trips to see river dolphins. The river rises and falls by around twenty metres through the year, which changes which trails and channels are open. Insect repellent and long sleeves are essential. Manaus has the Teatro Amazonas opera house and a busy river port, and the dark Negro and muddy Solimões run side by side near the city."
  },
  {
   "id": "raja-ampat",
@@ -779,16 +779,16 @@
   ],
   "name": "Raja Ampat",
   "city": "Misool & Waigeo",
-  "region": "West Papua Coral Triangle",
+  "region": "Southwest Papua Coral Triangle",
   "country": "Indonesia",
   "countryCode": "ID",
   "isIndia": false,
-  "tagline": "Indonesian islands with some of the richest reefs",
-  "description": "Raja Ampat is an island group off West Papua in Indonesia. Waigeo and Misool are two of the main islands.",
+  "tagline": "Indonesian island group known for diving and coral reefs",
+  "description": "Raja Ampat is an island group in the Indonesian province of Southwest Papua, off the western tip of New Guinea. Waigeo and Misool are two of the main islands.",
   "bestSeason": "October to April, calm seas and good underwater visibility",
   "months": ["October", "November", "December", "January", "February", "March", "April"],
   "image": "https://images.unsplash.com/photo-1516690561799-46d8f74f9abf?auto=format&fit=crop&w=1800&q=85",
-  "longDescription": "The area is known for diving and snorkelling, with a large variety of fish and coral. Accommodation is mostly small homestays or dive resorts, and getting there requires a flight to Sorong and then a boat. Rain can occur year round. Seas are calmest in the drier months."
+  "longDescription": "The area is known for diving and snorkelling, with more than 600 hard coral species and over 1,700 reef fish species recorded. Accommodation is mostly small homestays or dive resorts, and getting there requires a flight to Sorong and then a ferry or boat (the ferry to Waisai takes about two to four hours). Rain can occur year round. Seas are calmest in the drier months."
  },
  {
   "id": "iguazu",
@@ -804,11 +804,11 @@
   "countryCode": "AR",
   "isIndia": false,
   "tagline": "Large waterfall system on the Argentina and Brazil border",
-  "description": "The Iguazu region has hundreds of waterfalls spread across a wide stretch of forest. Both Argentina and Brazil have a national park.",
-  "bestSeason": "March to May and August to October, comfortable weather and strong water flow",
+  "description": "The Iguazú falls are a system of roughly 150 to 300 separate cataracts, depending on water level, spread across a wide stretch of forest. Both Argentina and Brazil have a national park, and both are UNESCO sites.",
+  "bestSeason": "March to May and August to October for comfortable temperatures; the water flow is usually greatest from December to February",
   "months": ["March", "April", "May", "August", "September", "October"],
   "image": "https://images.unsplash.com/photo-1538703012804-b74999aa11b9?auto=format&fit=crop&w=1800&q=85",
-  "longDescription": "The Argentine side has more walkways and reaches the Devil's Throat viewpoint, while the Brazilian side gives wider panoramas. Most people visit both over two days, and boat rides go close to the falls. Water volume varies with rainfall. Summer is hot and humid."
+  "longDescription": "The Argentine side has more walkways and reaches the Devil's Throat viewpoint, while the Brazilian side gives wider panoramas. Most people visit both over two days, and boat rides go close to the falls. Water volume varies with rainfall and is usually highest from December to February. Summer is hot and humid."
  },
  {
   "id": "borneo",
@@ -843,11 +843,11 @@
   "countryCode": "JO",
   "isIndia": false,
   "tagline": "Jordanian desert valley with sandstone cliffs",
-  "description": "Wadi Rum is a protected desert area in southern Jordan with red sand and rock formations. Bedouin communities live and guide there.",
+  "description": "Wadi Rum is a protected desert area in southern Jordan and a UNESCO World Heritage site, with red sand and rock formations. Bedouin communities live and guide there.",
   "bestSeason": "March to May and September to November, warm days and clear night skies",
   "months": ["March", "April", "May", "September", "October", "November"],
   "image": "https://images.unsplash.com/photo-1547234935-80c7145ec969?auto=format&fit=crop&w=1800&q=85",
-  "longDescription": "Visitors take jeep tours, walk or ride camels between rock arches and canyons, and sleep in desert camps. It is about five hours by road from Amman or one hour from Aqaba. Nights are cold and the stars are clear. Summer daytime heat is intense."
+  "longDescription": "Visitors take jeep tours, walk or ride camels between rock arches and canyons, and sleep in desert camps. It is roughly four hours by road from Amman or about one hour from Aqaba. Nights are cold and the stars are clear. Summer daytime heat is intense."
  },
  {
   "id": "namib-desert",
@@ -867,7 +867,7 @@
   "bestSeason": "May to October, cooler weather and clear night skies",
   "months": ["May", "June", "July", "August", "September", "October"],
   "image": "https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=1800&q=85",
-  "longDescription": "Visitors climb Big Daddy or Dune 45 at sunrise, walk to Deadvlei and look at old dead trees on the white clay floor. Lodges are spread out and are reached by gravel roads. Mornings are cold and middays hot. Cooler months give more comfortable climbing."
+  "longDescription": "Visitors climb Dune 45 or Big Daddy (about 325 m) at sunrise, and walk to Deadvlei to see dead camelthorn trees on the white clay floor. Lodges are spread out, and the last stretch to Sossusvlei needs a 4x4 or a shuttle. Mornings are cold and middays hot. Cooler months give more comfortable climbing."
  },
  {
   "id": "sahara-desert",
@@ -883,7 +883,7 @@
   "countryCode": "MA",
   "isIndia": false,
   "tagline": "Moroccan dunes near Merzouga",
-  "description": "Erg Chebbi is a large field of sand dunes near Merzouga in southeastern Morocco. It is one of the most accessible parts of the Sahara.",
+  "description": "Erg Chebbi is a large field of sand dunes near Merzouga in southeastern Morocco. Some dunes rise about 150 m above the surrounding plain.",
   "bestSeason": "October to April, warm days and cool nights",
   "months": ["October", "November", "December", "January", "February", "March", "April"],
   "image": "https://images.unsplash.com/photo-1489493887464-892be6d1daae?auto=format&fit=crop&w=1800&q=85",
@@ -903,11 +903,11 @@
   "countryCode": "OM",
   "isIndia": false,
   "tagline": "Omani sand desert south of Muscat",
-  "description": "Wahiba Sands is a desert area in Oman with orange dunes. Bidiyah is the village at its edge.",
+  "description": "Wahiba Sands, now also called Sharqiya Sands, is a desert area in eastern Oman with orange dunes. Bidiyah is a village at its northern edge.",
   "bestSeason": "October to April, warm and sunny with cool desert breezes",
   "months": ["October", "November", "December", "January", "February", "March", "April"],
   "image": "https://images.unsplash.com/photo-1509233725247-49e657c54213?auto=format&fit=crop&w=1800&q=85",
-  "longDescription": "Visitors drive over dunes in 4x4 vehicles with local guides, ride camels and stay in desert camps. The area is about three hours from Muscat. Bedouin families live nearby. Summer heat is very high, so the cooler months are best."
+  "longDescription": "Visitors drive over dunes in 4x4 vehicles with local guides, ride camels and stay in desert camps. The area is roughly two to three hours' drive from Muscat. Bedouin families live nearby. Summer heat is very high, so the cooler months are best."
  },
  {
   "id": "atacama-desert",
@@ -943,11 +943,11 @@
   "countryCode": "AE",
   "isIndia": false,
   "tagline": "Large dune desert in Abu Dhabi emirate",
-  "description": "Liwa is an oasis region on the edge of the Rub al Khali desert in the United Arab Emirates. It has some very high dunes.",
+  "description": "Liwa is an oasis region on the northern edge of the Rub al Khali desert in the United Arab Emirates, about 150 km southwest of Abu Dhabi city. It has some very high dunes.",
   "bestSeason": "November to March, sunny days and cool nights",
   "months": ["November", "December", "January", "February", "March"],
   "image": "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=1800&q=85",
-  "longDescription": "Visitors drive dunes, camp or stay at desert hotels, and visit local forts and date farms. Moreeb Dune is a well-known climb nearby. Roads are paved, but dune driving needs experienced guides. Summer is extremely hot."
+  "longDescription": "Visitors drive dunes, camp or stay at desert hotels, and visit local forts and date farms. Moreeb Dune (Tal Moreeb), about 300 m high and roughly 22 km south of Mezairaa, is one of the largest dunes in the world and is the setting for off-road driving events during the annual Liwa festival. Roads are paved, but dune driving needs experienced guides. Summer is extremely hot."
  },
  {
   "id": "bruges",
@@ -983,11 +983,11 @@
   "countryCode": "GB",
   "isIndia": false,
   "tagline": "London palace and a royal castle west of the city",
-  "description": "This trip covers Buckingham Palace in London and Windsor Castle, about 40 km to the west. Both are royal residences with public tours.",
-  "bestSeason": "May to September for summer opening and gardens; October is also acceptable",
+  "description": "This trip covers Buckingham Palace in London and Windsor Castle, about 35 km to the west. Both are royal residences with public tours.",
+  "bestSeason": "May to September for long days, with the Buckingham Palace State Rooms open in summer (July to September); October is also acceptable",
   "months": ["May", "June", "July", "August", "September", "October"],
   "image": "https://images.unsplash.com/photo-1529655683826-aba9b3e77383?auto=format&fit=crop&w=1800&q=85",
-  "longDescription": "Buckingham Palace opens its state rooms in summer, and the changing of the guard takes place outside on set days. Windsor Castle is open most of the year and has St George's Chapel. Trains from London take under an hour. Check opening dates because royal duties affect access."
+  "longDescription": "Buckingham Palace opens its State Rooms mainly in July to September (2026: 9 July to 27 September), with guided tours on a few other dates, and the changing of the guard takes place outside on set days. Windsor Castle is open most of the year and has St George's Chapel. Trains from London take under an hour. Check opening dates because royal duties affect access."
  },
  {
   "id": "monaco-princes-palace",
@@ -1027,7 +1027,7 @@
   "bestSeason": "May to October, warm and sunny with warm sea",
   "months": ["May", "June", "July", "August", "September", "October"],
   "image": "https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=1800&q=85",
-  "longDescription": "The Rhodes palace was built by the Knights of St John and stands near the Street of the Knights. In Athens, the Acropolis, Parthenon and its museum are the main draws. Flights connect the two cities in about an hour. Summer is hot, so early starts help."
+  "longDescription": "The Rhodes palace served as the Grand Master's seat of the Knights of St John from the fourteenth century, was rebuilt by the Italian authorities in 1937 to 1940, and stands near the Street of the Knights. In Athens, the Acropolis, Parthenon and its museum are the main draws. Flights connect the two cities in about an hour. Summer is hot, so early starts help."
  },
  {
   "id": "egypt-abdeen-palace",
@@ -1047,7 +1047,7 @@
   "bestSeason": "October to April, mild weather for sightseeing",
   "months": ["October", "November", "December", "January", "February", "March", "April"],
   "image": "https://images.unsplash.com/photo-1539650116574-8efeb43e2750?auto=format&fit=crop&w=1800&q=85",
-  "longDescription": "Abdeen Palace was built under Khedive Ismail and now houses museums of weapons and gifts. Karnak is one of the largest temple complexes in Egypt, with a hall of massive columns. Flights or sleeper trains link Cairo and Luxor. Summer in Luxor is extremely hot, so winter is best."
+  "longDescription": "Abdeen Palace was built under Khedive Ismail (opened in 1874) and now houses museums of weapons, silver and presidential gifts. Karnak is one of the largest temple complexes in Egypt, with a hall of massive columns. Flights or sleeper trains link Cairo and Luxor. Summer in Luxor is extremely hot, so winter is best."
  },
  {
   "id": "bhutan-punakha-dzong",
@@ -1067,7 +1067,7 @@
   "bestSeason": "March to May and September to November, clear skies and flowers in spring",
   "months": ["March", "April", "May", "September", "October", "November"],
   "image": "https://images.unsplash.com/photo-1578556881786-851d4b79cb73?auto=format&fit=crop&w=1800&q=85",
-  "longDescription": "The Tiger's Nest monastery is reached by a half-day uphill walk, while Punakha Dzong stands at the meeting of two rivers. Visitors travel with a licensed guide and pay a daily fee. Roads are winding, and travel times are long. Spring and autumn offer the clearest views."
+  "longDescription": "The Tiger's Nest monastery, at about 3,120 m, is reached only on foot or by horse for the first part; the steep hike takes most of a day. Punakha Dzong stands at the meeting of two rivers. Visitors need a visa or permit arranged in advance and pay a daily Sustainable Development Fee, currently US$100 per person for most nationalities; many book a guided trip. Roads are winding, and travel times are long. Spring and autumn offer the clearest views."
  },
  {
   "id": "south-korea-gyeongbokgung",
@@ -1084,10 +1084,10 @@
   "isIndia": false,
   "tagline": "Main royal palace of Seoul's Joseon dynasty",
   "description": "Gyeongbokgung is the largest of Seoul's five royal palaces, built in 1395. It sits in central Seoul near government offices.",
-  "bestSeason": "April to June and September to November, with blossom in spring and gingko leaves in autumn",
+  "bestSeason": "April to June and September to November, with blossom in spring and golden leaves in autumn",
   "months": ["April", "May", "June", "September", "October", "November"],
   "image": "https://images.unsplash.com/photo-1538485399081-7191377e8241?auto=format&fit=crop&w=1800&q=85",
-  "longDescription": "Visitors can watch the guard changing ceremony at the main gate, see the Gyeonghoeru pavilion and visit the National Folk Museum within the grounds. Wearing hanbok traditional dress gives free entry. The palace is a short walk from a metro station. Spring blossom and autumn leaves draw crowds."
+  "longDescription": "Visitors can watch the guard changing ceremony, held twice a day, see the Gyeonghoeru pavilion and visit the National Folk Museum within the grounds. Wearing hanbok traditional dress gives free entry. The palace is a short walk from a metro station. Spring blossom and autumn leaves draw crowds."
  },
  {
   "id": "netherlands-royal-palace",
@@ -1118,16 +1118,16 @@
   ],
   "name": "Drottningholm Palace",
   "city": "Stockholm & Lovön",
-  "region": "Stockholm Archipelago",
+  "region": "Lake Mälaren, Stockholm County",
   "country": "Sweden",
   "countryCode": "SE",
   "isIndia": false,
   "tagline": "Royal palace on an island near Stockholm",
-  "description": "Drottningholm Palace is the home of the Swedish royal family, on Lovon island west of Stockholm. It is a UNESCO World Heritage site.",
+  "description": "Drottningholm Palace is the residence of the Swedish royal family, on the island of Lovön in Lake Mälaren, west of Stockholm. It has been a UNESCO World Heritage site since 1991.",
   "bestSeason": "May to September, mild weather and long days",
   "months": ["May", "June", "July", "August", "September"],
   "image": "https://images.unsplash.com/photo-1509356843151-3e7d96241e11?auto=format&fit=crop&w=1800&q=85",
-  "longDescription": "The seventeenth-century palace has gardens and a well-preserved eighteenth-century theatre. Boats run from central Stockholm in the warm season, and buses and the metro are alternatives. Parts of the palace stay closed when royals are in residence. Summer days in Sweden are long and bright."
+  "longDescription": "The palace, begun in 1662, has gardens and a well-preserved theatre from 1766. Boats run from central Stockholm in the warm season, and buses and the metro are alternatives. The royal family lives in the southern wing, which is closed to visitors. Summer days in Sweden are long and bright."
  },
  {
   "id": "denmark-frederiksborg-castle",
@@ -1142,12 +1142,12 @@
   "country": "Denmark",
   "countryCode": "DK",
   "isIndia": false,
-  "tagline": "Danish castle at Hillerod and palace in Copenhagen",
-  "description": "This trip links Frederiksborg Castle in Hillerod with Amalienborg Palace in Copenhagen. Both are open to visitors.",
+  "tagline": "Danish castle at Hillerød and palace in Copenhagen",
+  "description": "This trip links Frederiksborg Castle in Hillerød with Amalienborg Palace in Copenhagen. Parts of both are open to visitors.",
   "bestSeason": "May to September, mild weather and gardens in bloom",
   "months": ["May", "June", "July", "August", "September"],
   "image": "https://images.unsplash.com/photo-1513622470522-26c3c8a854bc?auto=format&fit=crop&w=1800&q=85",
-  "longDescription": "Frederiksborg stands on three islets in a lake and houses the Museum of National History. Amalienborg is the royal family's winter home and has a changing of the guard at noon. A train from Copenhagen to Hillerod takes about 40 minutes. Gardens are at their best in summer."
+  "longDescription": "Frederiksborg stands on islets in a lake and houses the Museum of National History. Amalienborg is the official residence of the Danish royal family and has a changing of the guard at noon. A train from Copenhagen to Hillerød takes about 40 minutes. Gardens are at their best in summer."
  },
  {
   "id": "norway-royal-palace-fjords",
@@ -1163,11 +1163,11 @@
   "countryCode": "NO",
   "isIndia": false,
   "tagline": "Oslo royal palace and the Geirangerfjord",
-  "description": "This trip combines the Royal Palace in Oslo with the Geirangerfjord, a fjord about 300 km northwest. Both can be reached by train and bus or by road.",
+  "description": "This trip combines the Royal Palace in Oslo with the Geirangerfjord, a fjord roughly 300 km northwest in a straight line (further by road). Both can be reached by train and bus or by road.",
   "bestSeason": "June to September, green valleys, long daylight and mild weather",
   "months": ["June", "July", "August", "September"],
   "image": "https://images.unsplash.com/photo-1507272931001-fc06c17e4f43?auto=format&fit=crop&w=1800&q=85",
-  "longDescription": "The palace stands at the end of Karl Johans gate and is surrounded by a public park. Geirangerfjord has waterfalls such as the Seven Sisters, and ferry cruises run in summer. Roads to the fjord can close in winter. Long daylight in summer helps sightseeing."
+  "longDescription": "The palace stands at the end of Karl Johans gate and is surrounded by a public park. Geirangerfjord, part of the UNESCO-listed West Norwegian Fjords, has waterfalls such as the Seven Sisters, and ferry cruises run in summer. Mountain roads to the fjord are usually closed from about November to May. Long daylight in summer helps sightseeing."
  },
  {
   "id": "south-africa-cape-town",
@@ -1207,7 +1207,7 @@
   "bestSeason": "Any time of year; the climate is warm and humid throughout",
   "months": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
   "image": "https://images.unsplash.com/photo-1525625293386-3f8f99389edd?auto=format&fit=crop&w=1800&q=85",
-  "longDescription": "Visitors walk through Gardens by the Bay and the Botanic Gardens, eat at hawker centres and see the colonial district around the Padang. The Istana is the president's office and opens to the public on selected days. The metro is clean and easy. Heat and humidity are high all year, and rain is common."
+  "longDescription": "Visitors walk through Gardens by the Bay and the Botanic Gardens, eat at hawker centres and see the colonial district around the Padang. The Istana is the president's official residence and office, and its grounds open to the public only on a few public holidays each year. The metro is clean and easy. Heat and humidity are high all year, and rain is common."
  },
  {
   "id": "goa-coast",
@@ -1227,7 +1227,7 @@
   "bestSeason": "November to April, dry and sunny with sea breezes",
   "months": ["November", "December", "January", "February", "March", "April"],
   "image": "https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=1800&q=85",
-  "longDescription": "Panaji's Fontainhas quarter has colourful houses and cafes, while Old Goa has large churches. South Goa has quieter beaches than the north. Scooters and taxis are the main transport. The monsoon from June to September closes many beach shacks."
+  "longDescription": "Panaji's Fontainhas quarter has colourful houses and cafés, while Old Goa has large churches. South Goa has quieter beaches than the north. Scooters and taxis are the main transport. The monsoon from June to September closes many beach shacks."
  },
  {
   "id": "iceland-retreat-bessastadir",
@@ -1237,17 +1237,17 @@
    "culture"
   ],
   "name": "Bessastaðir & Volcanic Retreat",
-  "city": "Reykjavik & Grindavík",
+  "city": "Reykjavík & Reykjanes",
   "region": "Capital Region & Reykjanes Peninsula",
   "country": "Iceland",
   "countryCode": "IS",
   "isIndia": false,
-  "tagline": "Icelandic president's estate and the Reykjanes lagoon area",
-  "description": "This trip links Bessastadir, the president's residence near Reykjavik, with the geothermal Reykjanes peninsula near Grindavik. Landscapes are volcanic.",
+  "tagline": "Icelandic president's residence and the Reykjanes lagoon area",
+  "description": "This trip links Bessastaðir, the president's residence on the Álftanes peninsula near Reykjavík, with the geothermal Reykjanes peninsula and the Blue Lagoon. Landscapes are volcanic.",
   "bestSeason": "June to August for long daylight and milder weather, and October to March for northern lights",
   "months": ["January", "February", "March", "June", "July", "August", "September", "October", "November", "December"],
   "image": "https://images.unsplash.com/photo-1504893524553-b855bce32c67?auto=format&fit=crop&w=1800&q=85",
-  "longDescription": "Bessastadir stands on the Alftanes peninsula, and its grounds and church can be seen from outside. The Blue Lagoon and lava fields lie on the Reykjanes peninsula, though volcanic activity can close roads and some sites. Summer has nearly constant daylight, while winter gives a chance of aurora. Always check local warnings."
+  "longDescription": "Bessastaðir stands on the Álftanes peninsula, about a 15-minute drive south of Reykjavík. The residence itself is mostly closed to visitors, but you can walk around the grounds, and the church is the one part open to walk-in visitors (check hours). The Blue Lagoon and lava fields lie on the Reykjanes peninsula, where eruptions since 2023 have forced the evacuation of nearby Grindavík and temporary closures of roads and the lagoon. Summer has very long days and almost no darkness, while winter gives a chance of aurora. Always check current warnings (safetravel.is and vedur.is) before driving there."
  },
  {
   "id": "poland-wawel-royal-castle",
@@ -1262,11 +1262,11 @@
   "country": "Poland",
   "countryCode": "PL",
   "isIndia": false,
-  "tagline": "Royal castle in Krakow and Wilanow palace in Warsaw",
-  "description": "This trip covers Wawel Royal Castle in Krakow and Wilanow Palace in Warsaw. Both were royal residences.",
+  "tagline": "Royal castle in Kraków and Wilanów palace in Warsaw",
+  "description": "This trip covers Wawel Royal Castle in Kraków and Wilanów Palace in Warsaw. Both were royal residences.",
   "bestSeason": "May to October, warm weather and gardens in bloom; December for Christmas markets",
   "months": ["May", "June", "July", "August", "September", "October", "December"],
   "image": "https://images.unsplash.com/photo-1519197924294-4ba991a11128?auto=format&fit=crop&w=1800&q=85",
-  "longDescription": "Wawel Hill has a cathedral, state rooms and a dragon legend, and Wilanow has baroque halls and large gardens. High-speed trains connect the cities in around two and a half hours. Tickets for some rooms are limited. Winter is cold and brings Christmas markets."
+  "longDescription": "Wawel Hill has a cathedral, state rooms and a dragon legend, and Wilanów has baroque halls and large gardens. Express trains connect the cities in roughly two and a half to three hours. Tickets for some rooms are limited. Winter is cold and brings Christmas markets."
  }
 ]

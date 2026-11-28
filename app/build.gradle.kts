@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -6,11 +8,28 @@ plugins {
 }
 
 android {
-    namespace = "com.travelmate.app"
+    namespace = "com.travelmate.app"          // the code's package name (never shown to users); the public app id is applicationId below
     compileSdk = 34
 
+    // The permanent release key. Its details are read from keystore.properties in the project folder (never committed, see docs/SIGNING.md)
+    // or from the environment variables TB_STORE_FILE, TB_STORE_PASSWORD, TB_KEY_ALIAS, TB_KEY_PASSWORD (for automatic builds).
+    val keyProps = Properties().apply {
+        val f = rootProject.file("keystore.properties")
+        if (f.exists()) f.inputStream().use { load(it) }
+    }
+    fun keyValue(prop: String, env: String): String? = keyProps.getProperty(prop) ?: System.getenv(env)
+    val hasReleaseKey = keyValue("storeFile", "TB_STORE_FILE") != null
+    signingConfigs {
+        if (hasReleaseKey) create("release") {
+            storeFile = file(keyValue("storeFile", "TB_STORE_FILE")!!)
+            storePassword = keyValue("storePassword", "TB_STORE_PASSWORD")
+            keyAlias = keyValue("keyAlias", "TB_KEY_ALIAS")
+            keyPassword = keyValue("keyPassword", "TB_KEY_PASSWORD")
+        }
+    }
+
     defaultConfig {
-        applicationId = "com.travelmate.app"
+        applicationId = "com.travelbuddy.app"          // the public app id: it can never change once the app is published or installed by real users
         minSdk = 26
         targetSdk = 34
         versionCode = (project.findProperty("tmVersionCode") as String?)?.toInt() ?: 24      // raise with every build you hand out, so a newer APK always installs over an older one
@@ -39,9 +58,10 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Signed with the local debug key so the file can be installed on your own phone right away.
-            // Before publishing anywhere, replace this with your own release key.
-            signingConfig = signingConfigs.getByName("debug")
+            // Signed with the permanent release key when it is available (keystore.properties). Without it the file is signed with the
+            // local debug key: fine for trying it on your own phone, but such a file can never be updated by a properly signed one.
+            signingConfig = if (hasReleaseKey) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
+            if (!hasReleaseKey) logger.warn("WARNING: no release key found (keystore.properties). This APK is signed with the debug key and must NOT be given to clients.")
         }
     }
     compileOptions {
