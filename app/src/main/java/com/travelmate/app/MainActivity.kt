@@ -444,7 +444,7 @@ class MainActivity : FragmentActivity() {
                         "Packing" -> com.travelmate.app.ui.PackingScreen(db)
                         "Menu" -> com.travelmate.app.ui.MoreMenuScreen(::open)
                         // under More (or the decoy's own tabs)
-                        "Expenses" -> ExpensesScreen(db.expenses(), approx, CurrencyLogic.currencyOf(country) ?: homeCur, rateMap, homeCur)
+                        "Expenses" -> ExpensesScreen(db.expenses(), approx, CurrencyLogic.currencyOf(country) ?: homeCur, rateMap, homeCur, groupDb = if (decoy) null else db, onOpen = ::open)
                         "Insights" -> com.travelmate.app.ui.InsightsScreen(db.expenses(), rateStore)
                         "Currency" -> CurrencyScreen(rateStore, country)
                         "Docs" -> DocumentsScreen(db, docStore)
