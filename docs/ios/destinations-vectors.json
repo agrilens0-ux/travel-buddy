@@ -440,16 +440,13 @@
         "imperial-city-hue",
         "liwa-desert",
         "maldives-private-atolls",
-        "national-palace-museum-taipei",
         "palawan",
         "new-zealand-queenstown-fiordland",
         "singapore-raffles",
         "raja-ampat",
         "kandy-royal-palace",
         "sahara-desert",
-        "seychelles",
         "swiss-alps",
-        "australia-sydney-whitsundays",
         "grand-palace-bangkok",
         "wahiba-sands"
       ]
@@ -475,7 +472,6 @@
         "imperial-city-hue",
         "liwa-desert",
         "maldives-private-atolls",
-        "national-palace-museum-taipei",
         "palawan",
         "new-zealand-queenstown-fiordland",
         "singapore-raffles",
@@ -483,7 +479,6 @@
         "kandy-royal-palace",
         "sahara-desert",
         "swiss-alps",
-        "australia-sydney-whitsundays",
         "grand-palace-bangkok",
         "wahiba-sands"
       ]
@@ -513,7 +508,6 @@
         "kyoto-imperial-palace",
         "liwa-desert",
         "maldives-private-atolls",
-        "national-palace-museum-taipei",
         "palawan",
         "bhutan-punakha-dzong",
         "new-zealand-queenstown-fiordland",
@@ -522,7 +516,6 @@
         "kandy-royal-palace",
         "sahara-desert",
         "swiss-alps",
-        "australia-sydney-whitsundays",
         "grand-palace-bangkok",
         "wadi-rum",
         "wahiba-sands"
@@ -551,7 +544,6 @@
         "kyoto-imperial-palace",
         "lake-como",
         "maldives-private-atolls",
-        "national-palace-museum-taipei",
         "palawan",
         "paris",
         "bhutan-punakha-dzong",
@@ -565,7 +557,6 @@
         "seychelles",
         "sintra",
         "swiss-alps",
-        "australia-sydney-whitsundays",
         "forbidden-city-beijing",
         "ubud-royal-palace-bali",
         "venice",
@@ -610,7 +601,6 @@
         "netherlands-royal-palace",
         "seychelles",
         "sintra",
-        "australia-sydney-whitsundays",
         "forbidden-city-beijing",
         "ubud-royal-palace-bali",
         "venice",
@@ -650,7 +640,9 @@
         "singapore-raffles",
         "netherlands-royal-palace",
         "norway-royal-palace-fjords",
+        "seychelles",
         "sintra",
+        "australia-sydney-whitsundays",
         "ubud-royal-palace-bali",
         "versailles",
         "poland-wawel-royal-castle"
@@ -686,8 +678,10 @@
         "netherlands-royal-palace",
         "kandy-royal-palace",
         "norway-royal-palace-fjords",
+        "seychelles",
         "sintra",
         "swiss-alps",
+        "australia-sydney-whitsundays",
         "ubud-royal-palace-bali",
         "versailles",
         "poland-wawel-royal-castle"
@@ -724,8 +718,10 @@
         "netherlands-royal-palace",
         "kandy-royal-palace",
         "norway-royal-palace-fjords",
+        "seychelles",
         "sintra",
         "swiss-alps",
+        "australia-sydney-whitsundays",
         "ubud-royal-palace-bali",
         "versailles",
         "poland-wawel-royal-castle"
@@ -766,6 +762,7 @@
         "singapore-raffles",
         "netherlands-royal-palace",
         "norway-royal-palace-fjords",
+        "seychelles",
         "sintra",
         "swiss-alps",
         "australia-sydney-whitsundays",
@@ -858,7 +855,6 @@
         "singapore-raffles",
         "raja-ampat",
         "sahara-desert",
-        "seychelles",
         "australia-sydney-whitsundays",
         "forbidden-city-beijing",
         "grand-palace-bangkok",
@@ -895,11 +891,8 @@
         "new-zealand-queenstown-fiordland",
         "singapore-raffles",
         "raja-ampat",
-        "kandy-royal-palace",
         "sahara-desert",
-        "seychelles",
         "swiss-alps",
-        "australia-sydney-whitsundays",
         "grand-palace-bangkok",
         "wahiba-sands",
         "poland-wawel-royal-castle"
@@ -1532,17 +1525,13 @@
     {
       "continent": "Asia",
       "months": [
-        1,
-        2,
-        3,
-        4,
         10,
         11,
         12
       ],
       "plannerIso": null,
       "id": "national-palace-museum-taipei",
-      "label": "Oct to Apr"
+      "label": "Oct to Dec"
     },
     {
       "continent": "Europe",
@@ -1703,12 +1692,11 @@
         3,
         4,
         7,
-        8,
-        12
+        8
       ],
       "plannerIso": "lk",
       "id": "kandy-royal-palace",
-      "label": "Jul to Aug, Dec to Apr"
+      "label": "Jan to Apr, Jul to Aug"
     },
     {
       "continent": "Europe",
@@ -1740,16 +1728,17 @@
     {
       "continent": "Africa",
       "months": [
-        1,
         4,
         5,
-        10,
-        11,
-        12
+        6,
+        7,
+        8,
+        9,
+        10
       ],
       "plannerIso": null,
       "id": "seychelles",
-      "label": "Apr to May, Oct to Jan"
+      "label": "Apr to Oct"
     },
     {
       "continent": "Europe",
@@ -1785,19 +1774,16 @@
     {
       "continent": "Oceania",
       "months": [
-        1,
-        2,
-        3,
-        4,
-        5,
+        6,
+        7,
+        8,
         9,
         10,
-        11,
-        12
+        11
       ],
       "plannerIso": "au",
       "id": "australia-sydney-whitsundays",
-      "label": "Sep to May"
+      "label": "Jun to Nov"
     },
     {
       "continent": "Asia",

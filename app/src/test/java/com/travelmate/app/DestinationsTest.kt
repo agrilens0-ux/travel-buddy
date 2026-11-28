@@ -95,6 +95,18 @@ class DestinationsTest {
         assertTrue(Destinations.search(all, "paris zzzqqq").isEmpty())
     }
 
+    @Test fun searchFindsAccentedNamesWithPlainLetters() {
+        assertTrue(Destinations.search(all, "kitzbuhel").any { it.id == "austrian-alps" })
+        assertTrue(Destinations.search(all, "Kitzbühel").any { it.id == "austrian-alps" })
+        assertTrue(Destinations.search(all, "hillerod").any { it.id == "denmark-frederiksborg-castle" })   // ø
+        assertTrue(Destinations.search(all, "Hillerød").any { it.id == "denmark-frederiksborg-castle" })
+        assertTrue(Destinations.search(all, "bessastadir").any { it.id == "iceland-retreat-bessastadir" })  // ð
+        assertTrue(Destinations.search(all, "reykjavik").any { it.id == "iceland-retreat-bessastadir" })
+        assertTrue(Destinations.search(all, "krakow wilanow").any { it.id == "poland-wawel-royal-castle" })
+        assertTrue(Destinations.search(all, "hue").any { it.id == "imperial-city-hue" })
+        assertEquals("hillerod", Destinations.fold("Hillerød")); assertEquals("topkapi", Destinations.fold("Topkapı"))
+    }
+
     @Test fun filtersAndSeasons() {
         assertEquals(all.size, Destinations.filter(all, Destinations.Filter.ALL, 1).size)
         val india = Destinations.filter(all, Destinations.Filter.INDIA, 1)
