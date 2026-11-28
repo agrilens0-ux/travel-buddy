@@ -144,8 +144,14 @@ struct NearbyView: View {
     @State private var wikiOpen = false
 
     private func byDistance(_ l: [Place], _ ref: LatLon?) -> [(Place, Double)] {
-        l.enumerated().map { ($0.offset, $0.element, ref.map { r in Nav.distanceM(r, LatLon($0.element.lat, $0.element.lon)) } ?? 0.0) }
-            .sorted { $0.2 != $1.2 ? $0.2 < $1.2 : $0.0 < $1.0 }.prefix(30).map { ($0.1, $0.2) }
+        var items: [(index: Int, place: Place, metres: Double)] = []
+        for (i, p) in l.enumerated() {
+            var m = 0.0
+            if let r = ref { m = Nav.distanceM(r, LatLon(p.lat, p.lon)) }
+            items.append((i, p, m))
+        }
+        items.sort { a, b in a.metres != b.metres ? a.metres < b.metres : a.index < b.index }      // closest first, ties keep the saved order
+        return items.prefix(30).map { ($0.place, $0.metres) }
     }
 
     var body: some View {
@@ -231,6 +237,13 @@ struct NearbyView: View {
         }
     }
 
+    private func noteLine(_ n: PlaceNote) -> String {
+        var parts: [String] = []
+        if n.stars > 0 { parts.append("My rating " + PlaceNotes.stars(n.stars)) }
+        if !Nearby.blank(n.note) { let cut = n.note.count > 60 ? "…" : ""; parts.append("“" + Nearby.take(n.note, 60) + cut + "”") }
+        return parts.joined(separator: "  ")
+    }
+
     private func ageText(_ at: Int64) -> String {
         let h = (Int64(Date().timeIntervalSince1970 * 1000) - at) / 3_600_000
         return h < 1 ? "under an hour" : (h < 48 ? "\(h) h" : "\(h / 24) days")
@@ -281,8 +294,7 @@ struct NearbyView: View {
                 if p.category == Nearby.FOOD && info.veg == .UNKNOWN { Text(Nearby.Veg.UNKNOWN.label).font(.caption2).foregroundStyle(Brand.muted) }
                 if info.veg == .NO { Text(Nearby.Veg.NO.label).font(.caption2).foregroundStyle(Brand.muted) }
                 if let n = note {
-                    let parts = [n.stars > 0 ? "My rating " + PlaceNotes.stars(n.stars) : nil, Nearby.blank(n.note) ? nil : "“\(Nearby.take(n.note, 60))\(n.note.count > 60 ? "…" : "")”"].compactMap { $0 }
-                    Text(parts.joined(separator: "  ")).font(.footnote).foregroundStyle(Brand.gold)
+                    Text(noteLine(n)).font(.footnote).foregroundStyle(Brand.gold)
                 }
                 Text("Details, call, website, reviews").font(.subheadline.weight(.semibold)).foregroundStyle(Brand.gold)
             }

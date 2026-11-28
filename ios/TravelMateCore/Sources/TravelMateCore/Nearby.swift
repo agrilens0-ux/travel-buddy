@@ -96,7 +96,7 @@ public enum PrivacyScore {
 public enum Reliability {
     public struct Check: Equatable { public let title: String; public let ok: Bool; public let fix: String }
     public static func evaluate(notificationsOn: Bool, ignoringBatteryOptimisation: Bool) -> [Check] { [
-        Check(title: "Notifications allowed", ok: notificationsOn, fix: "Allow notifications for TravelMate in the phone settings, or no reminder can show."),
-        Check(title: "Not limited by battery saver", ok: ignoringBatteryOptimisation, fix: "Some phones delay or stop reminders to save battery. Set TravelMate to \"Unrestricted\" or \"Don't optimise\"."),
+        Check(title: "Notifications allowed", ok: notificationsOn, fix: "Allow notifications for Travel Buddy in the phone settings, or no reminder can show."),
+        Check(title: "Not limited by battery saver", ok: ignoringBatteryOptimisation, fix: "Some phones delay or stop reminders to save battery. Set Travel Buddy to \"Unrestricted\" or \"Don't optimise\"."),
     ] }
 }
