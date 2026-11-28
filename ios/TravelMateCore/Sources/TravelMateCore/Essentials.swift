@@ -242,7 +242,7 @@ public enum SosLogic {
         let who = name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "" : " This is \(name)."
         let acc = accuracyM.map { ", accurate to about \(Int($0)) m" } ?? ""
         let old = ageMinutes >= 5 ? " (position from \(ageMinutes) minutes ago)" : ""
-        return "I need help.\(who) My location: https://www.openstreetmap.org/?mlat=\(l)&mlon=\(o)#map=17/\(l)/\(o) (\(l), \(o)\(acc))\(old). Sent from TravelMate."
+        return "I need help.\(who) My location: https://www.openstreetmap.org/?mlat=\(l)&mlon=\(o)#map=17/\(l)/\(o) (\(l), \(o)\(acc))\(old). Sent from Travel Buddy."
     }
 
     public static func smsTarget(_ phone: String) -> String {

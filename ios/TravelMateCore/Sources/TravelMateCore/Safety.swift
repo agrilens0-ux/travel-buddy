@@ -34,7 +34,7 @@ public enum CheckInLogic {
             let old = ageMinutes >= 5 ? " (position from \(ageMinutes) minutes ago)" : ""
             whereText = " My last known location: https://www.openstreetmap.org/?mlat=\(a)&mlon=\(b)#map=17/\(a)/\(b) (\(a), \(b)\(acc))\(old)."
         } else { whereText = " I could not read my position." }
-        return "I set a safety check-in for \(timeText) and have not confirmed that I am okay.\(who)\(whereText) Please try to call me. Sent from TravelMate."
+        return "I set a safety check-in for \(timeText) and have not confirmed that I am okay.\(who)\(whereText) Please try to call me. Sent from Travel Buddy."
     }
 
     public static let lostPhoneSteps = [
@@ -52,7 +52,7 @@ public enum CheckInLogic {
         "A passcode is set, and Travel Buddy has its own PIN.",
         "My phone's IMEI number is written down somewhere safe (dial *#06# to see it).",
         "My bank's and cards' emergency phone numbers are saved outside the phone (on paper or with a friend).",
-        "I have made a recent encrypted backup in TravelMate.",
+        "I have made a recent encrypted backup in Travel Buddy.",
     ]
 }
 
