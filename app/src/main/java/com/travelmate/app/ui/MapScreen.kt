@@ -91,6 +91,7 @@ fun MapScreen(maps: MapOffline, country: String?, pinDao: PinDao) {
     var message by remember { mutableStateOf("") }
     var mobileData by remember { mutableStateOf(false) }
     var me by remember { mutableStateOf<LatLng?>(null) }
+    var more by remember { mutableStateOf(false) }
 
     suspend fun refresh() { areas = runCatching { maps.list() }.getOrDefault(emptyList()) }
     LaunchedEffect(Unit) { refresh() }
@@ -234,7 +235,10 @@ fun MapScreen(maps: MapOffline, country: String?, pinDao: PinDao) {
     }
 
     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item { com.travelmate.app.ui.theme.ScreenHeader("Maps", "Live map, saved places and offline areas", com.travelmate.app.ui.theme.PageIcons.Maps) }
+        item {
+            com.travelmate.app.ui.theme.ScreenHeader("Maps", "Pick a place, press Go, follow the line", com.travelmate.app.ui.theme.PageIcons.Maps)
+            com.travelmate.app.ui.theme.HintText("1  Pick a place below.\n2  Press Go.\n3  Follow the line on the map (or press Start following).")
+        }
         item {
             androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().height(300.dp).clip(MaterialTheme.shapes.large)) {
                 AndroidView(factory = { mapView }, modifier = Modifier.fillMaxWidth().height(300.dp))
@@ -243,7 +247,7 @@ fun MapScreen(maps: MapOffline, country: String?, pinDao: PinDao) {
                     color = androidx.compose.ui.graphics.Color(0xFFD32F2F))
             }
             Text(
-                if (online) "Online: the map is live. Places you look at are remembered (up to 30 MB) and still show with no signal. Save an area below to keep all of it."
+                if (online) "Online: the map is live. Places you look at are remembered and still show with no signal."
                 else "Offline: showing saved areas and places remembered from earlier. Nothing new can load until you are connected.",
                 style = MaterialTheme.typography.bodySmall, color = if (online) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
             )
@@ -253,7 +257,13 @@ fun MapScreen(maps: MapOffline, country: String?, pinDao: PinDao) {
                 onFollow = { p -> map?.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(p.lat, p.lon), 17.0)) })
         }
         item {
-          AppCard(title = "Offline map") {
+            androidx.compose.material3.OutlinedButton(modifier = Modifier.fillMaxWidth(), onClick = { more = !more }) {
+                Text(if (more) "Hide more options" else "More options: save a place, offline maps, my places")
+            }
+        }
+        if (more) {
+        item {
+          AppCard(title = "Offline map (works with no signal)") {
             if (hotel != null && areas.none { it.name == "Around ${hotel.name}" }) {
                 Text("Save the area around ${hotel.name} so you can always find your way back, even with no signal.", style = MaterialTheme.typography.bodyMedium)
                 Button(onClick = { saveAround(hotel) }) { Text("Save area around my hotel") }
@@ -293,8 +303,8 @@ fun MapScreen(maps: MapOffline, country: String?, pinDao: PinDao) {
 
         // ---------------- pins ----------------
         item {
-          AppCard(title = "Saved places") {
-            com.travelmate.app.ui.theme.HintText("Pan the map so the red + is on the place you want, then save it. Pins are stored on this phone only.")
+          AppCard(title = "Save a place") {
+            com.travelmate.app.ui.theme.HintText("1 Move the map so the red + is on the place. 2 Type a name. 3 Press \"Pin the centre of the map\". Places are stored on this phone only.")
             OutlinedTextField(pinName, { pinName = it }, label = { Text("Place name, e.g. My hotel") }, modifier = Modifier.fillMaxWidth())
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf("hotel", "airport", "safe", "parking", "other").forEach { k ->
@@ -360,6 +370,7 @@ fun MapScreen(maps: MapOffline, country: String?, pinDao: PinDao) {
                 }
             }
             items(other, key = { "area${it.region.id}" }) { a -> AreaRow(a, scope, maps) { refresh() } }
+        }
         }
     }
 }

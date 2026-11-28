@@ -29,7 +29,8 @@ object Nearby {
         "https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter",
     )
     private var lastFetchAt = 0L
-    internal var readTimeoutMs = 15_000
+    /** Tests set this to force a short wait. Normally null: the wait depends on the radius, see [readTimeoutFor]. */
+    internal var readTimeoutMs: Int? = null
     internal fun resetThrottle() { lastFetchAt = 0L }
 
     /** True when the saved list already covers this spot: same area (within 150 m), the radius is big enough and it is under 6 hours old. */
@@ -43,11 +44,53 @@ object Nearby {
      */
     fun query(lat: Double, lon: Double, radiusM: Int = 1000): String {
         val a = "(around:$radiusM,${"%.5f".format(java.util.Locale.US, lat)},${"%.5f".format(java.util.Locale.US, lon)})"
-        return "[out:json][timeout:25];(" +
+        return "[out:json][timeout:${queryTimeoutSec(radiusM)}]${if (radiusM > SMALL_RADIUS_M) "[maxsize:268435456]" else ""};(" +
             "node$a[amenity~\"^(restaurant|cafe|fast_food|nightclub|bar|pub|hospital|clinic|pharmacy|atm|bank|police|taxi)$\"];" +
             "way$a[amenity~\"^(restaurant|cafe|fast_food|nightclub|bar|pub)$\"];" +
             "node$a[highway=bus_stop];node$a[railway~\"^(station|subway_entrance|tram_stop)$\"];" +
-            ");out center body 300;"
+            ");out center body ${outLimit(radiusM)};"
+    }
+
+    /** Radii up to this use the original small query (kept identical to the iOS app). Bigger ones get more time, more room and more rows. */
+    const val SMALL_RADIUS_M = 2000
+    /** How long the server may work on the question. A 5 km circle in a big city is a lot of data. */
+    fun queryTimeoutSec(radiusM: Int): Int = if (radiusM <= SMALL_RADIUS_M) 25 else 60
+    /** The most rows asked for. Overpass cuts the list at this number in no particular order, so it is set high for big circles. */
+    fun outLimit(radiusM: Int): Int = if (radiusM <= SMALL_RADIUS_M) 300 else 1500
+    /** How long the phone waits for one server before trying the next. Bigger circles take the server longer. */
+    fun readTimeoutFor(radiusM: Int): Int = readTimeoutMs ?: when { radiusM <= 1000 -> 15_000; radiusM <= SMALL_RADIUS_M -> 25_000; else -> 45_000 }
+
+    /** The most places kept per kind, nearest first, so one busy kind (food) cannot crowd out the others and the saved list stays small. */
+    val caps = mapOf(FOOD to 250, BAR to 120, CLUB to 80, HOSPITAL to 100, PHARMACY to 100, ATM to 120, TRANSPORT to 150, POLICE to 60)
+
+    /** Keeps the nearest [caps] places of each kind, and returns everything sorted by distance from the point. */
+    fun capNearest(places: List<Place>, lat: Double, lon: Double): List<Place> =
+        places.distinctBy { it.id }.sortedBy { com.travelmate.app.logic.Geo.distanceKm(lat, lon, it.lat, it.lon) }
+            .groupBy { it.category }.flatMap { (c, l) -> l.take(caps[c] ?: 100) }
+            .sortedBy { com.travelmate.app.logic.Geo.distanceKm(lat, lon, it.lat, it.lon) }
+
+    /** Joins two lists of the same area (for example the quick small search and the wide one). A place in both counts once; [newer] wins. */
+    fun merge(older: List<Place>, newer: List<Place>): List<Place> = (newer + older).distinctBy { it.id }
+
+    /** "250 m", "1 km", "2.5 km". */
+    fun radiusText(m: Int): String = if (m < 1000) "$m m" else if (m % 1000 == 0) "${m / 1000} km" else "${"%.1f".format(java.util.Locale.US, m / 1000.0)} km"
+
+    /** "Food 40, Bars and pubs 12 ..." for the kinds that have places. */
+    fun countsText(places: List<Place>): String {
+        val n = places.groupingBy { it.category }.eachCount()
+        return labels.filterKeys { it != VEG && (n[it] ?: 0) > 0 }.entries.joinToString(", ") { "${it.value} ${n[it.key]}" }
+    }
+
+    /**
+     * Overpass sometimes answers 200 but says in a "remark" that it ran out of time or memory, with nothing or a cut-off list.
+     * Then the next server should be asked instead of trusting it.
+     */
+    fun isBusyReply(json: String): Boolean {
+        val o = try { JSONObject(json) } catch (e: JSONException) { return false }
+        val remark = o.optString("remark").lowercase()
+        if (remark.isEmpty()) return false
+        val failed = "timed out" in remark || "out of memory" in remark || "too busy" in remark || "runtime error" in remark
+        return failed && (o.optJSONArray("elements")?.length() ?: 0) == 0
     }
 
     /** What the map says about vegetarian food at a place. Only what is written on the map; [UNKNOWN] means nobody has written anything. */
@@ -262,10 +305,11 @@ object Nearby {
         var last: NearbyException? = null
         for (server in servers) {
             try {
-                val r = Http.call("POST", server, mapOf("Content-Type" to "application/x-www-form-urlencoded", "User-Agent" to "TravelMate/0.1 (Android; nearby places)"), body, readTimeoutMs)
+                val r = Http.call("POST", server, mapOf("Content-Type" to "application/x-www-form-urlencoded", "User-Agent" to "TravelMate/0.1 (Android; nearby places)"), body, readTimeoutFor(radiusM))
                 if (r.status in 200..299) {
+                    if (isBusyReply(r.body)) { last = NearbyException("The places service is busy. Try again in a minute."); continue }      // it ran out of time: try the next server
                     val places = try { parse(r.body) } catch (e: NearbyException) { last = e; continue }      // a damaged reply: try the next server
-                    lastFetchAt = System.currentTimeMillis(); return@withContext places
+                    lastFetchAt = System.currentTimeMillis(); return@withContext capNearest(places, lat, lon)
                 }
                 last = NearbyException(if (r.status == 429 || r.status == 504 || r.status == 503 || r.status == 502) "The places service is busy. Try again in a minute." else "The places service answered ${r.status}.")
             } catch (e: com.travelmate.app.ai.AiException) { last = NearbyException("The places service did not answer: there is no internet, or the free service is busy. Try again in a minute.") }
