@@ -61,6 +61,7 @@ struct SubTabBar: View {
             }
             .buttonStyle(.plain).accessibilityIdentifier("sub-" + n).accessibilityLabel(n).accessibilityAddTraits(on ? .isSelected : [])
         }
+        .modifier(TripLinkHandler())     // destinations package: imports a trip opened from a travelbuddy:// link or a shared trip file
     }
 }
 
@@ -199,6 +200,12 @@ struct MoreView: View {
                         }
                     } else {
                         // ---- SECTION: Places and trips (Destinations, Where to go this month, My trips: added by their agents) ----
+                        BrandCard(title: "Places and trips") {
+                            MoreRow(title: "Destinations", hint: "Handpicked places around the world, with their best months", icon: "globe.europe.africa.fill") { DestinationsView() }
+                            MoreRow(title: "Where to go this month", hint: "The best places for every month", icon: "calendar") { MonthGuideView() }
+                            MoreRow(title: "My trips", hint: "A trip file from an agent, friend or family, day by day", icon: "suitcase.fill") { MyTripsView() }
+                            MoreRow(title: "Pickup name card", hint: "A big card to hold up at the airport", icon: "person.text.rectangle.fill") { PickupCardView() }
+                        }
                         // ---- SECTION: Papers and travel info ----
                         BrandCard(title: "Papers and travel info") {
                             MoreRow(title: "Documents", hint: "Passport, visa, tickets, insurance and cards", icon: "doc.text.fill") { DocumentsView() }

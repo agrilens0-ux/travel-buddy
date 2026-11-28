@@ -18,6 +18,9 @@ targets:
       # Cormorant Garamond (SIL Open Font License), shared with the Android app; registered in Info.plist (UIAppFonts)
       - path: ../app/src/main/res/font/cormorant_garamond.ttf
         buildPhase: resources
+      # destinations package: the Android asset folder (places, moods, photos), referenced as a folder and NOT copied
+      - path: ../app/src/main/assets/destinations
+        type: folder
     dependencies:
       - package: TravelMateCore
       - package: MapLibre
