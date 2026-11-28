@@ -1920,5 +1920,896 @@
   },
   "image": "https://commons.wikimedia.org/wiki/File:Gal%C3%A1pagos_sea_lions_Isabela.jpg",
   "photoCredit": "Charles J. Sharp, CC BY-SA 3.0, via Wikimedia Commons"
+ },
+ {
+  "id": "rome",
+  "moods": [
+   "culture",
+   "romance",
+   "family"
+  ],
+  "name": "Rome",
+  "city": "Rome",
+  "region": "Lazio",
+  "country": "Italy",
+  "countryCode": "IT",
+  "isIndia": false,
+  "tagline": "The Eternal City: ancient ruins, Vatican art and pasta",
+  "description": "Rome packs two thousand years of history into a walkable centre, from the Colosseum and Forum to St Peter's and the Sistine Chapel.",
+  "bestSeason": "April to June and September to October are warm and pleasant; July and August are very hot and crowded; winter is quiet and mild",
+  "months": [
+   "April",
+   "May",
+   "June",
+   "September",
+   "October"
+  ],
+  "longDescription": "Rome's main sights sit close together: the Colosseum, Roman Forum and Palatine Hill in the ancient centre, the Pantheon and Trevi Fountain in the old town, and Vatican City across the Tiber. Plan around timed entry for the busiest sites and take a long lunch in the middle of the day, when it is hottest. Many churches require covered shoulders and knees. Rome is easy to combine with Florence and Venice by fast train.",
+  "guide": {
+   "bestDays": "3 to 4 days; 5 if you add Pompeii or Tivoli.",
+   "highlights": [
+    "Colosseum, Roman Forum and Palatine Hill",
+    "Vatican Museums, Sistine Chapel and St Peter's Basilica",
+    "Pantheon, Piazza Navona and Trevi Fountain",
+    "Borghese Gallery and park",
+    "Trastevere evening walk and dinner",
+    "Appian Way and the catacombs"
+   ],
+   "routes": [
+    "Ancient Rome day: Colosseum, Forum, Palatine, then Capitoline Hill views.",
+    "Vatican day: the museums early, then St Peter's and the dome climb.",
+    "Day trips: Pompeii by train (about 1 h 10 on fast trains to Naples, then local train), Tivoli villas, Ostia Antica ruins, Orvieto."
+   ],
+   "bookAhead": [
+    "Colosseum, Forum and Palatine combined ticket (timed)",
+    "Vatican Museums and Sistine Chapel (timed, popular times sell out)",
+    "Borghese Gallery, where entry is by reservation",
+    "Fast trains to Florence, Naples or Venice for lower fares"
+   ],
+   "budget": "Mid-range to high. Hotels near the centre are costly in season; food away from the main sights is good value (check prices before you go).",
+   "gettingAround": "Walk the old centre. Rome has three metro lines (A, B, C) that miss much of the centre, plus buses and trams. Taxis use official stands and meters. Trains to Naples, Florence and Venice leave from Termini.",
+   "food": [
+    "Carbonara, cacio e pepe and amatriciana, the classic Roman pastas",
+    "Pizza al taglio (by the slice) and supli (fried rice balls)",
+    "Carciofi alla giudia, fried artichokes in the Jewish Ghetto",
+    "Gelato, ideally from a place that stores it in covered tubs",
+    "Espresso standing at the bar"
+   ],
+   "itinerary": [
+    {
+     "title": "Ancient Rome",
+     "text": "Colosseum, Roman Forum and Palatine Hill with a timed ticket, then lunch and a walk up the Capitoline Hill for the view over the Forum."
+    },
+    {
+     "title": "Vatican",
+     "text": "Vatican Museums early, ending in the Sistine Chapel, then St Peter's Basilica. Dinner and a stroll in Trastevere."
+    },
+    {
+     "title": "Old town",
+     "text": "Pantheon, Piazza Navona and Campo de' Fiori in the morning. The Trevi Fountain and Spanish Steps in the evening, when they are lit."
+    },
+    {
+     "title": "Borghese and Appian Way",
+     "text": "A reserved slot at the Borghese Gallery, a walk in the park, then an afternoon on the Appian Way or at the catacombs."
+    },
+    {
+     "title": "Day trip",
+     "text": "Take a train to Pompeii or Ostia Antica, or visit Tivoli's villas and gardens, and return for a last dinner in the city."
+    }
+   ]
+  },
+  "image": "https://commons.wikimedia.org/wiki/File:Colosseum_in_Rome-April_2007-1-_copie_2B.jpg",
+  "photoCredit": "Diliff, CC BY-SA 2.5, via Wikimedia Commons"
+ },
+ {
+  "id": "florence-tuscany",
+  "moods": [
+   "culture",
+   "romance",
+   "indulgence"
+  ],
+  "name": "Florence and Tuscany",
+  "city": "Florence, Siena & Pisa",
+  "region": "Tuscany",
+  "country": "Italy",
+  "countryCode": "IT",
+  "isIndia": false,
+  "tagline": "Renaissance art in the city, and hills of vineyards and hill towns",
+  "description": "Florence is the Renaissance city of the Duomo, the Uffizi and Michelangelo's David. Tuscany around it has Siena, San Gimignano, Pisa and the Chianti wine hills.",
+  "bestSeason": "April to June and September to October for good weather and harvest season; July and August are hot",
+  "months": [
+   "April",
+   "May",
+   "June",
+   "September",
+   "October"
+  ],
+  "longDescription": "Florence is compact and best on foot. Its big sights are the cathedral with Brunelleschi's dome, the Uffizi Gallery, the Accademia (home of Michelangelo's David) and the Ponte Vecchio. Outside the city, Tuscany offers the medieval towns of Siena and San Gimignano, the Leaning Tower of Pisa, and wine country in Chianti and the Val d'Orcia. A car helps for the countryside; trains and buses reach the main towns.",
+  "guide": {
+   "bestDays": "3 days in Florence plus 2 to 3 days for Tuscany.",
+   "highlights": [
+    "Florence cathedral and a climb of the dome or bell tower",
+    "Uffizi Gallery and the Accademia (David)",
+    "Ponte Vecchio and sunset at Piazzale Michelangelo",
+    "Siena's Piazza del Campo and cathedral",
+    "San Gimignano's towers",
+    "Leaning Tower of Pisa and Piazza dei Miracoli",
+    "Chianti wine tasting"
+   ],
+   "routes": [
+    "Chianti drive: Florence to Greve, Castellina and Siena, with a winery lunch.",
+    "Siena and San Gimignano day trip by bus, train plus bus, or organised tour.",
+    "Pisa half-day trip by train from Florence (about one hour)."
+   ],
+   "bookAhead": [
+    "Uffizi and Accademia tickets, to skip the queues",
+    "Dome climb tickets for the cathedral (needs a timed reservation)",
+    "Leaning Tower climb slot in Pisa",
+    "Agriturismo or hill-town stays and rental cars in high season"
+   ],
+   "budget": "Mid-range to high. Florence hotels cost a lot in season; an agriturismo (farm stay) in the hills is usually better value (check before you go).",
+   "gettingAround": "Florence is walkable; the centre has limited traffic zones for cars. Trains link Florence with Pisa, Siena (bus is often easier) and Rome. A rental car is the best way to see the countryside; watch for restricted traffic zones in towns.",
+   "food": [
+    "Bistecca alla fiorentina, thick grilled steak",
+    "Ribollita, a bread and vegetable soup",
+    "Lampredotto sandwich from a street cart",
+    "Pecorino cheese and cured meats",
+    "Chianti wine and vin santo with biscotti"
+   ],
+   "itinerary": [
+    {
+     "title": "Florence centre",
+     "text": "Cathedral area and the dome climb in the morning, Ponte Vecchio and the Oltrarno in the afternoon, and sunset at Piazzale Michelangelo."
+    },
+    {
+     "title": "Art day",
+     "text": "Uffizi Gallery in the morning, lunch in the market, then the Accademia to see David. A quiet evening in the Santo Spirito square."
+    },
+    {
+     "title": "Pisa",
+     "text": "Early train to Pisa for the Leaning Tower and the cathedral square, then return to Florence for the afternoon."
+    },
+    {
+     "title": "Siena and San Gimignano",
+     "text": "Drive or take a bus to Siena for the Campo and the cathedral, then San Gimignano for the towers and sunset."
+    },
+    {
+     "title": "Chianti",
+     "text": "Slow drive through the Chianti hills with a winery visit and lunch, then back to Florence or on to your next stop."
+    }
+   ]
+  },
+  "image": "https://commons.wikimedia.org/wiki/File:Florence_Cathedral_seen_from_Piazzale_Michelangelo_night_dllu.jpg",
+  "photoCredit": "Dllu, CC BY-SA 4.0, via Wikimedia Commons"
+ },
+ {
+  "id": "london",
+  "moods": [
+   "culture",
+   "family",
+   "indulgence"
+  ],
+  "name": "London",
+  "city": "London",
+  "region": "England",
+  "country": "United Kingdom",
+  "countryCode": "GB",
+  "isIndia": false,
+  "tagline": "Royal landmarks, free museums, theatre and pubs",
+  "description": "London has royal palaces, a long river with famous bridges, major free museums, and markets and neighbourhoods from all over the world.",
+  "bestSeason": "May to September is warmest and brightest; December is festive; weather is changeable all year, so carry a light waterproof",
+  "months": [
+   "May",
+   "June",
+   "July",
+   "August",
+   "September"
+  ],
+  "longDescription": "Visitors usually start with Westminster (Parliament and Big Ben, Westminster Abbey, Buckingham Palace), the Tower of London and Tower Bridge, then the big museums such as the British Museum and the National Gallery, which are free to enter. The West End has theatre, and areas like Camden, Notting Hill and Borough Market add variety. The Tube, buses and trains accept contactless cards and phones, so no paper ticket is needed. Day trips include Windsor, Oxford, Cambridge, Bath and Stonehenge.",
+  "guide": {
+   "bestDays": "4 to 5 days; a week with day trips.",
+   "highlights": [
+    "Tower of London and Tower Bridge",
+    "Westminster Abbey, Big Ben and the Houses of Parliament view",
+    "British Museum and the National Gallery (free entry)",
+    "Buckingham Palace, St James's Park and the Mall",
+    "West End theatre",
+    "Borough Market and the South Bank walk",
+    "Greenwich and the Royal Observatory"
+   ],
+   "routes": [
+    "Royal London walk: Westminster to Buckingham Palace through St James's Park.",
+    "Thames walk: Westminster Bridge along the South Bank to Tower Bridge.",
+    "Day trips: Windsor Castle, Oxford, Cambridge, Bath or Stonehenge by train or tour."
+   ],
+   "bookAhead": [
+    "Tower of London and Westminster Abbey tickets",
+    "West End shows, especially weekends",
+    "Afternoon tea at a well-known hotel",
+    "Day-trip tickets such as Windsor Castle, Stonehenge or Warner Bros Studio Tour (check before you go)"
+   ],
+   "budget": "High. Accommodation and eating out are among the most expensive in Europe, though many museums are free; many visitors save by choosing a pub meal or a market lunch (check before you go).",
+   "gettingAround": "Tube, buses and the Overground with a contactless card or phone, which caps daily fares. Walking between nearby sights is pleasant. Look right when crossing the road.",
+   "food": [
+    "Fish and chips",
+    "Sunday roast in a pub",
+    "Full English breakfast",
+    "Afternoon tea with scones",
+    "Curry on Brick Lane, and street food at Borough or Camden markets"
+   ],
+   "itinerary": [
+    {
+     "title": "Royal Westminster",
+     "text": "Westminster Abbey and the Big Ben viewpoint, then walk through St James's Park to Buckingham Palace. Pub dinner."
+    },
+    {
+     "title": "Museum day",
+     "text": "British Museum in the morning, Trafalgar Square and the National Gallery in the afternoon, and a West End show in the evening."
+    },
+    {
+     "title": "Tower and river",
+     "text": "Tower of London early, Tower Bridge, then the South Bank walk with lunch at Borough Market."
+    },
+    {
+     "title": "Day trip",
+     "text": "Train to Windsor, Oxford or Bath. Return to London for dinner."
+    },
+    {
+     "title": "Parks and markets",
+     "text": "Hyde Park and Kensington Gardens, the Natural History Museum (free), and an evening in Notting Hill or Camden."
+    }
+   ]
+  },
+  "image": "https://commons.wikimedia.org/wiki/File:Tower_Bridge_London_Dusk_Feb_2006.jpg",
+  "photoCredit": "Diliff, CC BY-SA 3.0, via Wikimedia Commons"
+ },
+ {
+  "id": "edinburgh-highlands",
+  "moods": [
+   "culture",
+   "explorer",
+   "romance"
+  ],
+  "name": "Edinburgh and the Scottish Highlands",
+  "city": "Edinburgh, Glencoe & Skye",
+  "region": "Scotland",
+  "country": "United Kingdom",
+  "countryCode": "GB",
+  "isIndia": false,
+  "tagline": "A castle capital, then lochs, glens and the Isle of Skye",
+  "description": "Edinburgh's castle and Old Town are the classic start. Then a road trip or tour goes north to Loch Ness, Glencoe and the Isle of Skye.",
+  "bestSeason": "May to September has the longest days and the best chance of dry weather; August brings the Edinburgh festivals. Midges (small biting insects) are common in the Highlands in summer",
+  "months": [
+   "May",
+   "June",
+   "July",
+   "August",
+   "September"
+  ],
+  "longDescription": "Edinburgh is built on volcanic hills, with Edinburgh Castle at one end of the Royal Mile and Holyrood Palace at the other. The city is busiest in August, when the Fringe and other festivals take place, and at New Year (Hogmanay). North of the city the landscape turns to lochs and mountains: Loch Lomond, Glencoe, Fort William, Loch Ness and the Isle of Skye. Roads in the far north are narrow and single-track in places, so drive slowly and use passing places.",
+  "guide": {
+   "bestDays": "2 to 3 days in Edinburgh, then 4 to 6 days for a Highlands and Skye loop.",
+   "highlights": [
+    "Edinburgh Castle and the Royal Mile",
+    "Arthur's Seat for the city view",
+    "Holyrood Palace and the Scottish Parliament area",
+    "Glencoe valley walks and viewpoints",
+    "Eilean Donan Castle and the Glenfinnan Viaduct",
+    "Isle of Skye: Old Man of Storr, Fairy Pools, Quiraing",
+    "Loch Ness and Inverness"
+   ],
+   "routes": [
+    "Edinburgh, Loch Lomond, Glencoe, Fort William, Skye and back via Inverness, a 5 to 7 day road trip.",
+    "West Highland Line train from Glasgow to Mallaig, a famous scenic railway (check seasonal steam train service).",
+    "North Coast 500: a roughly 830 km circular route from Inverness around the north coast, usually done in 5 to 7 days."
+   ],
+   "bookAhead": [
+    "Edinburgh Castle tickets, and Festival Fringe shows and rooms months ahead for August",
+    "Hotels and bed and breakfasts on Skye in summer",
+    "Rental car, if you are driving",
+    "Scenic rail seats (check before you go)"
+   ],
+   "budget": "Mid-range to high. Edinburgh hotels spike in August and at New Year; the Highlands have limited rooms, so book early (check before you go).",
+   "gettingAround": "Edinburgh is walkable with buses and a tram to the airport. For the Highlands a rental car gives the most freedom; tours and a few trains and buses serve the main places. Drive on the left.",
+   "food": [
+    "Haggis, neeps and tatties",
+    "Cullen skink, a smoked fish soup",
+    "Scottish salmon and seafood on the west coast",
+    "Shortbread and tablet (a sweet)",
+    "A whisky tasting at a distillery tour"
+   ],
+   "itinerary": [
+    {
+     "title": "Edinburgh Old Town",
+     "text": "Walk the Royal Mile from the castle to Holyrood Palace, with a stop at St Giles' Cathedral. Haggis dinner and a pub with live music."
+    },
+    {
+     "title": "Arthur's Seat and New Town",
+     "text": "Morning walk up Arthur's Seat for the view, then the National Museum of Scotland and the New Town."
+    },
+    {
+     "title": "Glencoe",
+     "text": "Drive north past Loch Lomond and across Rannoch Moor into Glencoe for a walk or viewpoint stops. Stay in Fort William or Glencoe."
+    },
+    {
+     "title": "Glenfinnan and Skye",
+     "text": "See the Glenfinnan Viaduct and Eilean Donan Castle, then cross the bridge to Skye."
+    },
+    {
+     "title": "Skye",
+     "text": "Old Man of Storr or the Quiraing in the morning, Fairy Pools or Portree harbour in the afternoon."
+    },
+    {
+     "title": "Loch Ness and Inverness",
+     "text": "Drive along Loch Ness to Inverness, with a stop at a castle ruin on the loch."
+    }
+   ]
+  },
+  "image": "https://commons.wikimedia.org/wiki/File:Edinburgh_Castle_Rock.jpg",
+  "photoCredit": "Saffron Blaze, CC BY-SA 3.0, via Wikimedia Commons"
+ },
+ {
+  "id": "santorini-athens",
+  "moods": [
+   "romance",
+   "culture",
+   "escape"
+  ],
+  "name": "Athens and Santorini",
+  "city": "Athens & Oia",
+  "region": "Attica & Cyclades",
+  "country": "Greece",
+  "countryCode": "GR",
+  "isIndia": false,
+  "tagline": "Ancient Acropolis, then whitewashed cliff towns above the sea",
+  "description": "Athens has the Acropolis and ancient sites. Santorini, a volcanic island, has cliff-top villages, black beaches and famous sunsets.",
+  "bestSeason": "May, June, September and October for warm sea and fewer crowds; July and August are hot, busy and expensive; many island businesses close in winter",
+  "months": [
+   "May",
+   "June",
+   "September",
+   "October"
+  ],
+  "longDescription": "Athens is built around the Acropolis, with the Parthenon, the Ancient Agora and the Acropolis Museum nearby, and lively areas such as Plaka and Monastiraki. Santorini is the rim of a flooded volcano; towns like Fira and Oia sit on the cliff above the caldera, and boat trips go to the volcanic islets. Summer winds (meltemi) can affect ferries in July and August. Santorini is very busy at sunset in Oia, so arrive early.",
+  "guide": {
+   "bestDays": "2 to 3 days in Athens and 3 to 4 days in Santorini.",
+   "highlights": [
+    "Acropolis and the Parthenon",
+    "Acropolis Museum and the Ancient Agora",
+    "Plaka and Monastiraki neighbourhoods",
+    "Oia sunset and the Fira to Oia cliff walk",
+    "Caldera boat trip and hot springs",
+    "Akrotiri archaeological site",
+    "Red Beach and Perissa black-sand beach"
+   ],
+   "routes": [
+    "Athens day trips: Cape Sounion at sunset, Delphi (a long day), or a short boat to a Saronic island.",
+    "Cyclades hop: Santorini with Naxos, Paros or Mykonos by ferry (check seasonal timetables).",
+    "Santorini caldera walk: Fira to Oia, about 10 km along the cliff path."
+   ],
+   "bookAhead": [
+    "Acropolis tickets with a time slot in season",
+    "Santorini hotels with caldera views, early in the year",
+    "Ferries or flights to the islands in July and August",
+    "Caldera boat trips and sunset cruises"
+   ],
+   "budget": "Mid-range in Athens; high on Santorini, especially in July and August. Food on Santorini is pricier than on the mainland (check before you go).",
+   "gettingAround": "Athens has a metro, trams and buses; the centre is walkable. Fly from Athens to Santorini in about 45 minutes, or take a ferry from Piraeus, which can take from about 5 to 8 hours depending on the boat. On Santorini use buses, taxis or a rented scooter or quad with care.",
+   "food": [
+    "Greek salad and souvlaki",
+    "Moussaka and grilled octopus",
+    "Tomatokeftedes, Santorini tomato fritters",
+    "Fava (split pea purée), a local speciality",
+    "Assyrtiko, the white wine of Santorini"
+   ],
+   "itinerary": [
+    {
+     "title": "Acropolis",
+     "text": "Visit the Acropolis early to beat the heat, then the Acropolis Museum. Dinner in Plaka."
+    },
+    {
+     "title": "Ancient Agora and Monastiraki",
+     "text": "Ancient Agora and the Temple of Hephaestus in the morning. Afternoon in Monastiraki and the Anafiotika lanes."
+    },
+    {
+     "title": "Fly to Santorini",
+     "text": "Fly or sail to Santorini, check in, and walk in Fira. Sunset from the caldera edge."
+    },
+    {
+     "title": "Fira to Oia walk",
+     "text": "Walk the cliff path from Fira to Oia early, then explore Oia and watch sunset there (arrive early)."
+    },
+    {
+     "title": "Boat and wine",
+     "text": "Caldera boat trip with the volcano walk and hot springs, then a winery tasting in the afternoon."
+    },
+    {
+     "title": "Akrotiri and beach",
+     "text": "Akrotiri site in the morning, then Red Beach or Perissa before an evening flight or ferry."
+    }
+   ]
+  },
+  "image": "https://commons.wikimedia.org/wiki/File:Oia_-_Santorini_-_Greece_-_16.jpg",
+  "photoCredit": "Norbert Nagel, CC BY-SA 3.0, via Wikimedia Commons"
+ },
+ {
+  "id": "dubrovnik-croatian-coast",
+  "moods": [
+   "escape",
+   "culture",
+   "romance"
+  ],
+  "name": "Dubrovnik and the Dalmatian Coast",
+  "city": "Dubrovnik, Split & Hvar",
+  "region": "Dalmatia",
+  "country": "Croatia",
+  "countryCode": "HR",
+  "isIndia": false,
+  "tagline": "A walled Adriatic city and island-hopping along the coast",
+  "description": "Dubrovnik's old town walls and Split's Roman palace are the two big stops, with islands such as Hvar and Korcula and the lakes of Plitvice inland.",
+  "bestSeason": "May, June, September and October for warm sea and manageable crowds; July and August are hot and busy",
+  "months": [
+   "May",
+   "June",
+   "September",
+   "October"
+  ],
+  "longDescription": "The Old Town of Dubrovnik, a UNESCO World Heritage Site, is surrounded by city walls you can walk on. Split grew within the Roman palace of Emperor Diocletian. Ferries and catamarans link Split with islands such as Hvar, Brac and Korcula, and on to Dubrovnik. Plitvice Lakes National Park, inland, has waterfalls and wooden walkways and is usually visited as a day trip from Split or Zagreb. Cruise ships make Dubrovnik crowded at midday; early morning and evening are calmer.",
+  "guide": {
+   "bestDays": "7 to 9 days for Dubrovnik, Split and one or two islands.",
+   "highlights": [
+    "Dubrovnik city walls walk and the old town streets",
+    "Cable car to Mount Srdj for the view",
+    "Lokrum island day trip",
+    "Diocletian's Palace and the harbour front in Split",
+    "Hvar town and its beaches",
+    "Plitvice Lakes National Park",
+    "Ston oysters and the Peljesac wine area"
+   ],
+   "routes": [
+    "Dubrovnik to Split by road or coast bus, a scenic drive with a stop at Ston or Omis.",
+    "Island hopping: Split, Hvar, Korcula and Dubrovnik by ferry (check seasonal timetables).",
+    "Plitvice day trip from Split, usually about 3 hours each way by road."
+   ],
+   "bookAhead": [
+    "Plitvice entry with time slots in summer (check before you go)",
+    "Dubrovnik wall tickets, to avoid midday queues",
+    "Ferries for cars and for the busy summer weeks",
+    "Hvar and Dubrovnik hotels in July and August"
+   ],
+   "budget": "Mid-range to high in summer, especially Dubrovnik and Hvar; cheaper in spring and autumn and in smaller towns (check before you go).",
+   "gettingAround": "Dubrovnik and Split old towns are on foot. Buses run along the coast, and ferries (Jadrolinija and others) connect the islands. A rental car is handy for Plitvice and the coast.",
+   "food": [
+    "Crni rizot, black cuttlefish risotto",
+    "Grilled fresh fish and seafood",
+    "Peka, meat or octopus slow-cooked under a bell",
+    "Pasticada, beef in a sweet and sour sauce",
+    "Ston oysters and Dalmatian ham"
+   ],
+   "itinerary": [
+    {
+     "title": "Dubrovnik walls",
+     "text": "Walk the city walls first thing before the heat and crowds. Eat in the old town, then take the cable car up Mount Srdj for sunset."
+    },
+    {
+     "title": "Lokrum and old town",
+     "text": "Boat to Lokrum island for swimming and gardens, then back for a quiet evening in the old town."
+    },
+    {
+     "title": "Drive to Split",
+     "text": "Head north along the coast, stopping at Ston for oysters. Arrive in Split for a harbour front walk."
+    },
+    {
+     "title": "Diocletian's Palace",
+     "text": "Explore the palace cellars and the cathedral tower in the morning; the afternoon is for the Marjan hill viewpoint."
+    },
+    {
+     "title": "Hvar",
+     "text": "Catamaran to Hvar for the old town, the fortress view and a swim. Stay the night, or return to Split."
+    },
+    {
+     "title": "Plitvice",
+     "text": "A full day at Plitvice Lakes on the wooden walkways. Get there early for fewer people."
+    }
+   ]
+  },
+  "image": "https://commons.wikimedia.org/wiki/File:Dubrovnik_old_town_aerial_20261010.jpg",
+  "photoCredit": "VynedJ, CC BY 4.0, via Wikimedia Commons"
+ },
+ {
+  "id": "budapest",
+  "moods": [
+   "culture",
+   "romance",
+   "indulgence"
+  ],
+  "name": "Budapest",
+  "city": "Budapest",
+  "region": "Central Hungary",
+  "country": "Hungary",
+  "countryCode": "HU",
+  "isIndia": false,
+  "tagline": "Danube capital of thermal baths, castles and ruin bars",
+  "description": "Budapest is two cities, Buda and Pest, split by the Danube. It is known for its Parliament, hot-spring baths, cafes and the ruin bar scene.",
+  "bestSeason": "April to June and September to October are mild; December has Christmas markets; July and August are hot",
+  "months": [
+   "April",
+   "May",
+   "June",
+   "September",
+   "October"
+  ],
+  "longDescription": "The hilly Buda side has the Castle District, the Fisherman's Bastion and Gellert Hill; the flat Pest side has the Parliament, St Stephen's Basilica, the Great Market Hall and the Jewish Quarter. The city sits on hot springs, and the thermal baths (Szechenyi, Gellert, Rudas) are a local habit. The Dohany Street Synagogue is the largest in Europe. Hungary uses the forint, not the euro; many places take cards, but carry a little cash.",
+  "guide": {
+   "bestDays": "3 to 4 days.",
+   "highlights": [
+    "Hungarian Parliament building, seen from the river or on a tour",
+    "Buda Castle, Fisherman's Bastion and Matthias Church",
+    "Szechenyi or Gellert thermal baths",
+    "Chain Bridge and a Danube river cruise at night",
+    "Great Market Hall",
+    "Dohany Street Synagogue and the Jewish Quarter",
+    "Ruin bars such as Szimpla Kert"
+   ],
+   "routes": [
+    "Danube Bend day trip: Szentendre, Visegrad and Esztergom by train, bus or boat.",
+    "Thermal bath day: a morning in a bath followed by a cafe lunch.",
+    "Walking route: Chain Bridge, Castle Hill, Gellert Hill and back via Liberty Bridge."
+   ],
+   "bookAhead": [
+    "Parliament tours, which often sell out",
+    "Thermal bath tickets with cabin or locker, in peak times (check before you go)",
+    "Opera or concert tickets",
+    "Hotels in December for the Christmas markets"
+   ],
+   "budget": "Budget-friendly to mid-range. Food, baths and transport are cheaper than in western Europe, though prices have risen (check before you go).",
+   "gettingAround": "The centre is walkable. Trams (lines 2, 4 and 6) are scenic, the metro (the M1 line opened in 1896) is quick, and buses cover the rest. Use official taxis or ride apps rather than street cabs.",
+   "food": [
+    "Goulash, the paprika-spiced soup or stew",
+    "Langos, deep-fried flatbread with sour cream and cheese",
+    "Chicken paprikash with dumplings",
+    "Kurtoskalacs, chimney cake",
+    "Tokaji, the sweet wine from northeast Hungary"
+   ],
+   "itinerary": [
+    {
+     "title": "Buda side",
+     "text": "Walk over the Chain Bridge to Castle Hill, then the Fisherman's Bastion and Matthias Church. Relax with a view over the river at sunset."
+    },
+    {
+     "title": "Pest side",
+     "text": "Parliament and St Stephen's Basilica in the morning, then the Great Market Hall for lunch and langos. Ruin bar in the evening."
+    },
+    {
+     "title": "Thermal bath",
+     "text": "A morning in the Szechenyi or Gellert baths, then a slow afternoon in a cafe. Evening river cruise."
+    },
+    {
+     "title": "Danube Bend",
+     "text": "Day trip to Szentendre by train or boat for galleries and the old centre. Back for a last dinner."
+    }
+   ]
+  },
+  "image": "https://commons.wikimedia.org/wiki/File:HUN-2015-Budapest-Hungarian_Parliament_(Budapest)_2015-02.jpg",
+  "photoCredit": "Godot13, CC BY-SA 4.0, via Wikimedia Commons"
+ },
+ {
+  "id": "ireland-dublin-west",
+  "moods": [
+   "explorer",
+   "culture",
+   "escape"
+  ],
+  "name": "Dublin and the Wild Atlantic Way",
+  "city": "Dublin, Galway & the Cliffs of Moher",
+  "region": "Leinster & Munster",
+  "country": "Ireland",
+  "countryCode": "IE",
+  "isIndia": false,
+  "tagline": "Friendly pubs, a literary capital, and dramatic Atlantic cliffs",
+  "description": "Dublin is a compact capital of pubs, museums and history. West of it the Wild Atlantic Way runs past the Cliffs of Moher, Galway and the Dingle Peninsula.",
+  "bestSeason": "May to September has the longest days and mildest weather; rain can come in any month",
+  "months": [
+   "May",
+   "June",
+   "July",
+   "August",
+   "September"
+  ],
+  "longDescription": "Dublin has Trinity College and the Book of Kells, Kilmainham Gaol, the Guinness Storehouse and lively pubs with live music. The Wild Atlantic Way is a long coastal touring route (about 2,500 km) along the west coast. Famous stops include the Cliffs of Moher in County Clare, Galway city, the Ring of Kerry and the Dingle Peninsula. Roads outside the main routes are narrow, and Irish drivers keep left. Weather changes quickly, so pack a waterproof.",
+  "guide": {
+   "bestDays": "2 to 3 days in Dublin, then 5 to 7 days for the west coast.",
+   "highlights": [
+    "Trinity College and the Book of Kells",
+    "Kilmainham Gaol and the Guinness Storehouse",
+    "Temple Bar and a live-music pub evening",
+    "Cliffs of Moher in County Clare",
+    "Galway city and the Aran Islands",
+    "Dingle Peninsula and the Ring of Kerry",
+    "Giant's Causeway in Northern Ireland, as an extension (check entry rules for crossing the border)"
+   ],
+   "routes": [
+    "Dublin to the Cliffs of Moher, Galway and Connemara, a 3 to 4 day loop.",
+    "Ring of Kerry: a 179 km circular scenic drive from Killarney.",
+    "Wild Atlantic Way in sections: choose Clare, Galway and Kerry rather than the whole coast."
+   ],
+   "bookAhead": [
+    "Kilmainham Gaol and Guinness Storehouse tickets",
+    "Trinity College Book of Kells timed entry",
+    "Rental car, if driving",
+    "Accommodation on the west coast in July and August, and on bank holiday weekends"
+   ],
+   "budget": "Mid-range to high. Hotels, rental cars and eating out are on the pricey side for western Europe (check before you go).",
+   "gettingAround": "In Dublin walk, or use the Luas tram and buses. Trains link Dublin with Galway, Cork and Killarney. For the west coast a rental car is best, with care on narrow roads. Tour buses cover the Cliffs of Moher from Dublin and Galway.",
+   "food": [
+    "Irish stew and boxty (potato pancake)",
+    "Soda bread with butter",
+    "Seafood chowder, especially along the coast",
+    "Full Irish breakfast",
+    "A pint of Guinness, or Irish whiskey tasting"
+   ],
+   "itinerary": [
+    {
+     "title": "Dublin",
+     "text": "Trinity College, Dublin Castle and a walk along the Liffey. Evening in a pub with live music."
+    },
+    {
+     "title": "Dublin sights",
+     "text": "Kilmainham Gaol and the Guinness Storehouse, then a stroll in St Stephen's Green."
+    },
+    {
+     "title": "To Galway",
+     "text": "Train or drive west to Galway. Walk Shop Street and the Spanish Arch and eat seafood."
+    },
+    {
+     "title": "Cliffs of Moher",
+     "text": "Drive south to the Cliffs of Moher, with a stop in the Burren. Go early or late for fewer people."
+    },
+    {
+     "title": "Dingle",
+     "text": "Continue to the Dingle Peninsula for the Slea Head Drive. Music in the evening in Dingle town."
+    },
+    {
+     "title": "Return",
+     "text": "Back to Dublin by train or car, or fly out of Shannon or Kerry airports."
+    }
+   ]
+  },
+  "image": "https://commons.wikimedia.org/wiki/File:Ireland_Cliffs_of_Moher_BW_2025-09-11_14-27-51.jpg",
+  "photoCredit": "Berthold Werner, CC BY-SA 4.0, via Wikimedia Commons"
+ },
+ {
+  "id": "lisbon",
+  "moods": [
+   "culture",
+   "romance",
+   "escape"
+  ],
+  "name": "Lisbon",
+  "city": "Lisbon",
+  "region": "Lisbon District",
+  "country": "Portugal",
+  "countryCode": "PT",
+  "isIndia": false,
+  "tagline": "Hilly, tiled, sunny capital with trams, fado and custard tarts",
+  "description": "Lisbon has historic neighbourhoods on steep hills, river views, trams, and easy day trips to Sintra and Cascais.",
+  "bestSeason": "March to June and September to October are warm and bright; July and August can be very hot; winter is mild and wetter",
+  "months": [
+   "March",
+   "April",
+   "May",
+   "June",
+   "September",
+   "October"
+  ],
+  "longDescription": "Lisbon is built on hills above the Tagus river. Its sights include the Alfama old quarter and Sao Jorge Castle, Belem Tower and the Jeronimos Monastery, the Baixa grid of streets, and the lively Bairro Alto. Many streets are steep and paved with slippery stone, so wear shoes with grip. Day trips go to Sintra's palaces, the beach town of Cascais and the walled village of Obidos. Fado, Portugal's melancholy music, is played in small venues in Alfama.",
+  "guide": {
+   "bestDays": "3 to 4 days, with Sintra as a full extra day.",
+   "highlights": [
+    "Alfama and Sao Jorge Castle",
+    "Belem Tower, Jeronimos Monastery and Pasteis de Belem",
+    "Tram 28 or a walk through Graca and Alfama",
+    "Miradouros (viewpoints) at sunset",
+    "LX Factory and the riverside",
+    "Fado evening",
+    "Sintra day trip and Cascais"
+   ],
+   "routes": [
+    "Day trip: Sintra for Pena Palace, Quinta da Regaleira and the Moorish Castle, then Cascais or Cabo da Roca.",
+    "Belem and riverside half day.",
+    "Porto and the north by fast train, about 3 hours."
+   ],
+   "bookAhead": [
+    "Pena Palace entry in Sintra, with a time slot",
+    "Fado dinner at a well-known venue",
+    "Trains to Porto, for cheaper fares",
+    "Weekend rooms in summer and during the June city festivals"
+   ],
+   "budget": "Budget-friendly to mid-range for western Europe, though central stays have risen (check before you go).",
+   "gettingAround": "Walk, use the metro, trams and funiculars, and taxis or ride apps for steep areas. Trains from Rossio and Cais do Sodre reach Sintra and Cascais. Get a rechargeable transport card.",
+   "food": [
+    "Pasteis de nata, custard tarts, best warm",
+    "Bacalhau, salt cod in many styles",
+    "Grilled sardines, especially in June",
+    "Caldo verde soup and a bifana pork sandwich",
+    "Ginjinha, a cherry liqueur, and vinho verde"
+   ],
+   "itinerary": [
+    {
+     "title": "Alfama and the castle",
+     "text": "Climb to Sao Jorge Castle for the view, wander the Alfama lanes and the cathedral, then fado in the evening."
+    },
+    {
+     "title": "Belem",
+     "text": "Belem Tower, the Jeronimos Monastery and custard tarts, then the riverside and the LX Factory."
+    },
+    {
+     "title": "Sintra",
+     "text": "Early train to Sintra for Pena Palace and the gardens, then Quinta da Regaleira. Return or continue to Cascais."
+    },
+    {
+     "title": "Baixa and Chiado",
+     "text": "Walk Baixa to Rossio and the Santa Justa lift, shop in Chiado, and finish at a viewpoint at sunset."
+    }
+   ]
+  },
+  "image": "https://commons.wikimedia.org/wiki/File:Arco_Triunfal_da_Rua_Augusta,_Plaza_del_Comercio,_Lisboa,_Portugal,_2012-05-12,_DD_02.JPG",
+  "photoCredit": "Diego Delso, CC BY-SA 3.0, via Wikimedia Commons"
+ },
+ {
+  "id": "munich-bavaria",
+  "moods": [
+   "culture",
+   "family",
+   "explorer"
+  ],
+  "name": "Munich and Bavaria",
+  "city": "Munich & Neuschwanstein",
+  "region": "Bavaria",
+  "country": "Germany",
+  "countryCode": "DE",
+  "isIndia": false,
+  "tagline": "Beer halls, fairy-tale castles and the Bavarian Alps",
+  "description": "Munich is the gateway to Bavaria. Its beer gardens and museums are famous, and King Ludwig's castles and the Alps are easy day trips.",
+  "bestSeason": "May to October for beer gardens and the Alps; Oktoberfest runs from mid-September to the first weekend in October; December has Christmas markets",
+  "months": [
+   "May",
+   "June",
+   "July",
+   "August",
+   "September",
+   "October"
+  ],
+  "longDescription": "Munich has the Marienplatz and its glockenspiel, the English Garden, Nymphenburg Palace and big museums such as the Deutsches Museum. Beer halls like the Hofbrauhaus and beer gardens are part of local life. Oktoberfest is the world's largest folk festival, and rooms are hard to find then. Outside the city you can visit Neuschwanstein and Hohenschwangau castles near Fussen, the Zugspitze (Germany's highest peak) from Garmisch-Partenkirchen, and the town of Salzburg across the border in Austria.",
+  "guide": {
+   "bestDays": "3 days in Munich plus 1 to 2 for Neuschwanstein and the Alps.",
+   "highlights": [
+    "Marienplatz, the Glockenspiel and Viktualienmarkt",
+    "English Garden and its beer gardens",
+    "Nymphenburg Palace",
+    "Deutsches Museum or BMW Museum",
+    "Neuschwanstein and Hohenschwangau castles",
+    "Zugspitze from Garmisch-Partenkirchen",
+    "Dachau Memorial Site (a sobering history visit)"
+   ],
+   "routes": [
+    "Romantic Road day: a coach or train and bus trip from Munich to Fussen for Neuschwanstein.",
+    "Alps day trip: Garmisch-Partenkirchen and the Zugspitze by train and cable car.",
+    "Munich to Salzburg by train, about 1.5 hours."
+   ],
+   "bookAhead": [
+    "Neuschwanstein castle tickets, which are timed and often sell out",
+    "Oktoberfest hotels, many months ahead, and tent table reservations",
+    "Zugspitze cable car, on clear days in peak season",
+    "Dachau memorial guided tour (check before you go)"
+   ],
+   "budget": "Mid-range to high. Beer halls are good value; hotels get very expensive during Oktoberfest and trade fairs (check before you go).",
+   "gettingAround": "Munich's U-Bahn, S-Bahn, trams and buses use one ticket system and day passes. The centre is walkable. Trains to Fussen and Garmisch take about 2 hours.",
+   "food": [
+    "Weisswurst (white sausage) with sweet mustard and a pretzel",
+    "Schweinebraten, roast pork with dumplings",
+    "Obatzda, a cheese spread, and Kasespatzle",
+    "Apfelstrudel and Kaiserschmarrn",
+    "Helles, the local light beer"
+   ],
+   "itinerary": [
+    {
+     "title": "Munich centre",
+     "text": "Marienplatz at the glockenspiel time, Viktualienmarkt for lunch and a walk through the old town. Beer hall dinner."
+    },
+    {
+     "title": "Palace and parks",
+     "text": "Nymphenburg Palace in the morning, then the English Garden and a beer garden by the Chinese Tower."
+    },
+    {
+     "title": "Neuschwanstein",
+     "text": "Early train to Fussen and a bus up to the castles. Take your timed tour, walk to Marienbruecke for the view, and return."
+    },
+    {
+     "title": "Alps day",
+     "text": "Train to Garmisch-Partenkirchen and a cable car on the Zugspitze on a clear day, or an easier lake and village walk."
+    }
+   ]
+  },
+  "image": "https://commons.wikimedia.org/wiki/File:Neuschwanstein_Castle_2024-02.jpg",
+  "photoCredit": "Wilfredor, CC0, via Wikimedia Commons"
+ },
+ {
+  "id": "vienna",
+  "moods": [
+   "culture",
+   "romance",
+   "indulgence"
+  ],
+  "name": "Vienna",
+  "city": "Vienna",
+  "region": "Vienna",
+  "country": "Austria",
+  "countryCode": "AT",
+  "isIndia": false,
+  "tagline": "Imperial palaces, classical music and coffee-house culture",
+  "description": "Vienna was the capital of the Habsburg empire. Visitors come for the palaces, opera and concerts, museums, and old coffee houses.",
+  "bestSeason": "April to June and September to October are mild; December has Christmas markets; July and August can be hot",
+  "months": [
+   "April",
+   "May",
+   "June",
+   "September",
+   "October",
+   "December"
+  ],
+  "longDescription": "Vienna's Ringstrasse circles the old centre with the State Opera, the Hofburg palace, the Parliament and the museums. Schonbrunn Palace is the grand summer residence, and the Belvedere holds Klimt's The Kiss. Viennese coffee house culture is recognised by UNESCO. The city is clean and easy to move around by tram and underground. Wine taverns (Heuriger) on the edge of town serve this year's wine.",
+  "guide": {
+   "bestDays": "3 to 4 days.",
+   "highlights": [
+    "Schonbrunn Palace and gardens",
+    "Hofburg, Spanish Riding School area and St Stephen's Cathedral",
+    "Belvedere and Klimt's The Kiss",
+    "State Opera, or a classical concert in a smaller hall",
+    "Naschmarkt",
+    "Prater park and its Ferris wheel",
+    "Wachau valley day trip"
+   ],
+   "routes": [
+    "Ringstrasse tram loop: a cheap self-guided tour past the main buildings.",
+    "Wachau valley day trip by train or boat for vineyards, Melk Abbey and Durnstein.",
+    "Bratislava day trip by train or Danube boat, about an hour."
+   ],
+   "bookAhead": [
+    "Schonbrunn tickets with a time slot",
+    "Opera or concert seats; standing-room tickets are sold cheaply on the day (check before you go)",
+    "Christmas market hotels",
+    "Wachau river cruises"
+   ],
+   "budget": "Mid-range to high. Cafes and sights cost a fair amount, but the city has many cheaper options like standing opera tickets and market lunches (check before you go).",
+   "gettingAround": "Walk the old centre. The U-Bahn, trams and buses are efficient and share one ticket system with day passes. The airport has a fast train to the centre.",
+   "food": [
+    "Wiener schnitzel, breaded veal or pork",
+    "Tafelspitz, boiled beef",
+    "Sachertorte and apple strudel",
+    "Kaiserschmarrn, shredded pancake",
+    "Coffee house melange, with a slice of cake"
+   ],
+   "itinerary": [
+    {
+     "title": "Inner city",
+     "text": "St Stephen's Cathedral, the Hofburg and the old streets. Coffee house stop in the afternoon and a concert in the evening."
+    },
+    {
+     "title": "Schonbrunn",
+     "text": "Schonbrunn Palace tour and gardens in the morning, then Naschmarkt for lunch and the Secession building."
+    },
+    {
+     "title": "Belvedere and Ringstrasse",
+     "text": "Belvedere to see Klimt, then a tram ride around the Ring and an evening at a Heuriger wine tavern."
+    },
+    {
+     "title": "Wachau or Bratislava",
+     "text": "Day trip along the Danube to the Wachau valley or to Bratislava, returning for dinner."
+    }
+   ]
+  },
+  "image": "https://commons.wikimedia.org/wiki/File:Schoenbrunn_Palace_as_seen_from_Neptune_Fountain,_September_2016.jpg",
+  "photoCredit": "Martin Falbisoner, CC BY-SA 4.0, via Wikimedia Commons"
  }
 ]
