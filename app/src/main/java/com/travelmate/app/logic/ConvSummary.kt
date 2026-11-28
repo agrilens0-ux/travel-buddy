@@ -15,7 +15,7 @@ object ConvSummary {
         "The text may contain translation mistakes; do not invent details that are not in it."
     const val AI_MAX_TOKENS = 700L
 
-    private fun kindName(kind: ConvKind) = if (kind == ConvKind.SPEAK) "Speak" else "Talk"
+    fun kindName(kind: ConvKind) = when (kind) { ConvKind.SPEAK -> "Speak"; ConvKind.TALK -> "Talk"; ConvKind.CHAT -> "Chat" }
 
     fun title(kind: ConvKind, langName: String, endedAt: Long, fmt: (Long) -> String): String =
         "${kindName(kind)} conversation, $langName, ${fmt(endedAt)}"
@@ -31,7 +31,7 @@ object ConvSummary {
         appendLine("When: ${fmt(c.startedAt)} to ${fmt(c.endedAt)}")
         appendLine("Languages: $langName and English")
         append("Lines: ${c.lines.size}")
-        if (c.kind == ConvKind.TALK) append(" (them $theirs, you $yours)")
+        if (c.kind != ConvKind.SPEAK) append(" (them $theirs, you $yours)")
         appendLine()
         appendLine()
         c.lines.take(MAX_LINES).forEach { appendLine(lineText(it, langName)) }

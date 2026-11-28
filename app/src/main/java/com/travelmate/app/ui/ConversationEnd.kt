@@ -95,7 +95,7 @@ fun SummaryDialog(
     val sent = remember(c) { Scrubber.scrub(ConvSummary.aiText(c)) }
 
     fun save(aiSummary: String?) {
-        val kind = if (c.kind == ConvKind.SPEAK) NoteKind.SPEAK else NoteKind.TALK
+        val kind = if (c.kind == ConvKind.SPEAK) NoteKind.SPEAK else NoteKind.TALK         // Chat notes are filed with Talk's (the title says Chat)
         NotesStore(ctx).add(ConvSummary.title(c.kind, langName, c.endedAt, dateOf), ConvSummary.noteBody(c, langName, dateOf, aiSummary), kind)
         onMessage("Saved to Notes (More > Notes).")
         onClose()
@@ -103,7 +103,7 @@ fun SummaryDialog(
 
     AlertDialog(
         onDismissRequest = { if (!sending) onClose() },
-        title = { Text(if (ended) "Conversation ended" else "Save a summary") },
+        title = { Text(if (ended) "Conversation saved" else "Save a summary") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 when (stage) {
@@ -168,14 +168,23 @@ fun PastConversationsCard(
     val fmt = remember { DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT) }
     summarise?.let { c -> SummaryDialog(c, ended = false, ai = ai, gateway = gateway, onMessage = onMessage, onClose = { summarise = null }) }
 
-    AppCard(title = if (kind == ConvKind.SPEAK) "Past Speak conversations" else "Past Talk conversations") {
-        if (list.isEmpty()) Text("None yet. When you press End conversation, it is kept here.", style = MaterialTheme.typography.bodySmall)
+    var confirmAll by remember { mutableStateOf(false) }
+    if (confirmAll) AlertDialog(
+        onDismissRequest = { confirmAll = false },
+        title = { Text("Delete all ${ConvSummary.kindName(kind)} history?") },
+        text = { Text("All ${list.size} saved ${ConvSummary.kindName(kind)} conversation${if (list.size == 1) "" else "s"} will be removed from this phone. Notes you already saved stay.") },
+        confirmButton = { TextButton(onClick = { store.clear(kind); open = null; bump++; confirmAll = false; onMessage("${ConvSummary.kindName(kind)} history deleted.") }) { Text("Delete all") } },
+        dismissButton = { TextButton(onClick = { confirmAll = false }) { Text("Keep them") } },
+    )
+    AppCard(title = "${ConvSummary.kindName(kind)} history") {
+        if (list.isEmpty()) Text("Nothing yet. When you press End and save, the conversation is kept here.", style = MaterialTheme.typography.bodySmall)
+        else TextButton(onClick = { confirmAll = true }) { Text("Delete all ${ConvSummary.kindName(kind)} history") }
         list.forEach { c ->
             Column(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text("${fmt.format(Date(c.endedAt))} · ${LangData.name(c.lang)} · ${c.lines.size} line${if (c.lines.size == 1) "" else "s"}", style = MaterialTheme.typography.titleSmall)
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     TextButton(onClick = { open = if (open == c.id) null else c.id }) { Text(if (open == c.id) "Hide" else "Open") }
-                    TextButton(onClick = { summarise = c }) { Text("Save summary") }
+                    TextButton(onClick = { summarise = c }) { Text("Save to Notes") }
                     TextButton(onClick = { store.delete(c.id); if (open == c.id) open = null; bump++ }) { Text("Delete") }
                 }
                 if (open == c.id) c.lines.forEach { l ->
@@ -186,8 +195,38 @@ fun PastConversationsCard(
     }
 }
 
-/** The "End conversation" button, shown while a conversation has lines or the microphone is on. */
+/** The "End and save" button: files the conversation under History and offers to save the whole thing, with its summary, to Notes. */
 @Composable
 fun EndConversationButton(enabled: Boolean, onClick: () -> Unit) {
-    FilledTonalButton(onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth()) { Text("End conversation") }
+    FilledTonalButton(onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth()) { Text("End and save") }
+}
+
+/** The one-line "what is this tab for" shown at the top of Speak, Talk and Chat. */
+@Composable
+fun TabIntro(text: String) {
+    AppCard { Text(text, style = MaterialTheme.typography.bodyMedium) }
+}
+
+/** The History button and the End and save button, side by side, the same on every tab. */
+@Composable
+fun TabActions(onHistory: () -> Unit, endEnabled: Boolean, onEnd: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        androidx.compose.material3.OutlinedButton(onClick = onHistory, modifier = Modifier.weight(1f)) { Text("History") }
+        FilledTonalButton(onClick = onEnd, enabled = endEnabled, modifier = Modifier.weight(1f)) { Text("End and save") }
+    }
+}
+
+/** The history of one tab in a pop-up: open, save to Notes, delete one, or delete all. */
+@Composable
+fun HistoryDialog(
+    kind: ConvKind, refresh: Int, ai: AiSettings?, gateway: AiGateway?, onMessage: (String) -> Unit,
+    onSpeak: ((String, String) -> Unit)? = null, onClose: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onClose,
+        confirmButton = { TextButton(onClick = onClose) { Text("Close") } },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) { PastConversationsCard(kind, refresh, ai, gateway, onMessage, onSpeak) }
+        },
+    )
 }

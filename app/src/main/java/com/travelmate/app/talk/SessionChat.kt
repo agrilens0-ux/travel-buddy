@@ -20,5 +20,5 @@ object SessionChat {
     }
 
     /** Also clears the live Talk conversation, so locking the app wipes both. */
-    fun clear() { mine.value = emptyList(); TalkChat.clear() }
+    fun clear() { mine.value = emptyList(); TalkChat.clear(); ChatLive.clear() }
 }

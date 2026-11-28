@@ -5,8 +5,8 @@ import java.io.File
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** Which tab a conversation belongs to. Speak and Talk each keep their own. */
-enum class ConvKind { SPEAK, TALK }
+/** Which tab a conversation belongs to. Speak, Talk and Chat each keep their own. */
+enum class ConvKind { SPEAK, TALK, CHAT }
 
 /**
  * One line of a conversation. [spoken] is what was said in its own language, [translated] is the other language.

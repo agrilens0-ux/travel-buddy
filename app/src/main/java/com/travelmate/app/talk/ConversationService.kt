@@ -141,7 +141,8 @@ class ConversationService : Service() {
             val session = com.travelmate.app.speech.VoskSession.start(
                 this@ConversationService, lang,
                 onFinal = { text -> handler.post { if (active) save(text) } },
-                onPartial = { handler.post { lastActivity = SystemClock.elapsedRealtime(); ConvState.level.value = 0.8f; handler.postDelayed({ ConvState.level.value = 0.2f }, 300) } },
+                onPartial = { handler.post { lastActivity = SystemClock.elapsedRealtime() } },
+                onLevel = { v -> ConvState.level.value = v; if (v > 0.25f) handler.post { lastActivity = SystemClock.elapsedRealtime() } },
                 onError = { msg -> handler.post { shutdown(msg) } },
             )
             handler.post {
@@ -157,6 +158,9 @@ class ConversationService : Service() {
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang)
             .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, plan.getOrNull(planIndex) == SpeechPlan.Engine.ON_DEVICE)
+            .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, com.travelmate.app.logic.SpeechTuning.MAX_RESULTS)
+            .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, com.travelmate.app.logic.SpeechTuning.COMPLETE_SILENCE_MS)
+            .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, com.travelmate.app.logic.SpeechTuning.POSSIBLY_COMPLETE_SILENCE_MS)
         runCatching { recognizer?.startListening(i) }
     }
 
@@ -164,7 +168,7 @@ class ConversationService : Service() {
 
     private val listener = object : RecognitionListener {
         override fun onResults(results: Bundle?) {
-            val heard = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
+            val heard = com.travelmate.app.logic.BestResult.pick(results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION), results?.getFloatArray(SpeechRecognizer.CONFIDENCE_SCORES))
             if (!heard.isNullOrBlank()) save(heard)
             again(150)
         }
