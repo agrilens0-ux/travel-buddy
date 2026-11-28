@@ -8,66 +8,6 @@ public struct Place: Codable, Equatable, Identifiable { public var id: Int64; pu
 
 public struct NearbyError: Error, Equatable { public let message: String; public init(_ m: String) { message = m } }
 
-/// Finds restaurants, hospitals, pharmacies, ATMs, transport and police near a point, using OpenStreetMap data from the free Overpass service.
-/// Only the coordinates are sent. The results are saved on the phone, so the list works offline.
-public enum Nearby {
-    public static let FOOD = "FOOD", VEG = "VEG", HOSPITAL = "HOSPITAL", PHARMACY = "PHARMACY", ATM = "ATM", TRANSPORT = "TRANSPORT", POLICE = "POLICE"
-    public static let labels: [(String, String)] = [(FOOD, "Food"), (VEG, "Vegetarian"), (HOSPITAL, "Hospitals"), (PHARMACY, "Pharmacies"), (ATM, "ATMs and banks"), (TRANSPORT, "Transport"), (POLICE, "Police")]
-    /// Public Overpass servers, tried in order. Any one of them can be busy or down.
-    public static let servers = ["https://overpass.openstreetmap.fr/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]
-
-    /// True when the saved list already covers this spot: same area (within 150 m), the radius is big enough and it is under 6 hours old.
-    public static func isFresh(savedLat: Double, savedLon: Double, savedAtMillis: Int64, savedRadiusM: Int, lat: Double, lon: Double, radiusM: Int, now: Int64) -> Bool {
-        savedAtMillis > 0 && now - savedAtMillis < 6 * 3_600_000 && savedRadiusM >= radiusM && Geo.distanceKm(savedLat, savedLon, lat, lon) * 1000.0 < 150.0
-    }
-
-    public static func query(lat: Double, lon: Double, radiusM: Int = 1000) -> String {
-        let a = "(around:\(radiusM),\(JFormat.fixed(lat, 5)),\(JFormat.fixed(lon, 5)))"
-        return "[out:json][timeout:25];(node\(a)[amenity~\"^(restaurant|cafe|fast_food|hospital|clinic|pharmacy|atm|bank|police|taxi)$\"];node\(a)[highway=bus_stop];node\(a)[railway~\"^(station|subway_entrance|tram_stop)$\"];);out body 250;"
-    }
-
-    static func s(_ t: [String: Any], _ k: String) -> String { t[k] as? String ?? "" }
-    static func classify(_ tags: [String: Any]) -> (String, String)? {
-        let amenity = s(tags, "amenity")
-        let diet = ["yes", "only"].contains(s(tags, "diet:vegetarian")) || ["yes", "only"].contains(s(tags, "diet:vegan"))
-        if ["restaurant", "cafe", "fast_food"].contains(amenity) { return (FOOD, diet ? "veg" : "") }
-        if ["hospital", "clinic"].contains(amenity) { return (HOSPITAL, s(tags, "emergency") == "yes" ? "emergency" : "") }
-        if amenity == "pharmacy" { return (PHARMACY, "") }
-        if amenity == "atm" { return (ATM, "atm") }
-        if amenity == "bank" { return (ATM, "bank") }
-        if amenity == "police" { return (POLICE, "") }
-        if amenity == "taxi" { return (TRANSPORT, "taxi") }
-        if s(tags, "highway") == "bus_stop" { return (TRANSPORT, "bus") }
-        if ["station", "subway_entrance", "tram_stop"].contains(s(tags, "railway")) { return (TRANSPORT, "rail") }
-        return nil
-    }
-
-    static func fallbackName(_ category: String, _ extra: String) -> String {
-        if category == TRANSPORT && extra == "bus" { return "Bus stop" }
-        if category == TRANSPORT && extra == "rail" { return "Station" }
-        if category == TRANSPORT { return "Taxi stand" }
-        if category == ATM && extra == "bank" { return "Bank" }
-        if category == ATM { return "ATM" }
-        guard let l = labels.first(where: { $0.0 == category })?.1 else { return "Place" }
-        return l.hasSuffix("s") ? String(l.dropLast()) : l
-    }
-
-    static func take(_ s: String, _ n: Int) -> String { var t = s; while t.utf16.count > n { t.unicodeScalars.removeLast() }; return t }
-    static func blank(_ s: String) -> Bool { s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-
-    /// Reads the Overpass reply. Skips anything incomplete.
-    public static func parse(_ json: String, now: Int64) throws -> [Place] {
-        guard let root = (try? JSONSerialization.jsonObject(with: Data(json.utf8))) as? [String: Any] else { throw NearbyError("The places service sent a reply the app could not read.") }
-        guard let arr = root["elements"] as? [Any] else { return [] }
-        var out: [Place] = []
-        for x in arr {
-            guard let e = x as? [String: Any], let tags = e["tags"] as? [String: Any], let la = (e["lat"] as? NSNumber)?.doubleValue, let lo = (e["lon"] as? NSNumber)?.doubleValue, let id = (e["id"] as? NSNumber)?.int64Value, let (cat, extra) = classify(tags) else { continue }
-            var name = s(tags, "name:en"); if blank(name) { name = s(tags, "name") }; if blank(name) { name = fallbackName(cat, extra) }
-            out.append(Place(id: id, name: take(name, 80), category: cat, lat: la, lon: lo, extra: extra, savedAt: now))
-        }
-        return out
-    }
-}
 
 public struct WikiPlace: Codable, Equatable { public let pageId: Int64; public let title, summary: String; public let lat, lon: Double
     public init(pageId: Int64, title: String, summary: String, lat: Double, lon: Double) { self.pageId = pageId; self.title = title; self.summary = summary; self.lat = lat; self.lon = lon } }
@@ -99,6 +39,19 @@ public enum Wiki {
     public static func encode(_ l: [WikiPlace]) -> String { String(decoding: (try? JSONEncoder().encode(l)) ?? Data(), as: UTF8.self) }
     public static func decode(_ raw: String?) -> [WikiPlace] { raw.flatMap { try? JSONDecoder().decode([WikiPlace].self, from: Data($0.utf8)) } ?? [] }
     public static func pageUrl(_ p: WikiPlace, lang: String = "en") -> String { "https://\(lang).wikipedia.org/?curid=\(p.pageId)" }
+    /// One request: the first three sentences of one named article (a place's own "wikipedia" tag). Only the article title is sent, not the user's position.
+    public static func summaryUrl(lang: String, title: String) -> String {
+        "https://\(lang).wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&exsentences=3&redirects=1&titles=" + Nearby.formEncode(title) + "&format=json&formatversion=2"
+    }
+    /// The text of the article, or nil if the article is missing or has no text.
+    public static func parseSummary(_ json: String) throws -> String? {
+        guard let root = (try? JSONSerialization.jsonObject(with: Data(json.utf8))) as? [String: Any] else { throw NearbyError("Wikipedia sent a reply the app could not read.") }
+        guard let p = ((root["query"] as? [String: Any])?["pages"] as? [Any])?.first as? [String: Any] else { return nil }
+        if (p["missing"] as? NSNumber)?.boolValue == true { return nil }
+        let t = (p["extract"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        return t.isEmpty ? nil : Nearby.take(t, 500)
+    }
+    public static let userAgent = "TravelMate/0.7 (iOS; offline travel app)"
     public static func transitUrl(lat: Double, lon: Double) -> String { "https://www.google.com/maps/dir/?api=1&destination=\(JFormat.fixed(lat, 5)),\(JFormat.fixed(lon, 5))&travelmode=transit" }
 }
 
@@ -143,7 +96,7 @@ public enum PrivacyScore {
 public enum Reliability {
     public struct Check: Equatable { public let title: String; public let ok: Bool; public let fix: String }
     public static func evaluate(notificationsOn: Bool, ignoringBatteryOptimisation: Bool) -> [Check] { [
-        Check(title: "Notifications allowed", ok: notificationsOn, fix: "Allow notifications for TravelMate in the phone settings, or no reminder can show."),
-        Check(title: "Not limited by battery saver", ok: ignoringBatteryOptimisation, fix: "Some phones delay or stop reminders to save battery. Set TravelMate to \"Unrestricted\" or \"Don't optimise\"."),
+        Check(title: "Notifications allowed", ok: notificationsOn, fix: "Allow notifications for Travel Buddy in the phone settings, or no reminder can show."),
+        Check(title: "Not limited by battery saver", ok: ignoringBatteryOptimisation, fix: "Some phones delay or stop reminders to save battery. Set Travel Buddy to \"Unrestricted\" or \"Don't optimise\"."),
     ] }
 }

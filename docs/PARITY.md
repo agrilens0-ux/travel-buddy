@@ -25,7 +25,7 @@ Status as of 2026-11-28. "Same" means proven by the shared examples. "Screens" m
 | Saved places (hotel, airport, safe place) | yes | yes + screens, travel in backups both ways | maps-vectors.json, swift-vectors.json |
 | Directions (free OpenStreetMap routing, saved route, turn-by-turn from GPS) | yes | yes + screens (list view, no map drawing yet) | maps-vectors.json |
 | Map with saved places, route and trail, and offline map areas (3,000 tiles / 50 MB rules) | yes | yes + screens (compiled only; never shown on a real map) | offline-plan rules tested in Swift; map drawing untested |
-| Nearby places | yes | no | |
+| Nearby places (food, clubs, bars, vegetarian marks, details, open now, own stars and notes, Wikipedia summary) | yes | yes + screens (compiled and unit-tested; never run on a real iPhone) | nearby-vectors.json |
 | Phrasebook (80 phrases, stars, own phrases, large display) | yes | yes + screens | translate-vectors.json (phrase lists and rules identical) |
 | Saved conversation (search ignoring accents, export, keep-for-days) | yes | yes + screens | translate-vectors.json |
 | Translate text and camera text | yes (Google offline translator, ~59 languages) | yes + screens (Apple translator, iOS 18+, 19 languages; compiled only) | **cannot be identical**, see below |
