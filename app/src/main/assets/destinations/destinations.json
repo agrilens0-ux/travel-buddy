@@ -2397,11 +2397,11 @@
     "Cusco Plaza de Armas, the Qorikancha temple site and the San Pedro market",
     "Sacred Valley: Pisac market and ruins, Ollantaytambo fortress, Moray terraces, Maras salt pans",
     "Sacsayhuaman, the stone fortress above Cusco",
-    "Rainbow Mountain (Vinicunca): a long, high day trek that suits fit walkers"
+    "Rainbow Mountain (Vinicunca): a very high day trip, about 5,000 m, that suits fit walkers who are used to the altitude"
    ],
    "routes": [
-    "Classic Inca Trail: a 4-day guided trek that ends at the Sun Gate. It needs a permit booked months ahead (check before you go).",
-    "Salkantay trek: a 4 to 5 day mountain alternative with more freedom to book late.",
+    "Classic Inca Trail: a 4-day guided trek that ends at the Sun Gate. It needs a permit booked months ahead through a licensed operator, and the trail is closed every February (check before you go).",
+    "Salkantay trek: a 4 to 5 day mountain alternative. It has no Inca Trail style permit, but you still need a Machu Picchu ticket, so book that ahead (check before you go).",
     "Train and bus day trip: Cusco or Ollantaytambo by train to Aguas Calientes, then a bus to the site, back the same day or after a night in Aguas Calientes.",
     "Sacred Valley loop: Pisac, Ollantaytambo, Moray and Maras in one or two days by car with a driver."
    ],
@@ -2412,7 +2412,7 @@
     "Huayna Picchu or Machu Picchu Mountain add-on tickets"
    ],
    "budget": "Mid-range to higher. Peru is cheap for food and local travel, but the Machu Picchu entry, train and a guided trek make this a bigger spend than most of South America (check prices before you go).",
-   "gettingAround": "Fly to Cusco from Lima (about 1.5 hours). Use taxis in Cusco and a hired driver or shared minibus in the Sacred Valley. The only rail route to Aguas Calientes runs from Cusco area stations and Ollantaytambo.",
+   "gettingAround": "Fly to Cusco from Lima. Use taxis in Cusco and a hired driver or shared minibus in the Sacred Valley. Trains to Aguas Calientes leave from Ollantaytambo and from stations near Cusco such as Poroy; check which station your train uses.",
    "food": [
     "Ceviche, fresh raw fish in lime juice (best near the coast, also served in Cusco)",
     "Lomo saltado, stir-fried beef with chips and rice",
@@ -2435,11 +2435,11 @@
     },
     {
      "title": "Train to Aguas Calientes",
-     "text": "Take an early train to Aguas Calientes, then the bus up to Machu Picchu. Follow the circuit on your timed ticket and allow 3 to 4 hours at the site. Stay the night in Aguas Calientes, or return by train."
+     "text": "Take an early train to Aguas Calientes, then the bus up to Machu Picchu. Follow the circuit on your timed ticket and allow a few hours at the site; the time allowed depends on your ticket. Stay the night in Aguas Calientes, or return by train."
     },
     {
      "title": "Second visit or Moray and Maras",
-     "text": "Either use a second Machu Picchu entry or climb a nearby peak, or go back to the valley for Moray terraces and the Maras salt pans on the way to Cusco."
+     "text": "Either book a separate ticket for a second visit or for Huayna Picchu or Machu Picchu Mountain (tickets are single entry), or go back to the valley for Moray terraces and the Maras salt pans on the way to Cusco."
     },
     {
      "title": "Spare day in Cusco",
@@ -2474,7 +2474,7 @@
    "March",
    "April"
   ],
-  "longDescription": "Mexico City sits at about 2,240 m and is one of the largest cities in the Americas, with an enormous historic centre, world-class museums and street food. Teotihuacan, with its great pyramids, is a day trip. The Yucatan Peninsula has Maya sites such as Chichen Itza (UNESCO), Uxmal and Tulum, the colonial city of Merida, and cenotes, which are natural limestone sinkholes you can swim in. Many people fly between the two regions.",
+  "longDescription": "Mexico City sits at more than 2,200 m and is one of the largest cities in the Americas, with an enormous historic centre, world-class museums and street food. Teotihuacan, with its great pyramids, is a day trip. The Yucatan Peninsula has Maya sites such as Chichen Itza (UNESCO), Uxmal and Tulum, the colonial city of Merida, and cenotes, which are natural limestone sinkholes you can swim in. Many people fly between the two regions.",
   "guide": {
    "bestDays": "8 to 10 days: 4 in Mexico City, 4 to 6 in the Yucatan.",
    "highlights": [
@@ -2498,7 +2498,7 @@
     "Flights between Mexico City and Merida or Cancun"
    ],
    "budget": "Budget to mid-range. Food, taxis and local museums are good value; beach areas on the Caribbean coast cost much more (check before you go).",
-   "gettingAround": "In Mexico City use the metro, ride apps and licensed taxis. Between the two regions fly (about 2 hours). In the Yucatan a rental car or a driver gives the most freedom; long-distance buses are comfortable and common.",
+   "gettingAround": "In Mexico City use the metro, ride apps and licensed taxis. Between the two regions fly, because the road is about 1,300 km. In the Yucatan a rental car or a driver gives the most freedom; long-distance buses are comfortable and common.",
    "food": [
     "Tacos al pastor and tacos de suadero from street stalls",
     "Mole, a rich sauce of chilies, spices and chocolate, in Puebla and Oaxaca style",
@@ -2529,7 +2529,7 @@
     },
     {
      "title": "Uxmal or Chichen Itza",
-     "text": "A day trip by car or tour to a Maya site. Chichen Itza is the famous one; go at opening time. Stop at a cenote to swim on the way back."
+     "text": "A day trip by car or tour to a Maya site. Chichen Itza is the famous one and the most visited; go at opening time (check the hours on the official INAH site). Stop at a cenote to swim on the way back."
     },
     {
      "title": "Valladolid and cenotes",
@@ -2568,7 +2568,7 @@
    "October",
    "November"
   ],
-  "longDescription": "Manhattan packs in Central Park, the Metropolitan Museum of Art, Times Square and Broadway theatres, the Empire State Building and the Statue of Liberty ferry. Brooklyn adds the Brooklyn Bridge walk and food neighbourhoods. The subway runs all day and night and is the quickest way to travel. Many attractions have timed tickets, so book ahead for the ones you care about.",
+  "longDescription": "Manhattan packs in Central Park, the Metropolitan Museum of Art, Times Square and Broadway theatres, the Empire State Building and the Statue of Liberty ferry. Brooklyn adds the Brooklyn Bridge walk and food neighbourhoods. The subway is the quickest way to travel (check the MTA site for late-night service changes). Many attractions have timed tickets, so book ahead for the ones you care about.",
   "guide": {
    "bestDays": "4 to 5 days for the main sights, a week if you like museums and neighbourhoods.",
    "highlights": [
@@ -2587,7 +2587,7 @@
     "Day trips: Hudson Valley or the Hamptons by train or car in summer (check before you go)."
    ],
    "bookAhead": [
-    "Statue of Liberty ferry tickets, and the crown if you want it, which sells out early",
+    "Statue of Liberty ferry tickets, and the crown or pedestal if you want them (limited, book well ahead on the official ticket seller)",
     "Observation decks and museums with timed entry",
     "Broadway shows, especially weekends",
     "Popular restaurants, a week or more ahead"
@@ -2650,7 +2650,7 @@
    "September",
    "October"
   ],
-  "longDescription": "San Francisco has the Golden Gate Bridge, cable cars, Alcatraz Island and many distinct neighbourhoods; the city is hilly and often cool and foggy, even in summer. Yosemite is a US national park of granite cliffs such as El Capitan and Half Dome, and waterfalls that are strongest in spring snowmelt. The drive from San Francisco takes roughly four hours. Entry and reservation rules for Yosemite change by season, so check the park website before you go.",
+  "longDescription": "San Francisco has the Golden Gate Bridge, cable cars, Alcatraz Island and many distinct neighbourhoods; the city is hilly and often cool and foggy, even in summer. Yosemite is a US national park of granite cliffs such as El Capitan and Half Dome, and waterfalls that are strongest in spring snowmelt. The drive from San Francisco takes roughly four to five hours depending on traffic. Entry and reservation rules for Yosemite change from year to year, so check the park website before you go.",
   "guide": {
    "bestDays": "3 days in San Francisco and 2 to 3 days in Yosemite.",
    "highlights": [
@@ -2659,7 +2659,7 @@
     "Cable car ride and the Painted Ladies",
     "Yosemite Valley floor: Tunnel View, Yosemite Falls, Mirror Lake",
     "Glacier Point and Mariposa Grove of giant sequoias",
-    "Coast road (Highway 1) for a day: Half Moon Bay, Monterey, Big Sur"
+    "Coast road (Highway 1): Half Moon Bay, Monterey, Big Sur (a long day or an overnight; check road closures)"
    ],
    "routes": [
     "San Francisco to Yosemite by car or a guided coach tour, 2 nights in or near the park.",
@@ -2669,15 +2669,15 @@
    "bookAhead": [
     "Alcatraz tickets, often weeks ahead",
     "Yosemite lodging and campgrounds, many months ahead for summer",
-    "Park entry reservations in busy periods (check before you go)",
-    "Muir Woods parking or shuttle reservation (check before you go)"
+    "Park entry rules change each year (no timed entry was planned for 2026, but check the park website before you go)",
+    "Muir Woods parking or shuttle reservation, needed for drivers and shuttle riders (book on the official site)"
    ],
    "budget": "High. California hotels are costly, and rooms in or near Yosemite are scarce and pricey in summer; a rental car adds to the total.",
-   "gettingAround": "Walk, use the Muni transit, cable cars and ride apps in San Francisco. A rental car is the easy way to see Yosemite and the coast. Inside Yosemite Valley a free shuttle bus runs on the main loop.",
+   "gettingAround": "Walk, use the Muni transit, cable cars and ride apps in San Francisco. A rental car is the easy way to see Yosemite and the coast. Inside Yosemite Valley a free shuttle bus runs on the main loop (check the park website for current routes and times).",
    "food": [
     "Sourdough bread and clam chowder in a bread bowl",
     "Mission-style burrito",
-    "Dungeness crab in season (roughly late autumn to spring)",
+    "Dungeness crab in season (usually from about November; the start date changes each year)",
     "Dim sum in Chinatown",
     "Fresh Californian produce and wine from nearby Napa or Sonoma"
    ],
@@ -2700,7 +2700,7 @@
     },
     {
      "title": "Glacier Point and back",
-     "text": "Drive up to Glacier Point (open seasonally) for the best valley view, then visit the Mariposa Grove or the giant sequoias before the drive back."
+     "text": "Drive up to Glacier Point (open seasonally) for the best valley view, then visit the Mariposa Grove of giant sequoias if the road is open before the drive back."
     }
    ]
   },
@@ -2740,13 +2740,13 @@
     "Copacabana and Ipanema beaches",
     "Santa Teresa neighbourhood, the Selaron steps and the tram area",
     "Tijuca Forest National Park walks and waterfalls",
-    "Maracana stadium tour",
+    "Maracana stadium and its football museum (check that tours are running before you go)",
     "Day trip to Paraty or Ilha Grande (check before you go)"
    ],
    "routes": [
     "Classic first day: Corcovado in the morning (clear sky is best), lunch in Santa Teresa, Sugarloaf at sunset.",
     "Beach and city day: Copacabana, Ipanema, Arpoador rock at sunset.",
-    "Costa Verde trip: Rio to Paraty by road, a night or two, then Ilha Grande by boat."
+    "Costa Verde trip: Rio to Paraty by road, a night or two, then on to Ilha Grande (usually by road to Angra dos Reis and then a boat of about 30 minutes)."
    ],
    "bookAhead": [
     "Christ the Redeemer tickets, in high season (check before you go)",
@@ -2755,13 +2755,13 @@
     "Samba school rehearsal tickets, if you want one"
    ],
    "budget": "Mid-range. Cheaper than Europe for food and local transport, but hotel prices rise sharply at New Year and Carnival (check before you go).",
-   "gettingAround": "The metro is clean and connects the main beaches to the centre. Ride apps are widely used; avoid hailing late-night cars on the street. Take a taxi or ride app for viewpoints.",
+   "gettingAround": "The metro connects Ipanema and the centre, and the lines join between Central and Botafogo. Ride apps are widely used; avoid hailing late-night cars on the street. Take a taxi or ride app for viewpoints.",
    "food": [
-    "Feijoada, black bean and pork stew, traditionally on Saturdays",
+    "Feijoada, bean and pork stew, traditionally eaten on Saturdays",
     "Pao de queijo, warm cheese bread",
     "Acai bowl on the beach",
     "Churrasco, grilled meats at a rodizio",
-    "Caipirinha, a lime and cachaca drink (the national cocktail)"
+    "Caipirinha, a lime and cachaca drink (often called Brazil's national drink)"
    ],
    "itinerary": [
     {
@@ -2807,7 +2807,7 @@
    "February",
    "March"
   ],
-  "longDescription": "Torres del Paine is a national park reached from Puerto Natales, about a two-hour drive away. The famous sights are the three granite Torres towers, the Cuernos, the Grey Glacier and Lake Pehoe. The W trek takes about four to five days between refugios (mountain lodges) and campsites; the O Circuit goes around the whole massif and takes longer. Wind and rain can come in any season, so pack layers and waterproofs. Many people add Perito Moreno Glacier in Argentina by bus from Puerto Natales to El Calafate.",
+  "longDescription": "Torres del Paine is a national park about 110 km north of Puerto Natales, roughly two hours by bus. The famous sights are the three granite Torres towers, the Cuernos, the Grey Glacier and Lake Pehoe. The W trek takes about four to five days between refugios (mountain lodges) and campsites; the O Circuit goes around the whole massif and takes longer. Wind and rain can come in any season, so pack layers and waterproofs. Many people add Perito Moreno Glacier in Argentina by bus from Puerto Natales to El Calafate.",
   "guide": {
    "bestDays": "4 to 5 days for the W trek, 7 to 10 for the O Circuit, 3 days if you only want day walks.",
    "highlights": [
@@ -2824,13 +2824,13 @@
     "Day trips from Puerto Natales: Base of the Towers or the Grey Glacier boat (check before you go)."
    ],
    "bookAhead": [
-    "Refugio beds and campsites in the park: book many months ahead for the main season",
-    "Park entry registration, which can be required in advance (check before you go)",
-    "Flights to Punta Arenas or Puerto Natales",
+    "Refugio beds and campsites in the park: reservations are required, so book many months ahead for the main season",
+    "Park entry ticket: buy it online in advance from the park authority (CONAF); check the current rules before you go",
+    "Flights to Punta Arenas",
     "Bus across the border to El Calafate, if you add it"
    ],
    "budget": "High. Remote location, limited lodging and park services make this one of the pricier trips in South America (check before you go).",
-   "gettingAround": "Fly to Punta Arenas, then take a bus or shared transfer to Puerto Natales. From there buses and shuttles run to the park gates. Boats and shuttles inside the park connect trail ends.",
+   "gettingAround": "Fly to Punta Arenas, then take a bus or shared transfer to Puerto Natales. From there buses and shuttles run to the park gates (bus times change by season, and public buses do not run in winter). Boats and shuttles inside the park connect trail ends.",
    "food": [
     "Cordero al palo, spit-roast Patagonian lamb",
     "Centolla, southern king crab",
@@ -2878,8 +2878,8 @@
   "countryCode": "CO",
   "isIndia": false,
   "tagline": "Colourful walled colonial city on the Caribbean coast",
-  "description": "Cartagena's old city is surrounded by 16th and 17th century walls. It is a good base for walking, Caribbean food and boat trips to nearby islands.",
-  "bestSeason": "December to April is the drier season; September to November is the wettest. It is hot and humid all year",
+  "description": "Cartagena's old city is surrounded by Spanish colonial walls built between the 17th and 18th centuries. It is a good base for walking, Caribbean food and boat trips to nearby islands.",
+  "bestSeason": "December to April is the drier season, with January and February the driest; the rainy season runs roughly May to November. It is hot and humid all year",
   "months": [
    "December",
    "January",
@@ -2904,12 +2904,12 @@
     "Coffee-region add-on: fly from Cartagena to Medellin or Pereira (check before you go)."
    ],
    "bookAhead": [
-    "Rosario Islands boat tour, a day or two ahead is fine, more in peak season",
+    "Rosario Islands boat tour (book ahead in peak season; trips to Playa Blanca can take a few hours each way, so check the journey time)",
     "Hotels in the old city for December to January",
     "Flights if you add Medellin or the coffee region"
    ],
    "budget": "Mid-range. Food and local transport are good value; old-city hotels and island boat trips cost more (check before you go).",
-   "gettingAround": "The old city is compact and walkable. Taxis and ride apps are used for the fort, Bocagrande and the airport. Boats leave from the old port for the islands.",
+   "gettingAround": "The old city is compact and walkable. Taxis have no meters, so agree the fare before you get in; use them for the fort, Bocagrande and the airport. Island boats leave from the harbour near the old city, for example Muelle de la Bodeguita.",
    "food": [
     "Arepa de huevo, a fried corn pocket with egg",
     "Ceviche and fried fish with coconut rice",
@@ -2954,7 +2954,7 @@
   "isIndia": false,
   "tagline": "Volcanic islands where wildlife shows no fear of people",
   "description": "The Galapagos are Pacific islands about 1,000 km from mainland Ecuador, famous for giant tortoises, sea lions, marine iguanas and birds found nowhere else.",
-  "bestSeason": "December to May is warm with calmer, clearer water; June to November is cooler and drier. Wildlife can be seen in every month",
+  "bestSeason": "December to May is the hot, rainy season; June to November is cooler with a light drizzle called garua. Wildlife can be seen in every month",
   "months": [
    "December",
    "January",
@@ -2963,14 +2963,14 @@
    "April",
    "May"
   ],
-  "longDescription": "The islands lie about 1,000 km west of Ecuador and are reached by flights from Quito or Guayaquil. Most of the land is a national park and visitors must follow the park rules and walk with a licensed guide on park trails. You can base yourself on one island and take day trips, or take a multi-day boat cruise. Wildlife includes giant tortoises, sea lions, marine iguanas, blue-footed boobies and Galapagos penguins. A park entry fee and a transit control card are required (check before you go).",
+  "longDescription": "The islands lie about 1,000 km west of Ecuador and are reached by flights from Quito or Guayaquil. Most of the land is a national park and visitors must follow the park rules and walk with a licensed guide on park trails. You can base yourself on one island and take day trips, or take a multi-day boat cruise. Wildlife includes giant tortoises, sea lions, marine iguanas, seabirds and Galapagos penguins. A park entry fee and a transit control card are required (check before you go).",
   "guide": {
    "bestDays": "5 to 8 days. A boat cruise is usually 4 to 8 days.",
    "highlights": [
     "Charles Darwin Research Station and giant tortoises on Santa Cruz",
     "Snorkelling with sea lions and turtles",
     "Tortuga Bay beach and marine iguanas",
-    "Blue-footed boobies on North Seymour or Espanola (cruise itineraries)",
+    "Seabirds on North Seymour and marine iguanas on Espanola (usually on cruise itineraries)",
     "Kicker Rock (Leon Dormido) snorkelling trip from San Cristobal"
    ],
    "routes": [
@@ -2985,12 +2985,11 @@
     "Hotels on Isabela and San Cristobal in busy months"
    ],
    "budget": "High. Flights, park fees and boat tours make the Galapagos one of the pricier trips in South America; land-based stays cost less than cruises (check before you go).",
-   "gettingAround": "Fly from Quito or Guayaquil to Baltra or San Cristobal. Between islands use public speedboats (about two hours) or inter-island flights. Local taxis and water taxis connect harbours and trailheads.",
+   "gettingAround": "Fly from Quito or Guayaquil to Baltra or San Cristobal. Between the main inhabited islands use public speedboats (the sea can be rough) or small inter-island flights. Local taxis and water taxis connect harbours and trailheads.",
    "food": [
     "Fresh seafood, such as grilled fish with plantain and rice",
     "Ceviche",
-    "Encebollado, a fish and onion soup, a coastal Ecuador favourite",
-    "Local coffee from the highlands"
+    "Encebollado, a fish and onion soup, a coastal Ecuador favourite"
    ],
    "itinerary": [
     {
@@ -3007,7 +3006,7 @@
     },
     {
      "title": "Snorkel day",
-     "text": "A guided snorkel trip such as Los Tuneles from Isabela, with a chance to see turtles, rays and sea horses."
+     "text": "A guided snorkel trip such as Los Tuneles from Isabela, with a chance to see turtles, rays and sea lions."
     },
     {
      "title": "Return",
