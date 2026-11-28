@@ -59,8 +59,8 @@ final class FlowUITests: XCTestCase {
 
     func testExpenseAddedAndFoundBySearch() {
         openTab("Money")
-        app.buttons["Add expense"].tap()
-        type("What was it for?", "Flowlunch"); type("Amount", "12.50"); type("Currency (3 letters)", "USD")
+        // the add form is on the screen itself (same as Android); the labels are the Android ones
+        type("What for", "Flowlunch"); type("Amount", "12.50"); type("Cur", "USD")
         app.buttons["Save"].tap()
         snap("expense_list"); XCTAssertTrue(has("Flowlunch"), "expense not in list")
         openMore("Search everything")

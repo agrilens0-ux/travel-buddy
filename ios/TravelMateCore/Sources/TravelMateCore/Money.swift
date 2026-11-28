@@ -20,10 +20,24 @@ public struct Expense: Codable, Equatable, Identifiable {
     /// The amount in the home currency at the rate of the day it was entered; nil = not known.
     public var homeMinor: Int64?
     public var homeCurrency: String
+    /// The heading ("ledger") the expense is filed under. Empty = the default heading, Personal (see `Ledgers`).
+    public var ledger: String
 
-    public init(id: Int64 = 0, title: String, amountMinor: Int64, currency: String, category: String = "", paidBy: String = "", participants: String = "", dateMillis: Int64, business: Bool = false, payment: String = "", homeMinor: Int64? = nil, homeCurrency: String = "") {
+    public init(id: Int64 = 0, title: String, amountMinor: Int64, currency: String, category: String = "", paidBy: String = "", participants: String = "", dateMillis: Int64, business: Bool = false, payment: String = "", homeMinor: Int64? = nil, homeCurrency: String = "", ledger: String = "") {
         self.id = id; self.title = title; self.amountMinor = amountMinor; self.currency = currency; self.category = category; self.paidBy = paidBy; self.participants = participants
-        self.dateMillis = dateMillis; self.business = business; self.payment = payment; self.homeMinor = homeMinor; self.homeCurrency = homeCurrency
+        self.dateMillis = dateMillis; self.business = business; self.payment = payment; self.homeMinor = homeMinor; self.homeCurrency = homeCurrency; self.ledger = ledger
+    }
+
+    enum CodingKeys: String, CodingKey { case id, title, amountMinor, currency, category, paidBy, participants, dateMillis, business, payment, homeMinor, homeCurrency, ledger }
+
+    /// Reads files saved before headings existed: a missing heading becomes "Business" for a business expense and empty (Personal) otherwise, exactly like the Android database migration.
+    public init(from d: Decoder) throws {
+        let c = try d.container(keyedBy: CodingKeys.self)
+        id = try c.decode(Int64.self, forKey: .id); title = try c.decode(String.self, forKey: .title); amountMinor = try c.decode(Int64.self, forKey: .amountMinor)
+        currency = try c.decode(String.self, forKey: .currency); category = try c.decode(String.self, forKey: .category); paidBy = try c.decode(String.self, forKey: .paidBy)
+        participants = try c.decode(String.self, forKey: .participants); dateMillis = try c.decode(Int64.self, forKey: .dateMillis); business = try c.decodeIfPresent(Bool.self, forKey: .business) ?? false
+        payment = try c.decodeIfPresent(String.self, forKey: .payment) ?? ""; homeMinor = try c.decodeIfPresent(Int64.self, forKey: .homeMinor); homeCurrency = try c.decodeIfPresent(String.self, forKey: .homeCurrency) ?? ""
+        ledger = try c.decodeIfPresent(String.self, forKey: .ledger) ?? (business ? "Business" : "")
     }
 }
 
@@ -167,6 +181,29 @@ public enum ExpenseReport {
         public let byCategory: [(label: String, minor: Int64)]
         /// Expenses with no known home-currency amount, summed by their own currency (never added to the total).
         public let notConverted: [String: Int64]
+        /// The heading the report is for, or nil when it covers every heading.
+        public let ledger: String?
+        /// Of `totalHomeMinor`, the part marked as business; the rest is personal.
+        public let businessHomeMinor: Int64
+    }
+
+    public enum Period: CaseIterable {
+        case week, month, thisMonth, all
+        public var label: String { switch self { case .week: return "Last 7 days"; case .month: return "Last 30 days"; case .thisMonth: return "This month"; case .all: return "Everything" } }
+    }
+
+    /// The first moment of a period, in milliseconds (Int64.min for everything).
+    public static func start(_ period: Period, now: Int64, zone: TimeZone = .current) -> Int64 {
+        switch period {
+        case .week: return now - 7 * 86_400_000
+        case .month: return now - 30 * 86_400_000
+        case .thisMonth:
+            var cal = Calendar(identifier: .gregorian); cal.timeZone = zone
+            let d = Date(timeIntervalSince1970: Double(now) / 1000)
+            let first = cal.date(from: cal.dateComponents([.year, .month], from: d)) ?? d
+            return Int64((first.timeIntervalSince1970 * 1000).rounded())
+        case .all: return Int64.min
+        }
     }
 
     static func homeAmount(_ e: Expense, _ home: String) -> Int64? {
@@ -175,19 +212,22 @@ public enum ExpenseReport {
         return nil
     }
 
-    public static func build(_ expenses: [Expense], from: Int64, to: Int64, businessOnly: Bool, home: String) -> Report {
-        let chosen = expenses.enumerated().filter { $0.element.category != Insights.settlement && $0.element.dateMillis >= from && $0.element.dateMillis <= to && (!businessOnly || $0.element.business) }
+    public static func build(_ expenses: [Expense], from: Int64, to: Int64, businessOnly: Bool, home: String, ledger: String? = nil) -> Report {
+        let wanted = ledger?.lowercased()
+        func inRange(_ e: Expense) -> Bool { e.category != Insights.settlement && e.dateMillis >= from && e.dateMillis <= to }
+        func inLedger(_ e: Expense) -> Bool { wanted == nil || Ledgers.of(e).lowercased() == wanted! }
+        let chosen = expenses.enumerated().filter { inRange($0.element) && (!businessOnly || $0.element.business) && inLedger($0.element) }
             .sorted { $0.element.dateMillis != $1.element.dateMillis ? $0.element.dateMillis < $1.element.dateMillis : $0.offset < $1.offset }.map { $0.element }
         let lines = chosen.map { Line(expense: $0, homeMinor: homeAmount($0, home)) }
-        var catOrder: [String] = []; var byCat: [String: Int64] = [:]; var loose: [String: Int64] = [:]; var total: Int64 = 0
+        var catOrder: [String] = []; var byCat: [String: Int64] = [:]; var loose: [String: Int64] = [:]; var total: Int64 = 0; var biz: Int64 = 0
         for l in lines {
             if let h = l.homeMinor {
-                total += h; let c = Insights.categoryOf(l.expense).rawValue
+                total += h; if l.expense.business { biz += h }; let c = Insights.categoryOf(l.expense).rawValue
                 if byCat[c] == nil { catOrder.append(c) }; byCat[c, default: 0] += h
             } else { loose[l.expense.currency.uppercased(), default: 0] += l.expense.amountMinor }
         }
         let sortedCats = catOrder.enumerated().sorted { byCat[$0.element]! != byCat[$1.element]! ? byCat[$0.element]! > byCat[$1.element]! : $0.offset < $1.offset }.map { ($0.element, byCat[$0.element]!) }
-        return Report(lines: lines, homeCurrency: home.uppercased(), totalHomeMinor: total, byCategory: sortedCats, notConverted: loose)
+        return Report(lines: lines, homeCurrency: home.uppercased(), totalHomeMinor: total, byCategory: sortedCats, notConverted: loose, ledger: ledger, businessHomeMinor: biz)
     }
 
     static func cell(_ s: String) -> String {
@@ -201,13 +241,49 @@ public enum ExpenseReport {
         return f.string(from: Date(timeIntervalSince1970: Double(e.dateMillis) / 1000))
     }
 
-    public static func csv(_ r: Report, timeZone: TimeZone = .current) -> String {
-        var s = "date,description,category,business,paid with,amount,currency,amount in \(r.homeCurrency)\r\n"
+    /// `withHeading` adds a "heading" column at the end; the default file keeps its original columns.
+    public static func csv(_ r: Report, timeZone: TimeZone = .current, withHeading: Bool = false) -> String {
+        var s = "date,description,category,business,paid with,amount,currency,amount in \(r.homeCurrency)" + (withHeading ? ",heading" : "") + "\r\n"
         for l in r.lines {
             let e = l.expense
-            s += [day(e, timeZone), e.title, Insights.categoryOf(e).rawValue, e.business ? "yes" : "no", e.payment, Splitter.format(e.amountMinor), e.currency.uppercased(), l.homeMinor.map { Splitter.format($0) } ?? ""].map(cell).joined(separator: ",") + "\r\n"
+            var row = [day(e, timeZone), e.title, Insights.categoryOf(e).rawValue, e.business ? "yes" : "no", e.payment, Splitter.format(e.amountMinor), e.currency.uppercased(), l.homeMinor.map { Splitter.format($0) } ?? ""]
+            if withHeading { row.append(Ledgers.of(e)) }
+            s += row.map(cell).joined(separator: ",") + "\r\n"
         }
-        s += ["TOTAL", "", "", "", "", "", "", Splitter.format(r.totalHomeMinor)].map(cell).joined(separator: ",") + "\r\n"
+        var total = ["TOTAL", "", "", "", "", "", "", Splitter.format(r.totalHomeMinor)]
+        if withHeading { total.append("") }
+        s += total.map(cell).joined(separator: ",") + "\r\n"
         return s
+    }
+
+    /// The pages of the printable report (same words as Android).
+    public static func sections(_ r: Report, periodText: String, businessOnly: Bool, timeZone: TimeZone = .current) -> [TripSheet.Section] {
+        func money(_ m: Int64) -> String { Splitter.format(m) }
+        var summary: [String] = []
+        summary.append("Heading: \(r.ledger ?? "All headings")")
+        summary.append("Period: \(periodText)" + (businessOnly ? " (business expenses only)" : ""))
+        summary.append("\(r.lines.count) expense\(r.lines.count == 1 ? "" : "s")")
+        summary.append("Total: \(money(r.totalHomeMinor)) \(r.homeCurrency)")
+        if !businessOnly {
+            summary.append("  Business: \(money(r.businessHomeMinor)) \(r.homeCurrency)")
+            summary.append("  Personal: \(money(r.totalHomeMinor - r.businessHomeMinor)) \(r.homeCurrency)")
+        }
+        summary.append("By category:")
+        for c in r.byCategory { summary.append("  \(c.label): \(money(c.minor)) \(r.homeCurrency)") }
+        if !r.notConverted.isEmpty {
+            // Android keeps these in the order they appear in the date-sorted lines; rebuild that order
+            var order: [String] = []
+            for l in r.lines where l.homeMinor == nil { let c = l.expense.currency.uppercased(); if !order.contains(c) { order.append(c) } }
+            summary.append("Not included in the total (no \(r.homeCurrency) amount known): " + order.map { "\(money(r.notConverted[$0]!)) \($0)" }.joined(separator: ", "))
+        }
+        var out = [TripSheet.Section(title: "Summary", lines: summary)]
+        out.append(TripSheet.Section(title: "Expenses", lines: r.lines.isEmpty ? ["Nothing in this period."] : r.lines.map { l in
+            let e = l.expense
+            var t = "\(day(e, timeZone))  \(e.title)  [\(Insights.categoryOf(e).rawValue)\(e.payment.isEmpty ? "" : ", \(e.payment)")]  \(money(e.amountMinor)) \(e.currency.uppercased())"
+            if let h = l.homeMinor, e.currency.lowercased() != r.homeCurrency.lowercased() { t += " = \(money(h)) \(r.homeCurrency)" }
+            return t
+        }))
+        out.append(TripSheet.Section(title: "Note", lines: ["Amounts in \(r.homeCurrency) use the exchange rate of the day each expense was entered.", "Travel Buddy does not keep receipt photos. Keep the paper or original receipts for your records."]))
+        return out
     }
 }
