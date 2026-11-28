@@ -172,3 +172,26 @@ Sources:
 Verified: Milford is the only fiord reachable by road, road can close in snow and avalanche risk, day trip from Queenstown is very long (10 to 12+ h); Doubtful Sound harder to reach; Milford, Routeburn and Kepler are Great Walks with bookings opening in May months ahead and filling quickly; world's first commercial bungy at Kawarau Bridge (AJ Hackett, 1988); Milford area has about 6,400 mm of rain a year.
 Changed: "cruises run daily" removed; road-closure and long-day-trip note added.
 Still unverified: Skyline gondola, Arrowtown, Glenorchy/Routeburn start, Gibbston wineries, ski season months, Southern Scenic Route description, Fergburger and food list. The description mentions Auckland as an arrival point; that was left unchanged.
+
+# Added: guide objects of four Asian places
+
+Sources used for all four: Wikivoyage pages for Udaipur (https://en.wikivoyage.org/wiki/Udaipur), Kyoto (https://en.wikivoyage.org/wiki/Kyoto), Jaipur (https://en.wikivoyage.org/wiki/Jaipur) and Kerala (https://en.wikivoyage.org/wiki/Kerala), accessed 2026-11-29. Only one secondary source per claim was read, so verification is weaker than for the places above.
+
+## Udaipur (udaipur) - checked ~14, corrected 2, removed 0
+Verified: City Palace above Lake Pichola; Jag Mandir island; Jagdish Temple near the palace; Bagore ki Haveli dance show; Saheliyon-ki-Bari; Sajjangarh/Monsoon Palace needs a taxi; daily flights from Delhi and Mumbai; trains to Delhi; dal baati churma.
+Changed: Kumbhalgarh/Ranakpur "85 to 90 km each way" conflicts with Wikivoyage (about 64 km and about 100 km), so now "a long day by road (check)". "Mawa kachori" not found, replaced with pyaaz kachori and fried snacks.
+Unverified: Laal maas, Kumbhalgarh/Ranakpur as a one-day pair, cooking class.
+
+## Kyoto (kyoto) - checked ~15, corrected 2, removed 0
+Verified: two subway lines and buses needed for the northwest; buses crowded, luggage advice; advance reservations for imperial sites; matcha sweets and kaiseki; spring and autumn crowds.
+Changed: Nara "45 min" and Osaka "15 to 30 min" had no source, now "short train rides (check times)". Kaiseki line now says to book well ahead, often via the hotel (Wikivoyage: many restaurants do not take foreigners' bookings directly).
+Unverified: Fushimi Inari early start, monkey park, Pontocho, Nishiki Market, "do not tip", IC card, Ryoan-ji, Nijo Castle details.
+
+## Jaipur (jaipur) - checked ~14, corrected 0, removed 0
+Verified: Amber Fort, Jantar Mantar (UNESCO), Hawa Mahal, Nahargarh views, Jal Mahal photo stop only, Shatabdi from Delhi about 4.5 h, foreign tickets cost more, elephant rides at Amber are discouraged (the "no-riding sanctuary" wording is kept).
+Unverified: Johari Bazaar, Sanganer block printing, any elephant sanctuary, Pushkar/Jodhpur loop, food items.
+
+## Kerala backwaters (kerala-backwaters) - checked ~12, corrected 1, removed 0
+Verified: Alappuzha is the backwaters hub, ferries useful, Kochi/Munnar/Thekkady (Periyar) exist, Kathakali performances, choose licensed Ayurvedic providers, best time September to March (existing note Nov to Feb is the driest end of that), monsoon slows roads.
+Changed: Kathakali "evening tickets usually easy" to "check show times".
+Unverified: Chinese fishing nets, Jewish quarter, Varkala cliffs, Periyar boat trip details, sadya and food items, houseboat inclusions.
