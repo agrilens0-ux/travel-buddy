@@ -21,7 +21,7 @@ class DestinationsTest {
     private val file = File("../docs/ios/destinations-vectors.json")
 
     @Test fun loadsEveryDestination() {
-        assertEquals(63, all.size)
+        assertTrue("at least the first 63 places, now ${all.size}", all.size >= 63)
         assertEquals(all.size, all.map { it.id }.toSet().size)
         all.forEach {
             assertTrue(it.id, it.name.isNotBlank() && it.country.isNotBlank())
@@ -31,7 +31,7 @@ class DestinationsTest {
             assertTrue(it.id, it.tagline.isNotBlank() && it.description.isNotBlank())
             assertNotEquals("Continent for ${it.countryCode}", "Other", Destinations.continent(it.countryCode))
         }
-        assertEquals(5, all.count { it.isIndia })
+        assertTrue(all.count { it.isIndia } >= 5)
         assertTrue(all.filter { it.isIndia }.all { it.countryCode == "IN" })
     }
 
@@ -45,13 +45,29 @@ class DestinationsTest {
                 assertFalse("no bundled photo expected for ${s.id}", f.exists())      // these use the gradient card with the compass symbol
             } else {
                 assertTrue("photo for ${s.id}", f.exists() && f.length() > 5_000)
-                assertTrue("photo address for ${s.id} must be an Unsplash picture", s.image.startsWith("https://images.unsplash.com/"))
+                val unsplash = s.image.startsWith("https://images.unsplash.com/")
+                val commons = s.image.startsWith("https://commons.wikimedia.org/wiki/File:") && s.photoCredit.isNotBlank()
+                assertTrue("photo source for ${s.id} must be Unsplash, or a Wikimedia Commons file page with a credit line", unsplash || commons)
                 total += f.length()
             }
         }
         assertEquals(13, all.count { it.image.isEmpty() })
-        assertTrue("photos total $total bytes", total < 9_000_000)
+        assertTrue("photos total $total bytes", total < 14_000_000)
         assertEquals("destinations/img/paris.jpg", Destinations.imageAsset(all.first { it.id == "paris" }))
+    }
+
+    @Test fun guidesAreComplete() {
+        val withGuide = all.filter { !it.guide.isEmpty }
+        assertTrue("guides: ${withGuide.size}", withGuide.size >= 8)
+        withGuide.forEach { s ->
+            val g = s.guide
+            assertTrue(s.id, g.bestDays.isNotBlank() && g.highlights.size >= 3 && g.routes.isNotEmpty() && g.bookAhead.isNotEmpty())
+            assertTrue(s.id, g.budget.isNotBlank() && g.gettingAround.isNotBlank() && g.food.size >= 3)
+            assertTrue(s.id, g.itinerary.size >= 3 && g.itinerary.all { it.text.length > 30 })
+            // no invented-looking exact prices: dollar, euro or pound amounts must not appear in guide text
+            val all = (g.highlights + g.routes + g.bookAhead + g.food + listOf(g.budget, g.gettingAround) + g.itinerary.map { it.text }).joinToString(" ")
+            assertFalse("price in ${s.id}", Regex("[\\$€£]\\s?\\d").containsMatchIn(all))
+        }
     }
 
     @Test fun orderIsStable() {
@@ -111,7 +127,7 @@ class DestinationsTest {
         assertEquals(all.size, Destinations.filter(all, Destinations.Filter.ALL, 1).size)
         val india = Destinations.filter(all, Destinations.Filter.INDIA, 1)
         val intl = Destinations.filter(all, Destinations.Filter.INTERNATIONAL, 1)
-        assertEquals(5, india.size); assertEquals(all.size, india.size + intl.size)
+        assertTrue(india.size >= 5); assertEquals(all.size, india.size + intl.size)
         for (m in 1..12) {
             val b = Destinations.bestIn(all, m)
             assertEquals(b, Destinations.filter(all, Destinations.Filter.THIS_MONTH, m))

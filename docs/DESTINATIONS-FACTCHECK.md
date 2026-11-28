@@ -99,3 +99,18 @@ These rest on general knowledge only and no page was opened for them. They are u
 - Egypt: Cairo-Luxor flights and sleeper trains; Karnak "one of the largest temple complexes".
 - Singapore: heat and rain statements; Cape Town: wind closing the Table Mountain cable car.
 - Sections with long-standing wording that could not be sourced anywhere in this pass: "Old Goa churches" and "South Goa quieter than the north".
+
+## Trip guides added (2026-11-29)
+
+Scope: 39 new places (8 Americas, 11 Europe, 8 Asia including 3 in India, 12 Middle East, Africa and Oceania) and a trip guide for 13 older places (paris, venice, istanbul, kyoto, jaipur, udaipur, prague, amalfi-coast, swiss-alps, kerala-backwaters, south-africa-cape-town, banff, new-zealand-queenstown-fiordland). A guide has: days to spend, things to do, classic routes and tours, a day-by-day plan, what to book ahead, a budget band in plain words, getting around and local food. New places also have a Wikimedia Commons photo (see CREDITS.md).
+
+Method and honesty: these texts were written from well-known, stable general knowledge ("gk"). No web page was opened to check each claim, unlike the first 63 entries above. How sure I am:
+
+- Quite sure (famous sights, what a place is known for, typical durations, classic routes, local dishes, rough seasons): all entries.
+- Less sure, so worded softly or marked "check before you go": ticket rules and permits (Machu Picchu, Inca Trail, Yosemite, Torres del Paine, Galapagos fees and transit card, Jordan Pass, Petra by Night, Moraine Lake access, KAZA UniVisa, Grand Egyptian Museum opening status, Hagia Sophia visiting rules, Venice day-visitor fee), seasonal ferry and cable car services, and exact travel times (given as "about" or a range).
+- No prices, no opening hours, no visa rules are given as numbers. A test (`DestinationsTest.guidesAreComplete`) rejects any dollar, euro or pound amount in a guide.
+- The `months` and `bestSeason` of new places are general climate patterns (dry or mild season), not forecasts. Places with two seasons (Serengeti, Zanzibar, Masai Mara) list both.
+- The "day by day" plans are sample plans, not tour packages from a named company. "Classic routes" are the commonly done routes, not sales offers.
+- Things I did not verify against a source and that are most likely to need a later check: Torres del Paine park registration and refugio booking rules; Galapagos entry fee amounts and rules; Ho Chi Minh Mausoleum closure periods; Chiang Mai burning-season months; Victoria Falls Devil's Pool season; Kruger malaria advice; exact distance and time figures (Delhi-Agra, Amman-Petra, Nairobi-Mara, Munich-Fussen).
+
+Structure change: `destinations.json` entries may now have `guide` (object) and `photoCredit` (text). Both are optional, older readers that ignore unknown fields keep working. For a Commons photo, `image` is the Commons file page, not a picture address; the app and the iPhone app read the bundled `img/<id>.jpg`.

@@ -1,6 +1,7 @@
 package com.travelmate.app.logic
 
 import org.json.JSONArray
+import org.json.JSONObject
 import java.text.Normalizer
 
 /** One place to browse, read from the bundled assets/destinations/destinations.json. */
@@ -22,7 +23,36 @@ data class Destination(
     val image: String,
     /** Travel mood ids (see [Destinations.MOODS_ASSET]). */
     val moods: List<String> = emptyList(),
+    /** Optional trip guide (new places have it, older ones may not). See [DestinationGuide]. */
+    val guide: DestinationGuide = DestinationGuide(),
+    /** Photo credit line for a photo that is not from Unsplash (author, licence, source). Empty for Unsplash photos. */
+    val photoCredit: String = "",
 )
+
+/** One day of a sample itinerary: a short title and one plain paragraph. */
+data class GuideDay(val title: String, val text: String)
+
+/**
+ * The trip-planning part of a place. Every field is optional, so places without a guide still work.
+ * Texts are written from stable general knowledge. Prices, opening times and entry rules are never given as numbers
+ * and are marked "check before you go".
+ */
+data class DestinationGuide(
+    /** Typical number of days worth spending, e.g. "4 to 5 days". */
+    val bestDays: String = "",
+    val highlights: List<String> = emptyList(),
+    /** Classic routes or well-known tour packages: "Name: what it covers". */
+    val routes: List<String> = emptyList(),
+    val bookAhead: List<String> = emptyList(),
+    /** Plain-words budget band, e.g. "Mid to high". */
+    val budget: String = "",
+    val gettingAround: String = "",
+    val food: List<String> = emptyList(),
+    val itinerary: List<GuideDay> = emptyList(),
+) {
+    val isEmpty: Boolean get() = bestDays.isEmpty() && highlights.isEmpty() && routes.isEmpty() && bookAhead.isEmpty() && budget.isEmpty() &&
+        gettingAround.isEmpty() && food.isEmpty() && itinerary.isEmpty()
+}
 
 /** One travel mood such as Romance. [description] is one plain line for the caption. */
 data class DestinationMood(val id: String, val label: String, val description: String)
@@ -49,6 +79,20 @@ object Destinations {
     }
 
     // ------------------------------------------------------------------ loading
+    private fun strings(a: JSONArray?): List<String> = a?.let { x -> (0 until x.length()).map { x.optString(it).trim() }.filter { it.isNotEmpty() } } ?: emptyList()
+
+    private fun parseGuide(o: JSONObject?): DestinationGuide {
+        if (o == null) return DestinationGuide()
+        val days = o.optJSONArray("itinerary")?.let { a ->
+            (0 until a.length()).mapNotNull { i -> a.optJSONObject(i)?.let { d -> GuideDay(d.optString("title").trim(), d.optString("text").trim()) } }.filter { it.text.isNotEmpty() }
+        } ?: emptyList()
+        return DestinationGuide(
+            bestDays = o.optString("bestDays").trim(), highlights = strings(o.optJSONArray("highlights")), routes = strings(o.optJSONArray("routes")),
+            bookAhead = strings(o.optJSONArray("bookAhead")), budget = o.optString("budget").trim(), gettingAround = o.optString("gettingAround").trim(),
+            food = strings(o.optJSONArray("food")), itinerary = days,
+        )
+    }
+
     /** Reads the bundled JSON text. Entries without a name or country are skipped. Never throws. */
     fun parse(json: String): List<Destination> {
         val arr = runCatching { JSONArray(json) }.getOrNull() ?: return emptyList()
@@ -66,6 +110,7 @@ object Destinations {
                 tagline = o.optString("tagline").trim(), description = o.optString("description").trim(),
                 longDescription = o.optString("longDescription").trim(), bestSeason = o.optString("bestSeason").trim(),
                 months = months, image = o.optString("image").trim(),
+                guide = parseGuide(o.optJSONObject("guide")), photoCredit = o.optString("photoCredit").trim(),
                 moods = o.optJSONArray("moods")?.let { a -> (0 until a.length()).map { a.optString(it).trim() }.filter { it.isNotEmpty() }.distinct() } ?: emptyList(),
             )
         }
@@ -95,12 +140,12 @@ object Destinations {
 
     // ------------------------------------------------------------------ continents
     private val CONTINENT: Map<String, String> = buildMap {
-        "AT BE CH CZ DK ES FR GB GR IS IT MC NL NO PL PT SE".split(" ").forEach { put(it, "Europe") }
-        "BT CN IN ID JP KR LK MV MY NP PH SG TH TW VN".split(" ").forEach { put(it, "Asia") }
+        "AT BE CH CZ DE DK ES FR GB GR HR HU IE IS IT MC NL NO PL PT SE".split(" ").forEach { put(it, "Europe") }
+        "BT CN HK IN ID JP KH KR LK MV MY NP PH SG TH TW VN".split(" ").forEach { put(it, "Asia") }
         "AE JO OM TR".split(" ").forEach { put(it, "Middle East") }
-        "EG MA MU NA SC ZA".split(" ").forEach { put(it, "Africa") }
-        "AR BR CA CL CR US".split(" ").forEach { put(it, "Americas") }
-        "AU NZ PF".split(" ").forEach { put(it, "Oceania") }
+        "EG KE MA MU NA SC TZ ZA ZM".split(" ").forEach { put(it, "Africa") }
+        "AR BR CA CL CO CR EC MX PE US".split(" ").forEach { put(it, "Americas") }
+        "AU FJ NZ PF".split(" ").forEach { put(it, "Oceania") }
     }
     val CONTINENTS = listOf("Europe", "Asia", "Middle East", "Africa", "Americas", "Oceania")
 
