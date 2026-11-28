@@ -6,6 +6,8 @@ struct TravelMateApp: App {
     @State private var settings = TripSettings()
     @Environment(\.scenePhase) private var phase
 
+    init() { Brand.applyAppearance() }
+
     var body: some Scene {
         WindowGroup {
             ZStack {
@@ -19,9 +21,10 @@ struct TravelMateApp: App {
                     LockView()
                 }
                 // the screen preview in the app switcher stays hidden whenever the app is not in front
-                if phase != .active { Rectangle().fill(.background).ignoresSafeArea().overlay(Image(systemName: "lock.fill").font(.largeTitle).foregroundStyle(.secondary)) }
+                if phase != .active { Rectangle().fill(Brand.obsidian).ignoresSafeArea().overlay(Image(systemName: "lock.fill").font(.largeTitle).foregroundStyle(.secondary)) }
             }
             .environment(model)
+            .brandRoot()
             .onChange(of: phase) { _, p in if p == .background { model.didLeave() } else if p == .active { model.didReturn() } }
         }
     }
