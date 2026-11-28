@@ -24,7 +24,7 @@ enum HomeScope {
 }
 
 /// Where a Home button goes: the Android (group, sub) pair, shown on iPhone as a screen pushed on top of Home.
-struct Route: Hashable { let group: String; let sub: String }
+struct HomeRoute: Hashable { let group: String; let sub: String }
 
 /// The screens Home can open. A tile whose screen is not built on iPhone is simply not shown (`known`).
 struct RouteView: View {
@@ -98,7 +98,7 @@ struct HomeView: View {
                 .padding(.horizontal, 16).padding(.top, 4)
             }
             .brandPage().toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(for: Route.self) { RouteView(sub: $0.sub) }
+            .navigationDestination(for: HomeRoute.self) { RouteView(sub: $0.sub) }
             .task { await rates.refresh(); notificationsOn = await NotificationState.allowed() }
         }
     }
@@ -120,7 +120,7 @@ struct HomeView: View {
                     Text("Your trip").font(Brand.display(26, weight: .bold)).foregroundStyle(.white)
                     Spacer()
                 } else {
-                    NavigationLink(value: Route(group: "More", sub: "MyDetails")) {
+                    NavigationLink(value: HomeRoute(group: "More", sub: "MyDetails")) {
                         HStack(spacing: 12) {
                             ZStack {
                                 Circle().fill(LinearGradient(colors: [Color.white.opacity(0.33), Color.white.opacity(0.1)], startPoint: .topLeading, endPoint: .bottomTrailing)).frame(width: 46, height: 46)
@@ -134,7 +134,7 @@ struct HomeView: View {
                         }
                     }.buttonStyle(.plain).accessibilityLabel(first.isEmpty ? greeting : "\(greeting), \(first)").accessibilityHint("Opens My details")
                     Spacer()
-                    NavigationLink(value: Route(group: "Home", sub: "Search")) { Image(systemName: "magnifyingglass").font(.title3).foregroundStyle(.white).frame(width: 44, height: 44) }
+                    NavigationLink(value: HomeRoute(group: "Home", sub: "Search")) { Image(systemName: "magnifyingglass").font(.title3).foregroundStyle(.white).frame(width: 44, height: 44) }
                         .accessibilityLabel("Search everything on this phone")
                 }
             }
@@ -143,7 +143,7 @@ struct HomeView: View {
             } else {
                 HStack(spacing: 10) {
                     clock("HERE · \(HomeClock.city(here.identifier))", HomeClock.time(now, zone: here, twentyFourHour: false), HomeClock.day(now, zone: here))
-                    NavigationLink(value: Route(group: "More", sub: "Time")) {
+                    NavigationLink(value: HomeRoute(group: "More", sub: "Time")) {
                         clock("HOME · \(HomeClock.city(home.identifier))", HomeClock.time(now, zone: home, twentyFourHour: false),
                               "\(HomeClock.dayNote(now, here: here, home: home)), \(HomeClock.difference(now, here: here, home: home))")
                     }.buttonStyle(.plain)
@@ -201,7 +201,7 @@ struct HomeView: View {
                 HStack {
                     Text(s.text).font(.subheadline).foregroundStyle(Brand.ivory)
                     Spacer(minLength: 8)
-                    if RouteView.known.contains(s.sub) { NavigationLink("Open", value: Route(group: s.group, sub: s.sub)).font(.subheadline.weight(.semibold)).foregroundStyle(Brand.gold) }
+                    if RouteView.known.contains(s.sub) { NavigationLink("Open", value: HomeRoute(group: s.group, sub: s.sub)).font(.subheadline.weight(.semibold)).foregroundStyle(Brand.gold) }
                 }
             }
             Button(showAll ? "Hide what works now" : "What works right now?") { showAll.toggle() }.font(.subheadline.weight(.semibold)).foregroundStyle(Brand.gold).padding(.top, 2)
@@ -238,21 +238,21 @@ struct HomeView: View {
 
     @ViewBuilder private var actions: some View {
         if decoy {
-            NavigationLink(value: Route(group: "Money", sub: "Expenses")) { tile("Add expense", "mic.fill") }.buttonStyle(.plain)
+            NavigationLink(value: HomeRoute(group: "Money", sub: "Expenses")) { tile("Add expense", "mic.fill") }.buttonStyle(.plain)
         } else {
-            NavigationLink(value: Route(group: "Trip", sub: "Back")) { Label("Take me back to my hotel", systemImage: "location.north.fill") }
+            NavigationLink(value: HomeRoute(group: "Trip", sub: "Back")) { Label("Take me back to my hotel", systemImage: "location.north.fill") }
                 .buttonStyle(GoldButtonStyle()).padding(.top, 4)
             Text("\(settings.mode.label) trip").font(.subheadline.weight(.semibold)).foregroundStyle(Brand.muted).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 6)
             let tiles = settings.mode.tiles.filter { RouteView.known.contains($0.sub) }
             ForEach(Array(stride(from: 0, to: tiles.count, by: 3)), id: \.self) { i in
                 HStack(spacing: 8) {
                     ForEach(Array(tiles[i..<min(i + 3, tiles.count)]), id: \.key) { t in
-                        NavigationLink(value: Route(group: t.group, sub: t.sub)) { tile(t.label, tileIcon(t.key)) }.buttonStyle(.plain)
+                        NavigationLink(value: HomeRoute(group: t.group, sub: t.sub)) { tile(t.label, tileIcon(t.key)) }.buttonStyle(.plain)
                     }
                     if tiles.count - i < 3 { ForEach(0..<(3 - (tiles.count - i)), id: \.self) { _ in Color.clear.frame(maxWidth: .infinity) } }
                 }
             }
-            NavigationLink(value: Route(group: "AI", sub: "Assistant")) {
+            NavigationLink(value: HomeRoute(group: "AI", sub: "Assistant")) {
                 HStack(spacing: 14) {
                     Image(systemName: "brain.head.profile").font(.title).foregroundStyle(Brand.ink)
                     VStack(alignment: .leading, spacing: 2) {
@@ -276,7 +276,7 @@ struct HomeView: View {
                 Text(Date(timeIntervalSince1970: Double(ms) / 1000).formatted(date: .abbreviated, time: .shortened) + " · " + Reminders.describeLead(event: ms, now: ctx.nowMillis)).font(.footnote).foregroundStyle(Brand.muted)
             } else {
                 Text("Nothing planned.").font(.subheadline).foregroundStyle(Brand.ivory)
-                NavigationLink("Plan something", value: Route(group: "Trip", sub: "Plan")).font(.subheadline.weight(.semibold)).foregroundStyle(Brand.gold)
+                NavigationLink("Plan something", value: HomeRoute(group: "Trip", sub: "Plan")).font(.subheadline.weight(.semibold)).foregroundStyle(Brand.gold)
             }
         }
     }
@@ -295,7 +295,7 @@ struct HomeView: View {
                 }.frame(height: 54, alignment: .bottom)
             }
             HStack(spacing: 8) {
-                NavigationLink("Expenses", value: Route(group: "Money", sub: "Expenses")).buttonStyle(SoftButtonStyle())
+                NavigationLink("Expenses", value: HomeRoute(group: "Money", sub: "Expenses")).buttonStyle(SoftButtonStyle())
                 if !decoy { NavigationLink("Daily allowance") { AllowanceView() }.buttonStyle(SoftButtonStyle()) }
             }.padding(.top, 2)
         }
@@ -311,7 +311,7 @@ struct HomeView: View {
                     Text(ExpiryLogic.describe(d.expiryDay, today: today)).font(.footnote).foregroundStyle(Brand.danger)
                 }
             }
-            NavigationLink("Open documents", value: Route(group: "Trip", sub: "Docs")).font(.subheadline.weight(.semibold)).foregroundStyle(Brand.gold)
+            NavigationLink("Open documents", value: HomeRoute(group: "Trip", sub: "Docs")).font(.subheadline.weight(.semibold)).foregroundStyle(Brand.gold)
         }
     }
 
@@ -333,8 +333,8 @@ struct HomeView: View {
                 }
             }
             if !decoy {
-                NavigationLink(value: Route(group: "More", sub: "SOS")) { Text("SOS: send my location, medical card") }.buttonStyle(GoldButtonStyle()).padding(.top, 4)
-                NavigationLink("More numbers and help card", value: Route(group: "More", sub: "Medical")).font(.subheadline.weight(.semibold)).foregroundStyle(Brand.gold)
+                NavigationLink(value: HomeRoute(group: "More", sub: "SOS")) { Text("SOS: send my location, medical card") }.buttonStyle(GoldButtonStyle()).padding(.top, 4)
+                NavigationLink("More numbers and help card", value: HomeRoute(group: "More", sub: "Medical")).font(.subheadline.weight(.semibold)).foregroundStyle(Brand.gold)
             }
         }
     }
