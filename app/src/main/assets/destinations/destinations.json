@@ -3939,7 +3939,7 @@
     "Meiji Shrine and Harajuku",
     "Shibuya Crossing and a rooftop view",
     "Tsukiji Outer Market and Tokyo Bay food",
-    "Imperial Palace East Garden",
+    "Imperial Palace East Garden (closed on some days, usually Monday and Friday: check before you go)",
     "Akihabara and Ueno park museums",
     "Day trips: Nikko, Kamakura, Hakone for Mount Fuji views"
    ],
@@ -3952,10 +3952,10 @@
     "Shinkansen seats on busy days",
     "Popular restaurants and sushi counters",
     "teamLab and other exhibitions, which often need timed tickets (check before you go)",
-    "Mount Fuji climbing, which is only possible in the summer season and needs planning (check before you go)"
+    "Mount Fuji climbing, which is only possible in a short summer season (roughly July to early September) and needs an advance reservation on the official climbing website (check the dates and rules before you go)"
    ],
    "budget": "Mid-range to high. Food can be very good value, but hotels and trains add up (check before you go).",
-   "gettingAround": "Trains and the subway reach nearly everywhere. Get a Suica or Pasmo IC card. Google Maps works well for train routes. Taxis are clean but costly. Many places are cash-only, so keep some yen.",
+   "gettingAround": "Trains and the subway reach nearly everywhere. Get a Suica or Pasmo IC card. Google Maps works well for train routes. Taxis are clean but costly. Some small shops and stalls are still cash-only, so keep some yen.",
    "food": [
     "Sushi, from conveyor belt to counter",
     "Ramen, in many regional styles",
@@ -4015,7 +4015,7 @@
    "bestDays": "3 to 4 days; add 1 for Macau.",
    "highlights": [
     "Victoria Peak by Peak Tram",
-    "Star Ferry across Victoria Harbour and the evening light show",
+    "Star Ferry across Victoria Harbour",
     "Tian Tan Buddha and Ngong Ping Village on Lantau",
     "Temple Street Night Market and Mong Kok street markets",
     "Dim sum in a traditional teahouse",
@@ -4028,8 +4028,8 @@
     "Lantau and a fishing-village day: Ngong Ping 360 cable car, Tai O village (check cable car maintenance closures)."
    ],
    "bookAhead": [
-    "Peak Tram or Peak entry at busy times",
-    "Ngong Ping 360 cable car tickets",
+    "Peak Tram, where queues can be long at busy times",
+    "Ngong Ping 360 cable car tickets (it closes for maintenance at several times of the year, so check the official site before you go)",
     "Macau ferry tickets, on weekends and holidays",
     "Popular restaurants"
    ],
@@ -4037,7 +4037,7 @@
    "gettingAround": "The MTR (metro) is fast and covers most sights. Use an Octopus card for trains, buses, trams and ferries. The Star Ferry and the old trams are cheap and fun. Taxis are metered and plentiful.",
    "food": [
     "Dim sum for breakfast or lunch",
-    "Roast goose or char siu pork rice",
+    "Roast meats such as roast goose or char siu pork rice",
     "Wonton noodles",
     "Egg tarts and pineapple buns",
     "Hong Kong milk tea"
@@ -4086,16 +4086,16 @@
    "January",
    "February"
   ],
-  "longDescription": "Angkor Wat was built in the 12th century and is the largest religious monument in the world. The Angkor Archaeological Park covers many more temples: the Bayon in Angkor Thom, Ta Prohm, Banteay Srei and others. Siem Reap, the town nearby, is the base. Temples are open air with steep steps; wear shoulders and knees covered, and go early or late to avoid the midday heat. An entry pass is needed for the park (1, 3 or 7 days; check before you go).",
+  "longDescription": "Angkor Wat was built in the early 12th century and is often called the largest religious monument in the world. The Angkor Archaeological Park covers many more temples: the Bayon in Angkor Thom, Ta Prohm, Banteay Srei and others. Siem Reap, the town nearby, is the base. Temples are open air with steep steps; wear shoulders and knees covered, and go early or late to avoid the midday heat. An entry pass is needed for the park (1, 3 or 7 days; buy it only at the official ticket office or on the official website, and check the current rules and prices before you go).",
   "guide": {
    "bestDays": "3 days at the temples, plus a spare half day for the lake or a cooking class.",
    "highlights": [
     "Angkor Wat at sunrise",
     "Angkor Thom and the Bayon's stone faces",
     "Ta Prohm, the temple among tree roots",
-    "Banteay Srei, a small temple of pink stone, north of the main group",
+    "Banteay Srei, a small temple of finely carved red sandstone, north-east of the main group",
     "Tonle Sap lake and floating villages",
-    "Phnom Kulen waterfall (check season)",
+    "Phnom Kulen waterfall (check the season and any entry rules before you go)",
     "Pub Street and night markets in Siem Reap"
    ],
    "routes": [
@@ -4110,7 +4110,7 @@
     "Cooking class or evening circus show"
    ],
    "budget": "Budget-friendly. Local food, tuk-tuks and mid-range hotels are inexpensive; the park pass is the main fixed cost (check before you go).",
-   "gettingAround": "Hire a tuk-tuk or car with driver for the day. Bicycles work for some of the closer temples in cooler weather. Ride apps also operate in Siem Reap.",
+   "gettingAround": "Hire a tuk-tuk or car with driver for the day. Bicycles work for some of the closer temples in cooler weather. Ride apps such as Grab and PassApp also operate in Siem Reap.",
    "food": [
     "Fish amok, steamed fish curry in banana leaf",
     "Lok lak, stir-fried beef with pepper dipping sauce",
@@ -4162,7 +4162,7 @@
    "October",
    "November"
   ],
-  "longDescription": "Hanoi's Old Quarter is a web of narrow streets, each traditionally selling one kind of goods. Hoan Kiem Lake and the Temple of Literature (founded in 1070) are the quieter corners. Ha Long Bay (a UNESCO World Heritage Site) is about three hours by road, and cruises last a day or one to two nights. Ninh Binh, about two hours south, has limestone peaks, rice fields and boat rides through caves. Crossing the road in Hanoi means walking slowly and steadily; scooters will flow around you.",
+  "longDescription": "Hanoi's Old Quarter is a web of narrow streets, each traditionally selling one kind of goods. Hoan Kiem Lake and the Temple of Literature (founded in 1070) are among the calmer places. Ha Long Bay (a UNESCO World Heritage Site) is roughly 2.5 to 4 hours by road from Hanoi depending on traffic and transfer, and cruises last a day or one to two nights (routes, rules and weather closures change, so check with the operator and the local authorities before you go). Ninh Binh, about two hours south, has limestone peaks, rice fields and boat rides through caves. Crossing the road in Hanoi means walking slowly and steadily; scooters will flow around you.",
   "guide": {
    "bestDays": "3 days in Hanoi, 2 days for Ha Long Bay, 1 to 2 for Ninh Binh.",
    "highlights": [
@@ -4180,7 +4180,7 @@
     "Northern loop: Hanoi, Ha Giang or Sapa mountains for trekking and homestays (check weather and road conditions)."
    ],
    "bookAhead": [
-    "Ha Long Bay cruise, a week or more ahead in peak months",
+    "Ha Long Bay cruise, a week or more ahead in peak months (boats can be stopped by storms, so keep some flexibility)",
     "Overnight train to Sapa",
     "Water puppet show tickets",
     "Ninh Binh accommodation on weekends"
@@ -4205,7 +4205,7 @@
     },
     {
      "title": "Ha Long Bay",
-     "text": "Bus or transfer to the bay (about three hours), then a cruise among the islands with kayaking. Sleep on board."
+     "text": "Bus or transfer to the bay (allow about 2.5 to 4 hours), then a cruise among the islands with kayaking. Sleep on board."
     },
     {
      "title": "Return via Ninh Binh",
@@ -4235,7 +4235,7 @@
   "isIndia": false,
   "tagline": "Walled old town, mountain temples and northern Thai food",
   "description": "Chiang Mai is northern Thailand's cultural capital, with a moat-ringed old city, many temples, night markets and mountain scenery nearby.",
-  "bestSeason": "November to February is the coolest and driest; March to April can have smoky air from crop burning; June to October is green and rainy",
+  "bestSeason": "November to February is the coolest and driest; February to April can have smoky air from crop burning; June to October is green and rainy",
   "months": [
    "November",
    "December",
@@ -4252,12 +4252,12 @@
     "Ethical elephant sanctuary day visit (no riding)",
     "Doi Inthanon National Park",
     "Cooking class with a market visit",
-    "Chiang Rai: the White Temple and the Blue Temple"
+    "Chiang Rai: the White Temple and the Blue Temple (a long day trip, or stay a night)"
    ],
    "routes": [
     "Old city and temples on foot or by bike.",
     "Doi Inthanon day trip: waterfalls, the king and queen pagodas and the summit.",
-    "Chiang Rai day trip: White Temple, Blue Temple and Golden Triangle viewpoint (about 3 hours each way)."
+    "Chiang Rai day trip: White Temple and Blue Temple (Chiang Rai city is about 3 to 4 hours each way from Chiang Mai by road, so it is a very long day; the Golden Triangle is farther north again, so stay a night if you want to add it)."
    ],
    "bookAhead": [
     "Elephant sanctuary visits, a few days ahead",
@@ -4314,7 +4314,7 @@
   "isIndia": true,
   "tagline": "India's classic first trip: Mughal forts, the Taj Mahal and Rajasthan's Pink City",
   "description": "Three cities joined by good roads and trains: Delhi for old and new India, Agra for the Taj Mahal, and Jaipur for palaces and bazaars.",
-  "bestSeason": "October to March is cooler and dry; December and January can be foggy and cold in the early morning; April to June is very hot and July to September is monsoon",
+  "bestSeason": "October to March is cooler and dry; December to February can be cold, foggy and smoggy, especially in the early morning (flights and trains can be delayed); April to June is very hot and July to September is monsoon",
   "months": [
    "October",
    "November",
@@ -4337,12 +4337,12 @@
    ],
    "routes": [
     "Classic Golden Triangle by car with driver: Delhi, Agra, Jaipur, back to Delhi, 5 to 6 days.",
-    "By train: the fast Gatimaan Express between Delhi and Agra (book ahead).",
+    "By train: the fast Gatimaan Express between Delhi and Agra takes about 100 minutes and has not run on Fridays (book ahead and check the timetable on the Indian Railways site).",
     "Extended: add Udaipur, Jodhpur and Jaisalmer for a Rajasthan loop of about 10 to 14 days."
    ],
    "bookAhead": [
     "Train tickets, a few weeks ahead (check before you go)",
-    "Taj Mahal ticket, available online; the site is closed on Fridays (check before you go)",
+    "Taj Mahal ticket, sold online through the official Archaeological Survey of India booking page; the site is closed on Fridays and hours change with sunrise and sunset (check before you go)",
     "Hotels in Jaipur in October to March",
     "Driver and car, with a clear itinerary and price agreed beforehand"
    ],
@@ -4399,7 +4399,7 @@
   "isIndia": true,
   "tagline": "The holy city on the Ganges: dawn boats, ghats and evening aarti",
   "description": "Varanasi is one of India's most sacred cities and among the oldest inhabited cities in the world. Life centres on the steps (ghats) down to the Ganges.",
-  "bestSeason": "October to March is cooler and dry; April to June is very hot; July to September is monsoon, when the river rises and covers many ghats",
+  "bestSeason": "October to March is cooler and dry; April to June is very hot; July to September is monsoon, when the river can rise, cover many ghats and stop boat rides",
   "months": [
    "October",
    "November",
@@ -4408,7 +4408,7 @@
    "February",
    "March"
   ],
-  "longDescription": "Pilgrims come to bathe in the Ganges and to perform rituals on the ghats. Visitors usually take a rowboat at sunrise to watch the city wake up, walk the old lanes behind the river, and attend the evening Ganga aarti at Dashashwamedh Ghat. Some ghats are used for cremations; be quiet and respectful and do not take photographs there. Sarnath, about 10 km away, is where the Buddha gave his first teaching and has museums and ruins. Security rules at the Kashi Vishwanath temple restrict phones and bags (check before you go).",
+  "longDescription": "Pilgrims come to bathe in the Ganges and to perform rituals on the ghats. Visitors usually take a rowboat at sunrise to watch the city wake up, walk the old lanes behind the river, and attend the evening Ganga aarti at Dashashwamedh Ghat. Some ghats are used for cremations; be quiet and respectful and do not take photographs there. Sarnath, about 10 km away, is where the Buddha gave his first teaching and has museums and ruins. Security rules at the Kashi Vishwanath temple restrict phones, bags and pens, and entry rules can change (check before you go).",
   "guide": {
    "bestDays": "2 to 3 days.",
    "highlights": [
@@ -4427,17 +4427,17 @@
    ],
    "bookAhead": [
     "Hotels with a river view",
-    "Trains from Delhi: an overnight train takes about 10 to 12 hours, or fly in about 1.5 hours",
+    "Trains from Delhi: a standard train takes roughly 13 hours and faster trains exist (check the timetable), or fly in about 1.5 hours",
     "A reliable guide for the old lanes (optional)",
     "Boat prices agreed at the start"
    ],
    "budget": "Budget-friendly. Food, boats and guest houses are cheap; a river-view room costs more (check before you go).",
-   "gettingAround": "Walk the ghats and the lanes. Auto-rickshaws and e-rickshaws cover the rest; agree the price first. Boats from Assi Ghat or Dashashwamedh Ghat run at sunrise and in the evening.",
+   "gettingAround": "Walk the ghats and the lanes. Auto-rickshaws and e-rickshaws cover the rest; agree the price first. Boats from Assi Ghat or Dashashwamedh Ghat run at sunrise and in the evening, but are often stopped when the river is high in the monsoon.",
    "food": [
     "Kachori sabzi for breakfast",
-    "Tamatar chaat and other street snacks",
-    "Malaiyo, a winter froth sweet",
-    "Lassi in a clay cup",
+    "Aloo chaat and other street snacks",
+    "Malaiyo, a milk froth sweet",
+    "Thick lassi, often topped with malai and rabri",
     "Banarasi paan"
    ],
    "itinerary": [
@@ -4493,13 +4493,13 @@
     "Alchi, an old monastery with early wall paintings"
    ],
    "routes": [
-    "Leh loop: Leh, Nubra Valley, Pangong Tso, back to Leh, about 5 to 6 days after acclimatising.",
-    "Manali to Leh road trip: a 2-day mountain drive over several high passes (check road opening dates).",
-    "Srinagar to Leh road trip via Kargil, usually done over 2 days (check road and security conditions)."
+    "Leh loop: Leh, Nubra Valley, Pangong Tso, back to Leh, usually planned as several days after you have acclimatised.",
+    "Manali to Leh road trip: a long mountain drive over several high passes, usually open only in the warmer months (check road opening dates and conditions before you go).",
+    "Srinagar to Leh road trip via Kargil, a long drive over the Zoji La pass (check road and security conditions before you go)."
    ],
    "bookAhead": [
     "Flights to Leh in June to August",
-    "Permits for restricted areas such as Nubra and Pangong (check before you go)",
+    "Permits for restricted areas such as Nubra, Pangong and Tso Moriri (the rules differ for Indian and foreign visitors and have changed in recent years: check the official Leh district website or ask a registered Leh travel agent before you go)",
     "Taxi or bike hire for the loop",
     "Camps and guest houses in Nubra and Pangong"
    ],
