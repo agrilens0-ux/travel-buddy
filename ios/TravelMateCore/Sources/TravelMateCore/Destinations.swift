@@ -108,7 +108,10 @@ public enum Destinations {
     /// Lower case, with accents removed: "Île" and "ile" match.
     public static func fold(_ s: String) -> String {
         let kept = s.decomposedStringWithCanonicalMapping.unicodeScalars.filter { $0.properties.generalCategory != .nonspacingMark }
+        // letters that do not split into base + accent are mapped by hand, exactly as Android does (after lower case and trim)
         return String(String.UnicodeScalarView(kept)).lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
+            .replacingOccurrences(of: "ø", with: "o").replacingOccurrences(of: "ð", with: "d").replacingOccurrences(of: "đ", with: "d")
+            .replacingOccurrences(of: "ı", with: "i").replacingOccurrences(of: "ł", with: "l").replacingOccurrences(of: "æ", with: "ae").replacingOccurrences(of: "ß", with: "ss")
     }
 
     /// Every word you type must appear in the name, city, region, country or tagline. An empty search gives everything.
