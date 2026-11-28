@@ -622,11 +622,11 @@
   "countryCode": "IN",
   "isIndia": true,
   "tagline": "Rajasthan city with lakes and palaces",
-  "description": "Udaipur is a city in southern Rajasthan built around several lakes. It is known for the City Palace and old havelis.",
+  "description": "Udaipur is a city in southern Rajasthan built around several lakes. It is known for the City Palace and for palaces on islands in Lake Pichola.",
   "bestSeason": "October to March, comfortable winter weather",
   "months": ["October", "November", "December", "January", "February", "March"],
   "image": "https://images.unsplash.com/photo-1615836245337-f5b9b2303f10?auto=format&fit=crop&w=1800&q=85",
-  "longDescription": "The City Palace sits above Lake Pichola, and boat rides pass the island palaces. Visitors also explore bazaars, take cooking classes and go to hilltop viewpoints. Summer is very hot, so the cooler months are best."
+  "longDescription": "The City Palace sits above Lake Pichola, and boat rides pass the island palaces. Visitors also explore bazaars, take cooking classes and go to hilltop viewpoints. From mid-March to June it is very hot, so the cooler months are best."
  },
  {
   "id": "istanbul",
@@ -662,11 +662,11 @@
   "countryCode": "JP",
   "isIndia": false,
   "tagline": "Japanese former capital with temples and gardens",
-  "description": "Kyoto is a city in western Japan with hundreds of temples and shrines. Higashiyama and Arashiyama are two popular districts.",
-  "bestSeason": "March to May for cherry blossom, and October to November for autumn leaves",
-  "months": ["March", "April", "May", "October", "November"],
+  "description": "Kyoto is a city in western Japan that was the imperial capital from 794 to 1869 and has roughly 2,000 temples and shrines. Higashiyama and Arashiyama are two popular districts.",
+  "bestSeason": "Late March to mid-April for cherry blossom, and mid-November to early December for autumn leaves; dates change a little each year",
+  "months": ["March", "April", "November", "December"],
   "image": "https://images.unsplash.com/photo-1503899036084-c55cdd92da26?auto=format&fit=crop&w=1800&q=85",
-  "longDescription": "Visitors see Kiyomizu-dera, Fushimi Inari, the bamboo grove and wooden teahouse streets. Some people stay in a ryokan inn with a hot bath and set meals. Buses and trains reach most sights, but crowds are heavy in blossom and leaf seasons. Book accommodation early for those periods."
+  "longDescription": "Visitors see Kiyomizu-dera, Fushimi Inari, the bamboo grove and wooden teahouse streets. Some people stay in a ryokan inn with a hot bath and set meals. City buses are the most useful way to reach the temples, and trains serve Fushimi Inari and Arashiyama. Spring and the autumn leaf season are busy, so book accommodation early for those periods. Summer is hot and humid, with a rainy season from about mid-June to late July."
  },
  {
   "id": "jaipur",
@@ -686,7 +686,7 @@
   "bestSeason": "October to March, mild winter weather",
   "months": ["October", "November", "December", "January", "February", "March"],
   "image": "https://images.unsplash.com/photo-1477587458883-47145ed94245?auto=format&fit=crop&w=1800&q=85",
-  "longDescription": "Main sights include Hawa Mahal, the City Palace, Jantar Mantar and Amber Fort on a hill outside town. The bazaars sell textiles, jewellery and crafts. Auto-rickshaws and taxis are the usual transport. Summer is very hot, so winter is the preferred time."
+  "longDescription": "Main sights include Hawa Mahal, the City Palace, Jantar Mantar and Amber Fort about 11 km north of the centre. The bazaars sell textiles, jewellery and crafts. Auto-rickshaws and taxis are the usual transport, and a metro line reaches the edge of the old city. Agree the price before you set off. Summers are very hot and the monsoon runs from about June to September, so winter is the preferred time."
  },
  {
   "id": "sintra",
@@ -745,10 +745,10 @@
   "isIndia": true,
   "tagline": "Inland waterways of southern India with houseboats",
   "description": "The Kerala backwaters are a network of lagoons and canals along the coast. Alleppey and Kumarakom are common starting points.",
-  "bestSeason": "September to March for comfortable weather; the southwest monsoon brings heavy rain from about June to August",
-  "months": ["September", "October", "November", "December", "January", "February", "March"],
+  "bestSeason": "November to February is the driest and most comfortable; October and March are also fine. The southwest monsoon brings heavy rain from about June to September",
+  "months": ["October", "November", "December", "January", "February", "March"],
   "image": "https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=1800&q=85",
-  "longDescription": "Visitors take houseboat cruises or smaller canoe trips past villages, rice fields and coconut palms. Meals of local fish and rice are cooked on board. Houseboats can be hired for a day cruise or an overnight stay, and booking through a recognised operator is wise. Monsoon rains arrive from June, but some travellers choose that period for the green scenery."
+  "longDescription": "Visitors take houseboat cruises or smaller canoe trips past villages, rice fields and coconut palms. Meals in Kerala style, often with fish, are cooked on board by the crew. Houseboats can be hired for a day cruise or an overnight stay, and booking through a recognised operator is wise. Monsoon rains arrive from about June, but some travellers choose that period for the green scenery. Check local weather news for flooding if you travel during or just after the monsoon."
  },
  {
   "id": "amazon-rainforest",
