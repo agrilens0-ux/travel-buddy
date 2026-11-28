@@ -69,7 +69,7 @@ final class MedicalStore {
     init(directory: URL? = nil, key: Data? = nil) {
         let dir = directory ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        url = dir.appendingPathComponent("medical.bin"); self.key = key ?? VaultKey.load(service: "dev.manicule.travelmate.medical")
+        url = dir.appendingPathComponent("medical.bin"); self.key = key ?? VaultKey.load(service: "com.travelbuddy.app.medical")
         if let blob = try? Data(contentsOf: url), let plain = try? CryptoBox.open(blob, key: self.key), let c = try? JSONDecoder().decode(MedicalCard.self, from: plain) { card = c }
     }
 

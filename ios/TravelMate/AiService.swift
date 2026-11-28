@@ -8,7 +8,7 @@ final class AiSettingsStore {
     private let defaults: UserDefaults
     private let secrets: SecretStore
 
-    init(defaults: UserDefaults = .standard, secrets: SecretStore = KeychainSecretStore(service: "dev.manicule.travelmate.ai")) { self.defaults = defaults; self.secrets = secrets; rollover() }
+    init(defaults: UserDefaults = .standard, secrets: SecretStore = KeychainSecretStore(service: "com.travelbuddy.app.ai")) { self.defaults = defaults; self.secrets = secrets; rollover() }
 
     var enabled: Bool { get { defaults.bool(forKey: "ai_enabled") } set { defaults.set(newValue, forKey: "ai_enabled") } }
     var provider: Provider { get { Provider.fromId(defaults.string(forKey: "ai_provider")) } set { defaults.set(newValue.id, forKey: "ai_provider") } }

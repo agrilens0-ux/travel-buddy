@@ -6,7 +6,7 @@ import TravelMateCore
 
 /// A random key kept in the iPhone Keychain, only readable while the phone is unlocked and never copied to other devices or backups.
 enum VaultKey {
-    static func load(service: String = "dev.manicule.travelmate.vault") -> Data {
+    static func load(service: String = "com.travelbuddy.app.vault") -> Data {
         let q: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecReturnData as String: true]
         var out: CFTypeRef?
         if SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess, let d = out as? Data, d.count == 32 { return d }

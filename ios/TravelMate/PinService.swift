@@ -11,7 +11,7 @@ protocol SecretStore: AnyObject {
 
 final class KeychainSecretStore: SecretStore {
     private let service: String
-    init(service: String = "dev.manicule.travelmate.pin") { self.service = service }
+    init(service: String = "com.travelbuddy.app.pin") { self.service = service }
     private func query(_ account: String) -> [String: Any] { [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: account] }
     func get(_ account: String) -> Data? {
         var q = query(account); q[kSecReturnData as String] = true

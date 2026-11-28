@@ -18,9 +18,9 @@ final class Stores {
         notes = NotesStore(directory: root); convs = ConversationStore(directory: root); talk = TalkChat()      // notes package
         let tag = decoy ? ".decoy" : ""
         profile = ProfileStore(directory: root); groups = GroupStore(directory: root); expenses = ExpenseStore(directory: root); rates = RateStore(directory: root)
-        documents = DocumentStore(directory: root.appendingPathComponent("vault"), key: VaultKey.load(service: "dev.manicule.travelmate.vault" + tag), remind: !decoy)
+        documents = DocumentStore(directory: root.appendingPathComponent("vault"), key: VaultKey.load(service: "com.travelbuddy.app.vault" + tag), remind: !decoy)
         plan = PlanStore(directory: root, remind: !decoy); checkIn = CheckInStore(directory: root, notify: !decoy); packing = PackingStore(directory: root)
-        medical = MedicalStore(directory: root, key: VaultKey.load(service: "dev.manicule.travelmate.medical" + tag)); extras = BackupExtras(directory: root); places = PlacesStore(directory: root); chat = ChatStore(directory: root); phrases = PhraseCacheBox(PhraseCache(directory: root))
+        medical = MedicalStore(directory: root, key: VaultKey.load(service: "com.travelbuddy.app.medical" + tag)); extras = BackupExtras(directory: root); places = PlacesStore(directory: root); chat = ChatStore(directory: root); phrases = PhraseCacheBox(PhraseCache(directory: root))
         // the decoy never has an AI key or switch of its own: it is always off there
         ai = decoy ? AiSettingsStore(defaults: UserDefaults(suiteName: "tm_decoy_ai")!, secrets: MemorySecretStore()) : AiSettingsStore()
         aiBox = AiGatewayBox(AiGatewayService(settings: ai, cache: AiCache(directory: root)))
@@ -72,7 +72,7 @@ final class AppModel {
         stores = nil
         try? FileManager.default.removeItem(at: base.appendingPathComponent("real"))
         AiSettingsStore().wipe()                                      // the AI keys and settings go too
-        for s in ["dev.manicule.travelmate.vault", "dev.manicule.travelmate.medical"] {
+        for s in ["com.travelbuddy.app.vault", "com.travelbuddy.app.medical"] {
             SecItemDelete([kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: s] as CFDictionary)
         }
         pins.resetFailures()
