@@ -449,42 +449,6 @@ struct TripSheetView: View {
     }
 }
 
-// MARK: nearby places and sights
-
-struct NearbyView: View {
-    var initial: String? = nil
-    @Environment(NearbyStore.self) private var store
-    @State private var loc = LocationService()
-    @State private var category = Nearby.FOOD
-    @State private var busy = false
-
-    var body: some View {
-        let here = loc.here
-        let list = store.saved.places.filter { p in category == Nearby.VEG ? (p.category == Nearby.FOOD && p.extra == "veg") : p.category == category }
-            .map { p in (p, here.map { Nav.distanceM($0, LatLon(p.lat, p.lon)) } ?? 0) }.sorted { $0.1 < $1.1 }
-        List {
-            Section { ScrollView(.horizontal, showsIndicators: false) { HStack { ForEach(Nearby.labels, id: \.0) { k, l in Button(l) { category = k }.buttonStyle(.bordered).tint(k == category ? .accentColor : .gray) } } }
-                Button(busy ? "Updating…" : "Update places near me") { Task { await update() } }.disabled(busy || here == nil)
-                if here == nil { Text("Waiting for GPS…").font(.footnote).foregroundStyle(.secondary) }
-                if !store.message.isEmpty { Text(store.message).font(.footnote) }
-                if store.saved.at > 0 { Text("Saved \(Date(timeIntervalSince1970: Double(store.saved.at) / 1000).formatted(date: .abbreviated, time: .shortened)). Works offline.").font(.footnote).foregroundStyle(.secondary) } }
-            Section(Nearby.labels.first { $0.0 == category }?.1 ?? "Places") {
-                if list.isEmpty { Text(store.saved.places.isEmpty ? "Nothing saved yet. Update while online." : "None of this kind nearby.").foregroundStyle(.secondary) }
-                ForEach(list, id: \.0.id) { p, m in HStack { VStack(alignment: .leading) { Text(p.name).font(.headline); if here != nil { Text(Geo.format(m / 1000)).font(.footnote).foregroundStyle(.secondary) } }; Spacer()
-                    Button { open(p) } label: { Image(systemName: "location.north.line") }.buttonStyle(.borderless) } }
-            }
-            Section("What is around here (Wikipedia)") {
-                Button("Update sights") { Task { if let h = here { await store.fetchWiki(lat: h.lat, lon: h.lon) } } }.disabled(here == nil)
-                ForEach(here.map { h in Wiki.sortByDistance(store.saved.wiki, lat: h.lat, lon: h.lon) } ?? store.saved.wiki.map { ($0, 0) }, id: \.0.pageId) { w, m in
-                    VStack(alignment: .leading) { Text(w.title).font(.headline); Text(w.summary).font(.footnote); HStack { if here != nil { Text(Geo.format(m / 1000)).font(.caption) }; if let u = URL(string: Wiki.pageUrl(w)) { Link("Read more", destination: u).font(.caption) }; if let t = URL(string: Wiki.transitUrl(lat: w.lat, lon: w.lon)) { Link("Transit directions", destination: t).font(.caption) } } } }
-            }
-        }
-        .navigationTitle("Nearby").onAppear { loc.start(); if let i = initial, Nearby.labels.contains(where: { $0.0 == i }) { category = i } }.onDisappear { loc.stop() }
-    }
-    private func update() async { guard let h = loc.here else { return }; busy = true; await store.fetch(lat: h.lat, lon: h.lon); busy = false }
-    private func open(_ p: Place) { if let u = URL(string: "http://maps.apple.com/?daddr=\(JFormat.fixed(p.lat, 6)),\(JFormat.fixed(p.lon, 6))&q=\(Geo.urlEncode(p.name))&dirflg=w") { UIApplication.shared.open(u) } }
-}
-
 // MARK: privacy and storage
 
 struct PrivacyStorageView: View {

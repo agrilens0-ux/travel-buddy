@@ -88,51 +88,6 @@ final class RateWatch {
     }
 }
 
-/// Places near the traveller (restaurants, hospitals...) and Wikipedia sights, saved for offline use.
-@Observable
-final class NearbyStore {
-    struct Saved: Codable { var places: [Place] = []; var lat = 0.0; var lon = 0.0; var at: Int64 = 0; var radius = 0; var wiki: [WikiPlace] = []; var wikiAt: Int64 = 0 }
-    private(set) var saved = Saved()
-    private let file: JSONFile<Saved>
-    private var lastFetch: Date = .distantPast
-    var message = ""
-    init(directory: URL) { file = JSONFile(directory, "nearby.json"); saved = file.load() ?? Saved() }
-
-    func isFresh(lat: Double, lon: Double, radius: Int) -> Bool { Nearby.isFresh(savedLat: saved.lat, savedLon: saved.lon, savedAtMillis: saved.at, savedRadiusM: saved.radius, lat: lat, lon: lon, radiusM: radius, now: Int64(Date().timeIntervalSince1970 * 1000)) }
-
-    /// Downloads places near a point. At most one request a minute, to be fair to the free service.
-    func fetch(lat: Double, lon: Double, radius: Int = 1000) async {
-        let wait = 60 - Date().timeIntervalSince(lastFetch); if wait > 0 { message = "Please wait \(Int(wait) + 1) seconds before updating again."; return }
-        let body = "data=" + (Nearby.query(lat: lat, lon: lon, radiusM: radius).addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? "")
-        var last = "The places service is not available."
-        for server in Nearby.servers {
-            guard let url = URL(string: server) else { continue }
-            var r = URLRequest(url: url, timeoutInterval: 15); r.httpMethod = "POST"; r.httpBody = Data(body.utf8)
-            r.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type"); r.setValue("TravelMate/0.1 (iOS; nearby places)", forHTTPHeaderField: "User-Agent")
-            do {
-                let (d, resp) = try await URLSession.shared.data(for: r); let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
-                if (200...299).contains(code) {
-                    let now = Int64(Date().timeIntervalSince1970 * 1000)
-                    if let places = try? Nearby.parse(String(decoding: d, as: UTF8.self), now: now) { saved.places = places; saved.lat = lat; saved.lon = lon; saved.at = now; saved.radius = radius; file.save(saved); lastFetch = Date(); message = "Saved \(places.count) places for offline use."; return }
-                    continue                                                           // a damaged reply: try the next server
-                }
-                last = [429, 502, 503, 504].contains(code) ? "The places service is busy. Try again in a minute." : "The places service answered \(code)."
-            } catch { last = "The places service did not answer: there is no internet, or the free service is busy. Try again in a minute." }
-        }
-        message = last
-    }
-
-    func fetchWiki(lat: Double, lon: Double) async {
-        guard let url = URL(string: Wiki.url(lat: lat, lon: lon)) else { return }
-        var r = URLRequest(url: url, timeoutInterval: 15); r.setValue("TravelMate/0.7 (iOS; offline travel app)", forHTTPHeaderField: "User-Agent"); r.setValue("application/json", forHTTPHeaderField: "Accept")
-        do {
-            let (d, resp) = try await URLSession.shared.data(for: r)
-            guard (resp as? HTTPURLResponse)?.statusCode == 200 else { message = "Wikipedia answered \((resp as? HTTPURLResponse)?.statusCode ?? 0). Try again later."; return }
-            saved.wiki = try Wiki.parse(String(decoding: d, as: UTF8.self)); saved.wikiAt = Int64(Date().timeIntervalSince1970 * 1000); file.save(saved); message = "Saved \(saved.wiki.count) sights."
-        } catch let e as NearbyError { message = e.message } catch { message = "No internet connection, or Wikipedia could not be reached." }
-    }
-}
-
 /// The country the traveller is in. The iPhone has no offline country lookup, so it asks the system once for the place name of the position.
 @Observable
 final class CountryService {

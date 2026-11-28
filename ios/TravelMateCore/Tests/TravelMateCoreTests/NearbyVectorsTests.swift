@@ -22,7 +22,23 @@ final class NearbyVectorsTests: XCTestCase {
         let o = j["overpass"] as! [String: Any]
         let places = try Nearby.parse(o["json"] as! String, now: 1_800_000_000_000); let want = o["places"] as! [[String: Any]]
         XCTAssertEqual(places.count, want.count)
-        for (p, w) in zip(places, want) { XCTAssertEqual(p, Place(id: l(w["id"]), name: w["name"] as! String, category: w["category"] as! String, lat: d(w["lat"]), lon: d(w["lon"]), extra: w["extra"] as! String, savedAt: 1_800_000_000_000)) }
+        func obj(_ s: String) -> NSDictionary { (try? JSONSerialization.jsonObject(with: Data(s.utf8))) as? NSDictionary ?? [:] }
+        for (p, w) in zip(places, want) {
+            XCTAssertEqual(Place(id: p.id, name: p.name, category: p.category, lat: p.lat, lon: p.lon, extra: "", savedAt: p.savedAt), Place(id: l(w["id"]), name: w["name"] as! String, category: w["category"] as! String, lat: d(w["lat"]), lon: d(w["lon"]), extra: "", savedAt: 1_800_000_000_000))
+            XCTAssertEqual(obj(p.extra), obj(w["extra"] as! String), "extra of \(p.name)")          // the key order of the saved text may differ; its content may not
+        }
+        let vv = Nearby.vegetarianView(places), wvv = j["vegView"] as! [String: Any]
+        XCTAssertEqual(vv.marked.map { $0.id }, (wvv["marked"] as! [NSNumber]).map { $0.int64Value }); XCTAssertEqual(vv.unknown.map { $0.id }, (wvv["unknown"] as! [NSNumber]).map { $0.int64Value })
+        let details = j["details"] as! [[String: Any]]; XCTAssertEqual(details.count, places.count)
+        for (p, w) in zip(places, details) { let inf = Nearby.info(p.extra); XCTAssertEqual(p.id, l(w["id"])); XCTAssertEqual(inf.veg.rawValue, w["veg"] as? String); XCTAssertEqual(inf.veg.label, w["vegLabel"] as? String); XCTAssertEqual(Nearby.describe(p.name, p.category, inf), w["describe"] as? String, p.name) }
+        for v in j["walkMinutes"] as! [[String: Any]] { XCTAssertEqual(Nearby.walkMinutes(d(v["metres"])), i(v["minutes"])) }
+        let g = j["googleUrl"] as! [String]; XCTAssertEqual([Nearby.googleMapsUrl("Quan Chay & Co", lat: 21.0286, lon: 105.8543), Nearby.googleMapsUrl("Phở 24", lat: -33.8688, lon: 151.2093)], g)
+        for v in j["wikipediaRef"] as! [[String: Any]] { let r = Nearby.wikipediaRef(v["tag"] as! String); XCTAssertEqual(r?.0, s(v["lang"]), "\(v)"); XCTAssertEqual(r?.1, s(v["title"]), "\(v)") }
+        for v in j["openNow"] as! [[String: Any]] {
+            var cal = Calendar(identifier: .gregorian); cal.timeZone = TimeZone(identifier: "UTC")!
+            let at = cal.date(from: DateComponents(year: i(v["year"]), month: i(v["month"]), day: i(v["day"]), hour: i(v["hour"]), minute: i(v["minute"])))!
+            XCTAssertEqual(Nearby.openNow(v["hours"] as! String, at: at, calendar: cal).map { $0 ? "true" : "false" }, s(v["open"]), "\(v)")
+        }
         let errs = strs(j["overpassErrors"])
         for (k, raw) in ["not json", "{}", "{\"elements\":[]}"].enumerated() { let out: String; do { out = String(try Nearby.parse(raw, now: 0).count) } catch { out = "error: " + ((error as? NearbyError)?.message ?? "") }; XCTAssertEqual(out, errs[k], raw) }
         XCTAssertEqual(Nearby.servers.count, 4)
