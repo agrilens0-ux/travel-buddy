@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
@@ -70,7 +71,7 @@ private val dateTime = java.text.DateFormat.getDateTimeInstance(java.text.DateFo
 
 private fun whenText(t: Long): String = if (t <= 1L) "not yet" else dateTime.format(java.util.Date(t))
 
-private fun explain(e: Exception): String = when (e) {
+internal fun explain(e: Exception): String = when (e) {
     is GroupException -> e.message ?: "Something went wrong."
     is IllegalArgumentException -> e.message ?: "Please check what you typed."
     else -> "Something went wrong: ${e.message ?: e.javaClass.simpleName}"
@@ -156,6 +157,8 @@ fun MyDetailsScreen(db: AppDb) {
 fun GroupScreen(db: AppDb, onOpen: (String, String) -> Unit) {
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
     BackHandler(enabled = selected != null) { selected = null }
+    // arriving from the Expenses tab ("open the group it went to")
+    androidx.compose.runtime.LaunchedEffect(Unit) { CrossTab.group?.let { selected = it; CrossTab.group = null } }
     val groups by db.groups().groups().collectAsState(initial = emptyList())
     val profile by db.groups().profile().collectAsState(initial = null)
     val g = groups.firstOrNull { it.groupId == selected }
@@ -172,6 +175,9 @@ private fun GroupHome(db: AppDb, groups: List<TravelGroup>, profile: Profile?, o
     var size by remember { mutableStateOf(GroupMeta.SMALL) }
     var invite by remember { mutableStateOf("") }
     var msg by remember { mutableStateOf("") }
+    // only the box you asked for is shown: start a group, or join one
+    var panel by rememberSaveable { mutableStateOf<String?>(null) }
+    val shownPanel = panel ?: if (groups.isEmpty()) "start" else null
 
     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { ScreenHeader("Travel group", "Share expenses and notices with friends and family, with no server", PageIcons.Group) }
@@ -197,6 +203,14 @@ private fun GroupHome(db: AppDb, groups: List<TravelGroup>, profile: Profile?, o
         }
         if (profile != null) {
             item {
+                SectionTitle("What do you want to do?")
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    if (shownPanel == "start") Button(onClick = { panel = "start" }, modifier = Modifier.weight(1f)) { Text("Start a group") } else androidx.compose.material3.OutlinedButton(onClick = { panel = "start" }, modifier = Modifier.weight(1f)) { Text("Start a group") }
+                    if (shownPanel == "join") Button(onClick = { panel = "join" }, modifier = Modifier.weight(1f)) { Text("Join a group") } else androidx.compose.material3.OutlinedButton(onClick = { panel = "join" }, modifier = Modifier.weight(1f)) { Text("Join a group") }
+                }
+                if (groups.isNotEmpty()) HintText("Tap Open on one of your groups above to add expenses, see who pays whom, or share an update.")
+            }
+            if (shownPanel == "join") item {
                 AppCard(title = "Join a group") {
                     HintText("Ask the group leader for the invitation: scan their QR code, or paste the text they sent you.")
                     FilledTonalButton(onClick = { scanQr(ctx, { invite = it; msg = "Code read. Tap Join." }, { msg = it }) }) { Text("Scan the QR code") }
@@ -212,7 +226,7 @@ private fun GroupHome(db: AppDb, groups: List<TravelGroup>, profile: Profile?, o
                     }) { Text("Join") }
                 }
             }
-            item {
+            if (shownPanel == "start") item {
                 AppCard(title = "Start a group") {
                     OutlinedTextField(name, { name = it }, label = { Text("Group name, e.g. Vietnam 2027") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -231,7 +245,12 @@ private fun GroupHome(db: AppDb, groups: List<TravelGroup>, profile: Profile?, o
     }
 }
 
-private enum class GTab(val label: String) { EXPENSES("Expenses"), PEOPLE("People"), NOTICES("Notices") }
+private enum class GTab(val label: String, val hint: String) {
+    EXPENSES("Expenses", "Add what the group spent and see who pays whom."),
+    PEOPLE("People", "Who is in the group, and your own family or room name."),
+    NOTICES("Notices", "Meeting points and messages from the leader."),
+    SHARE("Share and sync", "Invite friends and swap updates. Do this after you add something."),
+}
 
 @Composable
 private fun GroupDetail(db: AppDb, g: TravelGroup, profile: Profile?, onOpen: (String, String) -> Unit, onBack: () -> Unit) {
@@ -252,7 +271,11 @@ private fun GroupDetail(db: AppDb, g: TravelGroup, profile: Profile?, onOpen: (S
     fun nameOf(id: String) = state.members[id]?.name ?: "Someone (${id.takeLast(4)})"
 
     var tab by rememberSaveable { mutableStateOf(0) }
+    val cur = GTab.entries[tab.coerceIn(0, GTab.entries.lastIndex)]
     var msg by remember { mutableStateOf("") }
+    // the personal expenses that were sent to this group, and the Expenses tab rows they came from
+    val personal by db.expenses().all().collectAsState(initial = emptyList())
+    val links = remember(personal, msg) { com.travelmate.app.logic.GroupBridge.forGroup(com.travelmate.app.money.PeopleStore(ctx).links, g.groupId) }
     var showInvite by remember { mutableStateOf(false) }
     var confirmLeave by remember { mutableStateOf(false) }
     var confirmNewCode by remember { mutableStateOf(false) }
@@ -315,13 +338,13 @@ private fun GroupDetail(db: AppDb, g: TravelGroup, profile: Profile?, onOpen: (S
     if (confirmLeave) AlertDialog(
         onDismissRequest = { confirmLeave = false }, title = { Text("Leave \"${g.name}\"?") },
         text = { Text("This removes the group and its expenses from THIS phone only. Your friends keep theirs, and you can join again with the invitation.") },
-        confirmButton = { TextButton(onClick = { confirmLeave = false; scope.launch { repo.leave(g.groupId); onBack() } }) { Text("Leave") } },
+        confirmButton = { TextButton(onClick = { confirmLeave = false; scope.launch { repo.leave(g.groupId); com.travelmate.app.money.PeopleStore(ctx).let { it.links = com.travelmate.app.logic.GroupBridge.forgetGroup(it.links, g.groupId) }; onBack() } }) { Text("Leave") } },
         dismissButton = { TextButton(onClick = { confirmLeave = false }) { Text("Stay") } },
     )
     if (confirmNewCode) AlertDialog(
         onDismissRequest = { confirmNewCode = false }, title = { Text("Start a new group code?") },
         text = { Text("Use this if an invitation reached someone it should not have. The people and expenses move to a new group with a new secret code. The old code stops working, and everyone must join again with the new invitation.") },
-        confirmButton = { TextButton(onClick = { confirmNewCode = false; scope.launch { try { val n = repo.newCode(g.groupId); msg = "New code made. Share the new invitation."; showInvite = false; onBack() } catch (e: Exception) { msg = explain(e) } } }) { Text("Start a new code") } },
+        confirmButton = { TextButton(onClick = { confirmNewCode = false; scope.launch { try { val n = repo.newCode(g.groupId); com.travelmate.app.money.PeopleStore(ctx).let { ps -> ps.links = ps.links.map { l -> if (l.groupId == g.groupId) l.copy(groupId = n.groupId) else l } }; msg = "New code made. Share the new invitation."; showInvite = false; onBack() } catch (e: Exception) { msg = explain(e) } } }) { Text("Start a new code") } },
         dismissButton = { TextButton(onClick = { confirmNewCode = false }) { Text("Cancel") } },
     )
     confirmRemove?.let { id ->
@@ -337,8 +360,22 @@ private fun GroupDetail(db: AppDb, g: TravelGroup, profile: Profile?, onOpen: (S
         item { TextButton(onClick = onBack) { Text("‹ All groups") } }
         item { ScreenHeader(g.name, "${active.size} of ${g.maxMembers} people · " + if (isLeader) "you lead this group" else "you are a member", PageIcons.Group) }
 
-        // ---- sharing ----
+        if (msg.isNotEmpty()) item {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(msg, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+                if (msg.contains("Send your update", true) && cur != GTab.SHARE) TextButton(onClick = { tab = GTab.SHARE.ordinal }) { Text("Go to Share and sync") }
+            }
+        }
         item {
+            SectionTitle("What do you want to do?")
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(GTab.entries.toList(), key = { "gt-${it.name}" }) { t -> FilterChip(selected = tab == t.ordinal, onClick = { tab = t.ordinal }, label = { Text(t.label) }) }
+            }
+            HintText(cur.hint)
+        }
+
+        // ---- sharing ----
+        if (cur == GTab.SHARE) item {
             AppCard(title = "Share with the group") {
                 HintText("Nothing goes online. You send a small file in WhatsApp (or any app) and friends open it here. Do this after you join, and whenever you add something.")
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -362,35 +399,28 @@ private fun GroupDetail(db: AppDb, g: TravelGroup, profile: Profile?, onOpen: (S
                 if (!isLeader && g.lastExportAt == 0L) Text("Tip: send your first update to the group leader now, so they can see you in the group.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
             }
         }
-        if (ns.running || ns.status.isNotEmpty() || ns.results.isNotEmpty()) item {
+        if (cur == GTab.SHARE && (ns.running || ns.status.isNotEmpty() || ns.results.isNotEmpty())) item {
             AppCard(title = "Sync nearby") {
                 if (ns.status.isNotEmpty()) Text(ns.status, style = MaterialTheme.typography.bodyMedium)
                 ns.results.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
                 if (ns.running) TextButton(onClick = { nearby.stop("Stopped.") }) { Text("Stop") }
             }
         }
-        if (ls.running || ls.status.isNotEmpty() || ls.results.isNotEmpty()) item {
+        if (cur == GTab.SHARE && (ls.running || ls.status.isNotEmpty() || ls.results.isNotEmpty())) item {
             AppCard(title = "Sync on Wi-Fi") {
                 if (ls.status.isNotEmpty()) Text(ls.status, style = MaterialTheme.typography.bodyMedium)
                 ls.results.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
                 if (ls.running) TextButton(onClick = { lan.stop("Stopped.") }) { Text("Stop") }
             }
         }
-        if (msg.isNotEmpty()) item { Text(msg, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary) }
-
-        item {
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(GTab.entries.toList(), key = { "gt-${it.name}" }) { t -> FilterChip(selected = tab == t.ordinal, onClick = { tab = t.ordinal }, label = { Text(t.label) }) }
-            }
-        }
-
-        when (GTab.entries[tab.coerceIn(0, GTab.entries.lastIndex)]) {
-            GTab.EXPENSES -> expensesTab(ctx, repo, g, state, active, me, ::nameOf) { msg = it }
+        when (cur) {
+            GTab.EXPENSES -> expensesTab(ctx, repo, g, state, active, me, ::nameOf, personal, links, onOpen, { tab = GTab.SHARE.ordinal }) { msg = it }
             GTab.PEOPLE -> peopleTab(repo, g, state, active, seen, me, isLeader, profile, { msg = it }, { confirmRemove = it })
             GTab.NOTICES -> noticesTab(ctx, repo, g, state, isLeader, onOpen) { msg = it }
+            GTab.SHARE -> {}
         }
 
-        item {
+        if (cur == GTab.SHARE) item {
             AppCard(title = "Group options") {
                 if (isLeader) {
                     TextButton(onClick = { confirmNewCode = true }) { Text("Start a new group code") }
@@ -406,10 +436,25 @@ private fun GroupDetail(db: AppDb, g: TravelGroup, profile: Profile?, onOpen: (S
 // Expenses
 // ---------------------------------------------------------------------------------------------------------------------
 private fun androidx.compose.foundation.lazy.LazyListScope.expensesTab(
-    ctx: Context, repo: GroupRepo, g: TravelGroup, state: GroupState, active: List<com.travelmate.app.logic.GMember>, me: String, nameOf: (String) -> String, say: (String) -> Unit,
+    ctx: Context, repo: GroupRepo, g: TravelGroup, state: GroupState, active: List<com.travelmate.app.logic.GMember>, me: String, nameOf: (String) -> String,
+    personal: List<com.travelmate.app.data.Expense>, links: List<com.travelmate.app.logic.GroupBridge.Link>, onOpen: (String, String) -> Unit, goShare: () -> Unit, say: (String) -> Unit,
 ) {
     val live = state.expenses.values.filter { !it.deleted }.sortedWith(compareByDescending<GExpense> { it.dateMillis }.thenBy { it.id })
     item { ExpenseForm(ctx, repo, g, active, me, say) }
+    item { FilledTonalButton(onClick = goShare, modifier = Modifier.fillMaxWidth()) { Text("Share with the group (send my update)") } }
+
+    // the personal expenses that were sent into this group, with a way back to the Expenses tab
+    val fromMine = links.mapNotNull { l -> personal.firstOrNull { it.id == l.expenseId }?.let { it to l } }
+    item {
+        AppCard(title = "From your Expenses tab") {
+            if (fromMine.isEmpty()) HintText("Nothing from your own Expenses has been sent here yet. In the Expenses tab, tap Send to group on an expense.")
+            fromMine.forEach { (e, _) ->
+                Text("${e.title}: ${Splitter.format(e.amountMinor)} ${e.currency}, paid by ${e.paidBy}", style = MaterialTheme.typography.bodyMedium)
+                TextButton(onClick = { CrossTab.heading = com.travelmate.app.logic.Ledgers.of(e); onOpen("Money", "Expenses") }) { Text("Open in Expenses (${com.travelmate.app.logic.Ledgers.of(e)})") }
+            }
+            if (fromMine.isEmpty()) TextButton(onClick = { onOpen("Money", "Expenses") }) { Text("Go to the Expenses tab") }
+        }
+    }
 
     if (live.isNotEmpty()) {
         item {
@@ -428,7 +473,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.expensesTab(
     }
     item { SectionTitle("Group expenses") }
     if (live.isEmpty()) item { HintText("No expenses yet. Add the first one above.") }
-    items(live, key = { "gx-${it.id}" }) { e -> ExpenseRow(repo, g, e, active, me, nameOf, say) }
+    items(live, key = { "gx-${it.id}" }) { e -> ExpenseRow(repo, g, e, active, me, nameOf, links.any { it.groupExpenseId == e.id }, say) }
 }
 
 @Composable
@@ -442,25 +487,75 @@ private fun ExpenseForm(ctx: Context, repo: GroupRepo, g: TravelGroup, active: L
     var payer by remember(editing?.id) { mutableStateOf(editing?.payerId ?: me) }
     var shared by remember(editing?.id) { mutableStateOf(editing?.sharedWith?.toSet() ?: emptySet<String>()) }     // empty = everyone
     var error by remember { mutableStateOf("") }
+    var heard by remember { mutableStateOf("") }
+
+    // Say it instead of typing it: "dinner 1200 paid by Raj". The form is filled in and you check it.
+    val voice = rememberVoiceInput(
+        prompt = "Say what the group spent",
+        onResult = { text ->
+            val d = com.travelmate.app.logic.VoiceParser.parse(text, currency.ifBlank { defaultCur })
+            if (d == null) { heard = "Heard: \"$text\". Say an amount too, like \"dinner 1200 paid by Raj\"."; error = "" }
+            else {
+                val r = com.travelmate.app.logic.GroupBridge.fromVoice(d, active, me)
+                title = d.title; amount = Splitter.format(d.amountMinor); currency = d.currency
+                payer = r.payerId ?: me; shared = r.sharedIds.toSet()
+                open = true; error = ""
+                heard = "Heard: \"$text\". Check the details, then tap Save expense." +
+                    if (r.unmatched.isNotEmpty()) " These names are not in the group, so they were left out: ${r.unmatched.joinToString(", ")}." else ""
+            }
+        },
+        onError = { error = it; open = true },
+    )
 
     AppCard(title = if (editing != null) "Change your expense" else null) {
-        if (!open) { Button(onClick = { open = true }) { Text("Add an expense") }; return@AppCard }
+        if (!open) {
+            Button(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) { Text("Add an expense") }
+            FilledTonalButton(onClick = voice, modifier = Modifier.fillMaxWidth()) {
+                androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.Mic, null)
+                Text("  Speak it, e.g. \"dinner 1200 paid by Raj\"")
+            }
+            if (heard.isNotEmpty()) Text(heard, style = MaterialTheme.typography.bodySmall)
+            return@AppCard
+        }
+        if (editing == null) {
+            FilledTonalButton(onClick = voice) {
+                androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.Mic, null)
+                Text("  Speak it")
+            }
+            if (heard.isNotEmpty()) Text(heard, style = MaterialTheme.typography.bodySmall)
+        }
         OutlinedTextField(title, { title = it }, label = { Text("What for") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(amount, { amount = it }, label = { Text("Amount") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
             OutlinedTextField(currency, { currency = it.uppercase().take(3) }, label = { Text("Cur") }, singleLine = true, modifier = Modifier.weight(0.6f))
         }
+        // the group's people as drop-downs (two people with the same name get the end of their ID added)
+        fun label(m: com.travelmate.app.logic.GMember): String =
+            (if (m.userId == me) "Me" else m.name) + if (active.count { it.name.equals(m.name, true) } > 1) " (${m.userId.takeLast(4)})" else ""
+        var payOpen by remember { mutableStateOf(false) }
+        var shOpen by remember { mutableStateOf(false) }
         Text("Paid by", style = MaterialTheme.typography.bodySmall)
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(active, key = { "pay-${it.userId}" }) { m -> FilterChip(selected = payer == m.userId, onClick = { payer = m.userId }, label = { Text(if (m.userId == me) "Me" else m.name) }) }
+        androidx.compose.material3.OutlinedButton(onClick = { payOpen = true }, modifier = Modifier.fillMaxWidth()) {
+            Text(active.firstOrNull { it.userId == payer }?.let(::label) ?: "Choose", modifier = Modifier.weight(1f)); Text("▾")
+        }
+        androidx.compose.material3.DropdownMenu(expanded = payOpen, onDismissRequest = { payOpen = false }) {
+            active.forEach { m -> androidx.compose.material3.DropdownMenuItem(text = { Text(label(m)) }, onClick = { payer = m.userId; payOpen = false }) }
         }
         Text("Shared by", style = MaterialTheme.typography.bodySmall)
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            item(key = "sh-all") { FilterChip(selected = shared.isEmpty(), onClick = { shared = emptySet() }, label = { Text("Everyone") }) }
-            items(active, key = { "sh-${it.userId}" }) { m ->
-                FilterChip(selected = m.userId in shared, onClick = { shared = if (m.userId in shared) shared - m.userId else shared + m.userId }, label = { Text(if (m.userId == me) "Me" else m.name) })
-            }
+        androidx.compose.material3.OutlinedButton(onClick = { shOpen = true }, modifier = Modifier.fillMaxWidth()) {
+            Text(if (shared.isEmpty()) "Everyone" else active.filter { it.userId in shared }.joinToString(", ") { label(it) }, modifier = Modifier.weight(1f)); Text("▾")
         }
+        androidx.compose.material3.DropdownMenu(expanded = shOpen, onDismissRequest = { shOpen = false }) {
+            androidx.compose.material3.DropdownMenuItem(text = { Text("Everyone") }, onClick = { shared = emptySet(); shOpen = false })
+            active.forEach { m ->
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { Row(verticalAlignment = Alignment.CenterVertically) { androidx.compose.material3.Checkbox(checked = m.userId in shared, onCheckedChange = null); Text(label(m), modifier = Modifier.padding(start = 8.dp)) } },
+                    onClick = { shared = if (m.userId in shared) shared - m.userId else shared + m.userId },
+                )
+            }
+            androidx.compose.material3.DropdownMenuItem(text = { Text("Done", color = MaterialTheme.colorScheme.primary) }, onClick = { shOpen = false })
+        }
+        HintText("Everyone means all people in the group. New people join through Invite in Share and sync.")
         if (error.isNotEmpty()) Text(error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Button(onClick = {
@@ -474,19 +569,19 @@ private fun ExpenseForm(ctx: Context, repo: GroupRepo, g: TravelGroup, active: L
                         try {
                             if (editing != null) repo.editExpense(g.groupId, editing.id, title, minor, currency, editing.category, payer, who)
                             else repo.addExpense(g.groupId, title, minor, currency, "", payer, who, System.currentTimeMillis())
-                            error = ""; title = ""; amount = ""; shared = emptySet(); payer = me; open = editing != null
+                            error = ""; title = ""; amount = ""; shared = emptySet(); payer = me; open = editing != null; heard = ""
                             say("Saved. Send your update so friends see it."); onDone()
                         } catch (e: Exception) { error = explain(e) }
                     }
                 }
-            }) { Text("Save") }
+            }, modifier = Modifier.weight(1f)) { Text("Save expense") }
             TextButton(onClick = { open = false; error = ""; onDone() }) { Text("Cancel") }
         }
     }
 }
 
 @Composable
-private fun ExpenseRow(repo: GroupRepo, g: TravelGroup, e: GExpense, active: List<com.travelmate.app.logic.GMember>, me: String, nameOf: (String) -> String, say: (String) -> Unit) {
+private fun ExpenseRow(repo: GroupRepo, g: TravelGroup, e: GExpense, active: List<com.travelmate.app.logic.GMember>, me: String, nameOf: (String) -> String, fromMyExpenses: Boolean, say: (String) -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var editing by remember { mutableStateOf(false) }
@@ -496,7 +591,7 @@ private fun ExpenseRow(repo: GroupRepo, g: TravelGroup, e: GExpense, active: Lis
             Column(Modifier.weight(1f)) {
                 Text(e.title, style = MaterialTheme.typography.titleSmall)
                 Text("${Splitter.format(e.amountMinor)} ${e.currency} · paid by ${if (e.payerId == me) "you" else nameOf(e.payerId)} · shared by ${e.sharedWith.size}", style = MaterialTheme.typography.bodySmall)
-                Text("added by ${if (e.ownerId == me) "you" else nameOf(e.ownerId)} · ${whenText(e.dateMillis)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("added by ${if (e.ownerId == me) "you" else nameOf(e.ownerId)} · ${whenText(e.dateMillis)}" + if (fromMyExpenses) " · from your Expenses tab" else "", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (e.ownerId == me) {
                 TextButton(onClick = { editing = true }) { Text("Edit") }

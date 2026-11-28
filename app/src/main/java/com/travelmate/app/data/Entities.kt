@@ -58,8 +58,9 @@ interface ExpenseDao {
     @Query("SELECT * FROM expense ORDER BY dateMillis DESC")
     fun all(): Flow<List<Expense>>
 
-    @Insert suspend fun insert(e: Expense)
+    @Insert suspend fun insert(e: Expense): Long
     @Delete suspend fun delete(e: Expense)
+    @androidx.room.Update suspend fun updateAll(list: List<Expense>)
 
     @Query("DELETE FROM expense") suspend fun deleteAll()
 }

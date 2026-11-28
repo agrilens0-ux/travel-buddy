@@ -43,6 +43,43 @@ object Ledgers {
     fun filter(expenses: List<Expense>, ledger: String?): List<Expense> =
         if (ledger == null) expenses else expenses.filter { of(it).equals(ledger, ignoreCase = true) }
 
+    /** Personal and Business have a fixed meaning, so they cannot be renamed or deleted. */
+    fun isFixed(name: String): Boolean = name.equals(DEFAULT, true) || name.equals(BUSINESS, true)
+
+    /** Null when [from] may be renamed to [to]; otherwise a short plain sentence saying why not. */
+    fun renameProblem(from: String, to: String): String? {
+        val n = clean(to) ?: return "Type a name for the heading."
+        return when {
+            isFixed(from) -> "\"$from\" is a built-in heading and keeps its name."
+            n.equals(from, false) -> "That is already its name."
+            n.equals(DEFAULT, true) || n.equals(BUSINESS, true) -> "\"$n\" is a built-in heading. To move expenses there, delete this heading and choose Personal."
+            else -> null
+        }
+    }
+
+    /**
+     * The expenses that must change when heading [from] is renamed to [to]: all of them are re-filed under the new name. If [to] is another
+     * heading that already exists, the two simply become one. Returns only the expenses that change.
+     */
+    fun renamed(expenses: List<Expense>, from: String, to: String, known: List<String> = names(expenses)): List<Expense> {
+        val target = canonical(to, known.filterNot { it.equals(from, true) }) ?: return emptyList()
+        return filter(expenses, from).map { it.copy(ledger = stored(target)) }
+    }
+
+    /** What deleting heading [name] does: its expenses move to Personal (nothing is ever lost). Returns only the expenses that change. */
+    fun movedToPersonal(expenses: List<Expense>, name: String): List<Expense> =
+        if (isFixed(name)) emptyList() else filter(expenses, name).map { it.copy(ledger = "") }
+
+    /** The list of created (still empty) headings after [from] became [to]. */
+    fun renameInList(list: List<String>, from: String, to: String): List<String> {
+        val n = clean(to) ?: return list
+        val others = list.filterNot { it.equals(from, true) }
+        // renaming onto a heading that is already listed just merges into it (its spelling stays)
+        return if (others.any { it.equals(n, true) }) others else list.map { if (it.equals(from, true)) n else it }
+    }
+
+    fun removeFromList(list: List<String>, name: String): List<String> = list.filterNot { it.equals(name, true) }
+
     /** One line per heading: how many expenses and the total in the home currency. Settlements are not spending. */
     data class LedgerTotal(val name: String, val count: Int, val total: Double, val unconverted: Int)
 
