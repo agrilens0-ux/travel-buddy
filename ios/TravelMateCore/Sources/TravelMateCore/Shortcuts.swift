@@ -157,17 +157,8 @@ public enum HomePlan {
     public static func sorted(_ items: [ReadyItem]) -> [ReadyItem] { items.enumerated().sorted { $0.element.ok != $1.element.ok ? !$0.element.ok : $0.offset < $1.offset }.map { $0.element } }
 }
 
-/// A rough "when should I leave" from the straight-line distance (x1.3 for streets, walk up to 1500 m at 5 km/h, else 20 km/h plus 8 minutes). No live traffic.
-public enum LeaveBy {
-    public static let routeFactor = 1.3, walkLimitM = 1500.0
-    public struct Result: Equatable { public let leaveAtMillis: Int64; public let travelMinutes: Int; public let walking: Bool; public let bufferMinutes: Int }
-    public static func estimate(straightLineM: Double, eventAtMillis: Int64, bufferMinutes: Int = 10) -> Result {
-        let route = max(straightLineM, 0) * routeFactor
-        let walking = route <= walkLimitM
-        let minutes = walking ? Int((route / 5000.0 * 60.0).rounded(.up)) : Int((route / 20_000.0 * 60.0).rounded(.up)) + 8
-        let total = max(minutes, 1) + bufferMinutes
-        return Result(leaveAtMillis: eventAtMillis - Int64(total) * 60_000, travelMinutes: max(minutes, 1), walking: walking, bufferMinutes: bufferMinutes)
-    }
+extension LeaveBy {
+    /// The sentence shown under "Next up" (same text as Android LeaveBy.describe). The estimate itself is LeaveBy.estimate in Docs.swift.
     public static func describe(_ r: Result, time: (Int64) -> String) -> String {
         "Leave by \(time(r.leaveAtMillis)): about \(r.travelMinutes) min \(r.walking ? "on foot" : "by taxi or local transport"), plus \(r.bufferMinutes) min to spare. A rough guide from the distance, with no live traffic."
     }
