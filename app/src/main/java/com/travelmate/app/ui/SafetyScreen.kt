@@ -168,7 +168,7 @@ fun SafetyScreen(db: AppDb, lang: LangManager, pins: PinStore, country: String?,
         item {
           com.travelmate.app.ui.theme.AppCard(title = "Help card") {
             if (helpLang == null) {
-                com.travelmate.app.ui.theme.HintText("Download this country's language pack in More > Language packs to show help messages in the local language.")
+                com.travelmate.app.ui.theme.HintText("Download this country's language pack in Menu > Language packs to show help messages in the local language.")
             } else {
                 com.travelmate.app.ui.theme.HintText("Tap a message to show it full-screen in ${LangData.name(helpLang)}.")
             }

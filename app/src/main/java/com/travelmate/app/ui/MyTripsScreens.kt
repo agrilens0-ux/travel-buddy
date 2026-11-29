@@ -172,7 +172,7 @@ fun MyTripsScreen(
 
     val today = LocalDate.now()
 
-    LazyColumn(Modifier.fillMaxWidth(), contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyColumn(Modifier.fillMaxWidth(), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { ScreenHeader("My trips", "Trips sent to you, ready offline", Icons.Filled.Flight) }
 
         if (trips.isEmpty()) {

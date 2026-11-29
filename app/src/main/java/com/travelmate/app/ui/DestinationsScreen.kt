@@ -92,7 +92,7 @@ private val FallbackGradient = Brush.linearGradient(listOf(Color(0xFF3A2E12), Co
 // ------------------------------------------------------------------------------------------------------ data and photos
 
 /** Loads the bundled list once per run, off the main thread. */
-private object DestinationData {
+internal object DestinationData {
     @Volatile private var cached: List<Destination>? = null
     suspend fun get(ctx: Context): List<Destination> {
         cached?.let { return it }
@@ -289,7 +289,7 @@ private fun DestinationList(all: List<Destination>, moods: List<DestinationMood>
     val names = remember(all, hearted) { hearted.mapNotNull { id -> Destinations.byId(all, id)?.name } }
     Box(Modifier.fillMaxSize()) {
     // imePadding on the list only, so the list stays visible above the keyboard
-    LazyColumn(Modifier.fillMaxSize().imePadding(), contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = if (hearted.isNotEmpty() && !searching) 88.dp else 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyColumn(Modifier.fillMaxSize().imePadding(), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = if (hearted.isNotEmpty() && !searching) 88.dp else 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 com.travelmate.app.ui.theme.ScreenHeader("Destinations", "Places to browse and dream about.")
@@ -491,7 +491,7 @@ fun BestPlacesByMonthScreen(onOpenDestination: (id: String) -> Unit) {
     LaunchedEffect(Unit) { chipsScroll.scrollTo(((now - 2).coerceAtLeast(0) * chipStepPx).toInt()) }
 
     Box(Modifier.fillMaxSize().background(Obsidian)) {
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     com.travelmate.app.ui.theme.ScreenHeader("Where to go", "Pick a month to see the best places.")

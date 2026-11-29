@@ -16,7 +16,7 @@ import java.time.LocalDate
 
 /**
  * Posts the gentle "make a backup" reminder when [BackupNudge.due] says so. Runs once a day from the same background job as the document
- * reminders. It can be switched off in More > Backup and security. The notification says nothing about what is stored, and on the lock
+ * reminders. It can be switched off in Menu > Backup and security. The notification says nothing about what is stored, and on the lock
  * screen it only says "Travel Buddy".
  */
 object BackupNudger {

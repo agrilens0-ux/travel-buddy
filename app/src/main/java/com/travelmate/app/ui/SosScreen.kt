@@ -91,7 +91,7 @@ fun SosScreen(db: AppDb, country: String?, onOpen: (String, String) -> Unit) {
                 if (!loc.granted.value) { Text("Allow location so I can write your position in the message. It stays on the phone until you send it.", style = MaterialTheme.typography.bodyMedium); Button(onClick = loc.request) { Text("Allow location") } }
                 else if (f == null) Text("Looking for your position…", style = MaterialTheme.typography.bodyMedium)
                 else if (contacts.isEmpty()) {
-                    Text("Add a trusted contact first, in More > Backup and security. Then one tap here opens a text message to them with your location.", style = MaterialTheme.typography.bodyMedium)
+                    Text("Add a trusted contact first, in Menu > Backup and security. Then one tap here opens a text message to them with your location.", style = MaterialTheme.typography.bodyMedium)
                     TextButton(onClick = { onOpen("More", "Safety") }) { Text("Add a contact") }
                 } else {
                     val age = ((System.currentTimeMillis() - f.timeMillis) / 60_000L).coerceAtLeast(0)

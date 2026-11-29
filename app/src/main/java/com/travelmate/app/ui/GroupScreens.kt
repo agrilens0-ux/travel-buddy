@@ -203,11 +203,7 @@ private fun GroupHome(db: AppDb, groups: List<TravelGroup>, profile: Profile?, o
         }
         if (profile != null) {
             item {
-                SectionTitle("What do you want to do?")
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    if (shownPanel == "start") Button(onClick = { panel = "start" }, modifier = Modifier.weight(1f)) { Text("Start a group") } else androidx.compose.material3.OutlinedButton(onClick = { panel = "start" }, modifier = Modifier.weight(1f)) { Text("Start a group") }
-                    if (shownPanel == "join") Button(onClick = { panel = "join" }, modifier = Modifier.weight(1f)) { Text("Join a group") } else androidx.compose.material3.OutlinedButton(onClick = { panel = "join" }, modifier = Modifier.weight(1f)) { Text("Join a group") }
-                }
+                com.travelmate.app.ui.theme.SegmentedTabs(listOf("Start a group", "Join a group"), if (shownPanel == "join") 1 else 0) { panel = if (it == 1) "join" else "start" }
                 if (groups.isNotEmpty()) HintText("Tap Open on one of your groups above to add expenses, see who pays whom, or share an update.")
             }
             if (shownPanel == "join") item {
@@ -367,10 +363,7 @@ private fun GroupDetail(db: AppDb, g: TravelGroup, profile: Profile?, onOpen: (S
             }
         }
         item {
-            SectionTitle("What do you want to do?")
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(GTab.entries.toList(), key = { "gt-${it.name}" }) { t -> FilterChip(selected = tab == t.ordinal, onClick = { tab = t.ordinal }, label = { Text(t.label) }) }
-            }
+            com.travelmate.app.ui.theme.SegmentedTabs(GTab.entries.map { if (it == GTab.SHARE) "Share" else it.label }, tab) { tab = it }
             HintText(cur.hint)
         }
 

@@ -189,7 +189,7 @@ fun CameraScreen(lang: LangManager, onNeedPack: () -> Unit = {}, rates: com.trav
                         val (title, body) = com.travelmate.app.logic.ConvSummary.cameraNote(r.original, r.english, LangData.name(active), whenText, place)
                         com.travelmate.app.data.NotesStore(ctx).add(title, body, com.travelmate.app.data.NoteKind.CAMERA)
                         savedKeys = savedKeys + key
-                    }) { Text(if (key in savedKeys) "Saved to Notes (More > Notes)" else "Save to Notes") }
+                    }) { Text(if (key in savedKeys) "Saved to Notes (Menu > Notes)" else "Save to Notes") }
                     if (homeCur != null) {
                         val conv = com.travelmate.app.logic.Prices.convertAll(r.original, localCur, homeCur, rateMap)
                             .ifEmpty { com.travelmate.app.logic.Prices.convertAll(r.english, localCur, homeCur, rateMap) }

@@ -47,6 +47,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.fragment.app.FragmentActivity
@@ -64,6 +65,10 @@ import com.travelmate.app.security.PinResult
 import com.travelmate.app.security.PinStore
 import com.travelmate.app.talk.SessionChat
 import com.travelmate.app.ui.CameraScreen
+import com.travelmate.app.ui.NavData
+import com.travelmate.app.ui.Dest
+import com.travelmate.app.ui.theme.Space
+import androidx.compose.material.icons.filled.Luggage
 import com.travelmate.app.ui.ConversationScreen
 import com.travelmate.app.ui.CurrencyScreen
 import com.travelmate.app.ui.DocumentsScreen
@@ -219,7 +224,7 @@ class MainActivity : FragmentActivity() {
         Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
             Text("Your data could not be opened", style = MaterialTheme.typography.headlineSmall)
             Text(reason, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyMedium)
-            Text("This can happen after restoring the phone or resetting its security. Nothing has been deleted. If you have a backup file, you can restore it afterwards in More > Backup and security.", Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyMedium)
+            Text("This can happen after restoring the phone or resetting its security. Nothing has been deleted. If you have a backup file, you can restore it afterwards in Menu > Backup and security.", Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyMedium)
             androidx.compose.material3.Button(onClick = retry, modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) { Text("Try again") }
             if (!confirm) androidx.compose.material3.OutlinedButton(onClick = { confirm = true }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) { Text("Start fresh…") }
             else {
@@ -255,7 +260,7 @@ class MainActivity : FragmentActivity() {
         var pickupName by rememberSaveable { mutableStateOf<String?>(null) }            // the traveller name from an imported trip, for the Pickup name card
         var plannerIso by rememberSaveable { mutableStateOf<String?>(null) }            // a country to show first in the Trip planner
 
-        // The decoy offers only features that cannot touch real data.
+        // The decoy offers only features that cannot touch real data (it keeps its own small layout).
         val groups = remember(decoy) {
             if (decoy) listOf(
                 Group("Home", Icons.Filled.Home, listOf("Home")),
@@ -263,44 +268,50 @@ class MainActivity : FragmentActivity() {
                 Group("Trip", Icons.Filled.Explore, listOf("Plan", "Docs")),
                 Group("More", Icons.Filled.MoreHoriz, listOf("Safety", "Vault")),
             ) else listOf(
-                Group("Home", Icons.Filled.Home, listOf("Home")),
-                // Phrases now live inside Chat, the taxi card inside Back, Search is the icon on the dashboard, and More is a menu page.
-                Group("Money", Icons.Filled.AccountBalanceWallet, listOf("Expenses", "Group", "Currency", "Insights")),
-                Group("Translate", Icons.Filled.Translate, listOf("Speak", "Talk", "Chat", "Camera")),
-                Group("AI", Icons.Filled.Psychology, com.travelmate.app.ui.NavData.aiSubs),
-                Group("Trip", Icons.Filled.Explore, com.travelmate.app.ui.NavData.tripSubs),
-                Group("More", Icons.Filled.MoreHoriz, listOf("Menu")),
+                // Five tabs. Phrases live inside Chat, Destinations and This month are one Places page, everything about your own trip is on
+                // the Trip page, and the rest (notes, packs, safety, settings) is in the Menu in the top bar. See docs/NAVIGATION.md.
+                Group(NavData.HOME, Icons.Filled.Home, NavData.subsOf(NavData.HOME)),
+                Group(NavData.TRANSLATE, Icons.Filled.Translate, NavData.translateSubs),
+                Group(NavData.EXPLORE, Icons.Filled.Explore, NavData.exploreSubs),
+                Group(NavData.TRIP, Icons.Filled.Luggage, NavData.tripSubs),
+                Group(NavData.MONEY, Icons.Filled.AccountBalanceWallet, NavData.moneySubs),
             )
         }
         val modeNow by com.travelmate.app.ui.ModeBus.mode
         val tripMode = modeNow ?: com.travelmate.app.ui.TripState(this).mode
-        // Meetings and Clients are business tools: they only show as tabs in Business mode (other buttons can still open them)
-        // a hidden business page that something asked for (search, a widget) is shown as a tab until another page is opened
-        var forcedTab by rememberSaveable(decoy) { mutableStateOf<String?>(null) }
-        fun shownOf(gr: Group): List<String> =
-            if (!decoy && gr.name == "Trip" && tripMode != com.travelmate.app.logic.TravelMode.BUSINESS) gr.subs.filter { (it != "Meetings" && it != "Clients") || it == forcedTab } else gr.subs
         var g by rememberSaveable(decoy) { mutableIntStateOf(0) }
         var s by rememberSaveable(decoy) { mutableIntStateOf(0) }
-        // the page open under More (null = the menu) and whether the search page is showing over everything
-        var moreDetail by rememberSaveable(decoy) { mutableStateOf<String?>(null) }
-        var searchOpen by rememberSaveable(decoy) { mutableStateOf(false) }
+        // Pages open on top of the current tab (Menu, Search, Assistant, a page from the Trip list, a Menu page), oldest first, kept as text
+        // so they survive rotation. Back removes the last one. Empty = you are looking at the tab itself.
+        var stackText by rememberSaveable(decoy) { mutableStateOf("") }
+        val stack = if (stackText.isEmpty()) emptyList() else stackText.split(",")
+        fun setStack(l: List<String>) { stackText = l.joinToString(",") }
+        var placesMonth by rememberSaveable(decoy) { mutableStateOf(false) }       // Places page: false = all places, true = This month
         fun open(requested: String, sub: String) {
-            searchOpen = false
-            if (sub == "Search" && !decoy) { searchOpen = true; return }
-            // pages that moved keep working from every old button: Phrases is inside Chat, the taxi card is inside Back
-            val target = when (sub) {
-                "Phrases" -> { com.travelmate.app.ui.ChatView.tab = com.travelmate.app.ui.ChatTab.PHRASES; "Chat" }
-                "Taxi" -> "Back"
-                else -> sub
+            if (decoy) {
+                // the decoy: find the page by its own name, else by the group asked for
+                val gi = groups.indexOfFirst { it.subs.contains(sub) }.takeIf { it >= 0 } ?: groups.indexOfFirst { it.name == requested }
+                if (gi >= 0) { g = gi; s = groups[gi].subs.indexOf(sub).coerceAtLeast(0) }
+                return
             }
-            if (!decoy && target in com.travelmate.app.ui.MoreMenuData.subs) {
-                g = groups.indexOfFirst { it.name == "More" }; s = 0; moreDetail = target; return
+            // pages that moved keep working from every old button: Phrases is inside Chat, the taxi card is inside Take me back,
+            // Destinations and This month are the Places page
+            if (sub == "Phrases") com.travelmate.app.ui.ChatView.tab = com.travelmate.app.ui.ChatTab.PHRASES
+            if (sub == "Destinations") placesMonth = false
+            if (sub == "Seasons") placesMonth = true
+            when (val d = NavData.resolve(requested, sub)) {
+                is Dest.Search -> setStack(listOf("Search"))
+                is Dest.Tab -> { g = groups.indexOfFirst { it.name == d.group }.coerceAtLeast(0); s = groups[g].subs.indexOf(d.sub).coerceAtLeast(0); setStack(emptyList()) }
+                is Dest.Page -> {
+                    if (d.group != null) { g = groups.indexOfFirst { it.name == d.group }.coerceAtLeast(0); s = 0 }
+                    setStack(listOf(d.page))
+                }
             }
-            // find the page by its own name first, so old group names (Money, Trip>Guide, Trip>Docs...) still land in the right place
-            val gi = groups.indexOfFirst { it.subs.contains(target) }.takeIf { it >= 0 } ?: groups.indexOfFirst { it.name == requested }
-            forcedTab = if (target == "Meetings" || target == "Clients") target else null
-            if (gi >= 0) { g = gi; s = shownOf(groups[gi]).indexOf(target).coerceAtLeast(0); moreDetail = null }
         }
+        // one step into a page of the Menu, so Back returns to the Menu
+        fun openFromMenu(page: String) = setStack(listOf("Menu", page))
+        // one step into a page of the Trip list, so Back returns to the list
+        fun openFromTrip(page: String) = setStack(listOf(page))
 
         if (!decoy) LaunchedEffect(Unit) {
             purgeOldTranscripts(applicationContext, db.transcripts())
@@ -335,14 +346,13 @@ class MainActivity : FragmentActivity() {
         }
 
         val group = groups[g]
-        val shownSubs = shownOf(group)
+        val shownSubs = group.subs
         val tab = shownSubs[s.coerceIn(0, shownSubs.lastIndex)]
-        val inMore = !decoy && group.name == "More"
-        // the page to show: under More it is the chosen detail page (or the menu)
-        val page = if (inMore) (moreDetail ?: "Menu") else tab
-        // Back steps out one level at a time: search, then a page under More, then any other tab goes Home; only Home closes the app
-        androidx.activity.compose.BackHandler(enabled = searchOpen || (inMore && moreDetail != null) || g != 0 || s != 0) {
-            if (searchOpen) searchOpen = false else if (inMore && moreDetail != null) moreDetail = null else { g = 0; s = 0; moreDetail = null }
+        // the page to show: a page opened on top of the tab, else the tab's own page
+        val page = if (decoy) tab else (stack.lastOrNull() ?: tab)
+        // Back steps out one level at a time: a page opened on top goes back to what was under it, a tab goes Home; only Home closes the app
+        androidx.activity.compose.BackHandler(enabled = stack.isNotEmpty() || g != 0 || s != 0) {
+            if (stack.isNotEmpty()) setStack(stack.dropLast(1)) else { g = 0; s = 0 }
         }
 
         // Senior mode makes all text larger. Other modes leave the phone's own setting alone.
@@ -354,28 +364,34 @@ class MainActivity : FragmentActivity() {
         Scaffold(
             containerColor = MaterialTheme.colorScheme.background,
             topBar = {
-                // One tab bar per group (key), and an indicator that checks its index: the stock indicator reads a list as long as the
-                // tabs on screen using the index of the PREVIOUS group's tabs while you switch, which crashed on quick taps.
-                if (shownSubs.size > 1) androidx.compose.runtime.key(g, shownSubs.size) {
-                    val sel = s.coerceIn(0, shownSubs.lastIndex)
-                    val indicator: @Composable (List<androidx.compose.material3.TabPosition>) -> Unit = { positions ->
-                        if (sel in positions.indices) androidx.compose.material3.TabRowDefaults.SecondaryIndicator(
-                            with(androidx.compose.material3.TabRowDefaults) { Modifier.tabIndicatorOffset(positions[sel]) },
-                            color = MaterialTheme.colorScheme.primary,
-                        )
+                if (decoy) {
+                    // the decoy keeps its own plain tab row
+                    if (shownSubs.size > 1) androidx.compose.runtime.key(g, shownSubs.size) {
+                        val sel = s.coerceIn(0, shownSubs.lastIndex)
+                        val indicator: @Composable (List<androidx.compose.material3.TabPosition>) -> Unit = { positions ->
+                            if (sel in positions.indices) androidx.compose.material3.TabRowDefaults.SecondaryIndicator(
+                                with(androidx.compose.material3.TabRowDefaults) { Modifier.tabIndicatorOffset(positions[sel]) },
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                        androidx.compose.material3.TabRow(
+                            selectedTabIndex = sel, containerColor = MaterialTheme.colorScheme.background, indicator = indicator,
+                        ) {
+                            shownSubs.forEachIndexed { i, label -> Tab(selected = s == i, onClick = { s = i }, text = { Text(label, maxLines = 1, softWrap = false) }) }
+                        }
                     }
-                    // a few tabs share the full width; many tabs scroll
-                    if (shownSubs.size <= 3) androidx.compose.material3.TabRow(
-                        selectedTabIndex = sel, containerColor = MaterialTheme.colorScheme.background, indicator = indicator,
-                    ) {
-                        shownSubs.forEachIndexed { i, label -> Tab(selected = s == i, onClick = { s = i }, text = { Text(com.travelmate.app.ui.NavData.tabLabel(label), maxLines = 1, softWrap = false) }) }
-                    } else ScrollableTabRow(
-                        selectedTabIndex = sel, edgePadding = 12.dp,
-                        containerColor = MaterialTheme.colorScheme.background, indicator = indicator,
-                    ) {
-                        shownSubs.forEachIndexed { i, label -> Tab(selected = s == i, onClick = { s = i }, text = { Text(com.travelmate.app.ui.NavData.tabLabel(label), maxLines = 1, softWrap = false) }) }
-                    }
-                }
+                } else com.travelmate.app.ui.AppTopBar(
+                    title = if (g == 0) "Travel Buddy" else group.name,
+                    backLabel = if (stack.isEmpty()) null else if (stack.size > 1) NavData.pageTitle(stack[stack.size - 2]) else if (stack[0] == "Search" || stack[0] == "Menu" || stack[0] == "Assistant") "Back" else NavData.pageTitle(tab),
+                    onBack = { setStack(stack.dropLast(1)) },
+                    showAsk = group.name == NavData.EXPLORE && stack.isEmpty(),
+                    onAsk = { open("Explore", "Assistant") },
+                    onSearch = { open("Home", "Search") },
+                    extra = if (group.name == NavData.TRANSLATE && stack.isEmpty()) ({ com.travelmate.app.ui.WhisperTopIcon() }) else null,
+                    showSos = page != "SOS",
+                    onSos = { open("More", "SOS") },
+                    onMenu = { if (page == "Menu") setStack(emptyList()) else open("More", "Menu") },
+                )
             },
             bottomBar = {
                 // the keyboard has its own room: the bar steps aside while typing
@@ -388,30 +404,32 @@ class MainActivity : FragmentActivity() {
                     rootView.viewTreeObserver.addOnGlobalLayoutListener(l)
                     onDispose { rootView.viewTreeObserver.removeOnGlobalLayoutListener(l) }
                 }
-                if (!keyboardOpen) com.travelmate.app.ui.CapFontScale(1.2f) { NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                if (!keyboardOpen) com.travelmate.app.ui.CapFontScale(1.1f) { NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                     groups.forEachIndexed { i, gr ->
-                        NavigationBarItem(selected = g == i, onClick = { g = i; s = 0; moreDetail = null; searchOpen = false }, icon = { Icon(gr.icon, gr.name) }, label = { Text(gr.name, maxLines = 1, softWrap = false) })
+                        NavigationBarItem(selected = g == i, onClick = { g = i; s = 0; setStack(emptyList()) }, icon = { Icon(gr.icon, gr.name) }, label = { Text(gr.name, maxLines = 1, softWrap = false, fontSize = 11.sp) })
                     }
                 } }
             },
         ) { pad ->
-            Column(Modifier.padding(pad).padding(horizontal = 16.dp, vertical = 8.dp).fillMaxSize()) {
+            Column(Modifier.padding(pad).padding(horizontal = Space.Screen).fillMaxSize()) {
                 val online by com.travelmate.app.ui.rememberOnline()
                 if (!online) androidx.compose.material3.Surface(
                     color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.small,
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                    modifier = Modifier.fillMaxWidth().padding(bottom = Space.S),
                 ) {
                     Text(
                         "Offline. Your data, saved languages, maps, phrases, answers and reminders all still work.",
-                        Modifier.padding(horizontal = 12.dp, vertical = 8.dp), style = MaterialTheme.typography.bodySmall,
+                        Modifier.padding(horizontal = Space.M, vertical = Space.S), style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSecondaryContainer,
                     )
                 }
-                if (searchOpen) {
-                    TextButton(onClick = { searchOpen = false }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, null); Text("  Back") }
+                if (page == "Search") {
                     com.travelmate.app.ui.SearchScreen(db, ::open)
                 } else {
-                    if (inMore && moreDetail != null) TextButton(onClick = { moreDetail = null }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, null); Text("  More") }
+                    // the second level of a tab: a few big choices in one block, never a scrolling row
+                    if (!decoy && stack.isEmpty() && shownSubs.size > 1) com.travelmate.app.ui.theme.SegmentedTabs(
+                        shownSubs.map { NavData.tabLabel(it) }, s.coerceIn(0, shownSubs.lastIndex), Modifier.padding(bottom = Space.S),
+                    ) { s = it }
                     // A trip that arrived as a link or a shared file is imported once, on the activity's scope, so a re-composition (lock check, rotation) cannot cancel it half way.
                     val incomingTrip = com.travelmate.app.ui.TripLink.pending
                     if (!decoy && incomingTrip != null) {
@@ -424,7 +442,7 @@ class MainActivity : FragmentActivity() {
                         }
                     }
                     val tripNote = com.travelmate.app.ui.TripLink.note
-                    if (tripNote != null) LaunchedEffect(tripNote) { open("AI", "Trips") }
+                    if (tripNote != null) LaunchedEffect(tripNote) { open("Trip", "Trips") }
                     tripNote?.let { msg ->
                         androidx.compose.material3.AlertDialog(
                             onDismissRequest = { com.travelmate.app.ui.TripLink.note = null }, title = { Text("Your trip") }, text = { Text(msg) },
@@ -432,7 +450,7 @@ class MainActivity : FragmentActivity() {
                         )
                     }
                     // the country shown first in the Trip planner after "See a sample itinerary" on a destination
-                    androidx.compose.runtime.LaunchedEffect(page) { if (page != "Planner") plannerIso = null; if (page != "Destinations") destinationId = null; if (page != "PickupCard" && page != "Trips") pickupName = null }
+                    androidx.compose.runtime.LaunchedEffect(page) { if (page != "Planner") plannerIso = null; if (page != "Places") destinationId = null; if (page != "PickupCard" && page != "Trips") pickupName = null }
                     when (page) {
                         "Home" -> HomeScreen(db, lang, rateStore, decoy, country, ::open, maps, aiSettings)
                         "Speak" -> com.travelmate.app.ui.LiveListenScreen(lang, db.transcripts()) { open("More", "Languages") }
@@ -453,8 +471,9 @@ class MainActivity : FragmentActivity() {
                         "Clients" -> com.travelmate.app.ui.ClientsScreen(db)
                         "Ready" -> com.travelmate.app.ui.ReadinessScreen(lang, maps, rateStore, country, ::open)
                         "Packing" -> com.travelmate.app.ui.PackingScreen(db)
-                        "Menu" -> com.travelmate.app.ui.MoreMenuScreen(::open)
-                        // under More (or the decoy's own tabs)
+                        "Menu" -> com.travelmate.app.ui.MoreMenuScreen(::openFromMenu)
+                        "TripHub" -> com.travelmate.app.ui.TripHubScreen(tripMode == com.travelmate.app.logic.TravelMode.BUSINESS, { openFromTrip("Back") }, ::openFromTrip)
+                        // the Money tab (and the decoy's own tabs)
                         "Expenses" -> ExpensesScreen(db.expenses(), approx, CurrencyLogic.currencyOf(country) ?: homeCur, rateMap, homeCur, groupDb = if (decoy) null else db, onOpen = ::open)
                         "Insights" -> com.travelmate.app.ui.InsightsScreen(db.expenses(), rateStore)
                         "Currency" -> CurrencyScreen(rateStore, country)
@@ -469,9 +488,10 @@ class MainActivity : FragmentActivity() {
                         "Privacy" -> com.travelmate.app.ui.StorageScreen(pins, aiSettings)
                         "Settings" -> SettingsScreen(aiSettings, gateway)
                         "Group" -> com.travelmate.app.ui.GroupScreen(db, ::open)
-                        "Destinations" -> com.travelmate.app.ui.DestinationsScreen(onOpenPlanner = { iso -> plannerIso = iso; open("AI", "Planner") }, initialId = destinationId)
-                        "Seasons" -> com.travelmate.app.ui.BestPlacesByMonthScreen { id -> destinationId = id; open("AI", "Destinations") }
-                        "Trips" -> com.travelmate.app.ui.MyTripsScreen(db) { name -> pickupName = name; open("More", "PickupCard") }
+                        "Places" -> com.travelmate.app.ui.PlacesPage(placesMonth, { placesMonth = it },
+                            onOpenPlanner = { iso -> plannerIso = iso; open("Explore", "Planner") },
+                            onOpenDestination = { id -> destinationId = id; open("Explore", "Destinations") }, initialId = destinationId)
+                        "Trips" -> com.travelmate.app.ui.MyTripsScreen(db) { name -> pickupName = name; open("Trip", "PickupCard") }
                         "PickupCard" -> {
                             val me by db.groups().profile().collectAsState(initial = null)
                             com.travelmate.app.ui.PickupCardScreen(pickupName ?: me?.name)

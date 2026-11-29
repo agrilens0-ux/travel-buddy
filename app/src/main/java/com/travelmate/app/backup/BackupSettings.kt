@@ -13,7 +13,7 @@ object BackupSettings {
     private enum class T { STRING, BOOL, INT }
 
     private val allowed: Map<String, Map<String, T>> = mapOf(
-        "tm_trip" to mapOf("home_country" to T.STRING, "home_zone" to T.STRING, "mode" to T.STRING, "low_power" to T.STRING, "world_zones" to T.STRING, "allowance" to T.STRING, "home_saved" to T.BOOL),
+        "tm_trip" to mapOf("home_country" to T.STRING, "home_zone" to T.STRING, "mode" to T.STRING, "low_power" to T.STRING, "world_zones" to T.STRING, "allowance" to T.STRING, "home_saved" to T.BOOL, "shortcuts" to T.STRING, "shortcuts_use" to T.BOOL),
         "tm_rates" to mapOf("home" to T.STRING, "favs" to T.STRING),
         "tm_ledgers" to mapOf("names" to T.STRING, "last" to T.STRING),
         "tm_people" to mapOf("names" to T.STRING),

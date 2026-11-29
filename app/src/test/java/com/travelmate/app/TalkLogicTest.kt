@@ -53,7 +53,7 @@ class TalkLogicTest {
         assertTrue(SpeechErrors.explain(2).contains("internet"))                    // ERROR_NETWORK
         assertTrue(SpeechErrors.explain(12).contains("could not understand"))       // ERROR_LANGUAGE_NOT_SUPPORTED
         assertTrue("the message names the language", SpeechErrors.explain(12, "Spanish").contains("understand Spanish, offline or online"))
-        assertTrue("old menu name is gone", !SpeechErrors.explain(12).contains("Translate >") && SpeechErrors.explain(12).contains("More > Language packs"))
+        assertTrue("old menu name is gone", !SpeechErrors.explain(12).contains("Translate >") && SpeechErrors.explain(12).contains("Menu > Language packs"))
         assertTrue(SpeechErrors.explain(2, "English", "Check the Google app.").contains("understand English. Check the Google app."))
         assertTrue(SpeechErrors.explain(9).contains("Microphone permission"))       // ERROR_INSUFFICIENT_PERMISSIONS
         assertTrue(SpeechErrors.explain(999).contains("999"))

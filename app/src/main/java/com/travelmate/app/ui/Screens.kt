@@ -24,6 +24,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.travelmate.app.data.Event
@@ -188,7 +189,7 @@ fun ExpensesScreen(
         if (gdb != null) SendToGroupDialog(gdb, ex, groupList, first) { note -> sendTarget = null; if (note != null) { sendNote = note; links = peopleStore.links } }
     }
 
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyColumn(verticalArrangement = Arrangement.spacedBy(com.travelmate.app.ui.theme.Space.Between)) {
         item {
             com.travelmate.app.ui.theme.ScreenHeader("Expenses", "Add what you spend, split it, see where it goes", com.travelmate.app.ui.theme.PageIcons.Expenses, trailing = {
                 androidx.compose.material3.FilledTonalButton(onClick = voice) {
@@ -215,17 +216,9 @@ fun ExpensesScreen(
                     TextButton(onClick = { deleting = true }) { Text("Delete this heading", color = MaterialTheme.colorScheme.error) }
                 }
             }
-            com.travelmate.app.ui.theme.SectionTitle("What do you want to do?")
-            val modes = listOf("Add" to "Add an expense", "History" to "See my expenses", "Settle" to "Who pays whom", "Summary" to "Summary", "Report" to "Make a report")
-            modes.chunked(2).forEach { pair ->
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
-                    pair.forEach { (m, label) ->
-                        if (mode == m) Button(onClick = { mode = m }, modifier = Modifier.weight(1f)) { Text(label) }
-                        else androidx.compose.material3.OutlinedButton(onClick = { mode = m }, modifier = Modifier.weight(1f)) { Text(label) }
-                    }
-                    if (pair.size == 1) androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
-                }
-            }
+            // one switch for the five things you can do here (only the chosen one is gold)
+            val modes = listOf("Add" to "Add", "History" to "History", "Settle" to "Who pays", "Summary" to "Summary", "Report" to "Report")
+            com.travelmate.app.ui.theme.SegmentedTabs(modes.map { it.second }, modes.indexOfFirst { it.first == mode }.coerceAtLeast(0), Modifier.padding(top = 4.dp)) { mode = modes[it].first }
         }
         if (sendNote.isNotEmpty()) item { Text(sendNote, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary) }
         if (mode == "Summary") item {
@@ -261,7 +254,9 @@ fun ExpensesScreen(
                 TextButton(enabled = !scanning, onClick = { pickShot.launchExternal(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly)) }) { Text("From a photo") }
             }
             if (heard.isNotEmpty()) Text(heard, style = MaterialTheme.typography.bodySmall)
-            OutlinedTextField(title, { title = it }, label = { Text("What for") }, modifier = Modifier.fillMaxWidth())
+            val whatFor = remember { androidx.compose.ui.focus.FocusRequester() }
+            OutlinedTextField(title, { title = it }, label = { Text("What for") }, modifier = Modifier.fillMaxWidth().focusRequester(whatFor))
+            androidx.compose.runtime.LaunchedEffect(Unit) { if (ExpenseBus.focusAdd) { ExpenseBus.focusAdd = false; runCatching { whatFor.requestFocus() } } }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(amount, { amount = it }, label = { Text("Amount") }, modifier = Modifier.weight(1f))
                 OutlinedTextField(currency, { currency = it.uppercase().take(3) }, label = { Text("Cur") }, modifier = Modifier.weight(0.6f))

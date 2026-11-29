@@ -95,7 +95,7 @@ class ConversationService : Service() {
         // A downloaded offline model works anywhere, with no internet and no dependence on Google's offline pack.
         if (com.travelmate.app.speech.SpeechPrefs.useOffline(this, code)) { startOffline(); return }
         if (com.travelmate.app.speech.SpeechPrefs.mode(this) == com.travelmate.app.speech.SpeechPrefs.OFFLINE) {
-            shutdown("No offline speech for this language yet. Download it in More > Language packs > Offline speech.")
+            shutdown("No offline speech for this language yet. Download it in Menu > Language packs > Offline speech.")
             return
         }
 
@@ -226,7 +226,7 @@ class ConversationService : Service() {
                 SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED, SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE -> {
                     planIndex++
                     if (planIndex < plan.size && createRecognizer()) again(150)      // try the normal online service next
-                    else shutdown("The phone's speech service could not understand this language, offline or online. Update the Google app, or get offline speech in More > Language packs.")
+                    else shutdown("The phone's speech service could not understand this language, offline or online. Update the Google app, or get offline speech in Menu > Language packs.")
                 }
                 SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS ->
                     shutdown("Microphone permission was removed.")
