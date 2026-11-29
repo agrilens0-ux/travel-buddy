@@ -128,8 +128,8 @@ public enum Destinations {
 
     private static let continentTable: [String: String] = {
         var m: [String: String] = [:]
-        for (codes, name) in [("AT BE CH CZ DK ES FR GB GR IS IT MC NL NO PL PT SE", "Europe"), ("BT CN IN ID JP KR LK MV MY NP PH SG TH TW VN", "Asia"),
-                              ("AE JO OM TR", "Middle East"), ("EG MA MU NA SC ZA", "Africa"), ("AR BR CA CL CR US", "Americas"), ("AU NZ PF", "Oceania")] {
+        for (codes, name) in [("AT BE CH CZ DE DK ES FR GB GR HR HU IE IS IT MC NL NO PL PT SE", "Europe"), ("BT CN HK IN ID JP KH KR LK MV MY NP PH SG TH TW VN", "Asia"),
+                              ("AE JO OM TR", "Middle East"), ("EG KE MA MU NA SC TZ ZA ZM", "Africa"), ("AR BR CA CL CO CR EC MX PE US", "Americas"), ("AU FJ NZ PF", "Oceania")] {
             for c in codes.split(separator: " ") { m[String(c)] = name }
         }
         return m
