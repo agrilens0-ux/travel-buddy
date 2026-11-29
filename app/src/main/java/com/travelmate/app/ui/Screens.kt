@@ -188,7 +188,7 @@ fun ExpensesScreen(
         if (gdb != null) SendToGroupDialog(gdb, ex, groupList, first) { note -> sendTarget = null; if (note != null) { sendNote = note; links = peopleStore.links } }
     }
 
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyColumn(verticalArrangement = Arrangement.spacedBy(com.travelmate.app.ui.theme.Space.Between)) {
         item {
             com.travelmate.app.ui.theme.ScreenHeader("Expenses", "Add what you spend, split it, see where it goes", com.travelmate.app.ui.theme.PageIcons.Expenses, trailing = {
                 androidx.compose.material3.FilledTonalButton(onClick = voice) {
@@ -215,17 +215,9 @@ fun ExpensesScreen(
                     TextButton(onClick = { deleting = true }) { Text("Delete this heading", color = MaterialTheme.colorScheme.error) }
                 }
             }
-            com.travelmate.app.ui.theme.SectionTitle("What do you want to do?")
-            val modes = listOf("Add" to "Add an expense", "History" to "See my expenses", "Settle" to "Who pays whom", "Summary" to "Summary", "Report" to "Make a report")
-            modes.chunked(2).forEach { pair ->
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
-                    pair.forEach { (m, label) ->
-                        if (mode == m) Button(onClick = { mode = m }, modifier = Modifier.weight(1f)) { Text(label) }
-                        else androidx.compose.material3.OutlinedButton(onClick = { mode = m }, modifier = Modifier.weight(1f)) { Text(label) }
-                    }
-                    if (pair.size == 1) androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
-                }
-            }
+            // one switch for the five things you can do here (only the chosen one is gold)
+            val modes = listOf("Add" to "Add", "History" to "History", "Settle" to "Who pays", "Summary" to "Summary", "Report" to "Report")
+            com.travelmate.app.ui.theme.SegmentedTabs(modes.map { it.second }, modes.indexOfFirst { it.first == mode }.coerceAtLeast(0), Modifier.padding(top = 4.dp)) { mode = modes[it].first }
         }
         if (sendNote.isNotEmpty()) item { Text(sendNote, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary) }
         if (mode == "Summary") item {

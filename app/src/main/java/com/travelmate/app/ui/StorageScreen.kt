@@ -129,7 +129,7 @@ fun StorageScreen(pins: PinStore, ai: AiSettings) {
                             Text(StorageLogic.mb(s[b] ?: 0L), style = MaterialTheme.typography.bodyMedium)
                         }
                     }
-                    Text("Language packs can be deleted in More > Language packs and map areas in Trip > Maps.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Language packs can be deleted in Menu > Language packs and map areas in Explore > Maps.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     FilledTonalButton(onClick = {
                         scope.launch {
                             val freed = withContext(Dispatchers.IO) {

@@ -129,7 +129,7 @@ fun AppCard(
         colors = CardDefaults.cardColors(containerColor = accent ?: MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.padding(Space.Card), verticalArrangement = Arrangement.spacedBy(Space.S)) {
             if (title != null) Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             content()
         }
@@ -153,13 +153,13 @@ fun ScreenHeader(
         start = androidx.compose.ui.geometry.Offset(0f, 0f), end = androidx.compose.ui.geometry.Offset(900f, 320f),
     )
     Row(
-        modifier.fillMaxWidth().padding(top = 2.dp, bottom = 6.dp)
-            .clip(MaterialTheme.shapes.large).background(brush).androidx_border().padding(horizontal = 16.dp, vertical = 14.dp),
+        modifier.fillMaxWidth().padding(bottom = Space.Xs)
+            .clip(MaterialTheme.shapes.large).background(brush).androidx_border().padding(horizontal = Space.L, vertical = Space.M),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.M),
     ) {
         if (icon != null) androidx.compose.material3.Surface(shape = androidx.compose.foundation.shape.CircleShape, color = Color(0x33FFFFFF)) {
-            androidx.compose.material3.Icon(icon, null, tint = Color.White, modifier = Modifier.padding(10.dp).size(24.dp))
+            androidx.compose.material3.Icon(icon, null, tint = Color.White, modifier = Modifier.padding(Space.S).size(24.dp))
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(title, style = MaterialTheme.typography.titleLarge, color = Color.White)
@@ -172,7 +172,7 @@ fun ScreenHeader(
 /** A heading between cards ("Countries", "History"), the same on every page. */
 @Composable
 fun SectionTitle(text: String, modifier: Modifier = Modifier) {
-    Text(text, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground, modifier = modifier.padding(top = 6.dp))
+    Text(text, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground, modifier = modifier.padding(top = Space.Xs))
 }
 
 /** A short note in a quiet colour, for empty lists and hints. */

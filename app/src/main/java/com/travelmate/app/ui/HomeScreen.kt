@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -210,7 +211,7 @@ fun HomeScreen(
     val homeZoneNow = remember(homeTick) { com.travelmate.app.logic.HomeClock.parse(trip.homeZone) }
     if (showHomeSetup) HomeSetupDialog(trip, rates, { showHomeSetup = false }) { showHomeSetup = false; homeTick++ }
 
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyColumn(verticalArrangement = Arrangement.spacedBy(com.travelmate.app.ui.theme.Space.Between)) {
         item {
             // A slowly moving gradient makes the header feel alive.
             val t = androidx.compose.animation.core.rememberInfiniteTransition(label = "hero")
@@ -258,9 +259,6 @@ fun HomeScreen(
                                 if (!decoy) Text(java.time.ZonedDateTime.ofInstant(nowI, here).format(java.time.format.DateTimeFormatter.ofPattern("EEEE, d MMMM")), style = MaterialTheme.typography.bodySmall, color = androidx.compose.ui.graphics.Color(0xCCFFFFFF))
                             }
                         }
-                        if (!decoy) androidx.compose.material3.IconButton(onClick = { onOpen("Home", "Search") }) {
-                            Icon(Icons.Filled.Search, "Search everything on this phone", tint = androidx.compose.ui.graphics.Color.White)
-                        }
                     }
                     if (decoy) Text(timeFmt.format(Date()), style = MaterialTheme.typography.bodyMedium, color = androidx.compose.ui.graphics.Color(0xCCFFFFFF))
                     else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -297,7 +295,7 @@ fun HomeScreen(
                 Text("• Language pack: ${langs.firstOrNull()?.let { LangData.name(it) } ?: "English is widely used here"}", style = MaterialTheme.typography.bodyMedium)
                 Text("• Money: ${cur ?: "local"} exchange rates", style = MaterialTheme.typography.bodyMedium)
                 Text("• Emergency numbers and help card: already on this phone", style = MaterialTheme.typography.bodyMedium)
-                Text("• Offline map: open Trip > Maps and save your area", style = MaterialTheme.typography.bodyMedium)
+                Text("• Offline map: open Explore > Maps and save your area", style = MaterialTheme.typography.bodyMedium)
                 setupLog.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(enabled = !setupRunning, onClick = {
@@ -348,7 +346,7 @@ fun HomeScreen(
         // ---- quick actions ----
         item {
             if (!decoy) {
-                Button(onClick = { onOpen("Trip", "Back") }, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
+                FilledTonalButton(onClick = { onOpen("Trip", "Back") }, modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 56.dp).padding(top = 4.dp)) {
                     Icon(Icons.Filled.Navigation, null); Text("  Take me back to my hotel")
                 }
                 if (lowPower) Text("Battery saver is on: animations and background work are reduced.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
@@ -362,7 +360,7 @@ fun HomeScreen(
                 androidx.compose.foundation.layout.Row(
                     Modifier.fillMaxWidth().padding(top = 10.dp).androidx_clip(MaterialTheme.shapes.large)
                         .androidx_background(androidx.compose.ui.graphics.Brush.horizontalGradient(com.travelmate.app.ui.theme.Brand.GoldGradient))
-                        .androidx_clickable { onOpen("AI", "Assistant") }.padding(horizontal = 18.dp, vertical = 16.dp),
+                        .androidx_clickable { onOpen("Explore", "Assistant") }.padding(horizontal = 18.dp, vertical = 16.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
                     Icon(Icons.Filled.Psychology, null, tint = androidx.compose.ui.graphics.Color(0xFF1A1405), modifier = Modifier.size(30.dp))
@@ -458,15 +456,18 @@ fun HomeScreen(
                     Text("Browse places, see the best months to go, and keep a wishlist.", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                 }
                 Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { onOpen("AI", "Destinations") }, modifier = Modifier.weight(1f)) { Text("Destinations") }
-                    FilledTonalButton(onClick = { onOpen("AI", "Seasons") }, modifier = Modifier.weight(1f)) { Text("This month") }
+                    Button(onClick = { onOpen("Explore", "Destinations") }, modifier = Modifier.weight(1f)) { Text("Places") }
+                    androidx.compose.material3.OutlinedButton(onClick = { onOpen("Explore", "Seasons") }, modifier = Modifier.weight(1f)) { Text("This month") }
                 }
             }
         }
 
         // ---- travel mode and battery ----
         if (!decoy) item {
+            var tipsOpen by remember { mutableStateOf(false) }
             AppCard(title = "Tips for a ${mode.label.lowercase()} trip") {
+              TextButton(onClick = { tipsOpen = !tipsOpen }) { Text(if (tipsOpen) "Hide tips and battery saver" else "More options: tips and battery saver") }
+              if (tipsOpen) {
                 mode.tips.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
                 Text("Battery saver", style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 6.dp))
                 androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -475,6 +476,7 @@ fun HomeScreen(
                     }
                 }
                 Text("Auto turns on at 20% battery or less, when not charging.", style = MaterialTheme.typography.bodySmall)
+              }
             }
         }
 

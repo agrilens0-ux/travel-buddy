@@ -29,7 +29,7 @@ import kotlinx.coroutines.launch
 
 /** The "High accuracy listening (Whisper)" block: switch, model choice, download with progress, delete. */
 @Composable
-fun WhisperSettings(mobileData: Boolean, onStatus: (String) -> Unit) {
+fun WhisperSettings(mobileData: Boolean, inCard: Boolean = true, onChange: () -> Unit = {}, onStatus: (String) -> Unit) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val scope = rememberCoroutineScope()
     var on by remember { mutableStateOf(WhisperPrefs.enabled(ctx)) }
@@ -39,9 +39,10 @@ fun WhisperSettings(mobileData: Boolean, onStatus: (String) -> Unit) {
     var busyId by remember { mutableStateOf<String?>(null) }
     val progress: Map<String, Int> by WhisperModels.progress.collectAsState()
 
-    AppCard(title = "High accuracy listening (Whisper)") {
-        HintText("A bigger, more careful speech model that works with no internet and understands slow speech, whispers, accents and Hindi with English better than the normal listening. It is slower: the words appear a moment after you stop speaking. Everything stays on this phone.")
-        LabeledCheck(on, { on = it; WhisperPrefs.setEnabled(ctx, it) }, "Use high accuracy listening in Speak, Talk and Chat")
+    val body: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = {
+        val light = WhisperModels.entry("base")?.mb ?: 153; val standard = WhisperModels.entry("small")?.mb ?: 358
+        HintText("Clearer listening. Adds about 25 MB plus a model of $light MB (Light) or $standard MB (Standard) to your phone only when you switch it on. Best on Wi-Fi. Works offline. English works best; Hindi is not reliable yet. The words appear a moment after you stop speaking. Everything stays on this phone.")
+        LabeledCheck(on, { on = it; WhisperPrefs.setEnabled(ctx, it); onChange() }, "Use clearer listening in Speak, Talk and Chat")
         if (on && WhisperModels.entry(chosen)?.let { it.id in have } != true)
             Text("Not downloaded yet, so the normal listening is used for now.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
         WhisperModels.catalog.forEach { e ->
@@ -49,7 +50,7 @@ fun WhisperSettings(mobileData: Boolean, onStatus: (String) -> Unit) {
             val pct = progress[e.id]
             Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    TextButton(onClick = { chosen = e.id; WhisperPrefs.setModel(ctx, e.id) }) { Text((if (chosen == e.id) "● " else "○ ") + "${e.label} (${e.mb} MB)") }
+                    TextButton(onClick = { chosen = e.id; WhisperPrefs.setModel(ctx, e.id); onChange() }) { Text((if (chosen == e.id) "● " else "○ ") + "${e.label} (${e.mb} MB)") }
                     Text(e.note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(
                         when {
@@ -59,7 +60,7 @@ fun WhisperSettings(mobileData: Boolean, onStatus: (String) -> Unit) {
                         }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                if (installed) TextButton(onClick = { WhisperModels.delete(ctx, e.id); have = WhisperModels.installed(ctx); onStatus("${e.label} speech model deleted.") }) { Text("Delete") }
+                if (installed) TextButton(onClick = { WhisperModels.delete(ctx, e.id); have = WhisperModels.installed(ctx); onChange(); onStatus("${e.label} speech model deleted.") }) { Text("Delete") }
                 else if (busyId == e.id) TextButton(onClick = { job?.cancel() }) { Text("Stop") }
                 else Button(enabled = busyId == null, onClick = {
                     busyId = e.id
@@ -67,11 +68,13 @@ fun WhisperSettings(mobileData: Boolean, onStatus: (String) -> Unit) {
                         onStatus(try { WhisperModels.download(ctx, e.id, onlyUnmetered = !mobileData); "${e.label} speech model is ready." }
                         catch (ex: SpeechException) { ex.message ?: "Download failed." }
                         catch (ex: kotlinx.coroutines.CancellationException) { "Download stopped. Tap Get to continue it later." })
-                        have = WhisperModels.installed(ctx); busyId = null
+                        have = WhisperModels.installed(ctx); busyId = null; onChange()
                     }
                 }) { Text("Get") }
             }
         }
         HintText("Light is clearly weaker than Standard, especially for Hindi. If high accuracy listening ever fails, the normal listening takes over by itself.")
     }
+    if (inCard) AppCard(title = "Clearer listening (high accuracy, Whisper)", content = body)
+    else Column(verticalArrangement = Arrangement.spacedBy(6.dp), content = body)
 }

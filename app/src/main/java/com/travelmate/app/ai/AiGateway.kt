@@ -67,7 +67,7 @@ class AiGateway(
         }
 
         // 2. checks before spending anything
-        val key = settings.apiKey(p) ?: throw AiException("No API key saved for ${p.label}. Add it in More > Settings.")
+        val key = settings.apiKey(p) ?: throw AiException("No API key saved for ${p.label}. Add it in Menu > AI settings.")
         if (model.isBlank()) throw AiException("Choose a model for ${p.label} in Settings.")
         if (p == Provider.CUSTOM && !p.validBase(settings.customBase)) throw AiException("Enter the service's web address (it must start with https://) in Settings.")
         val max = effectiveMax(kind, maxTokens)
@@ -95,7 +95,7 @@ class AiGateway(
     suspend fun askImage(system: String, user: String, jpeg: ByteArray, maxTokens: Long): AiResult {
         val p = settings.provider
         val model = settings.model(p)
-        val key = settings.apiKey(p) ?: throw AiException("No API key saved for ${p.label}. Add it in More > Settings.")
+        val key = settings.apiKey(p) ?: throw AiException("No API key saved for ${p.label}. Add it in Menu > AI settings.")
         if (model.isBlank()) throw AiException("Choose a model for ${p.label} in Settings.")
         if (p == Provider.CUSTOM && !p.validBase(settings.customBase)) throw AiException("Enter the service's web address (it must start with https://) in Settings.")
         val worst = Pricing.estimateTokens(system + user) + IMAGE_TOKENS + maxTokens

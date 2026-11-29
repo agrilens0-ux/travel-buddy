@@ -1,103 +1,176 @@
 package com.travelmate.app.ui
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material3.Icon
+import androidx.compose.material.icons.filled.Luggage
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.travelmate.app.ui.theme.AppCard
+import com.travelmate.app.ui.theme.NavRow
 import com.travelmate.app.ui.theme.PageIcons
 import com.travelmate.app.ui.theme.ScreenHeader
+import com.travelmate.app.ui.theme.Space
 
 data class MoreItem(val sub: String, val title: String, val hint: String, val icon: ImageVector)
 
-/** Which pages are tabs in the AI group (Destinations, Seasons and Trips moved here from More) and the short label each tab shows. */
+/** Where a request to open a page ends up. See docs/NAVIGATION.md. */
+sealed interface Dest {
+    /** A page shown inside a main tab (Translate > Chat, Explore > Maps, ...). */
+    data class Tab(val group: String, val sub: String) : Dest
+    /** A page opened on top of a tab. [group] is the main tab to switch to first, or null to stay where you are. */
+    data class Page(val page: String, val group: String?) : Dest
+    /** The search page. */
+    data object Search : Dest
+}
+
+/**
+ * The whole structure of the app in one place: five bottom tabs, at most five short pages inside a tab, and everything else
+ * opens on top as a page with a Back arrow. Every old name (page names, old group names) still resolves, see [resolve].
+ */
 object NavData {
-    val aiSubs = listOf("Assistant", "Guide", "Planner", "Destinations", "Seasons", "Trips")
-    val tripSubs = listOf("Maps", "Nearby", "Back", "Plan", "Meetings", "Clients")
+    const val HOME = "Home"; const val TRANSLATE = "Translate"; const val EXPLORE = "Explore"; const val TRIP = "Trip"; const val MONEY = "Money"
+    /** The five bottom tabs, left to right. */
+    val tabNames = listOf(HOME, TRANSLATE, EXPLORE, TRIP, MONEY)
+    val translateSubs = listOf("Speak", "Talk", "Chat", "Camera")
+    val exploreSubs = listOf("Maps", "Nearby", "Places", "Guide", "Planner")
+    val moneySubs = listOf("Expenses", "Group", "Currency", "Insights")
+    /** The Trip tab is one page that lists everything about your own trip. */
+    const val TRIP_HUB = "TripHub"
+    val tripSubs = listOf(TRIP_HUB)
+    /** Pages that open from the Trip page (Meetings and Clients are listed there only in Business mode, but always open). */
+    val tripPages = listOf("Plan", "Docs", "Ready", "Packing", "Trips", "Back", "PickupCard", "Meetings", "Clients")
+
+    fun subsOf(group: String): List<String> = when (group) {
+        HOME -> listOf(HOME); TRANSLATE -> translateSubs; EXPLORE -> exploreSubs; TRIP -> tripSubs; MONEY -> moneySubs; else -> emptyList()
+    }
+
+    /** The short label a second-level tab shows. */
     fun tabLabel(sub: String): String = when (sub) {
         "Destinations" -> "Places"
         "Seasons" -> "This month"
         "Trips" -> "My trips"
+        "Docs" -> "Documents"
         else -> sub
+    }
+
+    /** The title of a page, for the Back button and the top bar. */
+    fun pageTitle(page: String): String = when (page) {
+        "Menu" -> "Menu"; "Search" -> "Search"; "Assistant" -> "Ask"; "TripHub" -> "Trip"
+        "Plan" -> "My plan"; "Docs" -> "Documents"; "Ready" -> "Ready to go?"; "Packing" -> "Packing"; "Trips" -> "My trips"
+        "Back" -> "Take me back"; "PickupCard" -> "Pickup card"; "Meetings" -> "Meetings"; "Clients" -> "Clients"
+        else -> MoreMenuData.title(page)
+    }
+
+    /** Turns any old or new page name (and the old group name it came with) into where it lives now. */
+    fun resolve(requestedGroup: String, sub: String): Dest {
+        if (sub == "Search") return Dest.Search
+        val s = when (sub) { "Phrases" -> "Chat"; "Taxi" -> "Back"; "Destinations", "Seasons" -> "Places"; else -> sub }
+        if (s == HOME) return Dest.Tab(HOME, HOME)
+        tabNames.firstOrNull { it != HOME && s in subsOf(it) }?.let { return Dest.Tab(it, s) }
+        if (s in tripPages) return Dest.Page(s, TRIP)
+        if (s == "Assistant" || s == "Menu" || s in MoreMenuData.subs) return Dest.Page(s, null)
+        // an unknown page: go to the tab that was asked for (old names: AI becomes Ask, More becomes the Menu)
+        return when (requestedGroup) {
+            "AI" -> Dest.Page("Assistant", null)
+            "More" -> Dest.Page("Menu", null)
+            TRANSLATE, EXPLORE, TRIP, MONEY -> Dest.Tab(requestedGroup, subsOf(requestedGroup).first())
+            else -> Dest.Tab(HOME, HOME)
+        }
     }
 }
 
-/** What is under the More tab, grouped by what you want to do, so nothing has to be hunted for in a long row of tabs. */
+/** What is on the Trip page: everything that belongs to your own trip, with one line each. */
+object TripHubData {
+    val items: List<MoreItem> get() = listOf(
+        MoreItem("Plan", "My plan", "Flights, hotels and things booked, with reminders", PageIcons.Plan),
+        MoreItem("Docs", "Documents", "Passport, visa, tickets, insurance and cards", PageIcons.Docs),
+        MoreItem("Ready", "Ready to go?", "A check of language packs, maps, money and documents", Icons.Filled.CheckCircle),
+        MoreItem("Packing", "Packing and to-do", "What to take, and things to do before you go", PageIcons.Packing),
+        MoreItem("Trips", "My trips", "Trips saved or shared with you", Icons.Filled.Luggage),
+        MoreItem("PickupCard", "Pickup name card", "A big card to hold up at the airport", Icons.Filled.Badge),
+    )
+    val business: List<MoreItem> get() = listOf(
+        MoreItem("Meetings", "Meetings", "Who you meet, notes and follow-ups", PageIcons.Meetings),
+        MoreItem("Clients", "Clients", "People and companies you work with", PageIcons.Clients),
+    )
+}
+
+/** What is in the Menu (opened from the top bar), in at most four plain headings. Nothing here is a bottom tab. */
 object MoreMenuData {
     val sections: List<Pair<String, List<MoreItem>>> get() = listOf(
-        "Before you go" to listOf(
-            MoreItem("Ready", "Ready to go?", "A check of language packs, maps, money and documents", Icons.Filled.CheckCircle),
-            MoreItem("Packing", "Packing and to-do", "What to take, and things to do before you go", PageIcons.Packing),
+        "Safety and backup" to listOf(
+            MoreItem("SOS", "SOS", "Emergency numbers, medical card, tell someone", PageIcons.Sos),
+            MoreItem("Safety", "Backup and security", "Backup, safety copies, PIN, emergency contacts", PageIcons.Safety),
+            MoreItem("Vault", "Passwords", "Saved passwords, encrypted", PageIcons.Vault),
+            MoreItem("Privacy", "Privacy and storage", "What is protected and what takes space", PageIcons.Privacy),
         ),
-        "Papers and travel info" to listOf(
-            MoreItem("Docs", "Documents", "Passport, visa, tickets, insurance and cards", PageIcons.Docs),
+        "Travel info" to listOf(
             MoreItem("Notes", "Notes", "Saved conversations, camera translations and your own notes", PageIcons.Chat),
             MoreItem("Languages", "Language packs", "Download languages so translation works offline", PageIcons.Languages),
             MoreItem("Essentials", "Country essentials", "Plugs, driving side, tipping, dialling", PageIcons.Essentials),
             MoreItem("Time", "Time and calls", "Home time, other cities, jet lag", PageIcons.Time),
             MoreItem("Intel", "Destination facts", "Holidays and local facts, with their source", PageIcons.Intel),
             MoreItem("Travels", "My travels", "Days abroad and Schengen days", PageIcons.Travels),
-            MoreItem("PickupCard", "Pickup name card", "A big card to hold up at the airport", Icons.Filled.Badge),
         ),
-        "Safety" to listOf(
-            MoreItem("SOS", "SOS", "Emergency numbers, medical card, tell someone", PageIcons.Sos),
-            MoreItem("Safety", "Backup and security", "Backup, safety copies, PIN, emergency contacts", PageIcons.Safety),
-            MoreItem("Vault", "Passwords", "Saved passwords, encrypted", PageIcons.Vault),
-            MoreItem("Privacy", "Privacy and storage", "What is protected and what takes space", PageIcons.Privacy),
-        ),
-        "App" to listOf(
+        "Me and the app" to listOf(
+            MoreItem("MyDetails", "My details", "Your name and contact, used on cards and groups", PageIcons.Profile),
             MoreItem("Settings", "AI settings", "Your own AI key, if you want the AI guide", PageIcons.Settings),
         ),
     )
 
-    /** Every page that lives under More. */
-    /** Pages reached from somewhere else (your name on Home, the Group page), not listed in the menu. */
-    private val unlisted = mapOf("MyDetails" to "My details")
-    val subs: Set<String> get() = sections.flatMap { it.second }.map { it.sub }.toSet() + unlisted.keys
+    /** Every page that lives in the Menu. */
+    val subs: Set<String> get() = sections.flatMap { it.second }.map { it.sub }.toSet()
 
-    fun title(sub: String): String = sections.flatMap { it.second }.firstOrNull { it.sub == sub }?.title ?: unlisted[sub] ?: sub
+    fun title(sub: String): String = sections.flatMap { it.second }.firstOrNull { it.sub == sub }?.title ?: sub
 }
 
 @Composable
-fun MoreMenuScreen(onOpen: (String, String) -> Unit) {
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item { ScreenHeader("More", "Papers, safety and settings", Icons.Filled.Apps) }
+fun MoreMenuScreen(onPick: (String) -> Unit) {
+    LazyColumn(verticalArrangement = Arrangement.spacedBy(Space.Between)) {
+        item { ScreenHeader("Menu", "Everything else, in one place", Icons.Filled.Menu) }
         MoreMenuData.sections.forEach { (title, items) ->
             item(key = "more-$title") {
-                AppCard(title = title) {
-                    items.forEach { it ->
-                        Row(
-                            Modifier.fillMaxWidth().clickable { onOpen("More", it.sub) }.padding(vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
-                        ) {
-                            Icon(it.icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(26.dp))
-                            Column(Modifier.weight(1f)) {
-                                Text(it.title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
-                                Text(it.hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
-                }
+                AppCard(title = title) { items.forEach { NavRow(it.icon, it.title, it.hint) { onPick(it.sub) } } }
+            }
+        }
+        item {
+            AppCard(title = "About") {
+                Text("Travel Buddy ${com.travelmate.app.BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.titleSmall)
+                Text("Made for travellers. Your data stays on this phone.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         item { com.travelmate.app.ui.theme.BrandFooter() }
     }
 }
+
+@Composable
+fun TripHubScreen(business: Boolean, onBack: () -> Unit, onPick: (String) -> Unit) {
+    LazyColumn(verticalArrangement = Arrangement.spacedBy(Space.Between)) {
+        item {
+            androidx.compose.material3.Button(
+                onClick = onBack, modifier = Modifier.fillMaxWidthTouch(),
+            ) {
+                androidx.compose.material3.Icon(PageIcons.Back, null)
+                Text("  Take me back to my hotel")
+            }
+        }
+        item {
+            AppCard(title = "My trip") {
+                (TripHubData.items + if (business) TripHubData.business else emptyList()).forEach { NavRow(it.icon, it.title, it.hint) { onPick(it.sub) } }
+            }
+        }
+        item { com.travelmate.app.ui.theme.BrandFooter() }
+    }
+}
+
+private fun Modifier.fillMaxWidthTouch(): Modifier = this.then(Modifier.fillMaxWidth().defaultMinSize(minHeight = 56.dp))

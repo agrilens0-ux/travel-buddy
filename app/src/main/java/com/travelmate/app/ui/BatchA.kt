@@ -201,7 +201,7 @@ fun TaxiCard(lang: LangManager, country: String?) {
     LaunchedEffect(code) {
         if (code != null && code != "en") {
             sentence = runCatching { lang.translate("Please take me to this address.", "en", code) }.getOrDefault("")
-            if (sentence.isEmpty()) note = "Download the ${LangData.name(code)} language pack in More > Language packs to see this in the local language."
+            if (sentence.isEmpty()) note = "Download the ${LangData.name(code)} language pack in Menu > Language packs to see this in the local language."
         } else sentence = "Please take me to this address."
     }
 

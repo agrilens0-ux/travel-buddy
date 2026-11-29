@@ -67,7 +67,7 @@ object SpeechPlan {
 /** Plain-language explanations for the speech recognizer's error codes. */
 object SpeechErrors {
     const val NOTHING_HEARD = SpeechRetry.CATCH_FAIL
-    const val DEFAULT_HINT = "Get offline speech in More > Language packs."
+    const val DEFAULT_HINT = "Get offline speech in Menu > Language packs."
     const val GOOGLE_HINT = "Update the Google app and speech services (button below), then try again with internet."
 
     /** True for errors only fixable in the phone's speech or Google app settings, so the screen shows an "Open speech settings" button. */
