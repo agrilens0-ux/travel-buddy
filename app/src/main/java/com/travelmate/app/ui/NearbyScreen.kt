@@ -54,10 +54,15 @@ object NearbyBus { var category by androidx.compose.runtime.mutableStateOf<Strin
 fun NearbyScreen(db: AppDb, onOpen: (String, String) -> Unit = { _, _ -> }) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
-    val places by db.places().all().collectAsState(initial = emptyList())
+    val listPlaces by db.places().all().collectAsState(initial = emptyList())
     val pins by db.pins().all().collectAsState(initial = emptyList())
     val loc = rememberFix(active = true)
     val fix by loc.fix
+    // places saved with an offline map area: used too when the spot is inside such an area
+    val areaSets = remember { com.travelmate.app.nearby.AreaPlacesStore(ctx).all() }
+    val areaSpot = fix?.point ?: pins.firstOrNull { it.home }?.let { LatLon(it.lat, it.lon) }
+    val areaPlaces = remember(areaSpot) { areaSpot?.let { com.travelmate.app.nearby.AreaPlaces.placesAt(areaSets, it.lat, it.lon) }.orEmpty() }
+    val places = if (areaPlaces.isEmpty()) listPlaces else Nearby.merge(areaPlaces, listPlaces)
     val online by rememberOnline()
     var category by remember { mutableStateOf(NearbyBus.category?.takeIf { it in Nearby.labels } ?: Nearby.FOOD) }
     androidx.compose.runtime.LaunchedEffect(Unit) { NearbyBus.category = null }
@@ -146,6 +151,12 @@ fun NearbyScreen(db: AppDb, onOpen: (String, String) -> Unit = { _, _ -> }) {
                 }
             }
             Button(enabled = ref != null && online, onClick = { if (busy) job?.cancel() else update(false) }) { Text(if (busy) "Updating… tap to cancel" else "Update places around $refName") }
+            Text(
+                if (areaPlaces.isNotEmpty()) "You are inside a saved map area: ${areaPlaces.size} places there work offline."
+                else if (areaSets.isNotEmpty()) "Places work offline in saved map areas (you are not inside one now)."
+                else "Tip: places are saved with each offline map area you save on the Maps screen, so they work offline there.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             if (savedAt > 0) Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 Text("Saved list: ${places.size} places, ${((System.currentTimeMillis() - savedAt) / 3_600_000L).let { if (it < 1) "under an hour" else if (it < 48) "$it h" else "${it / 24} days" }} old", style = MaterialTheme.typography.bodySmall)
                 androidx.compose.material3.TextButton(enabled = !busy && ref != null && online, onClick = { update(true) }) { Text("Refresh anyway") }
