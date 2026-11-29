@@ -50,3 +50,9 @@ These photos are bundled in the app (assets/destinations/img/, resized to 800 px
 | kruger-park | https://commons.wikimedia.org/wiki/File:Kruger_National_Park_(ZA),_Elefant_--_2024_--_0649.jpg | Dietmar Rabich | CC BY-SA 4.0 |
 | great-ocean-road | https://commons.wikimedia.org/wiki/File:Princetown_(AU),_Port_Campbell_National_Park,_Twelve_Apostles_--_2019_--_0969.jpg | Dietmar Rabich | CC BY-SA 4.0 |
 | fiji | https://commons.wikimedia.org/wiki/File:Bounty_Island_beach_Fiji.jpg | JaredWiltshire | CC BY-SA 3.0 |
+
+## Offline maps research (docs/OFFLINE-MAPS.md)
+
+- Map data: (c) OpenStreetMap contributors, ODbL, https://www.openstreetmap.org/copyright. Nearby places saved with offline areas come from OpenStreetMap through the Overpass service.
+- Organic Maps: code Apache-2.0; its map data files have a separate licence that needs credit "Map data (c) OpenStreetMap and Organic Maps". Not used in the app. We only link to it (geo: link, store page).
+- Candidates not yet used: Protomaps/PMTiles (ODbL Produced Work), BRouter (MIT), GraphHopper (Apache-2.0).
