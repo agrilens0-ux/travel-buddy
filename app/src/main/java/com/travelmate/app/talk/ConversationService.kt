@@ -84,11 +84,19 @@ class ConversationService : Service() {
 
         ServiceCompat.startForeground(this, NOTIF_ID, notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
 
+        // "High accuracy listening" (Whisper) when switched on and downloaded; it falls back to the normal engines below if it cannot start
+        val whisperModel = com.travelmate.app.speech.WhisperPrefs.activeModel(this)
+        if (whisperModel != null) { startWhisper(whisperModel); return START_NOT_STICKY }
+        startNormal(code)
+        return START_NOT_STICKY
+    }
+
+    private fun startNormal(code: String) {
         // A downloaded offline model works anywhere, with no internet and no dependence on Google's offline pack.
-        if (com.travelmate.app.speech.SpeechPrefs.useOffline(this, code)) { startOffline(); return START_NOT_STICKY }
+        if (com.travelmate.app.speech.SpeechPrefs.useOffline(this, code)) { startOffline(); return }
         if (com.travelmate.app.speech.SpeechPrefs.mode(this) == com.travelmate.app.speech.SpeechPrefs.OFFLINE) {
             shutdown("No offline speech for this language yet. Download it in More > Language packs > Offline speech.")
-            return START_NOT_STICKY
+            return
         }
 
         plan = SpeechPlan.engines(
@@ -97,14 +105,50 @@ class ConversationService : Service() {
             SpeechRecognizer.isRecognitionAvailable(this),
         )
         planIndex = 0
-        if (plan.isEmpty() || !createRecognizer()) { shutdown(SpeechPlan.NO_SERVICE); return START_NOT_STICKY }
+        if (plan.isEmpty() || !createRecognizer()) { shutdown(SpeechPlan.NO_SERVICE); return }
 
         active = true
         ConvState.running.value = true
         beginIdleWatch()
         ConvState.status.value = "Listening…"
         listen()
-        return START_NOT_STICKY
+    }
+
+    private var whisper: com.travelmate.app.speech.WhisperSession? = null
+
+    /** High accuracy listening: loads the model off the main thread, then reads each spoken piece on the phone. Falls back to the normal engines. */
+    private fun startWhisper(model: com.travelmate.app.speech.WhisperModels.Entry) {
+        active = true
+        ConvState.running.value = true
+        ConvState.engine.value = "whisper"
+        beginIdleWatch()
+        ConvState.status.value = "Loading high accuracy listening…"
+        var fellBack = false
+        fun useNormal(why: String) {
+            handler.post {
+                if (!active || fellBack) return@post
+                fellBack = true
+                whisper?.cancel(); whisper = null
+                active = false; handler.removeCallbacksAndMessages(null)
+                ConvState.engine.value = ""
+                ConvState.status.value = "High accuracy listening did not work ($why). Using the normal listening instead."
+                startNormal(lang)
+            }
+        }
+        scope.launch(Dispatchers.Default) {
+            val session = com.travelmate.app.speech.WhisperSession.start(
+                this@ConversationService, model, lang, continuous = true,
+                onText = { text -> handler.post { if (active) save(text) } },
+                onLevel = { v -> ConvState.level.value = v; if (v > 0.25f) handler.post { lastActivity = SystemClock.elapsedRealtime() } },
+                onBusy = { busy -> handler.post { if (active) ConvState.status.value = if (busy) "Reading what you said…" else "Listening (high accuracy, nothing leaves this phone)…" } },
+                onError = { useNormal(it) },
+            )
+            handler.post {
+                if (!active) session?.cancel()
+                else if (session != null) { whisper = session; ConvState.status.value = "Listening (high accuracy, nothing leaves this phone)…" }
+                else useNormal("the model could not start")
+            }
+        }
     }
 
     private var plan: List<SpeechPlan.Engine> = emptyList()
@@ -222,6 +266,7 @@ class ConversationService : Service() {
         runCatching { recognizer?.destroy() }
         recognizer = null
         vosk?.stop(); vosk = null
+        whisper?.cancel(); whisper = null; com.travelmate.app.speech.WhisperEngines.release()
         ConvState.running.value = false
         ConvState.level.value = 0f
         ConvState.status.value = message
@@ -233,6 +278,7 @@ class ConversationService : Service() {
         active = false
         handler.removeCallbacksAndMessages(null)
         vosk?.stop(); vosk = null
+        whisper?.cancel(); whisper = null; com.travelmate.app.speech.WhisperEngines.release()
         runCatching { recognizer?.destroy() }
         scope.cancel()
         ConvState.running.value = false

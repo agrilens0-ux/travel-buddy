@@ -198,6 +198,9 @@ fun TranslateScreen(lang: LangManager) {
           }
         }
 
+        // Optional high accuracy listening (Whisper): a separate download, off by default
+        item { WhisperSettings(mobileData) { status = it } }
+
         if (unused.isNotEmpty()) item {
             com.travelmate.app.ui.theme.AppCard(title = "Other packs on this phone") {
                 com.travelmate.app.ui.theme.HintText("Not needed in this country. Keep them for your trip, or delete to free space.")

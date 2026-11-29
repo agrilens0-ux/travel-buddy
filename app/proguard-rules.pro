@@ -1,3 +1,6 @@
+# High accuracy listening (sherpa-onnx): native code calls back into these classes by name
+-keep class com.k2fsa.sherpa.onnx.** { *; }
+
 # Encrypted database
 -keep class net.zetetic.database.** { *; }
 -keep class androidx.sqlite.** { *; }

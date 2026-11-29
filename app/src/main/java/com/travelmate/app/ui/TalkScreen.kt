@@ -419,6 +419,7 @@ fun ConversationScreen(
                     Text(
                         when {
                             engineNote.isNotEmpty() && who != null -> "~ $engineNote"
+                            com.travelmate.app.speech.WhisperPrefs.activeModel(ctx) != null -> "✓ Understanding $langName: high accuracy listening (Whisper), no internet needed"
                             offlineSpeech -> "✓ Understanding $langName: downloaded offline model, no internet needed"
                             systemSpeech -> "~ Understanding $langName: the phone's speech service (its own offline speech if it has it, otherwise online and needs internet)"
                             else -> "✗ This phone has no speech service yet. Install or update the Google app."

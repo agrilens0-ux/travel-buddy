@@ -5,6 +5,14 @@
 - Font: Cormorant Garamond, SIL Open Font License 1.1.
 - Maps data: OpenStreetMap contributors. Rates, weather and Wikipedia text come from their public services when you use those features.
 
+## High accuracy listening (optional Whisper download)
+
+| part | what | licence |
+|---|---|---|
+| sherpa-onnx 2.0.3 (k2-fsa), static-link-onnxruntime Android library | runs the speech model on the phone (bundles ONNX Runtime, Microsoft, MIT) | Apache-2.0 (sherpa-onnx), MIT (ONNX Runtime) |
+| OpenAI Whisper small and base model weights | the speech model, NOT in the app: downloaded only if the user asks | MIT (OpenAI) |
+| ONNX int8 conversions of Whisper, huggingface.co/csukuangfj/sherpa-onnx-whisper-small and -base (pinned revisions) | the exact files that are downloaded, SHA-256 checked | MIT (follows the OpenAI weights) |
+
 ## Wikimedia Commons photos (added with the trip guides)
 
 These photos are bundled in the app (assets/destinations/img/, resized to 800 px wide and compressed). Each is used under the licence shown (CC0, CC BY or CC BY-SA, no NC or ND). The author and licence are also shown at the bottom of each place page. Source pages are on commons.wikimedia.org.
