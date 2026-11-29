@@ -313,7 +313,7 @@ class MainActivity : FragmentActivity() {
         // one step into a page of the Trip list, so Back returns to the list
         fun openFromTrip(page: String) = setStack(listOf(page))
 
-        if (!decoy) LaunchedEffect(Unit) {
+        if (!decoy) LaunchedEffect(Unit) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             purgeOldTranscripts(applicationContext, db.transcripts())
             gateway.tidy()
             runCatching { com.travelmate.app.logic.Travels.autoLog(db.stays(), lang.currentCountry(), java.time.LocalDate.now().toEpochDay()) }
@@ -322,7 +322,7 @@ class MainActivity : FragmentActivity() {
             com.travelmate.app.docs.Sync.schedule(applicationContext)
             // make sure every upcoming plan still has its reminder (e.g. after a restart or a restored backup)
             com.travelmate.app.docs.EventReminders.rescheduleAll(applicationContext, db.events(), db.events().all().first())
-        }
+        } }
 
         val country = lang.currentCountry()
         val homeCur = rateStore.homeCurrency
