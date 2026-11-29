@@ -92,7 +92,7 @@ private val FallbackGradient = Brush.linearGradient(listOf(Color(0xFF3A2E12), Co
 // ------------------------------------------------------------------------------------------------------ data and photos
 
 /** Loads the bundled list once per run, off the main thread. */
-private object DestinationData {
+internal object DestinationData {
     @Volatile private var cached: List<Destination>? = null
     suspend fun get(ctx: Context): List<Destination> {
         cached?.let { return it }

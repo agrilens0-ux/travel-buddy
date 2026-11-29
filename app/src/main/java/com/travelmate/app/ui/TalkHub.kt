@@ -224,11 +224,7 @@ fun ChatHub(
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         ScreenHeader("Chat", "Type or talk, both sides translated", PageIcons.Chat)
         TabIntro("Chat: a written conversation. Type or talk for yourself and for the other person; both sides are translated.")
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(selected = tab == ChatTab.TYPE, onClick = { ChatView.tab = ChatTab.TYPE }, label = { Text("Write or talk") })
-            FilterChip(selected = tab == ChatTab.PHRASES, onClick = { ChatView.tab = ChatTab.PHRASES }, label = { Text("Phrases") })
-            FilterChip(selected = tab == ChatTab.HISTORY, onClick = { ChatView.tab = ChatTab.HISTORY }, label = { Text("Search and export") })
-        }
+        com.travelmate.app.ui.theme.SegmentedTabs(listOf("Write or talk", "Phrases", "Search"), ChatTab.entries.indexOf(tab).coerceAtLeast(0)) { ChatView.tab = ChatTab.entries[it] }
         Box(Modifier.weight(1f)) {
             when (tab) {
                 ChatTab.TYPE -> ConversationScreen(lang, dao, onNeedPack, ai, gateway, country, section = ChatSection.SPEAK, showHeader = false,

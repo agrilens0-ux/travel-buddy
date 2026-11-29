@@ -49,6 +49,28 @@ Why five tabs and these five: the old bar had six tabs and each had a scrolling 
 | Search icon on the Home header | Search in the top bar of every page |
 | Expenses: five big buttons ("What do you want to do?") | one switch: Add, History, Who pays, Summary, Report |
 
+## Home: the "what do I need right now" dashboard
+
+Opens instantly: the shortcut tiles need no database and no network, and nothing on Home ever starts a network search by itself. Blocks lower on the page are only built when you scroll to them. Top to bottom:
+
+1. **Greeting** (compact): avatar and name (opens My details), date and country, the two clocks (here, home). Search, SOS and Menu are in the top bar.
+2. **Do it now**: up to 8 one-tap tiles, 4 to a row (2 to a row with big text), each at least 48 dp. "Edit shortcuts" (top right of the block) opens a list to remove, move up and down, and add from the full catalogue (about 30 features, see `Shortcuts.all`), plus "Most used first" and "Use the suggested set". Saved in the trip settings (`tm_trip` keys `shortcuts`, `shortcuts_use`) and included in the encrypted backup (`BackupSettings`). Tap counts stay on the phone only.
+   - Tiles: Translate speech, Camera translate, Show address (taxi card), Take me back, Add expense (opens Expenses on the Add form with the cursor in the first box), Currency, Maps, and Nearby pre-filtered (Food, Cash machine, Pharmacy, Hospital, Bus and taxi).
+   - Suggested eight per kind of trip (`Shortcuts.defaults`): Holiday speak, camera, taxi, back, expense, currency, food, maps. Business talk, meetings, clients, taxi, back, expense, currency, docs. Family back, taxi, food, pharmacy, SOS, expense, speak, maps. Solo back, SOS, speak, camera, food, ATM, expense, maps. Senior back, SOS, speak, taxi, ask, docs, pharmacy, expense. A saved choice always wins over the suggestion.
+3. **Next up**: the next plan or meeting, the countdown ("In 25 min", "Tomorrow"), the leave-by line from `LeaveBy` when the plan has a place (from where the phone last saw you, else the hotel), and one button: Directions (opens Maps on the place) or Open my plan.
+4. **Around you now** (below the first screen): 3 to 5 nearest saved places of different kinds (food, cash, pharmacy, transport, hospital, police) with distance, from the Nearby list and the places saved with offline map areas. Tap opens that place's detail in Nearby. With nothing saved: one "Find places near me" button that only opens Nearby (nothing is looked up until Update is pressed there).
+5. **Ready to go**: a short checklist, problems first, each with a one-tap fix: offline map saved (Save this area for offline), language pack (Download Hindi pack), hotel saved, emergency contact, documents expiring in 90 days (Open documents), spending today against the daily allowance or the trip total against the budget.
+6. **Safety**: emergency numbers for the country with Call, "Share my location" (opens a text to your first emergency contact with your last known position; opens SOS if there is no contact or no position), "Medical card" (opens SOS).
+7. **Trip style** (Business, Holiday, Family, Solo, Senior): changes the suggested tiles, tips and text size.
+8. **This month**: one line with three places at their best, and "See all" (Places, This month).
+9. **More options** (closed): tips, what works right now, battery saver.
+
+The decoy Home is unchanged (its own plain cards).
+
+Edit on iPhone the same way: same blocks, same order, same defaults, same keys in the backup (`shortcuts`, `shortcuts_use`), same Nearby category names (`FOOD`, `ATM`, `PHARMACY`, `HOSPITAL`, `TRANSPORT`) so a tile opens the right list.
+
+Not in the dashboard on purpose: a Toilets tile. The free places data used by Nearby has no toilets category (the query is shared with iPhone), so there is nothing honest to show yet.
+
 ## Back button
 
 Back goes to the previous level. A page opened on top returns to what was under it (a Menu page returns to the Menu, a Trip page to the Trip list). At the root of a tab it goes Home. On Home it exits. The bottom bar always shows the current tab; tapping the tab you are on returns to its first page.

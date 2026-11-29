@@ -24,6 +24,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.travelmate.app.data.Event
@@ -253,7 +254,9 @@ fun ExpensesScreen(
                 TextButton(enabled = !scanning, onClick = { pickShot.launchExternal(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly)) }) { Text("From a photo") }
             }
             if (heard.isNotEmpty()) Text(heard, style = MaterialTheme.typography.bodySmall)
-            OutlinedTextField(title, { title = it }, label = { Text("What for") }, modifier = Modifier.fillMaxWidth())
+            val whatFor = remember { androidx.compose.ui.focus.FocusRequester() }
+            OutlinedTextField(title, { title = it }, label = { Text("What for") }, modifier = Modifier.fillMaxWidth().focusRequester(whatFor))
+            androidx.compose.runtime.LaunchedEffect(Unit) { if (ExpenseBus.focusAdd) { ExpenseBus.focusAdd = false; runCatching { whatFor.requestFocus() } } }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(amount, { amount = it }, label = { Text("Amount") }, modifier = Modifier.weight(1f))
                 OutlinedTextField(currency, { currency = it.uppercase().take(3) }, label = { Text("Cur") }, modifier = Modifier.weight(0.6f))

@@ -15,3 +15,16 @@ Taken on the emulator (1080x2400) from branch `android/simple-ui`. See `docs/NAV
 | 09-menu | The Menu, opened from the top bar |
 | 10-ask | The assistant, with a Back arrow |
 | 11, 12 | The same pages with phone text size at 130 percent: the choices wrap to two lines instead of squeezing |
+
+## Home dashboard round (13 to 20)
+
+| File | What it shows |
+|---|---|
+| 13-home-dashboard-top | The first screen: compact greeting, eight "Do it now" tiles, Next up |
+| 14-home-around-and-ready | Around you now (empty state with one button) and Ready to go with one-tap fixes |
+| 15-home-safety-and-this-month | Safety row, trip style, This month, the closed "More options" card |
+| 16-edit-shortcuts | Edit shortcuts: move, remove, add up to eight, Most used first |
+| 17-add-expense-focused | The Add expense tile opens Expenses on the Add form with the cursor in the first box |
+| 18-chat-segmented | Chat's in-page choices now match the new switch |
+| 19-group | Group page: Start or Join as one switch |
+| 20-currency-convert-first | Currency: Convert on top, Update rates is now a quiet button |

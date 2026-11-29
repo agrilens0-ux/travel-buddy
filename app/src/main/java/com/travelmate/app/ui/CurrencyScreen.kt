@@ -61,17 +61,6 @@ fun CurrencyScreen(store: RateStore, country: String?) {
             )
         }
         item {
-            com.travelmate.app.ui.theme.AppCard(title = "Rates") {
-                if (rates.isEmpty()) Text("Tap Update rates once while online. After that it works offline.", style = MaterialTheme.typography.bodyMedium)
-                Button(enabled = !busy, onClick = {
-                    busy = true
-                    scope.launch { status = store.refresh(); rates = store.rates(); busy = false }
-                }) { Text(if (busy) "Updating…" else "Update rates") }
-                if (status.isNotEmpty()) Text(status, style = MaterialTheme.typography.bodySmall)
-            }
-        }
-
-        item {
             com.travelmate.app.ui.theme.AppCard(title = "Convert") {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                     CurrencyPicker("From", local, codes, listOf(local, home), Modifier.weight(1f)) { local = it }
@@ -97,6 +86,17 @@ fun CurrencyScreen(store: RateStore, country: String?) {
                         Text("${CurrencyLogic.format(value, home)} $home = ${CurrencyLogic.format(back, local)} $local", style = MaterialTheme.typography.titleMedium)
                     }
                 }
+            }
+        }
+
+        item {
+            com.travelmate.app.ui.theme.AppCard(title = "Rates") {
+                if (rates.isEmpty()) Text("Tap Update rates once while online. After that it works offline.", style = MaterialTheme.typography.bodyMedium)
+                androidx.compose.material3.OutlinedButton(enabled = !busy, onClick = {
+                    busy = true
+                    scope.launch { status = store.refresh(); rates = store.rates(); busy = false }
+                }) { Text(if (busy) "Updating…" else "Update rates") }
+                if (status.isNotEmpty()) Text(status, style = MaterialTheme.typography.bodySmall)
             }
         }
 

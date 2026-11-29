@@ -47,7 +47,11 @@ import com.travelmate.app.ui.theme.AppCard
 import kotlinx.coroutines.launch
 
 /** Lets the Assistant open Nearby on the right category ("find a pharmacy"). */
-object NearbyBus { var category by androidx.compose.runtime.mutableStateOf<String?>(null) }
+object NearbyBus {
+    var category by androidx.compose.runtime.mutableStateOf<String?>(null)
+    /** A saved place to open straight away (from "Around you now" on Home). */
+    var openId by androidx.compose.runtime.mutableStateOf<Long?>(null)
+}
 
 /** Useful places near you or near your hotel. The list is saved on the phone, so it still works with no internet. */
 @Composable
@@ -88,6 +92,7 @@ fun NearbyScreen(db: AppDb, onOpen: (String, String) -> Unit = { _, _ -> }) {
     val notesStore = remember { com.travelmate.app.nearby.PlaceNotesStore(ctx) }
     var notes by remember { mutableStateOf(notesStore.load()) }
     var selected by remember { mutableStateOf<com.travelmate.app.data.Place?>(null) }
+    androidx.compose.runtime.LaunchedEffect(places) { NearbyBus.openId?.let { id -> places.firstOrNull { it.id == id }?.let { selected = it; NearbyBus.openId = null } } }
     selected?.let { sel ->
         PlaceSheet(sel, ref?.let { Nav.distanceM(it, LatLon(sel.lat, sel.lon)) }, refName, notes[sel.id], pins.any { it.name == sel.name && Nav.distanceM(LatLon(it.lat, it.lon), LatLon(sel.lat, sel.lon)) < 30 },
             onClose = { selected = null }, onDirections = { RouteBus.request = RouteRequest(sel.name, sel.lat, sel.lon); selected = null; onOpen("Trip", "Maps") },

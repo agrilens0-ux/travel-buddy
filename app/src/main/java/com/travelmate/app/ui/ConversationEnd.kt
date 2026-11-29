@@ -3,6 +3,7 @@ package com.travelmate.app.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -198,7 +199,7 @@ fun PastConversationsCard(
 /** The "End and save" button: files the conversation under History and offers to save the whole thing, with its summary, to Notes. */
 @Composable
 fun EndConversationButton(enabled: Boolean, onClick: () -> Unit) {
-    FilledTonalButton(onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth()) { Text("End and save") }
+    androidx.compose.material3.Button(onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)) { Text("End and save") }
 }
 
 /** The one-line "what is this tab for" shown at the top of Speak, Talk and Chat. */
@@ -211,8 +212,8 @@ fun TabIntro(text: String) {
 @Composable
 fun TabActions(onHistory: () -> Unit, endEnabled: Boolean, onEnd: () -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        androidx.compose.material3.OutlinedButton(onClick = onHistory, modifier = Modifier.weight(1f)) { Text("History") }
-        FilledTonalButton(onClick = onEnd, enabled = endEnabled, modifier = Modifier.weight(1f)) { Text("End and save") }
+        androidx.compose.material3.OutlinedButton(onClick = onHistory, modifier = Modifier.weight(1f).defaultMinSize(minHeight = 48.dp)) { Text("History") }
+        androidx.compose.material3.Button(onClick = onEnd, enabled = endEnabled, modifier = Modifier.weight(1f).defaultMinSize(minHeight = 48.dp)) { Text("End and save") }
     }
 }
 
