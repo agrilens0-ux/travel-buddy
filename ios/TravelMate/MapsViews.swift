@@ -88,7 +88,7 @@ struct TakeMeBackView: View {
                     Button("Clear the trail", role: .destructive) { places.clearTrail() }
                 }
             }
-            Section { NavigationLink("Saved places") { PlacesView() }; NavigationLink("Directions") { DirectionsView() } }
+            Section { NavigationLink("Show address (taxi card)") { TaxiCardView() }; NavigationLink("Saved places") { PlacesView() }; NavigationLink("Directions") { DirectionsView() } }
         }
         .navigationTitle("Take me back")
         .onAppear { loc.start() }.onDisappear { loc.stop() }

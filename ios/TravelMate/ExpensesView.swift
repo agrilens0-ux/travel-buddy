@@ -72,6 +72,9 @@ enum MoneyReportPdf {
 
 struct ExpensesView: View {
     enum Mode { case add, summary, report }
+    /// Opened by the "Add expense" tile: the Add form with the cursor in the first box.
+    var focusAdd = false
+    @FocusState private var titleFocus: Bool
 
     @Environment(AppModel.self) private var model
     @Environment(ExpenseStore.self) private var store
@@ -127,7 +130,7 @@ struct ExpensesView: View {
         .navigationTitle("Expenses").navigationBarTitleDisplayMode(.inline)
         .sheet(item: $share) { MoneyShareSheet(url: $0.url) }
         .task { await rates.refresh() }
-        .onAppear { if formLedger.isEmpty { formLedger = store.ledgers.last }; if currency.isEmpty { currency = rates.homeCurrency } }
+        .onAppear { if formLedger.isEmpty { formLedger = store.ledgers.last }; if currency.isEmpty { currency = rates.homeCurrency }; if focusAdd { mode = .add; Task { try? await Task.sleep(nanoseconds: 400_000_000); titleFocus = true } } }
     }
 
     // MARK: heading chips and modes
@@ -186,7 +189,7 @@ struct ExpensesView: View {
 
     @ViewBuilder private func addForm(headings: [String]) -> some View {
         BrandCard(title: "Add expense") {
-            TextField("What for", text: $title).moneyField()
+            TextField("What for", text: $title).moneyField().focused($titleFocus)
             HStack(spacing: 8) {
                 TextField("Amount", text: $amount).keyboardType(.decimalPad).moneyField()
                 TextField("Cur", text: $currency).textInputAutocapitalization(.characters).autocorrectionDisabled().moneyField().frame(width: 90)

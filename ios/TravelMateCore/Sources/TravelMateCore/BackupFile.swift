@@ -111,6 +111,27 @@ public struct BackupFile {
         if settings.isEmpty { passthrough.removeValue(forKey: "settings") } else { passthrough["settings"] = settings }
     }
 
+    // MARK: Home shortcuts in the settings (file tm_trip: "shortcuts" = comma separated keys, "shortcuts_use" = most used first). Other tm_trip keys are kept as they were.
+    public static let tripSettingsFile = "tm_trip"
+
+    /// The shortcut settings of this backup: text up to 4000 characters and a real true/false, like Android (a wrong type is refused).
+    public func tripShortcuts() -> (keys: String?, mostUsed: Bool?) {
+        guard let part = (passthrough["settings"] as? [String: Any])?[Self.tripSettingsFile] as? [String: Any] else { return (nil, nil) }
+        let k = (part["shortcuts"] as? String).flatMap { $0.count <= 4000 ? $0 : nil }
+        var u: Bool? = nil
+        if let n = part["shortcuts_use"] as? NSNumber, CFGetTypeID(n) == CFBooleanGetTypeID() { u = n.boolValue }
+        return (k, u)
+    }
+
+    public mutating func setTripShortcuts(keys: String?, mostUsed: Bool?) {
+        var settings = (passthrough["settings"] as? [String: Any]) ?? [:]
+        var part = (settings[Self.tripSettingsFile] as? [String: Any]) ?? [:]
+        if let k = keys { part["shortcuts"] = k } else { part.removeValue(forKey: "shortcuts") }
+        if let u = mostUsed { part["shortcuts_use"] = u } else { part.removeValue(forKey: "shortcuts_use") }
+        if part.isEmpty { settings.removeValue(forKey: Self.tripSettingsFile) } else { settings[Self.tripSettingsFile] = part }
+        if settings.isEmpty { passthrough.removeValue(forKey: "settings") } else { passthrough["settings"] = settings }
+    }
+
     // MARK: writing
     private static func nul<T>(_ v: T?) -> Any { v.map { $0 as Any } ?? NSNull() }
 

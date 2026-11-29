@@ -134,6 +134,8 @@ private func categoryIcon(_ key: String) -> String {
 /// Useful places near you or near your hotel. The list is saved on the phone, so it still works with no internet.
 struct NearbyView: View {
     var initial: String? = nil
+    /// A saved place to open at once (from Around you now on Home).
+    var openId: Int64? = nil
     @Environment(NearbyStore.self) private var store
     @Environment(PlacesStore.self) private var pinsStore
     @State private var loc = LocationService()
@@ -191,7 +193,7 @@ struct NearbyView: View {
         }
         .background(Brand.obsidian.ignoresSafeArea())
         .navigationTitle("Nearby").navigationBarTitleDisplayMode(.inline)
-        .onAppear { loc.start(); if let i = initial, Nearby.labels.contains(where: { $0.0 == i }) { category = i } }.onDisappear { loc.stop() }
+        .onAppear { loc.start(); if let i = initial, Nearby.labels.contains(where: { $0.0 == i }) { category = i }; if let id = openId, let p = store.saved.places.first(where: { $0.id == id }) { category = p.category; selected = p } }.onDisappear { loc.stop() }
         .sheet(item: $selected) { p in
             let d = ref.map { Nav.distanceM($0, LatLon(p.lat, p.lon)) }
             PlaceSheet(place: p, distance: d, refName: refName)

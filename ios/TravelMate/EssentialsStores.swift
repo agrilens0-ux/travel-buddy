@@ -9,9 +9,23 @@ final class TripSettings {
     var mode: TravelMode { didSet { defaults.set(mode.rawValue, forKey: "tm_mode") } }
     var homeZoneId: String { didSet { defaults.set(homeZoneId, forKey: "tm_home_zone") } }
     private(set) var worldZones: [String]
+    /// The Home shortcut tiles the traveller chose (comma separated keys, see Shortcuts). Empty = the suggestion for the kind of trip. In the backup as tm_trip "shortcuts".
+    var shortcuts: String { didSet { defaults.set(shortcuts, forKey: "tm_shortcuts") } }
+    /// True when the most tapped shortcut tiles should come first. In the backup as tm_trip "shortcuts_use".
+    var shortcutsUse: Bool { didSet { defaults.set(shortcutsUse, forKey: "tm_shortcuts_use") } }
+    /// Trip budget in the home currency. 0 = none set.
+    var budget: Double { didSet { defaults.set(budget, forKey: "tm_budget") } }
+    /// How often each shortcut was tapped, for "most used first". Stays on the phone (not in the backup), like Android.
+    private(set) var useCounts: [String: Int]
+
+    func bumpShortcut(_ key: String) { useCounts = Shortcuts.bump(useCounts, key); defaults.set(Shortcuts.encodeCounts(useCounts), forKey: "tm_shortcut_use") }
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        shortcuts = defaults.string(forKey: "tm_shortcuts") ?? ""
+        shortcutsUse = defaults.bool(forKey: "tm_shortcuts_use")
+        budget = defaults.double(forKey: "tm_budget")
+        useCounts = Shortcuts.parseCounts(defaults.string(forKey: "tm_shortcut_use"))
         mode = TravelMode.from(defaults.string(forKey: "tm_mode"))
         homeZoneId = defaults.string(forKey: "tm_home_zone") ?? TimeZone.current.identifier
         worldZones = WorldClock.parse(defaults.string(forKey: "tm_world"))

@@ -78,6 +78,8 @@ private struct PlannerStepper: View {
 
 /// The Trip Planner page of the AI tab: a ready day-by-day plan, things to do and rough costs, all offline; optional AI to fit it to you.
 struct TripPlannerView: View {
+    /// A country code to start on (from a Destinations page: "See a sample itinerary").
+    var initialCountry: String? = nil
     @Environment(AiSettingsStore.self) private var ai
     @Environment(AiGatewayBox.self) private var box
     @Environment(PlanStore.self) private var planStore
@@ -164,6 +166,7 @@ struct TripPlannerView: View {
         }
         .background(Brand.obsidian.ignoresSafeArea())
         .navigationTitle("Trip Planner").navigationBarTitleDisplayMode(.inline)
+        .onAppear { if let c = initialCountry, !c.isEmpty { country = c.lowercased() } }
         .sheet(item: $viewing) { s in viewer(s) }
         .sheet(isPresented: Binding(get: { addDayFor != nil }, set: { if !$0 { addDayFor = nil } })) {
             if let idx = addDayFor, let d = planner.forCountry(iso, days: days)?.days[safe: idx] {
