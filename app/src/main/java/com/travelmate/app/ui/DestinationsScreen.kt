@@ -165,7 +165,7 @@ private object DestinationImages {
         cache.get(key(id, b))?.let { return it }
         val bmp = withContext(Dispatchers.IO) {
             runCatching {
-                val path = "destinations/img/$id.jpg"
+                val path = "destinations/img/$id.webp"
                 val am = ctx.applicationContext.assets
                 val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
                 am.open(path).use { BitmapFactory.decodeStream(it, null, bounds) }

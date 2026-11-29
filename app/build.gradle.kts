@@ -1,6 +1,7 @@
 import java.net.URL
 import java.security.MessageDigest
 import java.util.Properties
+import java.util.zip.ZipFile
 
 plugins {
     id("com.android.application")
@@ -37,22 +38,28 @@ android {
         versionCode = (project.findProperty("tmVersionCode") as String?)?.toInt() ?: 27      // raise with every build you hand out, so a newer APK always installs over an older one
         versionName = "0.17.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        // Default: one APK that installs on any ARM phone, 32-bit or 64-bit. For smaller single-type files build with
-        // -Parm64only or -Parm32only.
+        // Default: the 64-bit APK (arm64-v8a), the smallest file, for every phone made in about the last 8 years. For the rare 32-bit-only
+        // phone build with -Puniversal (64-bit and 32-bit in one, much bigger) or -Parm32only. See docs/SIZE-AND-SPEED.md.
         val abis = when {
-            project.hasProperty("arm64only") -> listOf("arm64-v8a")
+            project.hasProperty("universal") -> listOf("arm64-v8a", "armeabi-v7a")
             project.hasProperty("arm32only") -> listOf("armeabi-v7a")
-            project.hasProperty("withx86") -> listOf("arm64-v8a", "armeabi-v7a", "x86_64")        // only for testing on a PC emulator
-            else -> listOf("arm64-v8a", "armeabi-v7a")
+            project.hasProperty("withx86") -> listOf("arm64-v8a", "x86_64")        // only for testing on a PC emulator
+            else -> listOf("arm64-v8a")
         }
         ndk { abiFilters += abis }
+        resourceConfigurations += "en"        // the app's own text is English only; this drops the translations bundled inside libraries (~1 MB)
     }
 
     buildTypes {
+        // Only for testing next to another copy of the app on the same emulator: -PtestIdSuffix=.slim gives the build the id com.travelbuddy.app.slim.
+        // Never used for a build that is handed out.
+        (project.findProperty("testIdSuffix") as String?)?.let { suffix -> defaultConfig.applicationIdSuffix = suffix }
         debug {
             // ./gradlew ... -PminifyDebug applies release-style shrinking to the debug build, to test libraries under it.
             if (project.hasProperty("minifyDebug")) {
                 isMinifyEnabled = true
+                // AGP skips renaming and optimising for a debuggable build; -PminifyNotDebuggable makes it a real (obfuscated, optimised) test build.
+                if (project.hasProperty("minifyNotDebuggable")) isDebuggable = false
                 proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro", "proguard-test.pro")
             }
         }
@@ -73,12 +80,21 @@ android {
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true; buildConfig = true }
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
+
+    // Destination photos: the shared folder app/src/main/assets/destinations/img holds the JPEGs (the iOS app reads them from there).
+    // Android packages the smaller WebP copies of src/androidAssets instead and leaves the JPEGs out of the APK.
+    sourceSets.getByName("main").assets.srcDir("src/androidAssets")
+    androidResources { ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~:!*.jpg" }
 }
 
 // High accuracy listening (optional Whisper): the sherpa-onnx Android library (Apache-2.0, k2-fsa/sherpa-onnx). It is not committed
 // (40 MB); it is fetched once from the official GitHub release and its SHA-256 is checked. The speech MODEL is not part of the app.
+// Only its Kotlin classes (classes.jar, 260 KB) go into the app. The native libraries inside the AAR (25 MB for arm64) are NOT packaged:
+// the app downloads the one it needs when the user switches the feature on (speech/WhisperNative.kt, with the SHA-256 pinned there),
+// and src/main/jniLibs holds a 408-byte empty placeholder so the classes' System.loadLibrary call succeeds (app/tools/make_stub_so.py).
 val sherpaAar = file("libs/sherpa-onnx-static-link-onnxruntime-2.0.3.aar")
-if (!sherpaAar.exists()) {
+val sherpaClasses = file("libs/sherpa-onnx-classes-2.0.3.jar")
+if (!sherpaClasses.exists() && !sherpaAar.exists()) {
     sherpaAar.parentFile.mkdirs()
     val tmp = File(sherpaAar.parentFile, sherpaAar.name + ".part")
     URL("https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.3/sherpa-onnx-static-link-onnxruntime-2.0.3.aar").openStream().use { i -> tmp.outputStream().use { o -> i.copyTo(o) } }
@@ -86,9 +102,12 @@ if (!sherpaAar.exists()) {
     check(sum == "7744a3a8f08f017d59c2d8ed8d9b700345561f5abe9f4e06dc6eaef3a0b977b4") { "sherpa-onnx library has the wrong checksum: $sum" }
     check(tmp.renameTo(sherpaAar))
 }
+if (!sherpaClasses.exists()) {
+    ZipFile(sherpaAar).use { z -> z.getInputStream(z.getEntry("classes.jar")).use { i -> sherpaClasses.outputStream().use { o -> i.copyTo(o) } } }
+}
 
 dependencies {
-    implementation(files(sherpaAar))
+    implementation(files(sherpaClasses))
     val composeBom = platform("androidx.compose:compose-bom:2024.09.00")
     implementation(composeBom)
     implementation("androidx.compose.material3:material3")
@@ -98,6 +117,7 @@ dependencies {
     implementation("androidx.core:core-splashscreen:1.0.1")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.6")
     implementation("androidx.fragment:fragment-ktx:1.8.3")
+    implementation("androidx.profileinstaller:profileinstaller:1.3.1")      // installs the Baseline Profile (src/main/baseline-prof.txt) so the app starts faster
 
     // encrypted local database (no cloud)
     implementation("androidx.room:room-runtime:2.6.1")

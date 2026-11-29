@@ -7,3 +7,6 @@
 -keep class kotlinx.** { *; }
 -dontwarn kotlin.**
 -dontwarn kotlinx.**
+# the test runner (androidx.test) needs these from the app APK when the build is not debuggable
+-keep class androidx.tracing.** { *; }
+-dontwarn androidx.tracing.**

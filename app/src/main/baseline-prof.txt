@@ -1,0 +1,20 @@
+# Hand-written Baseline Profile: tells Android to compile these classes ahead of time when the app is installed, so the first start
+# and the main screens do not run slowly in the interpreter. Generated-by-hand (no benchmark rig), so it lists whole startup areas
+# instead of single methods. HSP = hot, startup, post-startup. The library profiles (Compose, AndroidX) are merged in by the build.
+HSPLcom/travelmate/app/MainActivity;->**(**)**
+HSPLcom/travelmate/app/MainActivity$**;->**(**)**
+HSPLcom/travelmate/app/MainActivityKt;->**(**)**
+HSPLcom/travelmate/app/diag/**;->**(**)**
+HSPLcom/travelmate/app/ui/theme/**;->**(**)**
+HSPLcom/travelmate/app/ui/Brand**;->**(**)**
+HSPLcom/travelmate/app/ui/HomeScreen**;->**(**)**
+HSPLcom/travelmate/app/ui/Connectivity**;->**(**)**
+HSPLcom/travelmate/app/ui/Nav**;->**(**)**
+HSPLcom/travelmate/app/ui/TranslateScreen**;->**(**)**
+HSPLcom/travelmate/app/ui/Screens**;->**(**)**
+HSPLcom/travelmate/app/data/**;->**(**)**
+HSPLcom/travelmate/app/logic/Helpers**;->**(**)**
+HSPLcom/travelmate/app/logic/Modes**;->**(**)**
+HSPLcom/travelmate/app/logic/Destinations**;->**(**)**
+Lcom/travelmate/app/MainActivity;
+Lcom/travelmate/app/diag/TravelMateApp;

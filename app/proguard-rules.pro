@@ -12,12 +12,11 @@
 -dontwarn com.sun.jna.**
 -dontwarn java.awt.**
 
-# Anthropic SDK reads and writes JSON by reflection
--keep class com.anthropic.** { *; }
--keepclassmembers class com.anthropic.** { *; }
+# Anthropic SDK reads and writes JSON by reflection (Jackson). The SDK ships its own consumer rules (META-INF/proguard/anthropic-java-core.pro)
+# that keep exactly what Jackson needs and let the ~19,000 unused model classes go. Do NOT add "-keep class com.anthropic.**" back here:
+# it costs about 18 MB of dex (measured, docs/SIZE-AND-SPEED.md).
 -keepattributes Signature, *Annotation*, InnerClasses, EnclosingMethod, RuntimeVisibleAnnotations, RuntimeVisibleParameterAnnotations
 -dontwarn com.anthropic.**
--keep class com.fasterxml.jackson.** { *; }
 -dontwarn com.fasterxml.jackson.**
 -dontwarn java.lang.management.**
 -dontwarn javax.annotation.**

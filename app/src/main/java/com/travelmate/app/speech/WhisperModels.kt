@@ -61,17 +61,26 @@ object WhisperModels {
 
     fun dir(ctx: Context, id: String) = File(File(ctx.filesDir, "whisper"), id)
 
-    /** Cheap check used before every load: all files present with the right size (the hash was checked at download time). */
-    fun isInstalled(ctx: Context, id: String): Boolean {
+    /** The model's files are present with the right size (the hash was checked at download time). */
+    fun filesPresent(ctx: Context, id: String): Boolean {
         val e = entry(id) ?: return false
         return e.files.all { ModelVerify.quick(File(dir(ctx, id), it.name), it.size) == ModelVerify.Result.OK }
     }
 
+    /** Ready to use: the model files AND the downloaded listening engine (see [WhisperNative]) are both there. Checked before every load. */
+    fun isInstalled(ctx: Context, id: String): Boolean = filesPresent(ctx, id) && WhisperNative.isReady(ctx)
+
     fun installed(ctx: Context): List<String> = catalog.map { it.id }.filter { isInstalled(ctx, it) }
 
+    /** Bytes of the model files plus the engine file, as they are on the phone now. */
     fun sizeOnDisk(ctx: Context, id: String): Long = dir(ctx, id).walkTopDown().filter { it.isFile }.sumOf { it.length() }
 
-    fun delete(ctx: Context, id: String) { dir(ctx, id).deleteRecursively(); File(ctx.filesDir, "whisper/$id.part").deleteRecursively() }
+    /** Deletes the model. When no other model is left the engine file goes too, so the app's size returns to normal. */
+    fun delete(ctx: Context, id: String) {
+        WhisperEngines.release()
+        dir(ctx, id).deleteRecursively(); File(ctx.filesDir, "whisper/$id.part").deleteRecursively()
+        if (catalog.none { filesPresent(ctx, it.id) }) WhisperNative.delete(ctx)
+    }
 
     /**
      * Downloads and verifies model [id]. Checks the free space first, shows progress through [progress], continues an interrupted
@@ -80,16 +89,26 @@ object WhisperModels {
     suspend fun download(ctx: Context, id: String, onlyUnmetered: Boolean = true) = withContext(Dispatchers.IO) {
         val e = entry(id) ?: throw SpeechException("Unknown speech model.")
         if (isInstalled(ctx, id)) return@withContext
-        if (onlyUnmetered && !Net.unmetered(ctx)) throw SpeechException("Connect to Wi-Fi to download ${e.mb} MB, or allow mobile data.")
+        if (!WhisperNative.isSupported()) throw SpeechException("Clearer listening needs a 64-bit phone, so it is not available on this one.")
+        val modelPresent = filesPresent(ctx, id)
+        val engineBytes = WhisperNative.bytesToDownload(ctx)                 // 0 when the engine is already on the phone
+        val modelBytes = if (modelPresent) 0L else e.totalBytes
+        if (onlyUnmetered && !Net.unmetered(ctx)) throw SpeechException("Connect to Wi-Fi to download ${(engineBytes + modelBytes) / 1_000_000} MB, or allow mobile data.")
         if (!Net.online(ctx)) throw SpeechException("No internet connection.")
-        val staging = File(ctx.filesDir, "whisper/$id.part").also { it.mkdirs() }
-        val have = e.files.sumOf { f -> File(staging, f.name).takeIf { it.isFile }?.length() ?: 0L }
+        val staging = File(ctx.filesDir, "whisper/$id.part").also { if (!modelPresent) it.mkdirs() }
+        val have = if (modelPresent) e.totalBytes else e.files.sumOf { f -> File(staging, f.name).takeIf { it.isFile }?.length() ?: 0L }
         try {
             FreeSpace.require(ctx, e.totalBytes - have, "the ${e.label} speech model")
         } catch (ex: com.travelmate.app.logic.DownloadException) { throw SpeechException(ex.message ?: "Not enough free space.") }
         try {
             setProgress(id, 0)
-            var done = 0L
+            val grand = (engineBytes + modelBytes).coerceAtLeast(1L)       // progress covers the engine first, then the model
+            if (engineBytes > 0) {
+                var got = 0L
+                WhisperNative.download(ctx, onlyUnmetered) { n -> got += n; setProgress(id, (got * 100 / grand).toInt()) }
+            }
+            if (modelPresent) return@withContext
+            var done = engineBytes
             for (f in e.files) {
                 val part = File(staging, f.name)
                 if (ModelVerify.full(part, f.size, f.sha256) == ModelVerify.Result.OK) { done += f.size; continue }       // finished earlier
@@ -108,7 +127,7 @@ object WhisperModels {
                             currentCoroutineContext().ensureActive()
                             val n = input.read(buf); if (n < 0) break
                             out.write(buf, 0, n); got += n
-                            val pct = ((done + got) * 100 / e.totalBytes).toInt()
+                            val pct = ((done + got) * 100 / grand).toInt()
                             if (pct != last) { last = pct; setProgress(id, pct) }
                         }
                     }

@@ -80,7 +80,9 @@ object WhisperEngines {
     fun get(ctx: Context, entry: WhisperModels.Entry): WhisperEngine {
         engine?.let { if (loadedId == entry.id && it.isReady) return it }
         release()
-        val e = SherpaWhisperEngine(WhisperModels.dir(ctx, entry.id), entry)
+        // The native library is not in the app: it is downloaded with the model. Nothing from sherpa-onnx may be touched before it is loaded.
+        if (!WhisperNative.load(ctx)) throw SpeechException("The listening engine is not on this phone. Switch Clearer listening on again to download it.")
+        val e =SherpaWhisperEngine(WhisperModels.dir(ctx, entry.id), entry)
         engine = e; loadedId = entry.id
         return e
     }

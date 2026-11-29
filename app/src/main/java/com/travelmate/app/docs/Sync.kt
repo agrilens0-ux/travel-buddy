@@ -35,7 +35,7 @@ object Sync {
         val type = if (DataSaver.on(ctx)) NetworkType.UNMETERED else NetworkType.CONNECTED
         WorkManager.getInstance(ctx.applicationContext).enqueueUniquePeriodicWork(
             "daily_sync", ExistingPeriodicWorkPolicy.UPDATE,
-            PeriodicWorkRequestBuilder<SyncWorker>(1, TimeUnit.DAYS).setConstraints(Constraints.Builder().setRequiredNetworkType(type).build()).build(),
+            PeriodicWorkRequestBuilder<SyncWorker>(1, TimeUnit.DAYS).setConstraints(Constraints.Builder().setRequiredNetworkType(type).setRequiresBatteryNotLow(true).build()).build(),
         )
     }
 }

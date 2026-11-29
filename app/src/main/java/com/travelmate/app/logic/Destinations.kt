@@ -60,7 +60,7 @@ data class DestinationMood(val id: String, val label: String, val description: S
 /** Browsing and inspiration data for the Destinations screen and the seasonal guide. Pure logic, no Android. */
 object Destinations {
     const val ASSET = "destinations/destinations.json"
-    fun imageAsset(s: Destination) = "destinations/img/${s.id}.jpg"
+    fun imageAsset(s: Destination) = "destinations/img/${s.id}.webp"
 
     enum class Filter(val label: String) { ALL("All"), INDIA("India"), INTERNATIONAL("International"), THIS_MONTH("Best this month") }
 

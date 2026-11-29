@@ -22,6 +22,6 @@ You cannot recover it. You would have to publish the app under a new id and ask 
 Give them both files and this page through a safe channel. If you use Google Play, turn on **Play App Signing**: Google then keeps the real signing key and you only keep an "upload key", which can be replaced if lost.
 
 ## How releases are built
-`.\gradlew.bat assembleRelease` (add `-Parm64only` for the smaller file). If `keystore.properties` is present the file is signed with the permanent key. If it is missing, Gradle prints a warning and signs with a temporary debug key: **never give such a file to clients**. Automatic builds can use the environment variables `TB_STORE_FILE`, `TB_STORE_PASSWORD`, `TB_KEY_ALIAS` and `TB_KEY_PASSWORD` instead.
+`.\gradlew.bat assembleRelease` builds the **64-bit file (arm64-v8a), the one to hand out** (about 75 MB, see docs/SIZE-AND-SPEED.md). Only for a phone that is 32-bit only, build `.\gradlew.bat assembleRelease -Puniversal` (64-bit and 32-bit in one, about 30 MB bigger; name it `TravelBuddy-universal.apk`). Both are signed the same way and update each other. If `keystore.properties` is present the file is signed with the permanent key. If it is missing, Gradle prints a warning and signs with a temporary debug key: **never give such a file to clients**. Automatic builds can use the environment variables `TB_STORE_FILE`, `TB_STORE_PASSWORD`, `TB_KEY_ALIAS` and `TB_KEY_PASSWORD` instead.
 
 To check a file: `apksigner verify --print-certs TravelBuddy-64bit.apk` (in the Android SDK build-tools). The SHA-256 above must match.

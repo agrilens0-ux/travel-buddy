@@ -16,6 +16,7 @@ import java.io.File
 /** Tests for the Destinations logic, read from the real bundled JSON. Golden examples are saved in docs/ios/destinations-vectors.json. */
 class DestinationsTest {
     private val assets = File("src/main/assets/destinations")
+    private val webpPhotos = File("src/androidAssets/destinations/img")      // the Android copies (WebP); the JPEGs in assets/ are shared with iOS
     private val text = File(assets, "destinations.json").readText()
     private val all: List<Destination> = Destinations.parse(text)
     private val file = File("../docs/ios/destinations-vectors.json")
@@ -40,7 +41,8 @@ class DestinationsTest {
     @Test fun everyPhotoIsBundledAndSmall() {
         var total = 0L
         all.forEach { s ->
-            val f = File(assets, "img/${s.id}.jpg")
+            val f = File(webpPhotos, "${s.id}.webp")
+            assertEquals("JPEG kept for iOS: ${s.id}", s.image.isNotEmpty(), File(assets, "img/${s.id}.jpg").exists())
             if (s.image.isEmpty()) {
                 assertFalse("no bundled photo expected for ${s.id}", f.exists())      // these use the gradient card with the compass symbol
             } else {
@@ -53,7 +55,7 @@ class DestinationsTest {
         }
         assertEquals(13, all.count { it.image.isEmpty() })
         assertTrue("photos total $total bytes", total < 14_000_000)
-        assertEquals("destinations/img/paris.jpg", Destinations.imageAsset(all.first { it.id == "paris" }))
+        assertEquals("destinations/img/paris.webp", Destinations.imageAsset(all.first { it.id == "paris" }))
     }
 
     @Test fun guidesAreComplete() {
