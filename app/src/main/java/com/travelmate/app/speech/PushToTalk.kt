@@ -86,12 +86,42 @@ class PushToTalk(private val ctx: Context) {
         // never wait forever: after 25 seconds finish with whatever was heard
         main.postDelayed({ if (id == session && !delivered) stopNow() }, MAX_TURN_MS)
 
-        if (SpeechPrefs.useOffline(ctx, lang)) startOffline(lang, id, l, ::deliver, ::fail) else startSystem(lang, id, l, ::deliver, ::fail)
+        fun normalEngines() { if (SpeechPrefs.useOffline(ctx, lang)) startOffline(lang, id, l, ::deliver, ::fail) else startSystem(lang, id, l, ::deliver, ::fail) }
+        // "High accuracy listening" (Whisper), only when switched on and downloaded; the normal engines stay the default and the fallback
+        val whisperModel = WhisperPrefs.activeModel(ctx)
+        if (whisperModel != null) startWhisper(whisperModel, lang, id, l, ::deliver, ::normalEngines) else normalEngines()
+    }
+
+    // ---------------------------------------------------------------- high accuracy (Whisper, on the phone)
+    private var whisper: WhisperSession? = null
+
+    private fun startWhisper(model: WhisperModels.Entry, lang: String, id: Int, l: Listener, deliver: (String) -> Unit, fallBack: () -> Unit) {
+        var fellBack = false
+        fun useNormal(why: String) {
+            main.post {
+                if (id != session || delivered || fellBack) return@post
+                fellBack = true; release()
+                l.onEngine("High accuracy listening did not work ($why). Using the normal listening instead.")
+                fallBack()
+            }
+        }
+        main.post { if (id == session && !delivered) l.onEngine("High accuracy listening (${model.label}): speak, then pause. The words appear when you finish. Nothing leaves this phone.") }
+        scope.launch {
+            val s = WhisperSession.start(
+                ctx, model, lang, continuous = false,
+                onText = { text -> deliver(text) },
+                onLevel = { v -> main.post { if (id == session && !delivered) l.onLevel(v) } },
+                onBusy = { busy -> if (busy) main.post { if (id == session && !delivered) l.onEngine("Reading what you said…") } },
+                onError = { useNormal(it) },
+            )
+            main.post { if (id != session || delivered) s?.cancel() else if (s != null) whisper = s else useNormal("the model could not start") }
+        }
     }
 
     /** Finish the turn now (a second tap): whatever has been heard is used. */
     fun stopNow() {
         if (!listening) return
+        whisper?.let { it.finishNow(); return }                                    // High accuracy: it reads what was said so far
         val rec = recognizer
         if (rec != null) { runCatching { rec.stopListening() }; return }           // the results arrive through the listener
         // offline engine: use what we have
@@ -105,7 +135,7 @@ class PushToTalk(private val ctx: Context) {
         release()
     }
 
-    fun shutdown() { cancel(); scope.cancel() }
+    fun shutdown() { cancel(); scope.cancel(); WhisperEngines.release() }
 
     // ---------------------------------------------------------------- offline model
     private var pendingDeliver: ((String) -> Unit)? = null
@@ -210,6 +240,7 @@ class PushToTalk(private val ctx: Context) {
     private fun release() {
         runCatching { recognizer?.destroy() }; recognizer = null
         vosk?.stop(); vosk = null
+        whisper?.cancel(); whisper = null
         finish?.let(main::removeCallbacks); finish = null
         pendingDeliver = null
     }

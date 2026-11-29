@@ -1,3 +1,5 @@
+import java.net.URL
+import java.security.MessageDigest
 import java.util.Properties
 
 plugins {
@@ -73,7 +75,20 @@ android {
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
 }
 
+// High accuracy listening (optional Whisper): the sherpa-onnx Android library (Apache-2.0, k2-fsa/sherpa-onnx). It is not committed
+// (40 MB); it is fetched once from the official GitHub release and its SHA-256 is checked. The speech MODEL is not part of the app.
+val sherpaAar = file("libs/sherpa-onnx-static-link-onnxruntime-2.0.3.aar")
+if (!sherpaAar.exists()) {
+    sherpaAar.parentFile.mkdirs()
+    val tmp = File(sherpaAar.parentFile, sherpaAar.name + ".part")
+    URL("https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.3/sherpa-onnx-static-link-onnxruntime-2.0.3.aar").openStream().use { i -> tmp.outputStream().use { o -> i.copyTo(o) } }
+    val sum = MessageDigest.getInstance("SHA-256").digest(tmp.readBytes()).joinToString("") { "%02x".format(it) }
+    check(sum == "7744a3a8f08f017d59c2d8ed8d9b700345561f5abe9f4e06dc6eaef3a0b977b4") { "sherpa-onnx library has the wrong checksum: $sum" }
+    check(tmp.renameTo(sherpaAar))
+}
+
 dependencies {
+    implementation(files(sherpaAar))
     val composeBom = platform("androidx.compose:compose-bom:2024.09.00")
     implementation(composeBom)
     implementation("androidx.compose.material3:material3")

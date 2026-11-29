@@ -159,6 +159,8 @@ fun LiveListenScreen(
             val offline = com.travelmate.app.speech.SpeechPrefs.useOffline(ctx, active)
             com.travelmate.app.ui.theme.HintText(
                 when {
+                    (running && engine == "whisper") || (!running && com.travelmate.app.speech.WhisperPrefs.activeModel(ctx) != null) ->
+                        "Understanding $langName with high accuracy listening (Whisper): no internet needed, words appear a moment after you pause."
                     running && engine == "on-device" -> "Understanding $langName with the phone's own speech (works without internet)."
                     running && engine == "system" -> "Understanding $langName with the phone's online speech service (needs internet)."
                     offline -> "Understanding $langName with the downloaded offline model: no internet needed."

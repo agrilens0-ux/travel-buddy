@@ -20,6 +20,9 @@ ios/*.xcodeproj/xcuserdata/
 .playwright-mcp/
 .vscode/
 
+# Whisper engine library, downloaded by app/build.gradle.kts (40 MB)
+app/libs/*.aar
+
 
 # Release signing key details (never commit)
 keystore.properties
