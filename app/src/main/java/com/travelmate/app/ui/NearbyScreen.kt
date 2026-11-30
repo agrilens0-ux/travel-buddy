@@ -1,7 +1,7 @@
 package com.travelmate.app.ui
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -381,6 +381,7 @@ fun NearbyScreen(db: AppDb, onOpen: (String, String) -> Unit = { _, _ -> }) {
 }
 
 /** Short Wikipedia notes about sights close by, saved on the phone once loaded. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun WikiCard(meta: NearbyMeta, ref: LatLon?, online: Boolean) {
     val ctx = LocalContext.current
@@ -392,7 +393,7 @@ private fun WikiCard(meta: NearbyMeta, ref: LatLon?, online: Boolean) {
     val sorted = remember(wiki, ref) { ref?.let { r -> com.travelmate.app.nearby.Wiki.sortByDistance(wiki, r.lat, r.lon) } ?: wiki.map { it to 0.0 } }
     AppCard(title = "Worth knowing nearby") {
         Text("Short Wikipedia notes about sights close to you.", style = MaterialTheme.typography.bodySmall)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Button(enabled = ref != null && online && !wikiBusy, onClick = {
                 val r = ref ?: return@Button
                 wikiBusy = true; wikiMsg = ""
@@ -422,13 +423,13 @@ private fun CategoryTile(label: String, icon: ImageVector, selected: Boolean, mo
     val shape = RoundedCornerShape(12.dp)
     val cs = MaterialTheme.colorScheme
     androidx.compose.material3.Surface(
-        onClick = onClick, modifier = modifier.defaultMinSize(minHeight = 76.dp), shape = shape,
+        onClick = onClick, modifier = modifier.defaultMinSize(minHeight = 62.dp), shape = shape,
         color = if (selected) cs.primaryContainer else cs.surfaceVariant.copy(alpha = 0.4f),
         border = BorderStroke(if (selected) 1.5.dp else 1.dp, if (selected) cs.primary else cs.outlineVariant),
     ) {
-        Column(Modifier.padding(horizontal = 4.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            Icon(icon, contentDescription = null, Modifier.size(26.dp), tint = cs.primary)
-            Spacer(Modifier.height(4.dp))
+        Column(Modifier.padding(horizontal = 4.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            Icon(icon, contentDescription = null, Modifier.size(22.dp), tint = cs.primary)
+            Spacer(Modifier.height(2.dp))
             Text(label, fontSize = 11.sp, lineHeight = 14.sp, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis, color = if (selected) cs.onPrimaryContainer else cs.onSurface)
         }
     }
