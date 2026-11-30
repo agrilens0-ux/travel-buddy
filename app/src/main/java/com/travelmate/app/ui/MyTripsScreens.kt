@@ -454,14 +454,14 @@ private fun TripCard(
             Text(t.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             if (following) Text("Active", color = Brand.Gold, style = MaterialTheme.typography.labelLarge)
         }
-        Text("${TripMath.rangeText(t)}  Â·  ${TripMath.statusText(t, today)}", style = MaterialTheme.typography.bodyMedium, color = Brand.Gold)
+        Text("${TripMath.rangeText(t)}  ·  ${TripMath.statusText(t, today)}", style = MaterialTheme.typography.bodyMedium, color = Brand.Gold)
         val sub = listOfNotNull(
             TripMath.citiesLine(t).ifEmpty { null },
             t.travellers.joinToString(", ").ifEmpty { null },
             "${eventCount} plan item${if (eventCount == 1) "" else "s"}",
             if (t.source == TripSource.IMPORTED) "Imported" else if (t.source == TripSource.PLANNER) "From the planner" else null,
         )
-        Text(sub.joinToString("  Â·  "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(sub.joinToString("  ·  "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(horizontalArrangement = Arrangement.spacedBy(Space.S), modifier = Modifier.fillMaxWidth()) {
             if (!t.archived) {
                 if (following) OutlinedButton(onClick = {}, enabled = false, modifier = Modifier.weight(1f).defaultMinSize(minHeight = Space.MinTouch)) { Text("Following") }
@@ -531,7 +531,7 @@ private fun DayCard(trip: SharedTrip, index: Int, isToday: Boolean, startOpen: B
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Day ${index + 1} Â· ${day.date.format(dayFmt)}${if (isToday) " Â· Today" else ""}", fontWeight = FontWeight.SemiBold, color = if (isToday) Brand.Gold else MaterialTheme.colorScheme.onSurface)
+                Text("Day ${index + 1} · ${day.date.format(dayFmt)}${if (isToday) " · Today" else ""}", fontWeight = FontWeight.SemiBold, color = if (isToday) Brand.Gold else MaterialTheme.colorScheme.onSurface)
                 if (day.title.isNotEmpty()) Text(day.title, style = MaterialTheme.typography.bodyMedium)
             }
             Text(if (open) "Hide" else "${day.items.size} items", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
