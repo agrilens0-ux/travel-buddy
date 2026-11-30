@@ -27,6 +27,10 @@ object GeminiListen {
 
     /** The user part of the request. [code] is the language picked on screen, [languageName] its plain name. */
     fun prompt(code: String, languageName: String): String = buildString {
+        if (code.isBlank()) {          // Auto Detect: no language given, the model decides
+            append("The language spoken is not known: it may be any language. Write down the words in the language and script they were spoken in. Transcribe the audio now. Return only the text.")
+            return@buildString
+        }
         append("Language spoken: $languageName (code $code). ")
         if (code == "hi") append("The speaker may mix English words into Hindi: write Hindi in Devanagari script and English words in English letters. Do not write Hindi in Roman letters. ")
         else if (code in nativeScript) append("Write it in the language's usual script. ")

@@ -47,12 +47,12 @@ private const val OWN_KEY = "own_phrases"
 
 /** 70 everyday phrases, translated on the phone into the language you pick. Tap one to show it or speak it. */
 @Composable
-fun PhrasebookScreen(lang: LangManager, showHeader: Boolean = true, onNeedPack: () -> Unit = {}) {
+fun PhrasebookScreen(lang: LangManager, showHeader: Boolean = true, onNeedPack: () -> Unit = {}, startCategory: String? = null) {
     val ctx = LocalContext.current
     val prefs = remember { ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE) }
     var packs by remember { mutableStateOf(listOf<String>()) }
     var chosen by remember { mutableStateOf("") }
-    var category by remember { mutableStateOf(PhrasebookData.categories.keys.first()) }
+    var category by remember { mutableStateOf(startCategory ?: PhrasebookData.categories.keys.first()) }
     var favs by remember { mutableStateOf(prefs.getStringSet(FAV, emptySet()).orEmpty()) }
     var own by remember { mutableStateOf(PhrasebookData.parseOwn(prefs.getString(OWN_KEY, ""))) }
     var draft by remember { mutableStateOf("") }

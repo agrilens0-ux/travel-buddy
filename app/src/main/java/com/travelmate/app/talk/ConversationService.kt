@@ -35,6 +35,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
 
 /** What the UI shows about the running conversation. */
 object ConvState {
@@ -44,6 +45,10 @@ object ConvState {
     val level = MutableStateFlow(0f)
     /** Which engine is listening, as [ListenChoice.key]: "google", "gemini", "on-device", "offline" or "whisper". */
     val engine = MutableStateFlow("")
+    /** The words heard so far in the sentence being spoken (not final yet). Empty between sentences. */
+    val partial = MutableStateFlow("")
+    /** The language code found by auto detect for the newest sentence, or "" when none (auto detect off or nothing found). */
+    val detected = MutableStateFlow("")
 }
 
 /**
@@ -57,6 +62,8 @@ class ConversationService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var recognizer: SpeechRecognizer? = null
     private var lang = ""
+    private var to = "en"            // the language the translation is made into
+    private var auto = false         // Auto Detect Language was asked for
     private var active = false
     private var vosk: com.travelmate.app.speech.VoskSession? = null
     private lateinit var langManager: LangManager
@@ -85,6 +92,9 @@ class ConversationService : Service() {
         if (code.isNullOrBlank()) { stopSelf(); return START_NOT_STICKY }
         if (active) return START_NOT_STICKY
         lang = code
+        to = intent.getStringExtra(EXTRA_TO)?.takeIf { it.isNotBlank() } ?: "en"
+        auto = intent.getBooleanExtra(EXTRA_AUTO, false)
+        ConvState.partial.value = ""; ConvState.detected.value = ""
         langManager = LangManager(this)
 
         ServiceCompat.startForeground(this, NOTIF_ID, notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
@@ -143,6 +153,9 @@ class ConversationService : Service() {
 
     private var whisper: com.travelmate.app.speech.WhisperSession? = null
 
+    /** The language told to Whisper or Gemini: "" lets them decide, but only when Auto Detect is on (Google's speech service cannot decide). */
+    private fun hint(): String = if (auto) "" else lang
+
     /** High accuracy listening: loads the model off the main thread, then reads each spoken piece on the phone. */
     private fun startWhisper(model: com.travelmate.app.speech.WhisperModels.Entry) {
         ConvState.status.value = "Loading high accuracy listening…"
@@ -150,7 +163,7 @@ class ConversationService : Service() {
         fun skip(why: String) { if (!handled) { handled = true; advance("High accuracy listening did not work ($why).") } }
         scope.launch(Dispatchers.Default) {
             val session = com.travelmate.app.speech.WhisperSession.start(
-                this@ConversationService, model, lang, continuous = true,
+                this@ConversationService, model, hint(), continuous = true,
                 onText = { text -> handler.post { if (active) save(text) } },
                 onLevel = { v -> ConvState.level.value = v; if (v > 0.25f) handler.post { lastActivity = SystemClock.elapsedRealtime() } },
                 onBusy = { busy -> handler.post { if (active) ConvState.status.value = if (busy) "Reading what you said…" else "Listening (high accuracy, nothing leaves this phone)…" } },
@@ -171,12 +184,12 @@ class ConversationService : Service() {
         fun skip(why: String) { if (!handled) { handled = true; advance(GeminiListen.fallbackNote(why)) } }
         scope.launch(Dispatchers.Default) {
             val session = com.travelmate.app.speech.WhisperSession.start(
-                this@ConversationService, null, lang, continuous = true,
+                this@ConversationService, null, hint(), continuous = true,
                 onText = { text -> handler.post { if (active) save(text) } },
                 onLevel = { v -> ConvState.level.value = v; if (v > 0.25f) handler.post { lastActivity = SystemClock.elapsedRealtime() } },
                 onBusy = { busy -> handler.post { if (active) ConvState.status.value = if (busy) "Writing down what you said…" else "Listening (online, Gemini)…" } },
                 onError = { skip(it) },
-                engineOverride = GeminiEngine.forLanguage(this@ConversationService, lang),
+                engineOverride = GeminiEngine.forLanguage(this@ConversationService, hint()),
                 failPrefix = "",
             )
             handler.post {
@@ -205,7 +218,7 @@ class ConversationService : Service() {
             val session = com.travelmate.app.speech.VoskSession.start(
                 this@ConversationService, lang,
                 onFinal = { text -> handler.post { if (active) save(text) } },
-                onPartial = { handler.post { lastActivity = SystemClock.elapsedRealtime() } },
+                onPartial = { p -> handler.post { lastActivity = SystemClock.elapsedRealtime(); if (active) ConvState.partial.value = p } },
                 onLevel = { v -> ConvState.level.value = v; if (v > 0.25f) handler.post { lastActivity = SystemClock.elapsedRealtime() } },
                 onError = { msg -> advance(msg) },
             )
@@ -221,6 +234,7 @@ class ConversationService : Service() {
         val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang)
+            .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
             .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, steps.getOrNull(stepIndex) == Step.ON_DEVICE)   // online Google is explicitly not "offline"
             .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, com.travelmate.app.logic.SpeechTuning.MAX_RESULTS)
             .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, com.travelmate.app.logic.SpeechTuning.COMPLETE_SILENCE_MS)
@@ -260,23 +274,41 @@ class ConversationService : Service() {
         override fun onRmsChanged(rmsdB: Float) { if (rmsdB > 4f) lastActivity = SystemClock.elapsedRealtime(); ConvState.level.value = ((rmsdB + 2f) / 12f).coerceIn(0f, 1f) }
         override fun onBufferReceived(buffer: ByteArray?) {}
         override fun onEndOfSpeech() {}
-        override fun onPartialResults(partialResults: Bundle?) {}
+        override fun onPartialResults(partialResults: Bundle?) {
+            val p = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
+            if (p.isNotBlank() && active) { ConvState.partial.value = p; lastActivity = SystemClock.elapsedRealtime() }
+        }
         override fun onEvent(eventType: Int, params: Bundle?) {}
     }
 
     private fun save(original: String) {
         // continuous listening hears everything in the room: drop filler sounds, tiny fragments and echoes of the last sentence
         val now = SystemClock.elapsedRealtime()
+        ConvState.partial.value = ""
         if (!TalkFilter.usable(original, lastText.ifEmpty { null }, now - lastTextAt)) return
         lastText = original; lastTextAt = now; lastActivity = now
         scope.launch {
-            val english = runCatching { com.travelmate.app.lang.Translations.translate(applicationContext, original, lang, "en").text }.getOrNull()
-            if (english == null) {
+            // Auto Detect: only Gemini and Whisper listening were left free to decide the language. Name the language of what was written.
+            var detected: String? = null
+            if (auto && com.travelmate.app.logic.AutoDetect.canDetect(steps.getOrNull(stepIndex))) {
+                val known = runCatching { langManager.allLanguages().toSet() + "en" }.getOrDefault(setOf("en"))
+                val id = runCatching {
+                    val client = com.google.mlkit.nl.languageid.LanguageIdentification.getClient(
+                        com.google.mlkit.nl.languageid.LanguageIdentificationOptions.Builder().setConfidenceThreshold(0.4f).build())
+                    try { client.identifyLanguage(original).await() } finally { client.close() }
+                }.getOrNull()
+                detected = com.travelmate.app.logic.AutoDetect.fromIdentified(id, known)
+                ConvState.detected.value = detected.orEmpty()
+            }
+            val (src, dst) = com.travelmate.app.logic.AutoDetect.direction(detected, lang, to)
+            val translated = if (src == dst) original else runCatching { com.travelmate.app.lang.Translations.translate(applicationContext, original, src, dst).text }.getOrNull()
+            if (translated == null) {
                 ConvState.status.value = "Could not translate. Is the language pack downloaded?"
                 return@launch
             }
+            // (the column is still called "english": it holds the translation, whatever the target language is)
             AppDb.get(applicationContext).transcripts()
-                .insert(Transcript(english = english, lang = lang, timeMillis = System.currentTimeMillis(), original = original))
+                .insert(Transcript(english = translated, lang = if (src == "en") dst else src, timeMillis = System.currentTimeMillis(), original = original))
             ConvState.status.value = "Listening…"
         }
     }
@@ -289,6 +321,7 @@ class ConversationService : Service() {
         ConvState.running.value = false
         ConvState.level.value = 0f
         ConvState.engine.value = ""
+        ConvState.partial.value = ""
         ConvState.status.value = message
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
@@ -318,7 +351,7 @@ class ConversationService : Service() {
         return NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_btn_speak_now)
             .setContentTitle("Conversation mode: microphone is ON")
-            .setContentText("Turning speech into English text. Tap Stop to end.")
+            .setContentText("Listening and translating. Tap Stop to end.")
             .setOngoing(true)
             .setContentIntent(open)
             .addAction(0, "Stop", stop)
@@ -328,6 +361,9 @@ class ConversationService : Service() {
     companion object {
         const val ACTION_STOP = "com.travelmate.app.STOP_CONVERSATION"
         const val EXTRA_LANG = "lang"
+        /** The language to translate into (default English), and whether Auto Detect Language is on. */
+        const val EXTRA_TO = "to"
+        const val EXTRA_AUTO = "auto"
         private const val CHANNEL = "conversation"
         private const val NOTIF_ID = 42
     }
