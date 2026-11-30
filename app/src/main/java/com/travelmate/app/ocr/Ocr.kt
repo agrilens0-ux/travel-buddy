@@ -50,6 +50,24 @@ object Ocr {
 
     suspend fun read(bitmap: Bitmap, script: Script) = read(InputImage.fromBitmap(bitmap, 0), script)
 
+    /** A reader to keep open for several frames (live camera). The caller must close it. */
+    fun recognizer(script: Script): TextRecognizer = client(script)
+
+    /** The text blocks of one picture with their place, size and tilt (pixels of the upright picture). Empty text is dropped. */
+    fun detections(result: com.google.mlkit.vision.text.Text): List<com.travelmate.app.logic.Det> =
+        result.textBlocks.take(40).mapNotNull { b ->
+            val text = b.text.trim()
+            if (text.isEmpty()) return@mapNotNull null
+            val pts = b.cornerPoints
+            if (pts != null && pts.size == 4) {
+                com.travelmate.app.logic.CameraOverlay.detFromCorners(
+                    text, floatArrayOf(pts[0].x.toFloat(), pts[0].y.toFloat(), pts[1].x.toFloat(), pts[1].y.toFloat(),
+                        pts[2].x.toFloat(), pts[2].y.toFloat(), pts[3].x.toFloat(), pts[3].y.toFloat()))
+            } else b.boundingBox?.let { r ->
+                com.travelmate.app.logic.Det(text, r.exactCenterX(), r.exactCenterY(), r.width().toFloat(), r.height().toFloat())
+            }
+        }
+
     /** Reads a photo file or picked image. EXIF rotation is handled so sideways photos still read correctly. */
     suspend fun read(context: Context, uri: Uri, script: Script) = read(InputImage.fromFilePath(context, uri), script)
 }
