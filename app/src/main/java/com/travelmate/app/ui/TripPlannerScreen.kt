@@ -188,6 +188,26 @@ fun TripPlannerScreen(
         }
     }
 
+    // "Save as my trip": the plan becomes a trip (and its days become Plan items when there are dates), no re-typing
+    var madeTrip by remember { mutableStateOf<com.travelmate.app.logic.Trip?>(null) }
+    fun saveAsTrip(b: PlanBuilder.Built) {
+        scope.launch {
+            val p = b.prefs
+            val store = com.travelmate.app.data.TripStore(ctx)
+            val now = System.currentTimeMillis()
+            val trip = com.travelmate.app.logic.TripMath.fromPlanner("$name trip", country, p.cities, p.start, p.end, p.tripDays, p.adults, p.children, emptyList(), p.purpose, store.newId(), now)
+            val plan = if (trip.hasDates) com.travelmate.app.logic.TripMath.plannerEvents(trip.name, editDays, ZoneId.systemDefault()) else emptyList()
+            madeTrip = runCatching { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.travelmate.app.data.TripActions.save(ctx, db, store, trip, plan) } }
+                .onFailure { status = "Could not save the trip." }.getOrNull()
+        }
+    }
+    madeTrip?.let { t ->
+        AlertDialog(onDismissRequest = { madeTrip = null }, title = { Text("Trip saved") },
+            text = { Text("\"${t.name}\" is in My trips" + (if (t.hasDates) ", and its days are in your Plan." else ". It has no dates yet, so nothing was added to your Plan. Add the dates with Edit in My trips.") + " Make it your active trip, so Plan, Documents, Packing and the hotel follow it?") },
+            confirmButton = { TextButton(onClick = { com.travelmate.app.data.TripStore(ctx).activeId = t.id; status = "\"${t.name}\" is now your active trip."; madeTrip = null }) { Text("Make active") } },
+            dismissButton = { TextButton(onClick = { status = "Saved in My trips."; madeTrip = null }) { Text("Not now") } })
+    }
+
     fun exportPdf(share: Boolean) {
         val b = built ?: return
         scope.launch {
@@ -302,6 +322,7 @@ fun TripPlannerScreen(
                         OutlinedButton(modifier = Modifier.weight(1f), onClick = { exportPdf(false) }) { Text("Make PDF") }
                         OutlinedButton(modifier = Modifier.weight(1f), onClick = { exportPdf(true) }) { Text("Share PDF") }
                     }
+                    OutlinedButton(modifier = Modifier.fillMaxWidth(), onClick = { saveAsTrip(b) }) { Text("Save as my trip") }
                 }
             }
         }

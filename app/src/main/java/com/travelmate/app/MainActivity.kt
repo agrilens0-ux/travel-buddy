@@ -472,7 +472,10 @@ class MainActivity : FragmentActivity() {
                         "Ready" -> com.travelmate.app.ui.ReadinessScreen(lang, maps, rateStore, country, ::open)
                         "Packing" -> com.travelmate.app.ui.PackingScreen(db)
                         "Menu" -> com.travelmate.app.ui.MoreMenuScreen(::openFromMenu)
-                        "TripHub" -> com.travelmate.app.ui.TripHubScreen(tripMode == com.travelmate.app.logic.TravelMode.BUSINESS, { openFromTrip("Back") }, ::openFromTrip)
+                        "TripHub" -> com.travelmate.app.ui.TripDashboardScreen(
+                            db, lang, maps, rateStore, country, tripMode == com.travelmate.app.logic.TravelMode.BUSINESS,
+                            onOpen = ::openFromTrip, onTakeMeBack = { openFromTrip("Back") }, onPickup = { name -> pickupName = name; openFromTrip("PickupCard") },
+                        )
                         // the Money tab (and the decoy's own tabs)
                         "Expenses" -> ExpensesScreen(db.expenses(), approx, CurrencyLogic.currencyOf(country) ?: homeCur, rateMap, homeCur, groupDb = if (decoy) null else db, onOpen = ::open)
                         "Insights" -> com.travelmate.app.ui.InsightsScreen(db.expenses(), rateStore)
