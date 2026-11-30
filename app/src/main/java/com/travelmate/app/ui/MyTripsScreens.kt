@@ -53,6 +53,26 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilterChip
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import com.travelmate.app.data.Pin
+import com.travelmate.app.data.TripActions
+import com.travelmate.app.data.TripStore
+import com.travelmate.app.logic.ShareField
+import com.travelmate.app.logic.Trip
+import com.travelmate.app.logic.TripExport
+import com.travelmate.app.logic.TripMath
+import com.travelmate.app.logic.TripPurpose
+import com.travelmate.app.logic.TripSection
+import com.travelmate.app.logic.TripSource
+import com.travelmate.app.ui.theme.Space
+import com.travelmate.app.ui.theme.touchTarget
 import com.travelmate.app.data.AppDb
 import com.travelmate.app.data.TripImporter
 import com.travelmate.app.data.TripFileStore
@@ -88,7 +108,12 @@ fun handleIncomingTripText(text: String): TripImportResult = TripFile.readFromTe
 suspend fun importTripText(ctx: Context, db: AppDb, text: String): String {
     return when (val r = handleIncomingTripText(text)) {
         is TripCheck.Valid -> try {
-            withContext(Dispatchers.IO + kotlinx.coroutines.NonCancellable) { TripImporter.import(ctx, db, r.trip) }.sentence()
+            withContext(Dispatchers.IO + kotlinx.coroutines.NonCancellable) {
+                val counts = TripImporter.import(ctx, db, r.trip)
+                // the imported trip becomes a Trip too (same id when it is imported again), so it can be made active
+                TripFileStore(ctx).get(r.trip.id)?.let { runCatching { TripActions.adopt(ctx, TripStore(ctx), it) } }
+                counts
+            }.sentence()
         } catch (e: Exception) { "Sorry, the trip could not be saved. Please try again." }
         else -> r.message
     }
@@ -144,13 +169,29 @@ fun MyTripsScreen(
 ) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
-    val store = remember { TripFileStore(ctx) }
+    val store = remember { TripStore(ctx) }
+    val files = remember { TripFileStore(ctx) }
     var refresh by remember { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) { withContext(Dispatchers.IO) { runCatching { TripActions.adoptImports(ctx, store, files) } }; refresh++ }
     val trips = remember(refresh) { store.list() }
+    val links = remember(refresh) { store.links() }
+    val activeId = remember(refresh) { TripMath.effectiveActive(store.list(), store.activeId, LocalDate.now())?.id }
+    val events by db.events().all().collectAsState(initial = emptyList())
+    val pins by db.pins().all().collectAsState(initial = emptyList())
     var pasted by remember { mutableStateOf("") }
     var message by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
-    var confirmDelete by remember { mutableStateOf<TripEntry?>(null) }
+    var confirmDelete by remember { mutableStateOf<Trip?>(null) }
+    var sharing by remember { mutableStateOf<Trip?>(null) }
+    var form by remember { mutableStateOf<TripFormState?>(null) }
+    var showImport by remember { mutableStateOf(false) }
+    val today = LocalDate.now()
+
+    // "Start a trip" / the pencil on the Trip page send us here with a request
+    LaunchedEffect(TripUi.startForm, TripUi.editId, trips.size) {
+        if (TripUi.startForm) { form = TripFormState(null); TripUi.startForm = false }
+        TripUi.editId?.let { id -> store.get(id)?.let { form = TripFormState(it) }; TripUi.editId = null }
+    }
 
     fun doImport(text: String) {
         if (text.isBlank()) { message = "Paste your trip text first, or choose the file."; return }
@@ -170,26 +211,50 @@ fun MyTripsScreen(
         }
     }
 
-    val today = LocalDate.now()
+    fun eventsOf(t: Trip) = TripMath.eventsFor(t, events, links)
+    fun hotelOf(t: Trip) = t.hotelPinId?.let { id -> pins.firstOrNull { it.id == id } }
+    fun export(t: Trip, kind: String) {
+        val ev = eventsOf(t); val stem = TripExport.fileStem(t)
+        message = when (kind) {
+            "ics" -> if (ev.isEmpty()) "This trip has no Plan items to put in a calendar yet." else ShareFile.text(ctx, "$stem.ics", "text/calendar", TripExport.ics(ev), t.name)
+            "file" -> TripExport.tripFileJson(t, ev, hotelOf(t))?.let { ShareFile.text(ctx, "$stem.json", "application/json", it, t.name) }
+                ?: "The trip file needs first and last dates, and at most ${TripFile.MAX_DAYS} days. Add the dates with Edit."
+            else -> runCatching {
+                val f = java.io.File(java.io.File(ctx.cacheDir, "reports").apply { mkdirs() }, "$stem.pdf")
+                TripPdf.write(f, t.name, TripExport.pdfSections(t, ev, hotelOf(t)))
+                ShareFile.file(ctx, f, "application/pdf", t.name)
+            }.getOrElse { "Could not make the PDF: ${it.message ?: it.javaClass.simpleName}" }
+        }
+    }
 
-    LazyColumn(Modifier.fillMaxWidth(), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item { ScreenHeader("My trips", "Trips sent to you, ready offline", Icons.Filled.Flight) }
+    LazyColumn(Modifier.fillMaxWidth(), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = Space.L), verticalArrangement = Arrangement.spacedBy(Space.Between)) {
+        item { ScreenHeader("My trips", "Make, import and manage your trips", Icons.Filled.Flight) }
 
-        if (trips.isEmpty()) {
-            item {
-                AppCard(title = "No trip yet") {
-                    HintText("A travel agent, friend or family member can send your whole trip as one trip file or one piece of text. Import it here and your days, hotel, contacts and reminders appear in the app. It works offline. Whoever plans your trip can make the trip file with the Travel Buddy trip format.")
+        val f = form
+        if (f != null) item(key = "form") {
+            TripForm(f, pins, onCancel = { form = null }) { saved, makeActive ->
+                form = null
+                scope.launch {
+                    withContext(Dispatchers.IO) { runCatching { TripActions.save(ctx, db, store, saved, makeActive = makeActive) } }
+                    refresh++
+                    message = if (f.trip == null) "Trip saved." else "Trip updated."
                 }
+            }
+        } else item(key = "start") {
+            Column(verticalArrangement = Arrangement.spacedBy(Space.S)) {
+                Button(onClick = { form = TripFormState(null) }, modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 56.dp)) { Text("Start a trip") }
+                OutlinedButton(onClick = { showImport = !showImport }, modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = Space.MinTouch)) { Text(if (showImport) "Hide import" else "Import a trip") }
             }
         }
 
-        item {
-            AppCard(title = if (trips.isEmpty()) "Import my trip" else "Import another trip") {
+        if (showImport && f == null) item(key = "import") {
+            AppCard(title = "Import a trip") {
+                HintText("Paste the trip text or code, or choose a trip file. It becomes a trip here and fills your plan, hotel and contacts. It works offline.")
                 OutlinedTextField(
                     pasted, { pasted = it }, label = { Text("Paste the trip text or code") }, minLines = 2, maxLines = 4,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Space.S)) {
                     OutlinedButton(onClick = {
                         runCatching {
                             val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
@@ -198,44 +263,55 @@ fun MyTripsScreen(
                     }) { Text("Paste") }
                     OutlinedButton(onClick = { picker.launch(arrayOf("*/*")) }) { Text("Choose file") }
                 }
-                Button(onClick = { doImport(pasted) }, enabled = !busy, modifier = Modifier.padding(top = 8.dp).fillMaxWidth()) {
-                    Text(if (busy) "Importing..." else "Import my trip")
-                }
-                message?.let { Text(it, modifier = Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyMedium, color = Brand.Gold) }
+                Button(onClick = { doImport(pasted) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text(if (busy) "Importing..." else "Import my trip") }
             }
         }
-        if (trips.isEmpty()) return@LazyColumn
+        message?.let { m -> item(key = "msg") { Text(m, style = MaterialTheme.typography.bodyMedium, color = Brand.Gold) } }
 
-        for (entry in trips) {
-            val trip = entry.trip
-            item(key = "head_" + trip.id) { TripHeader(trip, today) }
-            val focus = TripFile.focusDay(trip, today)
-            trip.days.forEachIndexed { idx, day ->
-                item(key = "day_${trip.id}_$idx") { DayCard(trip, idx, day.date == today, idx == focus, ctx) }
+        if (trips.isEmpty() && f == null) item(key = "none") {
+            AppCard(title = "No trip yet") {
+                HintText("Start a trip to connect your plan, documents, packing, hotel and expenses in one place. Or import a trip a travel agent, friend or family member sent you (see docs/TRIPS.md for the format).")
             }
-            item(key = "contacts_" + trip.id) { ContactsCard(trip, ctx) }
-            if (trip.notes.isNotEmpty()) item(key = "notes_" + trip.id) { AppCard(title = "Trip notes") { Text(trip.notes) } }
-            item(key = "actions_" + trip.id) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilledTonalButton(onClick = { onOpenPickupCard((trip.travellers.firstOrNull() ?: trip.client).ifEmpty { null }) }, modifier = Modifier.fillMaxWidth()) {
-                        Text("Show Pickup name card")
-                    }
-                    TextButton(onClick = { confirmDelete = entry }, modifier = Modifier.fillMaxWidth()) { Text("Delete this trip", color = MaterialTheme.colorScheme.error) }
+        }
+
+        val bySection = trips.groupBy { TripMath.section(it, today) }
+        for (sec in listOf(TripSection.ACTIVE, TripSection.UPCOMING, TripSection.PAST, TripSection.ARCHIVED)) {
+            val list = TripMath.sorted(bySection[sec].orEmpty(), today)
+            if (list.isEmpty()) continue
+            item(key = "sec_${sec.name}") { SectionTitle("${sec.label} (${list.size})") }
+            for (t in list) {
+                item(key = "trip_${t.id}") {
+                    TripCard(
+                        t, today, following = t.id == activeId, eventCount = eventsOf(t).size, entry = t.fileId?.let { files.get(it) }, ctx = ctx,
+                        onFollow = { store.activeId = t.id; scope.launch { runCatching { TripActions.applyHotel(db, t) } }; refresh++; message = "\"${t.name}\" is now your active trip." },
+                        onEdit = { form = TripFormState(t) },
+                        onShare = { sharing = t },
+                        onDuplicate = {
+                            scope.launch {
+                                withContext(Dispatchers.IO) { runCatching { TripActions.save(ctx, db, store, TripMath.duplicate(t, store.newId(), System.currentTimeMillis())) } }
+                                refresh++; message = "Copy made. It has no Plan items yet and its own expense heading."
+                            }
+                        },
+                        onArchive = { TripActions.archive(store, t.id, !t.archived); refresh++; message = if (t.archived) "Brought back." else "Archived. Nothing was deleted." },
+                        onExport = { export(t, it) },
+                        onDelete = { confirmDelete = t },
+                        onPickup = onOpenPickupCard,
+                    )
                 }
             }
         }
     }
 
-    confirmDelete?.let { e ->
+    confirmDelete?.let { t ->
         AlertDialog(
             onDismissRequest = { confirmDelete = null },
             title = { Text("Delete this trip?") },
-            text = { Text("This removes \"${e.trip.title}\" and the Plan items and hotel place it added. Anything you added yourself stays.") },
+            text = { Text("This removes \"${t.name}\" and the Plan items and hotel place it added itself. Your expenses (the heading stays in Money), documents, packing and anything you added yourself stay.") },
             confirmButton = {
                 TextButton(onClick = {
                     confirmDelete = null
                     scope.launch {
-                        withContext(Dispatchers.IO) { runCatching { TripImporter.delete(ctx, db, e.trip.id) } }
+                        withContext(Dispatchers.IO) { runCatching { TripActions.delete(ctx, db, store, t.id) } }
                         refresh++
                         message = "Trip deleted."
                     }
@@ -244,6 +320,182 @@ fun MyTripsScreen(
             dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text("Keep it") } },
         )
     }
+
+    sharing?.let { t ->
+        var chosen by remember(t.id) { mutableStateOf(setOf(ShareField.SUMMARY, ShareField.PLAN)) }
+        AlertDialog(
+            onDismissRequest = { sharing = null },
+            title = { Text("Share what?") },
+            text = {
+                Column {
+                    ShareField.entries.forEach { fld ->
+                        Row(Modifier.fillMaxWidth().touchTarget().clickable { chosen = if (fld in chosen) chosen - fld else chosen + fld }, verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(checked = fld in chosen, onCheckedChange = null)
+                            Text("  " + fld.label)
+                        }
+                    }
+                    HintText("Document numbers and expenses are never included.")
+                }
+            },
+            confirmButton = {
+                TextButton(enabled = chosen.isNotEmpty(), onClick = {
+                    val text = TripExport.shareText(t, eventsOf(t), hotelOf(t), chosen)
+                    sharing = null
+                    openIntent(ctx, Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text).putExtra(Intent.EXTRA_SUBJECT, t.name), "Share trip"), "No app can take the text.")
+                }) { Text("Share") }
+            },
+            dismissButton = { TextButton(onClick = { sharing = null }) { Text("Cancel") } },
+        )
+    }
+}
+
+/** What the form starts from: a trip to edit, or null for a new one. */
+class TripFormState(val trip: Trip?)
+
+@Composable
+private fun TripForm(state: TripFormState, pins: List<Pin>, onCancel: () -> Unit, onSave: (Trip, makeActive: Boolean) -> Unit) {
+    val ctx = LocalContext.current
+    val t0 = state.trip
+    var name by remember { mutableStateOf(t0?.name.orEmpty()) }
+    var country by remember { mutableStateOf(t0?.country.orEmpty()) }
+    var cities by remember { mutableStateOf(t0?.cities?.joinToString(", ").orEmpty()) }
+    var start by remember { mutableStateOf(t0?.startDay) }
+    var end by remember { mutableStateOf(t0?.endDay) }
+    var days by remember { mutableStateOf((t0?.plannedDays ?: 0).toString().takeIf { it != "0" } ?: "") }
+    var people by remember { mutableStateOf(t0?.travellers?.joinToString(", ").orEmpty()) }
+    var adults by remember { mutableIntStateOf(t0?.adults ?: 1) }
+    var children by remember { mutableIntStateOf(t0?.children ?: 0) }
+    var purpose by remember { mutableStateOf(t0?.purpose ?: TripPurpose.LEISURE) }
+    var hotel by remember { mutableStateOf(t0?.hotelPinId) }
+    var notes by remember { mutableStateOf(t0?.notes.orEmpty()) }
+    var makeActive by remember { mutableStateOf(true) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var hotelMenu by remember { mutableStateOf(false) }
+    val fmt = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.getDefault())
+
+    AppCard(title = if (t0 == null) "New trip" else "Edit trip") {
+        OutlinedTextField(name, { name = it.take(80) }, label = { Text("Trip name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        CountryPicker(country, "Country") { country = it.lowercase() }
+        OutlinedTextField(cities, { cities = it.take(200) }, label = { Text("Cities, separated by commas") }, modifier = Modifier.fillMaxWidth())
+        Row(horizontalArrangement = Arrangement.spacedBy(Space.S), modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(onClick = { pickDate(ctx, start ?: LocalDate.now()) { start = it; if (end == null || end!!.isBefore(it)) end = it } }, modifier = Modifier.weight(1f).defaultMinSize(minHeight = Space.MinTouch)) {
+                Text(start?.format(fmt)?.let { "From $it" } ?: "First day", maxLines = 1)
+            }
+            OutlinedButton(onClick = { pickDate(ctx, end ?: start ?: LocalDate.now()) { end = it; if (start == null) start = it } }, modifier = Modifier.weight(1f).defaultMinSize(minHeight = Space.MinTouch)) {
+                Text(end?.format(fmt)?.let { "To $it" } ?: "Last day", maxLines = 1)
+            }
+        }
+        if (start != null || end != null) TextButton(onClick = { start = null; end = null }) { Text("Clear the dates") }
+        else OutlinedTextField(days, { days = it.filter(Char::isDigit).take(3) }, label = { Text("Or just the number of days") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(people, { people = it.take(300) }, label = { Text("Who is travelling (names, separated by commas)") }, modifier = Modifier.fillMaxWidth())
+        Stepper("Adults", adults, 0..19) { adults = it }
+        Stepper("Children", children, 0..19) { children = it }
+        Text("Kind of trip", style = MaterialTheme.typography.labelLarge)
+        Row(horizontalArrangement = Arrangement.spacedBy(Space.S)) {
+            TripPurpose.entries.forEach { p -> FilterChip(selected = purpose == p, onClick = { purpose = p }, label = { Text(p.label) }) }
+        }
+        Box {
+            OutlinedButton(onClick = { hotelMenu = true }, modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = Space.MinTouch)) {
+                Text("Hotel: " + (pins.firstOrNull { it.id == hotel }?.name ?: "none chosen"), maxLines = 1, modifier = Modifier.weight(1f))
+            }
+            DropdownMenu(expanded = hotelMenu, onDismissRequest = { hotelMenu = false }) {
+                DropdownMenuItem(text = { Text("None") }, onClick = { hotel = null; hotelMenu = false })
+                pins.forEach { p -> DropdownMenuItem(text = { Text(p.name + if (p.kind == "hotel") "  (hotel)" else "") }, onClick = { hotel = p.id; hotelMenu = false }) }
+            }
+        }
+        if (pins.isEmpty()) HintText("Save your hotel in Explore, Maps (Save Place) and it can be chosen here.")
+        OutlinedTextField(notes, { notes = it.take(2000) }, label = { Text("Notes (optional)") }, minLines = 2, modifier = Modifier.fillMaxWidth())
+        if (t0 == null) Row(Modifier.fillMaxWidth().touchTarget().clickable { makeActive = !makeActive }, verticalAlignment = Alignment.CenterVertically) {
+            Checkbox(checked = makeActive, onCheckedChange = null); Text("  Make this my active trip")
+        }
+        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        Row(horizontalArrangement = Arrangement.spacedBy(Space.S), modifier = Modifier.fillMaxWidth()) {
+            Button(modifier = Modifier.weight(1f).defaultMinSize(minHeight = Space.MinTouch), onClick = {
+                val problem = TripMath.problem(name, start, end)
+                if (problem != null) { error = problem; return@Button }
+                val now = System.currentTimeMillis()
+                val base = t0 ?: Trip(id = TripStore(ctx).newId(), name = name, createdAt = now)
+                val names = TripMath.namesFromText(people)
+                onSave(
+                    base.copy(
+                        name = name.trim(), country = country, cities = TripMath.namesFromText(cities), startDay = start, endDay = end,
+                        plannedDays = if (start == null) days.toIntOrNull()?.coerceIn(0, 365) ?: 0 else 0, travellers = names, adults = adults, children = children,
+                        purpose = purpose, hotelPinId = hotel, notes = notes.trim(), updatedAt = now,
+                    ),
+                    makeActive,
+                )
+            }) { Text("Save trip") }
+            OutlinedButton(modifier = Modifier.defaultMinSize(minHeight = Space.MinTouch), onClick = onCancel) { Text("Cancel") }
+        }
+    }
+}
+
+@Composable
+private fun Stepper(label: String, value: Int, range: IntRange, onChange: (Int) -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, Modifier.weight(1f))
+        OutlinedButton(onClick = { if (value > range.first) onChange(value - 1) }, modifier = Modifier.defaultMinSize(minWidth = Space.MinTouch, minHeight = Space.MinTouch)) { Text("-") }
+        Text("$value", Modifier.padding(horizontal = Space.M), style = MaterialTheme.typography.titleMedium)
+        OutlinedButton(onClick = { if (value < range.last) onChange(value + 1) }, modifier = Modifier.defaultMinSize(minWidth = Space.MinTouch, minHeight = Space.MinTouch)) { Text("+") }
+    }
+}
+
+@Composable
+private fun TripCard(
+    t: Trip, today: LocalDate, following: Boolean, eventCount: Int, entry: TripEntry?, ctx: Context,
+    onFollow: () -> Unit, onEdit: () -> Unit, onShare: () -> Unit, onDuplicate: () -> Unit, onArchive: () -> Unit, onExport: (String) -> Unit, onDelete: () -> Unit,
+    onPickup: (String?) -> Unit,
+) {
+    var more by remember { mutableStateOf(false) }
+    var details by remember(t.id) { mutableStateOf(false) }
+    AppCard(accent = if (following) Color(0xFF1E1A10) else null) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S)) {
+            com.travelmate.app.logic.ArrivalLogic.flag(t.country).takeIf { it.isNotEmpty() }?.let { Text(it, fontSize = 24.sp) }
+            Text(t.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            if (following) Text("Active", color = Brand.Gold, style = MaterialTheme.typography.labelLarge)
+        }
+        Text("${TripMath.rangeText(t)}  Â·  ${TripMath.statusText(t, today)}", style = MaterialTheme.typography.bodyMedium, color = Brand.Gold)
+        val sub = listOfNotNull(
+            TripMath.citiesLine(t).ifEmpty { null },
+            t.travellers.joinToString(", ").ifEmpty { null },
+            "${eventCount} plan item${if (eventCount == 1) "" else "s"}",
+            if (t.source == TripSource.IMPORTED) "Imported" else if (t.source == TripSource.PLANNER) "From the planner" else null,
+        )
+        Text(sub.joinToString("  Â·  "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(horizontalArrangement = Arrangement.spacedBy(Space.S), modifier = Modifier.fillMaxWidth()) {
+            if (!t.archived) {
+                if (following) OutlinedButton(onClick = {}, enabled = false, modifier = Modifier.weight(1f).defaultMinSize(minHeight = Space.MinTouch)) { Text("Following") }
+                else Button(onClick = onFollow, modifier = Modifier.weight(1f).defaultMinSize(minHeight = Space.MinTouch)) { Text("Make active", maxLines = 1) }
+            }
+            OutlinedButton(onClick = onEdit, modifier = Modifier.weight(1f).defaultMinSize(minHeight = Space.MinTouch)) { Text("Edit") }
+            Box {
+                OutlinedButton(onClick = { more = true }, modifier = Modifier.defaultMinSize(minHeight = Space.MinTouch)) { Text("More") }
+                DropdownMenu(expanded = more, onDismissRequest = { more = false }) {
+                    DropdownMenuItem(text = { Text("Share details") }, onClick = { more = false; onShare() })
+                    DropdownMenuItem(text = { Text("Export PDF") }, onClick = { more = false; onExport("pdf") })
+                    DropdownMenuItem(text = { Text("Export calendar (.ics)") }, onClick = { more = false; onExport("ics") })
+                    DropdownMenuItem(text = { Text("Export trip file") }, onClick = { more = false; onExport("file") })
+                    DropdownMenuItem(text = { Text("Duplicate") }, onClick = { more = false; onDuplicate() })
+                    DropdownMenuItem(text = { Text(if (t.archived) "Bring back" else "Archive") }, onClick = { more = false; onArchive() })
+                    DropdownMenuItem(text = { Text("Delete", color = MaterialTheme.colorScheme.error) }, onClick = { more = false; onDelete() })
+                }
+            }
+        }
+        if (entry != null) {
+            TextButton(onClick = { details = !details }, modifier = Modifier.touchTarget()) { Text(if (details) "Hide days and contacts" else "Show days and contacts") }
+            if (details) ImportedDetails(entry.trip, today, ctx, onPickup)
+        }
+    }
+}
+
+/** The day-by-day view, contacts and notes of an imported trip file (as before). */
+@Composable
+private fun ImportedDetails(trip: SharedTrip, today: LocalDate, ctx: Context, onPickup: (String?) -> Unit) {
+    val focus = TripFile.focusDay(trip, today)
+    trip.days.forEachIndexed { idx, day -> DayCard(trip, idx, day.date == today, idx == focus, ctx) }
+    ContactsCard(trip, ctx)
+    if (trip.notes.isNotEmpty()) Text(trip.notes, style = MaterialTheme.typography.bodyMedium)
+    FilledTonalButton(onClick = { onPickup((trip.travellers.firstOrNull() ?: trip.client).ifEmpty { null }) }, modifier = Modifier.fillMaxWidth().touchTarget()) { Text("Show Pickup name card") }
 }
 
 @Composable
@@ -279,7 +531,7 @@ private fun DayCard(trip: SharedTrip, index: Int, isToday: Boolean, startOpen: B
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Day ${index + 1} · ${day.date.format(dayFmt)}${if (isToday) " · Today" else ""}", fontWeight = FontWeight.SemiBold, color = if (isToday) Brand.Gold else MaterialTheme.colorScheme.onSurface)
+                Text("Day ${index + 1} Â· ${day.date.format(dayFmt)}${if (isToday) " Â· Today" else ""}", fontWeight = FontWeight.SemiBold, color = if (isToday) Brand.Gold else MaterialTheme.colorScheme.onSurface)
                 if (day.title.isNotEmpty()) Text(day.title, style = MaterialTheme.typography.bodyMedium)
             }
             Text(if (open) "Hide" else "${day.items.size} items", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

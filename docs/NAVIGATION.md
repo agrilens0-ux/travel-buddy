@@ -157,3 +157,24 @@ Header "Trip Planner: Create a day-by-day plan with cost". One card of compact r
 - Result: route title; Day by day (date, stops with Up, Down, Note, Remove per stop, "Add a stop", "Add to my Plan"); "Getting around: by <transport>" line per day (no invented times); Estimated expenses (labelled ESTIMATES, from the bundled mid-range tables, not scaled by stay or pace; budget comparison); Food notes; More things to do; "Save the plan offline" (a text copy into Saved plans, PlannerStore), "Make PDF" and "Share PDF" (PdfDocument, TripPdf).
 - Rules: pace = stops per day (Relaxed drops the afternoon, Packed adds one extra thing from the bundled list); interests order those extras; food choice only adds notes; the existing TripPlanner generator and docs/ios/planner-plans.json are NOT changed. No map route: the stops have no coordinates in the data.
 - Code: logic/PlanBuilder.kt (pure, tested) on top of logic/TripPlanner.kt, ui/TripPlannerScreen.kt, ui/PlannerPickers.kt.
+
+## Trip tab (Android, copy this on iPhone)
+
+The Trip tab (`TripHub`) is now the active-trip dashboard, built from `docs/design-trip/mockup-trip-dashboard.png`. The model, storage, links and counts are in `docs/TRIP-MODEL.md`: copy them first (same field names, same `tm_trips` keys `trips`, `active`, `links` in the backup).
+
+Top to bottom:
+1. **Trip switcher chip** (suitcase, trip name, arrow): menu of your non-archived trips (name and "Starts in N days" / "Day 2 of 7"), then "Start a new trip" and "All my trips". Choosing one makes it the active trip and marks its hotel place as "my hotel".
+2. **Hero card**: "ACTIVE TRIP" (with "Day N of M" while it runs), flag and name in the serif face, dates and day count, cities, travellers, pencil (edit this trip), then a "Trip readiness" panel: real percent, gold bar, "x of y checks ready", "View checklist" (opens Ready to go?).
+3. **Gold "Take me back to my hotel"** (the one primary action). 
+4. **Six tiles**, 3 per row (2 per row with big text), all counts computed: My plan ("N activities"), Documents ("N saved"), Ready to go? ("x of y ready"), Packing ("x of y items"), My trips ("N trips"), Pickup card ("For <first traveller>"). Each opens the existing page.
+5. **Next scheduled activity**: title, date, time, place, a pill "Today" / "Tomorrow" / "In N days", arrow to My plan. Empty: "Nothing is planned yet" and Open my plan.
+6. **Day by day**: chips "Day 1", "Day 2" ... with the date (today marked), the chosen day's plan read only (numbered, time, title, place or first note line). No dates: a hint to add them.
+7. Business mode: a Business card with Meetings and Clients.
+
+No trip yet: friendly card "Your trip, in one place" with gold "Start a trip" and "Import a trip", the Take me back button and the old list (My plan, Documents, Ready to go, Packing and to-do, My trips, Pickup name card) so nothing is unreachable.
+
+**My trips**: gold "Start a trip" (form: name, country, cities, first and last day or a day count, traveller names, adults, children, kind of trip, hotel from saved places, notes, "Make this my active trip"), "Import a trip" (text, code, file, as before). Sections Active, Upcoming (with "Starts in N days"), Past, Archived. Each trip: Make active, Edit, More (Share details with chosen fields, Export PDF, Export calendar (.ics), Export trip file, Duplicate, Archive or Bring back, Delete with a confirmation). Imported trips keep "Show days and contacts".
+
+**Explore > Planner > "Save as my trip"** (result view, "Keep it" card): makes a trip from the plan (country, cities, dates or day count, travellers, purpose), writes the plan days as Plan items at 09:00 when dates exist, then asks to make it active.
+
+Page names are unchanged (`TripHub`, `Plan`, `Docs`, `Ready`, `Packing`, `Trips`, `PickupCard`, `Back`, `Meetings`, `Clients`), so old links and widgets still work.

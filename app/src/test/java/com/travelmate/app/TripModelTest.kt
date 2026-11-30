@@ -64,6 +64,14 @@ class TripModelTest {
         assertEquals("No dates yet", TripMath.statusText(t, today))
     }
 
+    @Test fun rangeText() {
+        assertEquals("10 - 16 December 2026", TripMath.rangeText(trip()))
+        assertEquals("28 Dec 2026 - 3 Jan 2027", TripMath.rangeText(trip(start = "2026-12-28", end = "2027-01-03")))
+        assertEquals("5 Nov - 9 Dec 2026", TripMath.rangeText(trip(start = "2026-11-05", end = "2026-12-09")))
+        assertEquals("3 March 2026", TripMath.rangeText(trip(start = "2026-03-03", end = "2026-03-03")))
+        assertEquals("4 days, dates not set", TripMath.rangeText(trip(start = null, end = null) { it.copy(plannedDays = 4) }))
+    }
+
     @Test fun backwardsDatesAreNotDates() { assertFalse(trip(start = "2026-12-10", end = "2026-12-01").hasDates) }
 
     @Test fun sectionsAndStatusText() {
