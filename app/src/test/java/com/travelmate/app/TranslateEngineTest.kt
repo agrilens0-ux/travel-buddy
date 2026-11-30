@@ -152,7 +152,7 @@ class TranslateEngineTest {
     }
 
     // ---------- a fake provider on the loopback address (real HTTP, no internet) ----------
-    private class Fake(val ss: ServerSocket) { val port get() = ss.localPort; fun stop() { runCatching { ss.close() } } }
+    private class Fake(val ss: ServerSocket) { val port get() = ss.localPort; fun stop(@Suppress("UNUSED_PARAMETER") delay: Int = 0) { runCatching { ss.close() } } }
     private fun server(status: Int = 200, body: String, delayMs: Long = 0, seen: ((String) -> Unit)? = null): Fake {
         val ss = ServerSocket(0, 5, InetAddress.getByName("127.0.0.1"))
         Thread {
@@ -165,11 +165,9 @@ class TranslateEngineTest {
                             var len = 0; val head = StringBuilder()
                             while (true) {
                                 val line = StringBuilder(); var ch = inp.read()
-                                while (ch != -1 && ch != '
-'.code) { if (ch != ''.code) line.append(ch.toChar()); ch = inp.read() }
+                                while (ch != -1 && ch != 10) { if (ch != 13) line.append(ch.toChar()); ch = inp.read() }
                                 if (line.isEmpty()) break
-                                head.append(line).append('
-')
+                                head.append(line).append(' ')
                                 if (line.startsWith("content-length:", true)) len = line.substring(15).trim().toInt()
                             }
                             val bytes = ByteArray(len); var got = 0
@@ -177,12 +175,9 @@ class TranslateEngineTest {
                             seen?.invoke(String(bytes, Charsets.UTF_8))
                             if (delayMs > 0) Thread.sleep(delayMs)
                             val b = body.toByteArray()
-                            sock.getOutputStream().apply { write("HTTP/1.1 $status X
-Content-Type: application/json
-Content-Length: ${b.size}
-Connection: close
-
-".toByteArray()); write(b); flush() }
+                            val crlf = "" + 13.toChar() + 10.toChar()
+                            val head2 = "HTTP/1.1 $status X" + crlf + "Content-Type: application/json" + crlf + "Content-Length: ${b.size}" + crlf + "Connection: close" + crlf + crlf
+                            sock.getOutputStream().apply { write(head2.toByteArray()); write(b); flush() }
                         }
                     }
                 }.start()

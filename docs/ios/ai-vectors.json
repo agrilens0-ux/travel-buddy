@@ -841,6 +841,10 @@
       {
         "cap": 64,
         "kind": "TEST"
+      },
+      {
+        "cap": 2000,
+        "kind": "TRANSLATE"
       }
     ],
     "hash": [

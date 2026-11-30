@@ -3,6 +3,7 @@ package com.travelmate.app.logic
 import com.travelmate.app.lang.LangData
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.async
 import kotlinx.coroutines.withTimeout
 
 /** Which engine produced a translation. */
@@ -178,7 +179,9 @@ class SmartTranslator(
         val m = mode()
         if (!TranslateRules.wantsOnline(m, aiReady(), networkUp())) return offline.translate(text, from, to, context).copy(engine = Engine.OFFLINE)
         val why: String = try {
-            return withTimeout(timeoutMs) { ai.translate(text, from, to, context) }
+            // the request runs on its own thread-pool job, so a slow network call is abandoned at the deadline even if the socket does not react to cancel
+            val job = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).async { ai.translate(text, from, to, context) }
+            try { return withTimeout(timeoutMs) { job.await() } } catch (e: CancellationException) { job.cancel(); throw e }
         } catch (e: TimeoutCancellationException) {
             "The online translation was too slow."
         } catch (e: CancellationException) {
