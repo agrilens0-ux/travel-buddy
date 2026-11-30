@@ -31,6 +31,18 @@ object LeaveBy {
         return Geo.distanceKm(fromLat, fromLon, a.lat, a.lon) * 1000.0 <= maxStartM && Geo.distanceKm(toLat, toLon, b.lat, b.lon) * 1000.0 <= maxEndM
     }
 
+    /**
+     * The best leave-by for a place, from where you stay: a saved real route when it fits (never a guess when a route exists), else the
+     * straight-line estimate. [fromRoute] tells which one it is, so the screen can label it. Always an estimate: no live traffic.
+     */
+    data class Best(val result: Result, val fromRoute: Boolean)
+
+    fun best(fromLat: Double, fromLon: Double, toLat: Double, toLon: Double, eventAtMillis: Long, route: Route?): Best {
+        if (route != null && routeFits(route, fromLat, fromLon, toLat, toLon))
+            return Best(fromRoute(route.durationS, route.mode == Routing.WALK, eventAtMillis), true)
+        return Best(estimate(Geo.distanceKm(fromLat, fromLon, toLat, toLon) * 1000.0, eventAtMillis), false)
+    }
+
     fun describeRoute(r: Result, timeFormat: java.text.DateFormat): String =
         "Leave by ${timeFormat.format(java.util.Date(r.leaveAtMillis))}: about ${r.travelMinutes} min ${if (r.walking) "on foot" else "by car"} on your saved route, plus ${r.bufferMinutes} min to spare. No live traffic."
 
