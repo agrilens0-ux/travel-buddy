@@ -138,6 +138,14 @@ dependencies {
     implementation("com.google.android.gms:play-services-mlkit-text-recognition-korean:16.0.1")
     implementation("com.google.android.gms:play-services-mlkit-text-recognition-devanagari:16.0.1")
 
+    // live camera translate: CameraX (preview + frame analysis + still capture) and ML Kit language identification (small bundled model, on the phone)
+    implementation("androidx.camera:camera-core:1.3.4")
+    implementation("androidx.camera:camera-camera2:1.3.4")
+    implementation("androidx.camera:camera-lifecycle:1.3.4")
+    implementation("androidx.camera:camera-view:1.3.4")
+    implementation("com.google.mlkit:language-id:17.0.6")
+    implementation("androidx.exifinterface:exifinterface:1.3.7")      // already inside the app through CameraX; named here because the gallery loader reads the photo's rotation
+
     // offline speech recognition that works on any phone (no dependency on Google's offline pack)
     implementation("net.java.dev.jna:jna:5.13.0@aar")
     implementation("com.alphacephei:vosk-android:0.3.75")
