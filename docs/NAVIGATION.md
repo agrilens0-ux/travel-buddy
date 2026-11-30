@@ -102,3 +102,20 @@ The microphone with a small "HQ" badge: muted when off, gold when on, a progress
 ## For iPhone
 
 Copy the tab order, the top bar, the second-level choices, the Trip list, the Menu headings, and the routing table above. Keep page names the same as Android so links, widgets and the shared test vectors line up.
+
+## Explore > Guide and Planner (Android, copy this on iPhone)
+
+### Guide
+Header "Travel Guide: Pocket guide, tips, safety and local info". A two-way switch (SegmentedTabs): **Country guide** (default, free, offline, no key) | **Ask AI** (optional).
+- Country guide: a card with the country (default the country the phone is in; falls back to India) and a Change menu; one line "Works offline, already on your phone". The data ships in the app, so there is NO download button and no size. Then expandable rows (tap to open, At a glance open first): At a glance, Local customs and etiquette, Transport and getting around, Food and must try, Safety and emergency numbers, Common scams, Useful phrases (opens Translate > Phrases), Important contacts, Visa and entry requirements.
+- Every row shows its source line. A row is HIDDEN when the country has no checked data for it (`CountryGuide.sections` returns only rows with data). Always present for the 37 Essentials countries: At a glance, Customs (tipping), Phrases, Contacts, Visa. Written tips (transport, food, safety, scams, customs) exist only for Japan, Thailand, India, France, Italy (transport), Spain (transport), from Wikivoyage; see docs/factcheck/guide.md.
+- Visa row never lists rules: "check the official embassy or government site", plus a link to the UK government entry-requirements page for the six countries.
+- Time zone line only for single-zone countries (offset computed from the tz database).
+- Ask AI: when there is no key, one line "Add your key in AI settings..." and a button "Open AI settings" (Menu > AI settings). With a key: Ask / Plan my day / Camera as before.
+- Code: logic/CountryGuide.kt (pure, tested), ui/CountryGuideView.kt, ui/GuideScreen.kt. `GuideScreen` got an optional `onOpenPhrases` (the caller should pass `{ open("Translate","Phrases") }`; without it the row says "Find it under Translate > Phrases").
+
+### Planner
+Header "Trip Planner: Create a day-by-day plan with cost". One card of compact rows, each opening a small picker: Destination (country list plus cities typed with commas), Travel dates (departure and return, system date picker; or just a number of days), Travellers (adults, children), Purpose (Leisure, Business, Family), Budget (amount in home currency if a rate is known, else US dollars; total or per person), Stay (Budget, Mid-range, Luxury), Food (Vegetarian, Jain, Indian, Local), Pace (Relaxed, Balanced, Packed), Interests (Sightseeing, Shopping, Food, Nature, Nightlife, Meetings), Transport (Public transport, Taxi, Rental car). Gold button "Create my trip plan".
+- Result: route title; Day by day (date, stops with Up, Down, Note, Remove per stop, "Add a stop", "Add to my Plan"); "Getting around: by <transport>" line per day (no invented times); Estimated expenses (labelled ESTIMATES, from the bundled mid-range tables, not scaled by stay or pace; budget comparison); Food notes; More things to do; "Save the plan offline" (a text copy into Saved plans, PlannerStore), "Make PDF" and "Share PDF" (PdfDocument, TripPdf).
+- Rules: pace = stops per day (Relaxed drops the afternoon, Packed adds one extra thing from the bundled list); interests order those extras; food choice only adds notes; the existing TripPlanner generator and docs/ios/planner-plans.json are NOT changed. No map route: the stops have no coordinates in the data.
+- Code: logic/PlanBuilder.kt (pure, tested) on top of logic/TripPlanner.kt, ui/TripPlannerScreen.kt, ui/PlannerPickers.kt.
