@@ -20,6 +20,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -97,7 +105,8 @@ internal object DestinationData {
     suspend fun get(ctx: Context): List<Destination> {
         cached?.let { return it }
         val list = withContext(Dispatchers.IO) {
-            runCatching { ctx.applicationContext.assets.open(Destinations.ASSET).bufferedReader().use { it.readText() } }.map { Destinations.parse(it) }.getOrDefault(emptyList())
+            val tags = runCatching { ctx.applicationContext.assets.open(Destinations.TAGS_ASSET).bufferedReader().use { it.readText() } }.map { Destinations.parseTags(it) }.getOrDefault(emptyMap())
+            runCatching { ctx.applicationContext.assets.open(Destinations.ASSET).bufferedReader().use { it.readText() } }.map { Destinations.withTags(Destinations.parse(it), tags) }.getOrDefault(emptyList())
         }
         if (list.isNotEmpty()) cached = list
         return list
@@ -206,9 +215,9 @@ private fun DestinationPhoto(s: Destination, widthDp: Int, modifier: Modifier = 
 private fun Chip(text: String, selected: Boolean, onClick: () -> Unit) {
     val shape = RoundedCornerShape(50)
     Box(
-        Modifier.height(38.dp).clip(shape)
+        Modifier.heightIn(min = 38.dp).clip(shape)
             .then(if (selected) Modifier.background(GoldGradient) else Modifier.background(CardColor).border(BorderStroke(1.dp, Gold.copy(alpha = 0.35f)), shape))
-            .clickable(onClick = onClick).padding(horizontal = 16.dp),
+            .clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center,
     ) { Text(text, color = if (selected) InkOnGold else Ivory, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal, fontSize = 14.sp) }
 }
@@ -273,26 +282,24 @@ fun DestinationsScreen(
 private fun DestinationList(all: List<Destination>, moods: List<DestinationMood>, wish: WishState, onOpen: (Destination) -> Unit) {
     val ctx = LocalContext.current
     var query by rememberSaveable { mutableStateOf("") }
-    var filterName by rememberSaveable { mutableStateOf(Destinations.Filter.ALL.name) }
-    var area by rememberSaveable { mutableStateOf("") }
-    var moodId by rememberSaveable { mutableStateOf("") }
-    var onlyWish by rememberSaveable { mutableStateOf(false) }
+    val store = remember { com.travelmate.app.data.PlaceFilterStore(ctx) }
+    // the last filter is remembered on the phone (not the typed search)
+    var f by remember { mutableStateOf(store.load()) }
+    fun setFilter(n: Destinations.PlaceFilter) { f = n; store.save(n) }
+    var showSheet by rememberSaveable { mutableStateOf(false) }
     var searching by remember { mutableStateOf(false) }
     val month = remember { currentMonth() }
-    val filter = Destinations.Filter.valueOf(filterName)
     // hearts for places that still exist, in the order they were added
     val hearted = remember(all, wish.ids) { val known = all.map { it.id }.toSet(); wish.ids.filter { it in known } }
-    val shown = remember(all, query, filterName, area, moodId, onlyWish, hearted) {
-        Destinations.browse(all, filter, month, area, moodId, query, if (onlyWish) hearted else null)
-    }
-    val mood = moods.firstOrNull { it.id == moodId }
+    val shown = remember(all, query, f, hearted) { Destinations.browse(all, f, month, query, hearted) }
+    val onlyWish = f.wishlistOnly
     val names = remember(all, hearted) { hearted.mapNotNull { id -> Destinations.byId(all, id)?.name } }
     Box(Modifier.fillMaxSize()) {
     // imePadding on the list only, so the list stays visible above the keyboard
     LazyColumn(Modifier.fillMaxSize().imePadding(), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = if (hearted.isNotEmpty() && !searching) 88.dp else 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                com.travelmate.app.ui.theme.ScreenHeader("Destinations", "Places to browse and dream about.")
+                com.travelmate.app.ui.theme.ScreenHeader("Destinations", "Explore places, plan & get travel ideas.")
                 OutlinedTextField(
                     value = query, onValueChange = { query = it }, singleLine = true, modifier = Modifier.fillMaxWidth().onFocusChanged { searching = it.isFocused },
                     placeholder = { Text("Search a place or country", color = Ivory.copy(alpha = 0.5f)) },
@@ -305,25 +312,22 @@ private fun DestinationList(all: List<Destination>, moods: List<DestinationMood>
                     ),
                 )
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Chip(if (hearted.isEmpty()) "My wishlist" else "My wishlist (${hearted.size})", selected = onlyWish) { onlyWish = !onlyWish }
-                    Destinations.Filter.values().forEach { f ->
-                        val label = if (f == Destinations.Filter.THIS_MONTH) "Best this month" else f.label
-                        Chip(label, selected = area.isEmpty() && filter == f) { filterName = f.name; area = "" }
+                    Destinations.Filter.values().forEach { q ->
+                        val label = if (q == Destinations.Filter.THIS_MONTH) "This month" else q.label
+                        Chip(label, selected = f.quick == q) { setFilter(f.copy(quick = q)) }
                     }
-                    Destinations.CONTINENTS.forEach { c -> Chip(c, selected = area == c) { area = c; filterName = Destinations.Filter.ALL.name } }
+                    Chip(if (hearted.isEmpty()) "Wishlist" else "Wishlist (${hearted.size})", selected = onlyWish) { setFilter(f.copy(wishlistOnly = !onlyWish)) }
+                    Chip(if (f.sheetCount == 0) "Filters" else "Filters (${f.sheetCount})", selected = f.sheetCount > 0) { showSheet = true }
                 }
-                if (moods.isNotEmpty()) {
-                    Text("What kind of trip?", color = Gold, fontFamily = Display, fontSize = 15.sp)
-                    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Chip("Any mood", selected = moodId.isEmpty()) { moodId = "" }
-                        moods.forEach { m -> Chip(m.label, selected = moodId == m.id) { moodId = if (moodId == m.id) "" else m.id } }
-                    }
-                    if (mood != null && mood.description.isNotBlank()) Text(mood.description, color = Ivory.copy(alpha = 0.75f), fontSize = 14.sp)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        if (shown.isEmpty()) "No places" else if (f.quick == Destinations.Filter.THIS_MONTH) "${shown.size} at their best in ${Destinations.monthName(month)}" else if (shown.size == 1) "1 place matches" else "${shown.size} places match",
+                        color = Ivory.copy(alpha = 0.6f), fontSize = 13.sp, modifier = Modifier.weight(1f),
+                    )
+                    if (f.activeCount > 0) Text("Clear filters", color = GoldBright, fontWeight = FontWeight.SemiBold, fontSize = 14.sp,
+                        modifier = Modifier.clip(RoundedCornerShape(50)).clickable { setFilter(Destinations.PlaceFilter()) }.padding(horizontal = 12.dp, vertical = 8.dp))
                 }
-                Text(
-                    if (shown.isEmpty()) "" else if (filter == Destinations.Filter.THIS_MONTH && area.isEmpty()) "${shown.size} places at their best in ${Destinations.monthName(month)}" else if (shown.size == 1) "1 place" else "${shown.size} places",
-                    color = Ivory.copy(alpha = 0.6f), fontSize = 13.sp,
-                )
+                if (f.budget.isNotEmpty() || f.duration.isNotEmpty()) Text("Budget and duration are known only for places with a trip guide, so the others are left out.", color = Ivory.copy(alpha = 0.45f), fontSize = 12.sp)
             }
         }
         if (shown.isEmpty()) {
@@ -331,8 +335,8 @@ private fun DestinationList(all: List<Destination>, moods: List<DestinationMood>
                 Text(
                     if (all.isEmpty()) "Loading the places..."
                     else if (onlyWish && hearted.isEmpty()) "Your wishlist is empty. Tap the heart on any place to save it here, then share the list."
-                    else if (onlyWish) "None of your hearted places match these filters. Try clearing the mood or the area."
-                    else "No place matches that. Try a shorter word, or clear the filter.",
+                    else if (onlyWish) "None of your hearted places match these filters. Try clearing some filters."
+                    else "No place matches that. Try a shorter word, or clear the filters.",
                     color = Ivory.copy(alpha = 0.7f), modifier = Modifier.padding(vertical = 24.dp),
                 )
             }
@@ -340,6 +344,7 @@ private fun DestinationList(all: List<Destination>, moods: List<DestinationMood>
         items(shown, key = { it.id }) { s -> DestinationCard(s, hearted = wish.has(s.id), onHeart = { wish.toggle(s.id) }, onClick = { onOpen(s) }) }
         item { Spacer(Modifier.height(8.dp)); DestinationFooter() }
     }
+    if (showSheet) FilterSheet(all, moods, f, query, hearted, month, onChange = { setFilter(it) }, onClose = { showSheet = false })
     if (hearted.isNotEmpty() && !searching) {
         Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent, Obsidian))).padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp)) {
             GoldButton("Share my wishlist (${names.size})", onClick = {
@@ -349,6 +354,61 @@ private fun DestinationList(all: List<Destination>, moods: List<DestinationMood>
         }
     }
     }
+}
+
+private fun <T> Set<T>.flip(x: T): Set<T> = if (x in this) this - x else this + x
+
+/** The Filters sheet: Travel type, Budget, Duration, Experience, Season, Destination (region, country) and Mood. Changes apply at once and the button shows how many places match. */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+private fun FilterSheet(
+    all: List<Destination>, moods: List<DestinationMood>, f: Destinations.PlaceFilter, query: String, hearted: List<String>, nowMonth: Int,
+    onChange: (Destinations.PlaceFilter) -> Unit, onClose: () -> Unit,
+) {
+    val ctx = LocalContext.current
+    val count = remember(all, f, query, hearted) { Destinations.browse(all, f, nowMonth, query, hearted).size }
+    val countries = remember(all) { Destinations.countries(all) }
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(onDismissRequest = onClose, sheetState = sheetState, containerColor = Obsidian, contentColor = Ivory) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("Filters", color = Ivory, fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = 24.sp, modifier = Modifier.weight(1f))
+                if (f.sheetCount > 0) Text("Clear filters", color = GoldBright, fontWeight = FontWeight.SemiBold, fontSize = 14.sp,
+                    modifier = Modifier.clip(RoundedCornerShape(50)).clickable { onChange(f.copy(area = "", countries = emptySet(), travel = emptySet(), budget = emptySet(), duration = emptySet(), experience = emptySet(), month = 0, moods = emptySet())) }.padding(horizontal = 12.dp, vertical = 8.dp))
+            }
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                @Composable fun Group(title: String, note: String? = null, content: @Composable () -> Unit) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(title, color = Gold, fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                        if (note != null) Text(note, color = Ivory.copy(alpha = 0.5f), fontSize = 12.sp)
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
+                    }
+                }
+                Group("Travel type") { Destinations.TravelType.values().forEach { t -> Chip(t.label, t in f.travel) { onChange(f.copy(travel = f.travel.flip(t))) } } }
+                Group("Budget", "Only places with a trip guide have a budget band.") { Destinations.BudgetBand.values().forEach { t -> Chip(t.label, t in f.budget) { onChange(f.copy(budget = f.budget.flip(t))) } } }
+                Group("Duration", "Only places with a trip guide have a suggested stay.") { Destinations.Stay.values().forEach { t -> Chip(t.label, t in f.duration) { onChange(f.copy(duration = f.duration.flip(t))) } } }
+                Group("Experience") { Destinations.Experience.values().forEach { t -> Chip(t.label, t in f.experience) { onChange(f.copy(experience = f.experience.flip(t))) } } }
+                Group("Season (best month)") { for (m in 1..12) Chip(Destinations.shortMonth(m), f.month == m) { onChange(f.copy(month = if (f.month == m) 0 else m)) } }
+                Group("Region") { Destinations.CONTINENTS.forEach { c -> Chip(c, f.area == c) { onChange(f.copy(area = if (f.area == c) "" else c)) } } }
+                if (moods.isNotEmpty()) Group("Mood") { moods.forEach { m -> Chip(m.label, m.id in f.moods) { onChange(f.copy(moods = f.moods.flip(m.id))) } } }
+                Group("Country") { countries.forEach { (code, name) -> Chip(name, code in f.countries) { onChange(f.copy(countries = f.countries.flip(code))) } } }
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("Visa", color = Gold, fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Text("Visa rules change often and depend on your passport, so the app shows none. Check the official embassy site of the country.", color = Ivory.copy(alpha = 0.6f), fontSize = 13.sp)
+                    Text(Destinations.VISA_NOTE, color = GoldBright, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.clip(RoundedCornerShape(50)).clickable { openVisaSearch(ctx, "") }.padding(vertical = 8.dp))
+                }
+                Spacer(Modifier.height(4.dp))
+            }
+            GoldButton(if (count == 1) "Show 1 place" else "Show $count places", onClick = onClose, modifier = Modifier.padding(top = 8.dp, bottom = 16.dp))
+        }
+    }
+}
+
+/** Opens a web search for the official embassy visa page. No visa facts are stored in the app. */
+private fun openVisaSearch(ctx: Context, country: String) {
+    val q = (if (country.isBlank()) "" else "$country ") + "embassy visa requirements official"
+    runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://duckduckgo.com/?q=" + android.net.Uri.encode(q))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
 }
 
 @Composable
@@ -394,25 +454,12 @@ private fun DestinationDetail(s: Destination, wish: WishState, onBack: () -> Uni
             if (moodLabels.isNotEmpty()) Text(moodLabels.joinToString("  |  "), color = Gold, fontSize = 13.sp)
             Text(s.longDescription.ifBlank { s.description }, color = Ivory.copy(alpha = 0.85f), fontSize = 15.sp, lineHeight = 22.sp)
 
-            Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(CardColor).padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Text("Best time to go", color = Gold, fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                listOf(1..6, 7..12).forEach { r ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        for (m in r) MonthBox(m, good = m in s.months, now = m == month, modifier = Modifier.weight(1f))
-                    }
-                }
-                if (s.bestSeason.isNotBlank()) Text(s.bestSeason, color = Ivory.copy(alpha = 0.7f), fontSize = 13.sp)
-                Text("Gold months are the best ones. The ring marks this month.", color = Ivory.copy(alpha = 0.45f), fontSize = 12.sp)
-            }
-
-            GuideSections(s)
+            SummaryStrip(s)
+            GuideSections(s, month)
 
             if (iso != null) {
                 GoldButton(if (s.guide.itinerary.isEmpty()) "See a sample itinerary" else "Open the Trip planner for ${s.country}", onClick = { onOpenPlanner(iso) })
-                QuietButton("Add to my trip planner", onClick = { onOpenPlanner(iso) })
+                QuietButton("+ Add to my trip planner", onClick = { onOpenPlanner(iso) })
             }
             Row(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(50)).clickable {
@@ -429,36 +476,81 @@ private fun DestinationDetail(s: Destination, wish: WishState, onBack: () -> Uni
     }
 }
 
-/** The trip guide of a place: days to spend, highlights, classic routes, what to book, budget, getting around, food and the day-by-day plan. Only the parts that exist are shown. */
+/** Three facts in one strip: Duration, Best season, Budget. A fact with no data is left out. */
 @Composable
-private fun GuideSections(s: Destination) {
-    val g = s.guide
-    if (g.isEmpty) return
-    @Composable fun Card(title: String, content: @Composable () -> Unit) {
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(CardColor).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(title, color = Gold, fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-            content()
+private fun SummaryStrip(s: Destination) {
+    val cells = listOf(
+        "Duration" to Destinations.stayLabel(s.guide.bestDays),
+        "Best season" to Destinations.bestLabel(s),
+        "Budget" to Destinations.budgetLabel(Destinations.budgetBands(s.guide.budget)),
+    ).filter { it.second.isNotBlank() }
+    if (cells.isEmpty()) return
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(CardColor).padding(vertical = 14.dp, horizontal = 8.dp)) {
+        cells.forEach { (label, value) ->
+            Column(Modifier.weight(1f).padding(horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(label, color = Ivory.copy(alpha = 0.55f), fontSize = 12.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                Text(value, color = GoldBright, fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = 15.sp, lineHeight = 19.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            }
         }
     }
+}
+
+/** One section that opens with a single tap and is closed when the page opens. Nothing is remembered. */
+@Composable
+private fun ExpandSection(title: String, content: @Composable () -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(CardColor)) {
+        Row(Modifier.fillMaxWidth().clickable { open = !open }.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(title, color = Gold, fontFamily = Display, fontWeight = FontWeight.Bold, fontSize = 17.sp, modifier = Modifier.weight(1f))
+            Icon(if (open) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown, if (open) "Close $title" else "Open $title", tint = Gold)
+        }
+        if (open) Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
+    }
+}
+
+/**
+ * The trip guide as expandable sections. Only sections that have data are shown; nothing is written for the rest
+ * (no data yet for: Best areas to stay, Safety and travel advice, Shopping and local markets).
+ */
+@Composable
+private fun GuideSections(s: Destination, month: Int) {
+    val g = s.guide
     @Composable fun Bullets(items: List<String>) {
         items.forEach { Text("•  $it", color = Ivory.copy(alpha = 0.85f), fontSize = 14.sp, lineHeight = 20.sp) }
     }
     @Composable fun Plain(text: String) = Text(text, color = Ivory.copy(alpha = 0.85f), fontSize = 14.sp, lineHeight = 20.sp)
-    if (g.bestDays.isNotBlank()) Card("How long to stay") { Plain(g.bestDays) }
-    if (g.highlights.isNotEmpty()) Card("Best things to do") { Bullets(g.highlights) }
-    if (g.routes.isNotEmpty()) Card("Classic routes and tours") { Bullets(g.routes) }
-    if (g.itinerary.isNotEmpty()) Card("Day by day") {
+    if (g.highlights.isNotEmpty()) ExpandSection("Top attractions") { Bullets(g.highlights) }
+    if (g.itinerary.isNotEmpty() || g.routes.isNotEmpty()) ExpandSection("Day-by-day itinerary") {
         g.itinerary.forEachIndexed { i, d ->
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text("Day ${i + 1}" + if (d.title.isNotBlank()) ": ${d.title}" else "", color = GoldBright, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
                 Plain(d.text)
             }
         }
+        if (g.routes.isNotEmpty()) {
+            Text("Classic routes and tours", color = GoldBright, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+            Bullets(g.routes)
+        }
     }
-    if (g.bookAhead.isNotEmpty()) Card("Book ahead") { Bullets(g.bookAhead) }
-    if (g.budget.isNotBlank()) Card("Budget") { Plain(g.budget) }
-    if (g.gettingAround.isNotBlank()) Card("Getting around") { Plain(g.gettingAround) }
-    if (g.food.isNotEmpty()) Card("Local food to try") { Bullets(g.food) }
+    if (g.budget.isNotBlank()) ExpandSection("Estimated trip expenses") {
+        Text("Estimate", color = Gold, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        Plain(g.budget)
+        Text("A general band, not a price quote. No exact prices are shown.", color = Ivory.copy(alpha = 0.45f), fontSize = 12.sp)
+    }
+    if (g.gettingAround.isNotBlank()) ExpandSection("Transport and getting around") { Plain(g.gettingAround) }
+    if (g.food.isNotEmpty()) ExpandSection("Local food and restaurants") { Bullets(g.food) }
+    if (g.bookAhead.isNotEmpty()) ExpandSection("Tickets and advance bookings") { Bullets(g.bookAhead) }
+    ExpandSection("Weather and best time to visit") {
+        listOf(1..6, 7..12).forEach { r ->
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                for (m in r) MonthBox(m, good = m in s.months, now = m == month, modifier = Modifier.weight(1f))
+            }
+        }
+        if (s.bestSeason.isNotBlank()) Text(s.bestSeason, color = Ivory.copy(alpha = 0.7f), fontSize = 13.sp)
+        Text("Gold months are the best ones. The ring marks this month.", color = Ivory.copy(alpha = 0.45f), fontSize = 12.sp)
+    }
+    val ctx = LocalContext.current
+    Text(Destinations.VISA_NOTE, color = GoldBright, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.clip(RoundedCornerShape(50)).clickable { openVisaSearch(ctx, s.country) }.padding(vertical = 8.dp))
     if (s.photoCredit.isNotBlank()) Text("Photo: ${s.photoCredit}", color = Ivory.copy(alpha = 0.4f), fontSize = 11.sp)
 }
 

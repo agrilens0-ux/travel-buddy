@@ -99,6 +99,22 @@ The microphone with a small "HQ" badge: muted when off, gold when on, a progress
 - One gold primary action per screen; the others are outlined or text. Rarely used options are collapsed (Home: "More options: tips and battery saver").
 - Phone text size: bottom labels are capped at 1.1 times, top bar at 1.2 times so nothing is cut off; Senior mode still scales the pages.
 
+## Explore > Places: filters and details (Android, copy for iPhone)
+
+List: header "Destinations: Explore places, plan & get travel ideas", search, one chip row: All, India, International, This month, Wishlist (n), Filters (n). Under the chips: "N places match" and "Clear filters" when anything is on. The last filter (not the typed search) is remembered in prefs (`PlaceFilterStore`, JSON of `PlaceFilter`).
+
+Filters sheet (applies at once, button "Show N places"): Travel type (Family, Couple), Budget (Budget, Mid-range, Luxury), Duration (Weekend, 3-5 days, 7-10 days), Experience (Adventure, Beaches, Nature, Shopping, Culture), Season (month), Region, Mood, Country, and a Visa note. Choices inside a group are OR, groups are AND.
+
+Tag rules (pure logic in `Destinations.kt`, golden examples in `docs/ios/destinations-vectors.json` keys `filterTags`, `filterCombos`; sources in `docs/factcheck/filter-tags.md`):
+- Family = mood family; Couple = mood romance. Solo and Business are not offered (no data).
+- Budget: words before the first "." or "," of `guide.budget`: "Budget" -> Budget, "Mid-range" -> Mid-range, "High"/"Very high" -> Luxury; a phrase "A to B" covers all bands between. No guide = no match.
+- Duration: first "N days" or "N to M days" in `guide.bestDays`; Weekend overlaps 1-3, 3-5 days overlaps 3-5, 7-10 days overlaps 7-10.
+- Culture = mood culture; Nature = mood wild or tag nature; Adventure, Beaches, Shopping = tags in `assets/destinations/destination-tags.json`.
+- Season = month in `months`.
+- Visa: no filter and no facts (see `docs/factcheck/visa.md`); one line "Visa rules: check the official embassy site" opens a web search.
+
+Details page: photo header, tagline, moods, description, summary strip (Duration, Best season, Budget; a cell with no data is hidden), then sections closed by default, one tap, nothing remembered: Top attractions (highlights), Day-by-day itinerary (+ classic routes), Estimated trip expenses (the verified band text, labelled "Estimate"), Transport and getting around, Local food and restaurants, Tickets and advance bookings, Weather and best time to visit (month grid + season text, always present). Hidden because there is no data: Best areas to stay, Safety and travel advice, Shopping and local markets. Buttons: "See a sample itinerary" / "Open the Trip planner for X", "+ Add to my trip planner", Share.
+
 ## For iPhone
 
 Copy the tab order, the top bar, the second-level choices, the Trip list, the Menu headings, and the routing table above. Keep page names the same as Android so links, widgets and the shared test vectors line up.
