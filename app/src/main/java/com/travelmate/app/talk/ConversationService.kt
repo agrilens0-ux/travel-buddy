@@ -270,7 +270,7 @@ class ConversationService : Service() {
         if (!TalkFilter.usable(original, lastText.ifEmpty { null }, now - lastTextAt)) return
         lastText = original; lastTextAt = now; lastActivity = now
         scope.launch {
-            val english = runCatching { langManager.translate(original, lang, "en") }.getOrNull()
+            val english = runCatching { com.travelmate.app.lang.Translations.translate(applicationContext, original, lang, "en").text }.getOrNull()
             if (english == null) {
                 ConvState.status.value = "Could not translate. Is the language pack downloaded?"
                 return@launch

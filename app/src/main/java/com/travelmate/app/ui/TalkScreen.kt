@@ -166,18 +166,22 @@ fun ConversationScreen(
         else askPermissions.launch(need.toTypedArray())
     }
 
+    var lastTrans by remember { mutableStateOf<com.travelmate.app.logic.Translation?>(null) }   // which engine made the newest translation
     var chatWho by remember { mutableStateOf(TalkWho.ME) }               // Chat: who is writing the next message
     fun say(text: String, w: TalkWho = chatWho) {
         if (text.isBlank() || active.isEmpty()) return
         scope.launch {
             try {
                 val t = text.trim()
+                val ctxTurns = chatLines.map { com.travelmate.app.logic.Turn(if (it.mine) "Me" else "Them", it.spoken) }
                 if (w == TalkWho.ME) {
-                    val local = lang.translate(t, "en", active)
+                    val tr = com.travelmate.app.lang.Translations.translate(ctx, t, "en", active, ctxTurns); lastTrans = tr
+                    val local = tr.text
                     ChatLive.add(com.travelmate.app.data.ConvLine(true, t, local, System.currentTimeMillis()))
                     if (autoSpeak) speak(local, active)?.let { message = it }
                 } else {
-                    val english = lang.translate(t, active, "en")
+                    val tr = com.travelmate.app.lang.Translations.translate(ctx, t, active, "en", ctxTurns); lastTrans = tr
+                    val english = tr.text
                     ChatLive.add(com.travelmate.app.data.ConvLine(false, t, english, System.currentTimeMillis()))
                 }
             } catch (e: Exception) { message = "Could not translate: ${e.message}" }
@@ -236,12 +240,14 @@ fun ConversationScreen(
             try {
                 if (w == TalkWho.THEM) {
                     // what they said, in English; the original words are kept too so a local person can check them
-                    val english = lang.translate(heard, active, "en")
+                    val tr = com.travelmate.app.lang.Translations.translate(ctx, heard, active, "en", talkLines.map { com.travelmate.app.logic.Turn(if (it.mine) "Me" else "Them", it.spoken) }); lastTrans = tr
+                    val english = tr.text
                     TalkChat.add(com.travelmate.app.data.ConvLine(false, heard, english, System.currentTimeMillis()))
                     if (readThem) speak(english, "en")?.let { message = it }
                 } else {
                     // what you said, in their language, spoken aloud
-                    val local = lang.translate(heard, "en", active)
+                    val tr = com.travelmate.app.lang.Translations.translate(ctx, heard, "en", active, talkLines.map { com.travelmate.app.logic.Turn(if (it.mine) "Me" else "Them", it.spoken) }); lastTrans = tr
+                    val local = tr.text
                     TalkChat.add(com.travelmate.app.data.ConvLine(true, heard, local, System.currentTimeMillis()))
                     if (autoSpeak) speak(local, active)?.let { message = it }
                     if (ChatUi.showReplyBig) showBig = local
@@ -371,6 +377,8 @@ fun ConversationScreen(
                     if (message.isNotEmpty() && speechFix) FilledTonalButton(onClick = { com.travelmate.app.speech.SpeechHelp.openSettings(ctx)?.let { message = it; speechFix = false } }) { Text("Open speech settings") }
                     if (ttsReady == false) Text("✗ No $langName voice on this phone, so it can show the translation but not speak it (Settings > Text-to-speech).",
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                    TranslationBadge(lastTrans)
+                    chatLines.lastOrNull()?.let { l -> OpenInGoogleTranslate(l.spoken, if (l.mine) "en" else active, if (l.mine) active else "en") { message = it } }
                     LabeledCheck(autoSpeak, { autoSpeak = it }, "Speak my messages aloud")
                     LabeledCheck(ChatUi.slow, { ChatUi.slow = it }, "Speak slowly")
                     LabeledCheck(ChatUi.showReplyBig, { ChatUi.showReplyBig = it }, "Show it in big letters")
@@ -420,11 +428,13 @@ fun ConversationScreen(
                     val offlineSpeech = com.travelmate.app.speech.VoskModels.isInstalled(ctx, active)
                     val prefsTick by com.travelmate.app.speech.ListenPrefs.changed.collectAsState()
                     val engineLine = remember(active, prefsTick, langName, who, dictating) { com.travelmate.app.speech.ListenPlan.idleLabel(ctx, active, langName) }
-                    Text("✓ Translation works offline", style = MaterialTheme.typography.bodySmall)
+                    Text(if (com.travelmate.app.lang.TransPrefs.mode(ctx) == com.travelmate.app.logic.TransMode.OFFLINE) "✓ Translation works offline" else "✓ Translation: better with your AI key when online, offline otherwise", style = MaterialTheme.typography.bodySmall)
                     Text(
                         if (engineNote.isNotEmpty() && who != null) "~ $engineNote" else engineLine,
                         style = MaterialTheme.typography.bodySmall,
                     )
+                    TranslationBadge(lastTrans)
+                    talkLines.lastOrNull()?.let { l -> OpenInGoogleTranslate(l.spoken, if (l.mine) "en" else active, if (l.mine) active else "en") { message = it } }
                     if (!offlineSpeech && com.travelmate.app.speech.VoskModels.entry(active) != null) TextButton(onClick = onNeedPack) { Text("Get offline speech for $langName") }
                     Text(
                         when (ttsReady) {

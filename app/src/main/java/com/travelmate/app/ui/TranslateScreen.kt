@@ -40,6 +40,7 @@ fun TranslateScreen(lang: LangManager) {
     var output by remember { mutableStateOf("") }
     var target by remember { mutableStateOf("") }   // the foreign language to translate with
     var outputLang by remember { mutableStateOf(LangData.BASE) }
+    var outTrans by remember { mutableStateOf<com.travelmate.app.logic.Translation?>(null) }
 
     val ctx = androidx.compose.ui.platform.LocalContext.current
     var tts by remember { mutableStateOf<android.speech.tts.TextToSpeech?>(null) }
@@ -226,21 +227,24 @@ fun TranslateScreen(lang: LangManager) {
                     Button(onClick = {
                         scope.launch {
                             outputLang = LangData.BASE
-                            output = runCatching { lang.translate(input, active, LangData.BASE) }
-                                .getOrElse { "Failed: ${it.message}" }
+                            output = runCatching { com.travelmate.app.lang.Translations.translate(ctx, input, active, LangData.BASE).also { outTrans = it }.text }
+                                .getOrElse { outTrans = null; "Failed: ${it.message}" }
                         }
                     }) { Text("${LangData.name(active)} → English") }
                     Button(onClick = {
                         scope.launch {
                             outputLang = active
-                            output = runCatching { lang.translate(input, LangData.BASE, active) }
-                                .getOrElse { "Failed: ${it.message}" }
+                            output = runCatching { com.travelmate.app.lang.Translations.translate(ctx, input, LangData.BASE, active).also { outTrans = it }.text }
+                                .getOrElse { outTrans = null; "Failed: ${it.message}" }
                         }
                     }) { Text("English → ${LangData.name(active)}") }
                 }
                 if (output.isNotEmpty()) {
                     Text(output, style = MaterialTheme.typography.titleMedium)
+                    outTrans?.romanized?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    TranslationBadge(outTrans)
                     TextButton(onClick = { speak(output, outputLang) }) { Text("Speak it") }
+                    OpenInGoogleTranslate(input, if (outputLang == LangData.BASE) active else LangData.BASE, outputLang) { status = it }
                 }
             }
           }

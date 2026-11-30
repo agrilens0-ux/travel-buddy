@@ -3,6 +3,7 @@ package com.travelmate.app.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
@@ -81,6 +82,9 @@ fun ListeningQuality(onChange: () -> Unit = {}) {
             }
         }
     }
+
+    androidx.compose.material3.HorizontalDivider(Modifier.padding(vertical = 6.dp))
+    TranslationQuality(onChange)
 
     if (ask != null) AlertDialog(
         onDismissRequest = { ask = null },

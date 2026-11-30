@@ -89,7 +89,7 @@ fun CameraScreen(lang: LangManager, onNeedPack: () -> Unit = {}, rates: com.trav
                     message = "Translating…"
                     // One summary: all the text read together and translated as one piece (long text in a few big pieces).
                     val parts = com.travelmate.app.logic.CameraSummary.chunks(blocks).map { c ->
-                        runCatching { lang.translate(c, active, "en") }.getOrDefault("(could not translate)")
+                        runCatching { com.travelmate.app.lang.Translations.translate(ctx, c, active, "en").text }.getOrDefault("(could not translate)")
                     }
                     results = listOf(Found(com.travelmate.app.logic.CameraSummary.joinOriginal(blocks),
                         com.travelmate.app.logic.CameraSummary.joinTranslated(parts), blocks))
@@ -148,7 +148,7 @@ fun CameraScreen(lang: LangManager, onNeedPack: () -> Unit = {}, rates: com.trav
                     Button(enabled = typed.isNotBlank() && !working, onClick = {
                         val src = typed.trim()
                         scope.launch {
-                            val english = runCatching { lang.translate(src, active, "en") }.getOrNull()
+                            val english = runCatching { com.travelmate.app.lang.Translations.translate(ctx, src, active, "en").text }.getOrNull()
                             if (english == null) message = "Could not translate. Is the ${LangData.name(active)} pack downloaded?"
                             else { results = listOf(Found(src, english)) + results; message = ""; typed = "" }
                         }

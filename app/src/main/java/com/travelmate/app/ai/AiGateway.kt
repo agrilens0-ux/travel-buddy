@@ -5,7 +5,7 @@ import com.travelmate.app.data.AiCacheEntry
 import com.travelmate.app.data.AppDb
 import java.security.MessageDigest
 
-enum class Kind { GUIDE, INSIGHT, PLAN, TEST }
+enum class Kind { GUIDE, INSIGHT, PLAN, TEST, TRANSLATE }
 
 /**
  * The one place every AI request goes through. It picks the service the user chose, keeps answers short in
@@ -32,7 +32,7 @@ class AiGateway(
         }
 
         /** Short answers cost fewer tokens. Hidden "thinking" also counts, so the limits leave a little room for it. */
-        fun economyCap(kind: Kind): Long = when (kind) { Kind.GUIDE -> 1500L; Kind.INSIGHT -> 1200L; Kind.PLAN -> 3500L; Kind.TEST -> 64L }
+        fun economyCap(kind: Kind): Long = when (kind) { Kind.GUIDE -> 1500L; Kind.INSIGHT -> 1200L; Kind.PLAN -> 3500L; Kind.TEST -> 64L; Kind.TRANSLATE -> 2000L }
 
         fun hash(provider: Provider, model: String, system: String, user: String): String =
             MessageDigest.getInstance("SHA-256").digest("${provider.id}|$model|$system|$user".toByteArray())
@@ -42,14 +42,15 @@ class AiGateway(
     /** The output allowance that will really be used. Economy mode lowers it. */
     fun effectiveMax(kind: Kind, requested: Long): Long = if (settings.economy) minOf(requested, economyCap(kind)) else requested
 
-    private fun systemFor(system: String) =
-        if (settings.economy) "$system\nBe brief: use as few words as possible while staying accurate and useful." else system
+    /** Translations keep their exact prompt (no "be brief"), and are never saved in the answer cache. */
+    private fun systemFor(kind: Kind, system: String) =
+        if (settings.economy && kind != Kind.TRANSLATE) "$system\nBe brief: use as few words as possible while staying accurate and useful." else system
 
     /** Whether the saved answer for this exact request exists, so the UI can say "no tokens needed". */
     suspend fun cachedAnswer(kind: Kind, system: String, user: String): AiCacheEntry? {
-        if (kind == Kind.TEST) return null
+        if (kind == Kind.TEST || kind == Kind.TRANSLATE) return null
         val p = settings.provider
-        val e = AppDb.get(app).aiCache().get(hash(p, settings.model(p), systemFor(system), user)) ?: return null
+        val e = AppDb.get(app).aiCache().get(hash(p, settings.model(p), systemFor(kind, system), user)) ?: return null
         val ttl = if (kind == Kind.PLAN) DAY else 30 * DAY
         return if (System.currentTimeMillis() - e.timeMillis <= ttl) e else null
     }
@@ -57,7 +58,7 @@ class AiGateway(
     suspend fun ask(kind: Kind, system: String, user: String, maxTokens: Long, effort: Effort): AiResult {
         val p = settings.provider
         val model = settings.model(p)
-        val sys = systemFor(system)
+        val sys = systemFor(kind, system)
         val cache = AppDb.get(app).aiCache()
 
         // 1. a saved answer: free, instant, and works with no internet
@@ -81,7 +82,7 @@ class AiGateway(
 
         // 4. keep count, and keep the answer
         settings.record(p, r.inputTokens, r.outputTokens)
-        if (kind != Kind.TEST && !r.refused && r.text.isNotBlank()) {
+        if (kind != Kind.TEST && kind != Kind.TRANSLATE && !r.refused && r.text.isNotBlank()) {
             cache.put(AiCacheEntry(hash(p, model, sys, user), kind.name, user, r.text.trim(), System.currentTimeMillis()))
             cache.trim(MAX_SAVED)
         }
@@ -101,7 +102,7 @@ class AiGateway(
         val worst = Pricing.estimateTokens(system + user) + IMAGE_TOKENS + maxTokens
         if (settings.usedTokensTotal() + worst > settings.tokenCap)
             throw AiException("This could pass your monthly limit of ${settings.tokenCap / 1000}K tokens. Raise it in Settings.")
-        val r = backendFor(p).askImage(key, model, systemFor(system), user, jpeg, maxTokens)
+        val r = backendFor(p).askImage(key, model, systemFor(Kind.GUIDE, system), user, jpeg, maxTokens)
         settings.record(p, r.inputTokens, r.outputTokens)
         return r
     }
