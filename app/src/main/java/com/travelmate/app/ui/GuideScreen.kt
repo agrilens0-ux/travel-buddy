@@ -81,8 +81,13 @@ private data class Pending(
 private data class Spec(val kind: Kind, val system: String, val text: String, val maxTokens: Long, val effort: Effort)
 
 @Composable
-fun GuideScreen(settings: AiSettings, gateway: AiGateway, country: String?, events: EventDao, onOpenSettings: () -> Unit = {}) {
+fun GuideScreen(settings: AiSettings, gateway: AiGateway, country: String?, events: EventDao, onOpenSettings: () -> Unit = {}, onOpenPhrases: (() -> Unit)? = null) {
     val scope = rememberCoroutineScope()
+    var guideMode by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(0) }       // 0 = Country guide (free, offline), 1 = Ask AI
+    var guideIso by androidx.compose.runtime.saveable.rememberSaveable(country) {
+        mutableStateOf(country?.lowercase()?.takeIf { com.travelmate.app.logic.Essentials.forCountry(it) != null } ?: "in")
+    }
+    val guideOpen = remember { androidx.compose.runtime.mutableStateMapOf<String, Boolean>() }
     val ctx = LocalContext.current
     val online by rememberOnline()
     val savedAnswers by AppDb.get(ctx).aiCache().guideAnswers().collectAsState(initial = emptyList())
@@ -228,17 +233,14 @@ fun GuideScreen(settings: AiSettings, gateway: AiGateway, country: String?, even
     }
 
     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item { com.travelmate.app.ui.theme.ScreenHeader("Pocket Guide", "Ask about where you are, or plan your day (your own AI key)", com.travelmate.app.ui.theme.PageIcons.Guide) }
+        item { com.travelmate.app.ui.theme.ScreenHeader("Travel Guide", "Pocket guide, tips, safety and local info", com.travelmate.app.ui.theme.PageIcons.Guide) }
+        item { com.travelmate.app.ui.theme.SegmentedTabs(listOf("Country guide", "Ask AI"), guideMode) { guideMode = it } }
+        if (guideMode == 0) countryGuideItems(guideIso, { guideIso = it }, guideOpen, onOpenPhrases) else {
         item {
             if (!ready) {
-                AppCard(title = "Pocket Guide and Day Planner") {
-                    Text("Ask about customs, food, transport and safety wherever you are, or have a full day planned for you.", style = MaterialTheme.typography.bodyMedium)
-                    Text(
-                        if (!settings.enabled) "It is switched off. To use it, turn it on in Settings and paste your own key for ChatGPT, Gemini, Claude or another service. You pay that service directly, and you see exactly what is sent before every request."
-                        else "Paste your ${provider.label} key in Settings to start.",
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                    Button(onClick = onOpenSettings) { Text("Open Settings") }
+                AppCard(title = "Ask AI (optional)") {
+                    Text("Add your key in AI settings to ask questions, plan your day or explain a photo. The Country guide works without it.", style = MaterialTheme.typography.bodyMedium)
+                    Button(onClick = onOpenSettings) { Text("Open AI settings") }
                 }
             } else {
               AppCard(title = if (cameraMode) "Photo guide" else if (planMode) "Plan my day" else "Ask a question") {
@@ -366,6 +368,7 @@ fun GuideScreen(settings: AiSettings, gateway: AiGateway, country: String?, even
                     TextButton(onClick = { scope.launch { AppDb.get(ctx).aiCache().delete(a) } }) { Text("Delete") }
                 }
             }
+        }
         }
     }
 }
