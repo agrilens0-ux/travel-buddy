@@ -102,3 +102,22 @@ The microphone with a small "HQ" badge: muted when off, gold when on, a progress
 ## For iPhone
 
 Copy the tab order, the top bar, the second-level choices, the Trip list, the Menu headings, and the routing table above. Keep page names the same as Android so links, widgets and the shared test vectors line up.
+
+## Explore > Maps (Android v2 structure, copy this on iPhone)
+
+Top to bottom, one scrolling page, no numbered instructions:
+
+1. **Header card**: "Maps & Navigation", "Search, navigate, save & use offline".
+2. **Search box** with a search icon and a microphone (phone speech dialog). It finds your saved places and the places saved with offline areas (`PlaceSearch.filter`, works with no internet). Each hit: tap to show on the map, arrow icon for directions. No hit: honest text that searching other places is not built in yet (there is no geocoder in the app; no paid API).
+3. **Large map** (340 dp, 380 dp with big text), MapLibre. On top of it:
+   - top-left **status chip**: green or red dot, "Online" / "Offline", "N saved maps" (`OfflineStatus.chip`). Tap opens the plain lines (`OfflineStatus.lines`: what works with no signal). The five old status lines are gone from the page.
+   - right side, 48 dp round buttons: **Layers** (menu: Standard = OpenFreeMap liberty, Bright, Light = positron; all free; offline areas are always saved in Standard), **My location** (last known GPS position, asks permission once), **Zoom +**, **Zoom -**.
+   - bottom-left **scale bar** (drawn from zoom and latitude, `MapMath.metersPerPixel` + `niceScale`; MapLibre Android has no built-in scale bar).
+   - red + in the middle; **tap the map** to drop a gold marker (blue dot = my position, hotel red, other pins blue).
+4. **Route preview card**: destination chips (hotel first), Walking / Driving chips, gold **Directions** button. After the route: "To X", distance, "about 12 min on foot (estimate)", Walking/Driving switch (asks again online), first step, **Start following me** (live GPS, voice, off-route, battery guards unchanged), Clear route, "Voice and all steps". Router: routing.openstreetmap.de, online only; saved route works offline.
+5. **Four tiles** in one row (2 x 2 with big text): **Save Place** (one tap pins the tapped point, else the centre; then a dialog asks the name and type; first pin becomes the hotel), **Offline Map**, **My Places**, **Map Tools** (one menu: Import GPX or KML, Export GPX, Export KML, Open this spot in Google Maps / Organic Maps / any maps app, Get Organic Maps).
+6. **Offline Map panel**: name, estimated size (tiles x 20 KB, capped at the 50 MB rule, labelled estimate), free space, "Allow mobile data", Download this area, progress bar and text, Save area around my hotel.
+7. **My Places panel**: chips Hotel / Airport / Parking (go to that saved place, or say none is saved), then a card per place with Directions and a menu (Show, Rename or change type, Set as my hotel, Save map around it, Delete).
+8. **Saved Maps (Offline)**: count and total size, a row per area with a green tick when complete, real size, country, "N places work offline", delete. "From other countries" card with delete all.
+
+Kept: every old feature (hotel shortcut, save around a pin, other-country cleanup, GPX/KML, geo: hand-off, Organic Maps link, route following). Removed: the 1-2-3 text, the five status lines, the "More options" toggle, the six text buttons per place row (they overflowed).

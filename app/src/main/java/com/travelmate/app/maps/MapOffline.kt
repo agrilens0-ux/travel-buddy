@@ -20,6 +20,14 @@ import kotlin.coroutines.resumeWithException
 
 const val STYLE_URL = "https://tiles.openfreemap.org/styles/liberty"
 
+/** The free OpenFreeMap looks offered on the layers button. Offline areas always save the first one (Standard). */
+data class MapLayer(val label: String, val url: String)
+val MAP_LAYERS = listOf(
+    MapLayer("Standard", STYLE_URL),
+    MapLayer("Bright", "https://tiles.openfreemap.org/styles/bright"),
+    MapLayer("Light", "https://tiles.openfreemap.org/styles/positron"),
+)
+
 data class SavedArea(
     val region: OfflineRegion,
     val name: String,
@@ -40,6 +48,9 @@ class MapOffline(context: Context) {
 
     /** Live progress text for a download in progress (empty when idle). */
     val progress = MutableStateFlow("")
+
+    /** Percent done of the download in progress, or -1 when nothing is downloading. */
+    val percent = MutableStateFlow(-1)
 
     init {
         // MapLibre must be initialised first, then the network settings, both before any map request.
@@ -139,6 +150,7 @@ class MapOffline(context: Context) {
                         override fun onError(error: String) {}
                     })
                     progress.value = "Stopped: area exceeded 50 MB. Choose a smaller area."
+                    percent.value = -1
                     onFinished()
                     return
                 }
@@ -146,16 +158,19 @@ class MapOffline(context: Context) {
                 if (status.isComplete) {
                     region.setDownloadState(OfflineRegion.STATE_INACTIVE)
                     progress.value = "Saved \"$name\" (${MapMath.mb(status.completedResourceSize)})."
+                    percent.value = -1
                     onFinished()
-                } else progress.value = "Downloading \"$name\": $pct%  (${MapMath.mb(status.completedResourceSize)})"
+                } else { percent.value = pct.toInt(); progress.value = "Downloading \"$name\": $pct%  (${MapMath.mb(status.completedResourceSize)})" }
             }
 
             override fun onError(error: OfflineRegionError) {
                 progress.value = "Download problem: ${error.message}"
+                percent.value = -1
             }
 
             override fun mapboxTileCountLimitExceeded(limit: Long) {
                 progress.value = "Area too large for one download (limit $limit tiles)."
+                percent.value = -1
                 region.setDownloadState(OfflineRegion.STATE_INACTIVE)
                 onFinished()
             }

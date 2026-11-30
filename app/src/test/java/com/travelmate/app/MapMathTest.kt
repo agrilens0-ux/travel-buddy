@@ -55,4 +55,17 @@ class MapMathTest {
             assertTrue(MapMath.tileCount(10.0, 50.0, 10.0 + size, 50.0 + size, 0, z) <= MapMath.SAFE_TILE_LIMIT)
         }
     }
+
+    @Test fun sizeEstimateNeverAboveTheRule() {
+        assertEquals(20L * 1024 * 100, MapMath.estimateBytes(100))
+        assertEquals(MapMath.MAX_BYTES, MapMath.estimateBytes(1_000_000))
+    }
+
+    @Test fun scaleBarUsesRoundNumbers() {
+        assertEquals(500.0, MapMath.niceScale(730.0).first, 0.0); assertEquals("500 m", MapMath.niceScale(730.0).second)
+        assertEquals(2000.0, MapMath.niceScale(2400.0).first, 0.0); assertEquals("2 km", MapMath.niceScale(2400.0).second)
+        assertEquals(100.0, MapMath.niceScale(100.0).first, 0.0)
+        assertEquals(0.0, MapMath.niceScale(0.0).first, 0.0)
+        assertTrue(MapMath.metersPerPixel(0.0, 0.0) > MapMath.metersPerPixel(60.0, 0.0))
+    }
 }

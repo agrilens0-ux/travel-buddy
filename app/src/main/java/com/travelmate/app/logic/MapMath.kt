@@ -71,4 +71,22 @@ object MapMath {
 
     /** Keep the most recent minZoom in range for the value the map camera is showing. */
     fun clampZoom(z: Double): Int = min(MAX_ZOOM, max(MIN_ZOOM, floor(z).toInt()))
+
+    /** Rough size of one saved vector tile. An estimate only: real size is shown after the download. */
+    const val EST_TILE_BYTES = 20L * 1024
+
+    /** Estimated download size for [tiles] map tiles, never above the 50 MB rule. */
+    fun estimateBytes(tiles: Long): Long = min(MAX_BYTES, tiles * EST_TILE_BYTES)
+
+    /** Metres on the ground for one screen pixel at [zoom] and [lat] (512 px map tiles, as MapLibre uses). */
+    fun metersPerPixel(lat: Double, zoom: Double): Double =
+        78271.517 * kotlin.math.cos(Math.toRadians(lat.coerceIn(-85.0, 85.0))) / Math.pow(2.0, zoom)
+
+    /** A round scale-bar length (1, 2, 5 x 10^n metres) that fits in [maxMeters], and its label ("500 m", "2 km"). */
+    fun niceScale(maxMeters: Double): Pair<Double, String> {
+        if (maxMeters <= 0.0 || maxMeters.isNaN() || maxMeters.isInfinite()) return 0.0 to ""
+        val p = Math.pow(10.0, floor(kotlin.math.log10(maxMeters)))
+        val m = listOf(5.0, 2.0, 1.0).map { it * p }.first { it <= maxMeters }
+        return m to if (m >= 1000.0) "${(m / 1000.0).toLong()} km" else "${m.toLong()} m"
+    }
 }

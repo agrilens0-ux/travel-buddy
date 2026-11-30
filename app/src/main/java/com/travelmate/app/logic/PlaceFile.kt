@@ -93,3 +93,14 @@ object PlaceFile {
         existing.none { e -> e.name.equals(n.name, true) && Geo.distanceKm(e.lat, e.lon, n.lat, n.lon) < 0.03 }
     }.distinctBy { it.name.lowercase() + "|" + num(it.lat) + "|" + num(it.lon) }
 }
+
+/** Finds saved places by name for the search box on the Maps page. Works with no internet. */
+object PlaceSearch {
+    /** Places whose name contains every word of [query] (ignoring case), best first: names that start with the query come before the rest. */
+    fun filter(points: List<PlacePoint>, query: String, limit: Int = 6): List<PlacePoint> {
+        val words = query.trim().lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
+        if (words.isEmpty()) return emptyList()
+        return points.filter { p -> val n = p.name.lowercase(); words.all { it in n } }
+            .sortedBy { if (it.name.lowercase().startsWith(words[0])) 0 else 1 }.take(limit)
+    }
+}

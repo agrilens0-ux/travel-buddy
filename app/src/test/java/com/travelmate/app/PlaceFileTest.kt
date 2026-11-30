@@ -45,4 +45,12 @@ class PlaceFileTest {
     @Test fun exportSkipsInvalidPositions() {
         assertEquals(0, PlaceFile.parseGpx(PlaceFile.gpx(listOf(PlacePoint("bad", 200.0, 0.0)))).size)
     }
+
+    @Test fun searchFindsSavedPlacesByNameParts() {
+        val pts = listOf(PlacePoint("Grand Hotel Hanoi", 1.0, 1.0), PlacePoint("Hanoi Airport", 2.0, 2.0), PlacePoint("Car park", 3.0, 3.0))
+        assertEquals(listOf("Hanoi Airport", "Grand Hotel Hanoi"), com.travelmate.app.logic.PlaceSearch.filter(pts, "hanoi").map { it.name })
+        assertEquals(listOf("Grand Hotel Hanoi"), com.travelmate.app.logic.PlaceSearch.filter(pts, "hotel  HANOI").map { it.name })
+        assertTrue(com.travelmate.app.logic.PlaceSearch.filter(pts, "  ").isEmpty())
+        assertTrue(com.travelmate.app.logic.PlaceSearch.filter(pts, "zzz").isEmpty())
+    }
 }
