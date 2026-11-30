@@ -207,6 +207,7 @@ interface PlaceDao {
 
     @Query("DELETE FROM place WHERE savedAt < :before") suspend fun prune(before: Long)
     @Query("DELETE FROM place") suspend fun deleteAll()
+    @Query("DELETE FROM place WHERE category IN (:categories)") suspend fun deleteCategories(categories: List<String>)
     @Query("SELECT COUNT(*) FROM place") suspend fun count(): Int
 }
 

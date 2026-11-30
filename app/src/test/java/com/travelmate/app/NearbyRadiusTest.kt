@@ -62,6 +62,29 @@ class NearbyRadiusTest {
         assertFalse(Nearby.isBusyReply("not json"))
     }
 
+    @Test fun tenKmGetsTheBiggestAllowance() {
+        val q = Nearby.query(10.0, 106.0, 10000)
+        assertTrue(q, q.startsWith("[out:json][timeout:90][maxsize:268435456];("))
+        assertTrue(q.endsWith(";out center body 3000;"))
+        assertTrue(Nearby.readTimeoutFor(10000) > Nearby.readTimeoutFor(5000))
+        assertEquals(listOf(500, 1000, 2000, 5000, 10000), Nearby.radii)
+        assertEquals("10 km", Nearby.radiusText(10000))
+    }
+
+    @Test fun tilesPickTheRightSavedPlaces() {
+        fun p(id: Long, cat: String, extra: String) = Place(id, "p$id", cat, 10.0, 106.0, extra, 0L)
+        val all = listOf(p(1, Nearby.FOOD, """{"cu":"indian, curry"}"""), p(2, Nearby.FOOD, ""), p(3, Nearby.ATM, """{"k":"bank"}"""), p(4, Nearby.ATM, """{"k":"atm"}"""),
+            p(5, Nearby.HOSPITAL, """{"k":"emergency"}"""), p(6, Nearby.HOSPITAL, ""), p(7, Nearby.POLICE, ""), p(8, Nearby.FIRE, ""),
+            p(9, Nearby.TRANSPORT, """{"k":"bus"}"""), p(10, Nearby.AIRPORT, """{"k":"airport"}"""), p(11, Nearby.CLUB, ""), p(12, Nearby.BAR, ""))
+        fun ids(k: String, t: String = "") = Nearby.select(k, all, t).map { it.id }.sorted()
+        assertEquals(listOf(1L), ids(Nearby.INDIAN)); assertEquals(listOf(3L), ids(Nearby.BANK)); assertEquals(listOf(4L), ids(Nearby.ATM))
+        assertEquals(listOf(5L, 7L, 8L), ids(Nearby.EMERGENCY)); assertEquals(listOf(11L, 12L), ids(Nearby.NIGHTLIFE))
+        assertEquals(listOf(9L, 10L), ids(Nearby.TRANSPORT)); assertEquals(listOf(10L), ids(Nearby.TRANSPORT, "airport")); assertEquals(listOf(9L), ids(Nearby.TRANSPORT, "bus"))
+        assertEquals(listOf(Nearby.FIRE), Nearby.moreNeeded(Nearby.EMERGENCY)); assertTrue(Nearby.moreNeeded(Nearby.FOOD).isEmpty())
+        // the keys Home and the Assistant send still open a tile
+        for (k in listOf("FOOD", "ATM", "PHARMACY", "HOSPITAL", "TRANSPORT", "CLUB", "BAR", "POLICE", "VEG")) assertTrue(k, k in Nearby.allKeys)
+    }
+
     @Test fun takeMeBackOffStopsEverything() {
         val on = BackState(enabled = true, recording = true, retrace = true)
         assertTrue(on.liveGps); assertTrue(on.mayRecord)

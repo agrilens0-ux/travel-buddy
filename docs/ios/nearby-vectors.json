@@ -1,8 +1,210 @@
 {
-  "query": [
-    "[out:json][timeout:25];(node(around:1000,21.02850,105.85420)[amenity~\"^(restaurant|cafe|fast_food|nightclub|bar|pub|hospital|clinic|pharmacy|atm|bank|police|taxi)$\"];way(around:1000,21.02850,105.85420)[amenity~\"^(restaurant|cafe|fast_food|nightclub|bar|pub)$\"];node(around:1000,21.02850,105.85420)[highway=bus_stop];node(around:1000,21.02850,105.85420)[railway~\"^(station|subway_entrance|tram_stop)$\"];);out center body 300;",
-    "[out:json][timeout:25];(node(around:500,-33.86880,151.20930)[amenity~\"^(restaurant|cafe|fast_food|nightclub|bar|pub|hospital|clinic|pharmacy|atm|bank|police|taxi)$\"];way(around:500,-33.86880,151.20930)[amenity~\"^(restaurant|cafe|fast_food|nightclub|bar|pub)$\"];node(around:500,-33.86880,151.20930)[highway=bus_stop];node(around:500,-33.86880,151.20930)[railway~\"^(station|subway_entrance|tram_stop)$\"];);out center body 300;",
-    "[out:json][timeout:25];(node(around:2000,0.00000,0.00000)[amenity~\"^(restaurant|cafe|fast_food|nightclub|bar|pub|hospital|clinic|pharmacy|atm|bank|police|taxi)$\"];way(around:2000,0.00000,0.00000)[amenity~\"^(restaurant|cafe|fast_food|nightclub|bar|pub)$\"];node(around:2000,0.00000,0.00000)[highway=bus_stop];node(around:2000,0.00000,0.00000)[railway~\"^(station|subway_entrance|tram_stop)$\"];);out center body 300;"
+  "overpassMore": {
+    "places": [
+      {
+        "extra": "{\"ph\":\"+84 24 111\",\"k\":\"hotel\",\"wc\":\"yes\"}",
+        "name": "Grand Hotel",
+        "id": 101,
+        "category": "HOTEL"
+      },
+      {
+        "extra": "{\"oh\":\"Tu-Su 09:00-17:00\",\"k\":\"museum\"}",
+        "name": "City Museum",
+        "id": -102,
+        "category": "ATTRACTION"
+      },
+      {
+        "extra": "{}",
+        "name": "Mart",
+        "id": 104,
+        "category": "SUPERMARKET"
+      },
+      {
+        "extra": "{}",
+        "name": "Exchange 1",
+        "id": 105,
+        "category": "EXCHANGE"
+      },
+      {
+        "extra": "{\"k\":\"clothes\"}",
+        "name": "Fashion",
+        "id": 106,
+        "category": "SHOPPING"
+      },
+      {
+        "extra": "{}",
+        "name": "Fire station",
+        "id": 107,
+        "category": "FIRE"
+      },
+      {
+        "extra": "{\"k\":\"airport\"}",
+        "name": "Noi Bai Airport",
+        "id": -108,
+        "category": "AIRPORT"
+      },
+      {
+        "extra": "{\"k\":\"market\"}",
+        "name": "Night Market",
+        "id": 110,
+        "category": "SHOPPING"
+      }
+    ],
+    "json": "{\"elements\":[\n      {\"type\":\"node\",\"id\":101,\"lat\":21.01,\"lon\":105.85,\"tags\":{\"tourism\":\"hotel\",\"name\":\"Grand Hotel\",\"phone\":\"+84 24 111\",\"wheelchair\":\"yes\"}},\n      {\"type\":\"way\",\"id\":102,\"center\":{\"lat\":21.011,\"lon\":105.851},\"tags\":{\"tourism\":\"museum\",\"name\":\"City Museum\",\"opening_hours\":\"Tu-Su 09:00-17:00\"}},\n      {\"type\":\"node\",\"id\":103,\"lat\":21.012,\"lon\":105.852,\"tags\":{\"tourism\":\"viewpoint\"}},\n      {\"type\":\"node\",\"id\":104,\"lat\":21.013,\"lon\":105.853,\"tags\":{\"shop\":\"supermarket\",\"name\":\"Mart\"}},\n      {\"type\":\"node\",\"id\":105,\"lat\":21.014,\"lon\":105.854,\"tags\":{\"amenity\":\"bureau_de_change\",\"name\":\"Exchange 1\"}},\n      {\"type\":\"node\",\"id\":106,\"lat\":21.015,\"lon\":105.855,\"tags\":{\"shop\":\"clothes\",\"name\":\"Fashion\"}},\n      {\"type\":\"node\",\"id\":107,\"lat\":21.016,\"lon\":105.856,\"tags\":{\"amenity\":\"fire_station\"}},\n      {\"type\":\"way\",\"id\":108,\"center\":{\"lat\":21.017,\"lon\":105.857},\"tags\":{\"aeroway\":\"aerodrome\",\"name\":\"Noi Bai Airport\"}},\n      {\"type\":\"node\",\"id\":109,\"lat\":21.018,\"lon\":105.858,\"tags\":{\"shop\":\"clothes\"}},\n      {\"type\":\"node\",\"id\":110,\"lat\":21.019,\"lon\":105.859,\"tags\":{\"amenity\":\"marketplace\",\"name\":\"Night Market\"}}]}"
+  },
+  "radii": [
+    500,
+    1000,
+    2000,
+    5000,
+    10000
+  ],
+  "select": [
+    {
+      "ids": [
+        1,
+        2,
+        16,
+        20,
+        21,
+        22
+      ],
+      "key": "FOOD"
+    },
+    {
+      "ids": [22],
+      "key": "INDIAN"
+    },
+    {
+      "ids": [104],
+      "key": "SUPERMARKET"
+    },
+    {
+      "ids": [101],
+      "key": "HOTEL"
+    },
+    {
+      "ids": [-102],
+      "key": "ATTRACTION"
+    },
+    {
+      "ids": [6],
+      "key": "ATM"
+    },
+    {
+      "ids": [105],
+      "key": "EXCHANGE"
+    },
+    {
+      "ids": [7],
+      "key": "BANK"
+    },
+    {
+      "ids": [
+        3,
+        4
+      ],
+      "key": "HOSPITAL"
+    },
+    {
+      "ids": [5],
+      "key": "PHARMACY"
+    },
+    {
+      "ids": [8],
+      "key": "POLICE"
+    },
+    {
+      "ids": [
+        3,
+        8,
+        107
+      ],
+      "key": "EMERGENCY"
+    },
+    {
+      "ids": [
+        9,
+        10,
+        11,
+        -108
+      ],
+      "key": "TRANSPORT"
+    },
+    {
+      "ids": [
+        106,
+        110
+      ],
+      "key": "SHOPPING"
+    },
+    {
+      "ids": [
+        17,
+        -18,
+        19
+      ],
+      "key": "NIGHTLIFE"
+    },
+    {
+      "ids": [17],
+      "key": "CLUB"
+    },
+    {
+      "ids": [
+        -18,
+        19
+      ],
+      "key": "BAR"
+    },
+    {
+      "ids": [107],
+      "key": "FIRE"
+    },
+    {
+      "kind": "",
+      "ids": [
+        9,
+        10,
+        11,
+        -108
+      ],
+      "key": "TRANSPORT"
+    },
+    {
+      "kind": "airport",
+      "ids": [-108],
+      "key": "TRANSPORT"
+    },
+    {
+      "kind": "rail",
+      "ids": [11],
+      "key": "TRANSPORT"
+    },
+    {
+      "kind": "bus",
+      "ids": [10],
+      "key": "TRANSPORT"
+    },
+    {
+      "kind": "taxi",
+      "ids": [9],
+      "key": "TRANSPORT"
+    }
+  ],
+  "moreTiles": [
+    {
+      "label": "Clubs",
+      "key": "CLUB"
+    },
+    {
+      "label": "Bars and pubs",
+      "key": "BAR"
+    },
+    {
+      "label": "Fire stations",
+      "key": "FIRE"
+    }
   ],
   "walkMinutes": [
     {
@@ -65,15 +267,6 @@
       "0"
     ]
   },
-  "buckets": [
-    "DATA|Your data",
-    "TRANSLATION|Language packs",
-    "SPEECH|Offline speech",
-    "MAPS|Offline maps",
-    "DOCUMENTS|Document photos",
-    "SNAPSHOTS|Safety copies",
-    "OTHER|Other"
-  ],
   "reliability": [
     {
       "checks": [
@@ -1223,11 +1416,6 @@
       "duress": true
     }
   ],
-  "overpassErrors": [
-    "error: The places service sent a reply the app could not read.",
-    "0",
-    "0"
-  ],
   "wikipediaRef": [
     {
       "tag": "en:Hoan Kiem Lake",
@@ -1322,44 +1510,6 @@
       "label": "Other"
     }
   ],
-  "labels": [
-    {
-      "label": "Food",
-      "key": "FOOD"
-    },
-    {
-      "label": "Vegetarian (marked on map)",
-      "key": "VEG"
-    },
-    {
-      "label": "Clubs",
-      "key": "CLUB"
-    },
-    {
-      "label": "Bars and pubs",
-      "key": "BAR"
-    },
-    {
-      "label": "Hospitals",
-      "key": "HOSPITAL"
-    },
-    {
-      "label": "Pharmacies",
-      "key": "PHARMACY"
-    },
-    {
-      "label": "ATMs and banks",
-      "key": "ATM"
-    },
-    {
-      "label": "Transport",
-      "key": "TRANSPORT"
-    },
-    {
-      "label": "Police",
-      "key": "POLICE"
-    }
-  ],
   "vegView": {
     "marked": [
       20,
@@ -1371,155 +1521,107 @@
       22
     ]
   },
-  "overpass": {
-    "places": [
-      {
-        "extra": "{\"veg\":\"OPTIONS\",\"k\":\"restaurant\"}",
-        "name": "Pho 24 English",
-        "lon": 105.8543,
-        "id": 1,
-        "category": "FOOD",
-        "lat": 21.0286
-      },
-      {
-        "extra": "{\"k\":\"restaurant\"}",
-        "name": "Restaurant",
-        "lon": 105.85,
-        "id": 2,
-        "category": "FOOD",
-        "lat": 21.03
-      },
-      {
-        "extra": "{\"k\":\"emergency\"}",
-        "name": "General Hospital",
-        "lon": 105.851,
-        "id": 3,
-        "category": "HOSPITAL",
-        "lat": 21.031
-      },
-      {
-        "extra": "{}",
-        "name": "Hospital",
-        "lon": 105.852,
-        "id": 4,
-        "category": "HOSPITAL",
-        "lat": 21.032
-      },
-      {
-        "extra": "{}",
-        "name": "Pharmacie",
-        "lon": 105.853,
-        "id": 5,
-        "category": "PHARMACY",
-        "lat": 21.033
-      },
-      {
-        "extra": "{\"k\":\"atm\"}",
-        "name": "ATM",
-        "lon": 105.854,
-        "id": 6,
-        "category": "ATM",
-        "lat": 21.034
-      },
-      {
-        "extra": "{\"k\":\"bank\"}",
-        "name": "VCB",
-        "lon": 105.855,
-        "id": 7,
-        "category": "ATM",
-        "lat": 21.035
-      },
-      {
-        "extra": "{}",
-        "name": "Police",
-        "lon": 105.856,
-        "id": 8,
-        "category": "POLICE",
-        "lat": 21.036
-      },
-      {
-        "extra": "{\"k\":\"taxi\"}",
-        "name": "Taxi stand",
-        "lon": 105.857,
-        "id": 9,
-        "category": "TRANSPORT",
-        "lat": 21.037
-      },
-      {
-        "extra": "{\"k\":\"bus\"}",
-        "name": "Bus stop",
-        "lon": 105.858,
-        "id": 10,
-        "category": "TRANSPORT",
-        "lat": 21.038
-      },
-      {
-        "extra": "{\"k\":\"rail\"}",
-        "name": "Hanoi Station",
-        "lon": 105.859,
-        "id": 11,
-        "category": "TRANSPORT",
-        "lat": 21.039
-      },
-      {
-        "extra": "{\"veg\":\"VEGAN_ONLY\",\"k\":\"cafe\"}",
-        "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
-        "lon": 105.87,
-        "id": 16,
-        "category": "FOOD",
-        "lat": 21.05
-      },
-      {
-        "extra": "{\"web\":\"https://club22.example\",\"ph\":\"+84 24 1234 5678\",\"oh\":\"Fr,Sa 22:00-04:00\",\"k\":\"nightclub\",\"addr\":\"12 Hang Bac, Hanoi\"}",
-        "name": "Club 22",
-        "lon": 105.871,
-        "id": 17,
-        "category": "CLUB",
-        "lat": 21.051
-      },
-      {
-        "extra": "{\"os\":\"yes\",\"k\":\"bar\",\"wc\":\"yes\"}",
-        "name": "Rooftop",
-        "lon": 105.872,
-        "id": -18,
-        "category": "BAR",
-        "lat": 21.052
-      },
-      {
-        "extra": "{\"k\":\"pub\"}",
-        "name": "Pub",
-        "lon": 105.873,
-        "id": 19,
-        "category": "BAR",
-        "lat": 21.053
-      },
-      {
-        "extra": "{\"cu\":\"vietnamese, vegetarian\",\"veg\":\"ONLY\",\"wp\":\"en:Hoan Kiem Lake\",\"k\":\"restaurant\"}",
-        "name": "Quan Chay",
-        "lon": 105.874,
-        "id": 20,
-        "category": "FOOD",
-        "lat": 21.054
-      },
-      {
-        "extra": "{\"veg\":\"NO\",\"k\":\"restaurant\"}",
-        "name": "Steak",
-        "lon": 105.875,
-        "id": 21,
-        "category": "FOOD",
-        "lat": 21.055
-      },
-      {
-        "extra": "{\"cu\":\"indian\",\"k\":\"restaurant\"}",
-        "name": "Curry",
-        "lon": 105.876,
-        "id": 22,
-        "category": "FOOD",
-        "lat": 21.056
-      }
-    ],
-    "json": "{\"elements\":[\n      {\"type\":\"node\",\"id\":1,\"lat\":21.0286,\"lon\":105.8543,\"tags\":{\"amenity\":\"restaurant\",\"name\":\"Pho 24\",\"name:en\":\"Pho 24 English\",\"diet:vegetarian\":\"yes\"}},\n      {\"type\":\"node\",\"id\":2,\"lat\":21.03,\"lon\":105.85,\"tags\":{\"amenity\":\"restaurant\"}},\n      {\"type\":\"node\",\"id\":3,\"lat\":21.031,\"lon\":105.851,\"tags\":{\"amenity\":\"hospital\",\"emergency\":\"yes\",\"name\":\"General Hospital\"}},\n      {\"type\":\"node\",\"id\":4,\"lat\":21.032,\"lon\":105.852,\"tags\":{\"amenity\":\"clinic\",\"name\":\"\"}},\n      {\"type\":\"node\",\"id\":5,\"lat\":21.033,\"lon\":105.853,\"tags\":{\"amenity\":\"pharmacy\"}},\n      {\"type\":\"node\",\"id\":6,\"lat\":21.034,\"lon\":105.854,\"tags\":{\"amenity\":\"atm\"}},\n      {\"type\":\"node\",\"id\":7,\"lat\":21.035,\"lon\":105.855,\"tags\":{\"amenity\":\"bank\",\"name\":\"VCB\"}},\n      {\"type\":\"node\",\"id\":8,\"lat\":21.036,\"lon\":105.856,\"tags\":{\"amenity\":\"police\"}},\n      {\"type\":\"node\",\"id\":9,\"lat\":21.037,\"lon\":105.857,\"tags\":{\"amenity\":\"taxi\"}},\n      {\"type\":\"node\",\"id\":10,\"lat\":21.038,\"lon\":105.858,\"tags\":{\"highway\":\"bus_stop\"}},\n      {\"type\":\"node\",\"id\":11,\"lat\":21.039,\"lon\":105.859,\"tags\":{\"railway\":\"station\",\"name\":\"Hanoi Station\"}},\n      {\"type\":\"node\",\"id\":12,\"lat\":21.04,\"lon\":105.86,\"tags\":{\"amenity\":\"school\"}},\n      {\"type\":\"node\",\"id\":13,\"lon\":105.86,\"tags\":{\"amenity\":\"cafe\"}},\n      {\"type\":\"node\",\"lat\":21.04,\"lon\":105.86,\"tags\":{\"amenity\":\"cafe\"}},\n      {\"type\":\"node\",\"id\":15,\"lat\":21.04,\"lon\":105.86},\n      {\"type\":\"node\",\"id\":16,\"lat\":21.05,\"lon\":105.87,\"tags\":{\"amenity\":\"cafe\",\"name\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"diet:vegan\":\"only\"}},\n      {\"type\":\"node\",\"id\":17,\"lat\":21.051,\"lon\":105.871,\"tags\":{\"amenity\":\"nightclub\",\"name\":\"Club 22\",\"opening_hours\":\"Fr,Sa 22:00-04:00\",\"phone\":\"+84 24 1234 5678\",\"website\":\"https://club22.example\",\"addr:housenumber\":\"12\",\"addr:street\":\"Hang Bac\",\"addr:city\":\"Hanoi\"}},\n      {\"type\":\"way\",\"id\":18,\"center\":{\"lat\":21.052,\"lon\":105.872},\"tags\":{\"amenity\":\"bar\",\"name\":\"Rooftop\",\"wheelchair\":\"yes\",\"outdoor_seating\":\"yes\"}},\n      {\"type\":\"node\",\"id\":19,\"lat\":21.053,\"lon\":105.873,\"tags\":{\"amenity\":\"pub\"}},\n      {\"type\":\"node\",\"id\":20,\"lat\":21.054,\"lon\":105.874,\"tags\":{\"amenity\":\"restaurant\",\"name\":\"Quan Chay\",\"cuisine\":\"vietnamese;vegetarian\",\"wikipedia\":\"en:Hoan Kiem Lake\"}},\n      {\"type\":\"node\",\"id\":21,\"lat\":21.055,\"lon\":105.875,\"tags\":{\"amenity\":\"restaurant\",\"name\":\"Steak\",\"diet:vegetarian\":\"no\"}},\n      {\"type\":\"node\",\"id\":22,\"lat\":21.056,\"lon\":105.876,\"tags\":{\"amenity\":\"restaurant\",\"name\":\"Curry\",\"cuisine\":\"indian\"}},\n      \"junk\"]}"
-  },
+  "bigRadius": [
+    {
+      "outLimit": 1500,
+      "readTimeoutMs": 45000,
+      "radius": 5000,
+      "timeout": 60
+    },
+    {
+      "outLimit": 3000,
+      "readTimeoutMs": 70000,
+      "radius": 10000,
+      "timeout": 90
+    }
+  ],
+  "tiles": [
+    {
+      "fetch": [],
+      "label": "Food",
+      "key": "FOOD"
+    },
+    {
+      "fetch": [],
+      "label": "Veg food",
+      "key": "VEG"
+    },
+    {
+      "fetch": [],
+      "label": "Indian food",
+      "key": "INDIAN"
+    },
+    {
+      "fetch": ["SUPERMARKET"],
+      "label": "Supermarkets",
+      "key": "SUPERMARKET"
+    },
+    {
+      "fetch": ["HOTEL"],
+      "label": "Hotels",
+      "key": "HOTEL"
+    },
+    {
+      "fetch": ["ATTRACTION"],
+      "label": "Attractions",
+      "key": "ATTRACTION"
+    },
+    {
+      "fetch": [],
+      "label": "ATM",
+      "key": "ATM"
+    },
+    {
+      "fetch": ["EXCHANGE"],
+      "label": "Currency exchange",
+      "key": "EXCHANGE"
+    },
+    {
+      "fetch": [],
+      "label": "Bank",
+      "key": "BANK"
+    },
+    {
+      "fetch": [],
+      "label": "Hospital",
+      "key": "HOSPITAL"
+    },
+    {
+      "fetch": [],
+      "label": "Pharmacy",
+      "key": "PHARMACY"
+    },
+    {
+      "fetch": [],
+      "label": "Police",
+      "key": "POLICE"
+    },
+    {
+      "fetch": ["FIRE"],
+      "label": "Emergency services",
+      "key": "EMERGENCY"
+    },
+    {
+      "fetch": ["AIRPORT"],
+      "label": "Transport",
+      "key": "TRANSPORT"
+    },
+    {
+      "fetch": ["SHOPPING"],
+      "label": "Shopping",
+      "key": "SHOPPING"
+    },
+    {
+      "fetch": [],
+      "label": "Nightlife",
+      "key": "NIGHTLIFE"
+    },
+    {
+      "fetch": [],
+      "label": "More",
+      "key": "MORE"
+    }
+  ],
   "googleUrl": [
     "https://www.google.com/maps/search/?api=1&query=Quan+Chay+%26+Co+21.02860%2C105.85430",
     "https://www.google.com/maps/search/?api=1&query=Ph%E1%BB%9F+24+-33.86880%2C151.20930"
@@ -1607,6 +1709,7 @@
       "minute": 0
     }
   ],
+  "shareText": "Quan Chay\nhttps://www.openstreetmap.org/?mlat=21.02860&mlon=105.85430#map=18/21.02860/105.85430",
   "wikiUrl": [
     {
       "limit": 12,
@@ -1771,6 +1874,279 @@
       "veg": "UNKNOWN",
       "id": 22,
       "describe": "An indian restaurant."
+    }
+  ],
+  "query": [
+    "[out:json][timeout:25];(node(around:1000,21.02850,105.85420)[amenity~\"^(restaurant|cafe|fast_food|nightclub|bar|pub|hospital|clinic|pharmacy|atm|bank|police|taxi)$\"];way(around:1000,21.02850,105.85420)[amenity~\"^(restaurant|cafe|fast_food|nightclub|bar|pub)$\"];node(around:1000,21.02850,105.85420)[highway=bus_stop];node(around:1000,21.02850,105.85420)[railway~\"^(station|subway_entrance|tram_stop)$\"];);out center body 300;",
+    "[out:json][timeout:25];(node(around:500,-33.86880,151.20930)[amenity~\"^(restaurant|cafe|fast_food|nightclub|bar|pub|hospital|clinic|pharmacy|atm|bank|police|taxi)$\"];way(around:500,-33.86880,151.20930)[amenity~\"^(restaurant|cafe|fast_food|nightclub|bar|pub)$\"];node(around:500,-33.86880,151.20930)[highway=bus_stop];node(around:500,-33.86880,151.20930)[railway~\"^(station|subway_entrance|tram_stop)$\"];);out center body 300;",
+    "[out:json][timeout:25];(node(around:2000,0.00000,0.00000)[amenity~\"^(restaurant|cafe|fast_food|nightclub|bar|pub|hospital|clinic|pharmacy|atm|bank|police|taxi)$\"];way(around:2000,0.00000,0.00000)[amenity~\"^(restaurant|cafe|fast_food|nightclub|bar|pub)$\"];node(around:2000,0.00000,0.00000)[highway=bus_stop];node(around:2000,0.00000,0.00000)[railway~\"^(station|subway_entrance|tram_stop)$\"];);out center body 300;"
+  ],
+  "buckets": [
+    "DATA|Your data",
+    "TRANSLATION|Language packs",
+    "SPEECH|Offline speech",
+    "MAPS|Offline maps",
+    "DOCUMENTS|Document photos",
+    "SNAPSHOTS|Safety copies",
+    "OTHER|Other"
+  ],
+  "overpassErrors": [
+    "error: The places service sent a reply the app could not read.",
+    "0",
+    "0"
+  ],
+  "labels": [
+    {
+      "label": "Food",
+      "key": "FOOD"
+    },
+    {
+      "label": "Vegetarian (marked on map)",
+      "key": "VEG"
+    },
+    {
+      "label": "Clubs",
+      "key": "CLUB"
+    },
+    {
+      "label": "Bars and pubs",
+      "key": "BAR"
+    },
+    {
+      "label": "Hospitals",
+      "key": "HOSPITAL"
+    },
+    {
+      "label": "Pharmacies",
+      "key": "PHARMACY"
+    },
+    {
+      "label": "ATMs and banks",
+      "key": "ATM"
+    },
+    {
+      "label": "Transport",
+      "key": "TRANSPORT"
+    },
+    {
+      "label": "Police",
+      "key": "POLICE"
+    }
+  ],
+  "overpass": {
+    "places": [
+      {
+        "extra": "{\"veg\":\"OPTIONS\",\"k\":\"restaurant\"}",
+        "name": "Pho 24 English",
+        "lon": 105.8543,
+        "id": 1,
+        "category": "FOOD",
+        "lat": 21.0286
+      },
+      {
+        "extra": "{\"k\":\"restaurant\"}",
+        "name": "Restaurant",
+        "lon": 105.85,
+        "id": 2,
+        "category": "FOOD",
+        "lat": 21.03
+      },
+      {
+        "extra": "{\"k\":\"emergency\"}",
+        "name": "General Hospital",
+        "lon": 105.851,
+        "id": 3,
+        "category": "HOSPITAL",
+        "lat": 21.031
+      },
+      {
+        "extra": "{}",
+        "name": "Hospital",
+        "lon": 105.852,
+        "id": 4,
+        "category": "HOSPITAL",
+        "lat": 21.032
+      },
+      {
+        "extra": "{}",
+        "name": "Pharmacie",
+        "lon": 105.853,
+        "id": 5,
+        "category": "PHARMACY",
+        "lat": 21.033
+      },
+      {
+        "extra": "{\"k\":\"atm\"}",
+        "name": "ATM",
+        "lon": 105.854,
+        "id": 6,
+        "category": "ATM",
+        "lat": 21.034
+      },
+      {
+        "extra": "{\"k\":\"bank\"}",
+        "name": "VCB",
+        "lon": 105.855,
+        "id": 7,
+        "category": "ATM",
+        "lat": 21.035
+      },
+      {
+        "extra": "{}",
+        "name": "Police",
+        "lon": 105.856,
+        "id": 8,
+        "category": "POLICE",
+        "lat": 21.036
+      },
+      {
+        "extra": "{\"k\":\"taxi\"}",
+        "name": "Taxi stand",
+        "lon": 105.857,
+        "id": 9,
+        "category": "TRANSPORT",
+        "lat": 21.037
+      },
+      {
+        "extra": "{\"k\":\"bus\"}",
+        "name": "Bus stop",
+        "lon": 105.858,
+        "id": 10,
+        "category": "TRANSPORT",
+        "lat": 21.038
+      },
+      {
+        "extra": "{\"k\":\"rail\"}",
+        "name": "Hanoi Station",
+        "lon": 105.859,
+        "id": 11,
+        "category": "TRANSPORT",
+        "lat": 21.039
+      },
+      {
+        "extra": "{\"veg\":\"VEGAN_ONLY\",\"k\":\"cafe\"}",
+        "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "lon": 105.87,
+        "id": 16,
+        "category": "FOOD",
+        "lat": 21.05
+      },
+      {
+        "extra": "{\"web\":\"https://club22.example\",\"ph\":\"+84 24 1234 5678\",\"oh\":\"Fr,Sa 22:00-04:00\",\"k\":\"nightclub\",\"addr\":\"12 Hang Bac, Hanoi\"}",
+        "name": "Club 22",
+        "lon": 105.871,
+        "id": 17,
+        "category": "CLUB",
+        "lat": 21.051
+      },
+      {
+        "extra": "{\"os\":\"yes\",\"k\":\"bar\",\"wc\":\"yes\"}",
+        "name": "Rooftop",
+        "lon": 105.872,
+        "id": -18,
+        "category": "BAR",
+        "lat": 21.052
+      },
+      {
+        "extra": "{\"k\":\"pub\"}",
+        "name": "Pub",
+        "lon": 105.873,
+        "id": 19,
+        "category": "BAR",
+        "lat": 21.053
+      },
+      {
+        "extra": "{\"cu\":\"vietnamese, vegetarian\",\"veg\":\"ONLY\",\"wp\":\"en:Hoan Kiem Lake\",\"k\":\"restaurant\"}",
+        "name": "Quan Chay",
+        "lon": 105.874,
+        "id": 20,
+        "category": "FOOD",
+        "lat": 21.054
+      },
+      {
+        "extra": "{\"veg\":\"NO\",\"k\":\"restaurant\"}",
+        "name": "Steak",
+        "lon": 105.875,
+        "id": 21,
+        "category": "FOOD",
+        "lat": 21.055
+      },
+      {
+        "extra": "{\"cu\":\"indian\",\"k\":\"restaurant\"}",
+        "name": "Curry",
+        "lon": 105.876,
+        "id": 22,
+        "category": "FOOD",
+        "lat": 21.056
+      }
+    ],
+    "json": "{\"elements\":[\n      {\"type\":\"node\",\"id\":1,\"lat\":21.0286,\"lon\":105.8543,\"tags\":{\"amenity\":\"restaurant\",\"name\":\"Pho 24\",\"name:en\":\"Pho 24 English\",\"diet:vegetarian\":\"yes\"}},\n      {\"type\":\"node\",\"id\":2,\"lat\":21.03,\"lon\":105.85,\"tags\":{\"amenity\":\"restaurant\"}},\n      {\"type\":\"node\",\"id\":3,\"lat\":21.031,\"lon\":105.851,\"tags\":{\"amenity\":\"hospital\",\"emergency\":\"yes\",\"name\":\"General Hospital\"}},\n      {\"type\":\"node\",\"id\":4,\"lat\":21.032,\"lon\":105.852,\"tags\":{\"amenity\":\"clinic\",\"name\":\"\"}},\n      {\"type\":\"node\",\"id\":5,\"lat\":21.033,\"lon\":105.853,\"tags\":{\"amenity\":\"pharmacy\"}},\n      {\"type\":\"node\",\"id\":6,\"lat\":21.034,\"lon\":105.854,\"tags\":{\"amenity\":\"atm\"}},\n      {\"type\":\"node\",\"id\":7,\"lat\":21.035,\"lon\":105.855,\"tags\":{\"amenity\":\"bank\",\"name\":\"VCB\"}},\n      {\"type\":\"node\",\"id\":8,\"lat\":21.036,\"lon\":105.856,\"tags\":{\"amenity\":\"police\"}},\n      {\"type\":\"node\",\"id\":9,\"lat\":21.037,\"lon\":105.857,\"tags\":{\"amenity\":\"taxi\"}},\n      {\"type\":\"node\",\"id\":10,\"lat\":21.038,\"lon\":105.858,\"tags\":{\"highway\":\"bus_stop\"}},\n      {\"type\":\"node\",\"id\":11,\"lat\":21.039,\"lon\":105.859,\"tags\":{\"railway\":\"station\",\"name\":\"Hanoi Station\"}},\n      {\"type\":\"node\",\"id\":12,\"lat\":21.04,\"lon\":105.86,\"tags\":{\"amenity\":\"school\"}},\n      {\"type\":\"node\",\"id\":13,\"lon\":105.86,\"tags\":{\"amenity\":\"cafe\"}},\n      {\"type\":\"node\",\"lat\":21.04,\"lon\":105.86,\"tags\":{\"amenity\":\"cafe\"}},\n      {\"type\":\"node\",\"id\":15,\"lat\":21.04,\"lon\":105.86},\n      {\"type\":\"node\",\"id\":16,\"lat\":21.05,\"lon\":105.87,\"tags\":{\"amenity\":\"cafe\",\"name\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"diet:vegan\":\"only\"}},\n      {\"type\":\"node\",\"id\":17,\"lat\":21.051,\"lon\":105.871,\"tags\":{\"amenity\":\"nightclub\",\"name\":\"Club 22\",\"opening_hours\":\"Fr,Sa 22:00-04:00\",\"phone\":\"+84 24 1234 5678\",\"website\":\"https://club22.example\",\"addr:housenumber\":\"12\",\"addr:street\":\"Hang Bac\",\"addr:city\":\"Hanoi\"}},\n      {\"type\":\"way\",\"id\":18,\"center\":{\"lat\":21.052,\"lon\":105.872},\"tags\":{\"amenity\":\"bar\",\"name\":\"Rooftop\",\"wheelchair\":\"yes\",\"outdoor_seating\":\"yes\"}},\n      {\"type\":\"node\",\"id\":19,\"lat\":21.053,\"lon\":105.873,\"tags\":{\"amenity\":\"pub\"}},\n      {\"type\":\"node\",\"id\":20,\"lat\":21.054,\"lon\":105.874,\"tags\":{\"amenity\":\"restaurant\",\"name\":\"Quan Chay\",\"cuisine\":\"vietnamese;vegetarian\",\"wikipedia\":\"en:Hoan Kiem Lake\"}},\n      {\"type\":\"node\",\"id\":21,\"lat\":21.055,\"lon\":105.875,\"tags\":{\"amenity\":\"restaurant\",\"name\":\"Steak\",\"diet:vegetarian\":\"no\"}},\n      {\"type\":\"node\",\"id\":22,\"lat\":21.056,\"lon\":105.876,\"tags\":{\"amenity\":\"restaurant\",\"name\":\"Curry\",\"cuisine\":\"indian\"}},\n      \"junk\"]}"
+  },
+  "moreLabels": [
+    {
+      "label": "Hotels",
+      "key": "HOTEL"
+    },
+    {
+      "label": "Attractions",
+      "key": "ATTRACTION"
+    },
+    {
+      "label": "Supermarkets",
+      "key": "SUPERMARKET"
+    },
+    {
+      "label": "Currency exchange",
+      "key": "EXCHANGE"
+    },
+    {
+      "label": "Shopping",
+      "key": "SHOPPING"
+    },
+    {
+      "label": "Fire stations",
+      "key": "FIRE"
+    },
+    {
+      "label": "Airports",
+      "key": "AIRPORT"
+    }
+  ],
+  "queryMore": [
+    {
+      "category": "HOTEL",
+      "r1000": "[out:json][timeout:25];(node(around:1000,21.02850,105.85420)[tourism~\"^(hotel|hostel|guest_house|motel|apartment)$\"];way(around:1000,21.02850,105.85420)[tourism~\"^(hotel|hostel|guest_house|motel|apartment)$\"];);out center body 300;",
+      "r10000": "[out:json][timeout:90][maxsize:268435456];(node(around:10000,21.02850,105.85420)[tourism~\"^(hotel|hostel|guest_house|motel|apartment)$\"];way(around:10000,21.02850,105.85420)[tourism~\"^(hotel|hostel|guest_house|motel|apartment)$\"];);out center body 3000;"
+    },
+    {
+      "category": "ATTRACTION",
+      "r1000": "[out:json][timeout:25];(node(around:1000,21.02850,105.85420)[tourism~\"^(attraction|museum|viewpoint|gallery|zoo|theme_park)$\"];way(around:1000,21.02850,105.85420)[tourism~\"^(attraction|museum|viewpoint|gallery|zoo|theme_park)$\"];);out center body 300;",
+      "r10000": "[out:json][timeout:90][maxsize:268435456];(node(around:10000,21.02850,105.85420)[tourism~\"^(attraction|museum|viewpoint|gallery|zoo|theme_park)$\"];way(around:10000,21.02850,105.85420)[tourism~\"^(attraction|museum|viewpoint|gallery|zoo|theme_park)$\"];);out center body 3000;"
+    },
+    {
+      "category": "SUPERMARKET",
+      "r1000": "[out:json][timeout:25];(node(around:1000,21.02850,105.85420)[shop=supermarket];way(around:1000,21.02850,105.85420)[shop=supermarket];);out center body 300;",
+      "r10000": "[out:json][timeout:90][maxsize:268435456];(node(around:10000,21.02850,105.85420)[shop=supermarket];way(around:10000,21.02850,105.85420)[shop=supermarket];);out center body 3000;"
+    },
+    {
+      "category": "EXCHANGE",
+      "r1000": "[out:json][timeout:25];(node(around:1000,21.02850,105.85420)[amenity=bureau_de_change];way(around:1000,21.02850,105.85420)[amenity=bureau_de_change];);out center body 300;",
+      "r10000": "[out:json][timeout:90][maxsize:268435456];(node(around:10000,21.02850,105.85420)[amenity=bureau_de_change];way(around:10000,21.02850,105.85420)[amenity=bureau_de_change];);out center body 3000;"
+    },
+    {
+      "category": "SHOPPING",
+      "r1000": "[out:json][timeout:25];(node(around:1000,21.02850,105.85420)[shop~\"^(mall|department_store|clothes|shoes|jewelry|gift|electronics|bag|books|variety_store)$\"];way(around:1000,21.02850,105.85420)[shop~\"^(mall|department_store|clothes|shoes|jewelry|gift|electronics|bag|books|variety_store)$\"];node(around:1000,21.02850,105.85420)[amenity=marketplace];way(around:1000,21.02850,105.85420)[amenity=marketplace];);out center body 300;",
+      "r10000": "[out:json][timeout:90][maxsize:268435456];(node(around:10000,21.02850,105.85420)[shop~\"^(mall|department_store|clothes|shoes|jewelry|gift|electronics|bag|books|variety_store)$\"];way(around:10000,21.02850,105.85420)[shop~\"^(mall|department_store|clothes|shoes|jewelry|gift|electronics|bag|books|variety_store)$\"];node(around:10000,21.02850,105.85420)[amenity=marketplace];way(around:10000,21.02850,105.85420)[amenity=marketplace];);out center body 3000;"
+    },
+    {
+      "category": "FIRE",
+      "r1000": "[out:json][timeout:25];(node(around:1000,21.02850,105.85420)[amenity=fire_station];way(around:1000,21.02850,105.85420)[amenity=fire_station];);out center body 300;",
+      "r10000": "[out:json][timeout:90][maxsize:268435456];(node(around:10000,21.02850,105.85420)[amenity=fire_station];way(around:10000,21.02850,105.85420)[amenity=fire_station];);out center body 3000;"
+    },
+    {
+      "category": "AIRPORT",
+      "r1000": "[out:json][timeout:25];(node(around:1000,21.02850,105.85420)[aeroway=aerodrome];way(around:1000,21.02850,105.85420)[aeroway=aerodrome];);out center body 300;",
+      "r10000": "[out:json][timeout:90][maxsize:268435456];(node(around:10000,21.02850,105.85420)[aeroway=aerodrome];way(around:10000,21.02850,105.85420)[aeroway=aerodrome];);out center body 3000;"
     }
   ],
   "fresh": [
