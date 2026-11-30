@@ -20,6 +20,7 @@ class WhisperSession private constructor(
     private val mic: Mic, private val engine: WhisperEngine, private val hint: String, private val continuous: Boolean,
     private val endSilenceMs: Int,
     private val onText: (String) -> Unit, private val onLevel: (Float) -> Unit, private val onBusy: (Boolean) -> Unit, private val onError: (String) -> Unit,
+    private val failPrefix: String = "High accuracy listening failed: ",
 ) {
     @Volatile private var running = true
     @Volatile private var finishRequested = false
@@ -98,7 +99,7 @@ class WhisperSession private constructor(
                 val text = transcribePiece(pcm)
                 if (!continuous || text.isNotBlank()) onText(text)
             } catch (e: Throwable) {
-                onError("High accuracy listening failed: ${e.message ?: e.javaClass.simpleName}")
+                onError("$failPrefix${e.message ?: e.javaClass.simpleName}")
             } finally {
                 if (pending.decrementAndGet() == 0) onBusy(false)
             }
@@ -124,16 +125,17 @@ class WhisperSession private constructor(
          * Callbacks arrive on background threads.
          */
         fun start(
-            ctx: Context, entry: WhisperModels.Entry, languageHint: String, continuous: Boolean,
+            ctx: Context, entry: WhisperModels.Entry?, languageHint: String, continuous: Boolean,
             onText: (String) -> Unit, onLevel: (Float) -> Unit, onBusy: (Boolean) -> Unit, onError: (String) -> Unit,
             endSilenceMs: Int = if (continuous) 1_200 else 1_800,
             engineOverride: WhisperEngine? = null,
+            failPrefix: String = "High accuracy listening failed: ",
         ): WhisperSession? {
-            val engine = try { engineOverride ?: WhisperEngines.get(ctx, entry) } catch (e: Throwable) {
+            val engine = try { engineOverride ?: WhisperEngines.get(ctx, entry!!) } catch (e: Throwable) {
                 onError("Could not load the high accuracy model: ${e.message ?: e.javaClass.simpleName}"); return null
             }
             val mic = try { Mic.open() } catch (e: Throwable) { onError(e.message ?: "The microphone could not be opened."); return null }
-            return WhisperSession(mic, engine, languageHint, continuous, endSilenceMs, onText, onLevel, onBusy, onError).also { it.begin() }
+            return WhisperSession(mic, engine, languageHint, continuous, endSilenceMs, onText, onLevel, onBusy, onError, failPrefix).also { it.begin() }
         }
     }
 }

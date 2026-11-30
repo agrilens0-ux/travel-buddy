@@ -140,7 +140,8 @@ object VoskModels {
 object SpeechPrefs {
     const val AUTO = "auto"       // offline model if installed, otherwise the phone's speech service
     const val OFFLINE = "offline" // only the offline model
-    const val SYSTEM = "system"   // only the phone's speech service
+    const val SYSTEM = "system"   // Online: the best online listening first, offline engines only as the fallback
+    const val ONLINE = SYSTEM
 
     fun mode(ctx: Context): String = ctx.applicationContext.getSharedPreferences("tm_speech", Context.MODE_PRIVATE).getString("mode", AUTO) ?: AUTO
     fun setMode(ctx: Context, m: String) { ctx.applicationContext.getSharedPreferences("tm_speech", Context.MODE_PRIVATE).edit().putString("mode", m).apply() }

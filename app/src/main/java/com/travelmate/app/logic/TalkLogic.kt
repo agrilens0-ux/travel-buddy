@@ -39,27 +39,14 @@ object TalkIdle {
 }
 
 /**
- * Which speech recognisers to try, in order. The phone's recogniser that works without internet is only used when the phone
- * really offers one (Android 13 and newer); the normal online system recogniser is always the fallback, so a phone with no
- * offline English pack still understands English as long as it has internet.
+ * Facts about the phone's speech recogniser. Which engine is tried, and in which order, is decided in [ListenChoice]: the online
+ * Google service first when the internet works, the phone's own engines (its offline pack on Android 13 and newer, the downloaded
+ * offline model) when it does not or when an online engine fails.
  */
 object SpeechPlan {
-    enum class Engine { ON_DEVICE, SYSTEM }
-
-    fun engines(sdk: Int, onDeviceAvailable: Boolean, systemAvailable: Boolean): List<Engine> = buildList {
-        if (sdk >= 33 && onDeviceAvailable) add(Engine.ON_DEVICE)
-        if (systemAvailable) add(Engine.SYSTEM)
-    }
-
     /** True when this error means "this recogniser has no pack for the language", so the next engine is worth trying. */
     fun fallbackAfter(error: Int): Boolean =
         error == SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED || error == SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE
-
-    /** Plain words for the screen: which one is in use. */
-    fun label(e: Engine, language: String): String = when (e) {
-        Engine.ON_DEVICE -> "Understanding $language with the phone's own speech (works without internet)."
-        Engine.SYSTEM -> "Understanding $language with the phone's online speech service (needs internet)."
-    }
 
     const val NO_SERVICE = "This phone has no speech recognition service. Install or update the Google app, then try again."
 }

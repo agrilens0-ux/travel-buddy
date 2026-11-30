@@ -187,6 +187,10 @@ fun ConversationScreen(
     // ----- Talk tab: one spoken turn at a time, started and ended by a button -----
     val ptt = remember { com.travelmate.app.speech.PushToTalk(ctx) }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { ptt.shutdown() } }
+    // get the phone's speech recogniser ready before the first tap (only when the microphone is already allowed), so the first word is not clipped
+    androidx.compose.runtime.LaunchedEffect(active) {
+        if (active.isNotEmpty() && ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) ptt.prepare(active)
+    }
     var who by remember { mutableStateOf<TalkWho?>(null) }
     var caption by remember { mutableStateOf("") }
     var working by remember { mutableStateOf(false) }
@@ -413,17 +417,13 @@ fun ConversationScreen(
                             FilterChip(selected = code == active, enabled = who == null && !running, onClick = { ChatUi.chosen = code }, label = { Text(LangData.name(code)) })
                         }
                     }
-                    val offlineSpeech = com.travelmate.app.speech.SpeechPrefs.useOffline(ctx, active)
-                    val systemSpeech = android.speech.SpeechRecognizer.isRecognitionAvailable(ctx)
+                    val offlineSpeech = com.travelmate.app.speech.VoskModels.isInstalled(ctx, active)
+                    val prefsTick by com.travelmate.app.speech.ListenPrefs.changed.collectAsState()
+                    val engineLine = remember(active, prefsTick, langName, who, dictating) { com.travelmate.app.speech.ListenPlan.idleLabel(ctx, active, langName) }
                     Text("✓ Translation works offline", style = MaterialTheme.typography.bodySmall)
                     Text(
-                        when {
-                            engineNote.isNotEmpty() && who != null -> "~ $engineNote"
-                            com.travelmate.app.speech.WhisperPrefs.activeModel(ctx) != null -> "✓ Understanding $langName: high accuracy listening (Whisper), no internet needed"
-                            offlineSpeech -> "✓ Understanding $langName: downloaded offline model, no internet needed"
-                            systemSpeech -> "~ Understanding $langName: the phone's speech service (its own offline speech if it has it, otherwise online and needs internet)"
-                            else -> "✗ This phone has no speech service yet. Install or update the Google app."
-                        }, style = MaterialTheme.typography.bodySmall,
+                        if (engineNote.isNotEmpty() && who != null) "~ $engineNote" else engineLine,
+                        style = MaterialTheme.typography.bodySmall,
                     )
                     if (!offlineSpeech && com.travelmate.app.speech.VoskModels.entry(active) != null) TextButton(onClick = onNeedPack) { Text("Get offline speech for $langName") }
                     Text(

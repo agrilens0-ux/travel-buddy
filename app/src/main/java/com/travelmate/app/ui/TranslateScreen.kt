@@ -153,7 +153,6 @@ fun TranslateScreen(lang: LangManager) {
         item {
             var speechHave by remember { mutableStateOf(com.travelmate.app.speech.VoskModels.installed(ctx)) }
             var speechBusy by remember { mutableStateOf(setOf<String>()) }
-            var mode by remember { mutableStateOf(com.travelmate.app.speech.SpeechPrefs.mode(ctx)) }
             val downloads: Map<String, Int> by com.travelmate.app.speech.VoskModels.progress.collectAsState()
             val codes = (have + suggested.toSet()).filter { it in have }.sorted()
           com.travelmate.app.ui.theme.AppCard(title = "Offline speech (listening with no internet)") {
@@ -188,13 +187,7 @@ fun TranslateScreen(lang: LangManager) {
                     }
                 }
             }
-            Text("Which engine to use", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 4.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                listOf(com.travelmate.app.speech.SpeechPrefs.AUTO to "Auto", com.travelmate.app.speech.SpeechPrefs.OFFLINE to "Offline only", com.travelmate.app.speech.SpeechPrefs.SYSTEM to "Phone service").forEach { (m, label) ->
-                    TextButton(onClick = { mode = m; com.travelmate.app.speech.SpeechPrefs.setMode(ctx, m) }) { Text(if (mode == m) "● $label" else label) }
-                }
-            }
-            Text("Auto uses the offline model when you have one, and the phone's service otherwise.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            ListeningQuality()
           }
         }
 

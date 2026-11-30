@@ -1,5 +1,6 @@
 package com.travelmate.app
 
+import com.travelmate.app.logic.ListenChoice
 import com.travelmate.app.logic.SpeechErrors
 import com.travelmate.app.logic.SpeechPlan
 import com.travelmate.app.logic.TalkFilter
@@ -59,21 +60,8 @@ class TalkLogicTest {
         assertTrue(SpeechErrors.explain(999).contains("999"))
     }
 
-    @Test fun oldPhoneWithoutOfflineSpeechUsesTheOnlineService() {
-        // Android 11 (a OnePlus 7): no on-device recogniser at all, only the normal system one
-        assertEquals(listOf(SpeechPlan.Engine.SYSTEM), SpeechPlan.engines(30, onDeviceAvailable = false, systemAvailable = true))
-        // an old Android never offers the on-device recogniser, even if a flag says so
-        assertEquals(listOf(SpeechPlan.Engine.SYSTEM), SpeechPlan.engines(30, onDeviceAvailable = true, systemAvailable = true))
-    }
-
-    @Test fun newPhoneTriesOwnSpeechThenOnline() {
-        assertEquals(listOf(SpeechPlan.Engine.ON_DEVICE, SpeechPlan.Engine.SYSTEM), SpeechPlan.engines(34, true, true))
-        assertEquals("online is used when the on-device one is missing", listOf(SpeechPlan.Engine.SYSTEM), SpeechPlan.engines(34, false, true))
-        assertEquals(listOf(SpeechPlan.Engine.ON_DEVICE), SpeechPlan.engines(34, true, false))
-    }
-
     @Test fun nothingAvailableGivesAnEmptyPlanAndAClearMessage() {
-        assertTrue(SpeechPlan.engines(34, false, false).isEmpty())
+        assertTrue(ListenChoice.steps(ListenChoice.Facts(systemAvailable = false)).isEmpty())
         assertTrue(SpeechPlan.NO_SERVICE.contains("Google app"))
     }
 
@@ -88,8 +76,9 @@ class TalkLogicTest {
     }
 
     @Test fun labelsSayPlainlyWhichEngineIsInUse() {
-        assertTrue(SpeechPlan.label(SpeechPlan.Engine.SYSTEM, "English").contains("online"))
-        assertTrue(SpeechPlan.label(SpeechPlan.Engine.SYSTEM, "English").contains("needs internet"))
-        assertTrue(SpeechPlan.label(SpeechPlan.Engine.ON_DEVICE, "English").contains("without internet"))
+        assertEquals("Understanding English with Online (Google).", ListenChoice.label(ListenChoice.Step.GOOGLE_ONLINE, "English"))
+        assertEquals("Understanding Hindi with Online (Gemini).", ListenChoice.label(ListenChoice.Step.GEMINI, "Hindi"))
+        assertEquals("Understanding English with On this phone.", ListenChoice.label(ListenChoice.Step.ON_DEVICE, "English"))
+        assertEquals("Understanding English with Offline model.", ListenChoice.label(ListenChoice.Step.VOSK, "English"))
     }
 }

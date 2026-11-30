@@ -106,6 +106,24 @@ class AiGateway(
         return r
     }
 
+    /**
+     * Sends ONE short recording (WAV bytes) to the chosen service and returns the transcript. Only Gemini listens; other services
+     * answer with a plain message. Counts against the monthly limit. Never saved in the answer cache, never logged.
+     */
+    suspend fun askAudio(system: String, user: String, wav: ByteArray, maxTokens: Long = GeminiListen.MAX_OUT_TOKENS): AiResult {
+        val p = settings.provider
+        if (p != Provider.GEMINI) throw AiException(GeminiListen.NOT_GEMINI)
+        val model = settings.model(p)
+        val key = settings.apiKey(p) ?: throw AiException("No API key saved for ${p.label}. Add it in Menu > AI settings.")
+        if (model.isBlank()) throw AiException("Choose a model for ${p.label} in Settings.")
+        val worst = Pricing.estimateTokens(system + user) + GeminiListen.estimateTokens(wav.size) + maxTokens
+        if (settings.usedTokensTotal() + worst > settings.tokenCap)
+            throw AiException("This could pass your monthly limit of ${settings.tokenCap / 1000}K tokens. Raise it in Settings.")
+        val r = backendFor(p).askAudio(key, model, system, user, wav, maxTokens)
+        settings.record(p, r.inputTokens, r.outputTokens)
+        return r
+    }
+
     /** Free: asks the service which models this key can use. A working list also proves the key is valid. */
     suspend fun listModels(p: Provider = settings.provider): List<String> {
         val key = settings.apiKey(p) ?: throw AiException("Save a key for ${p.label} first.")

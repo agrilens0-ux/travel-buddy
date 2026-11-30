@@ -156,17 +156,12 @@ fun LiveListenScreen(
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(packs) { code -> FilterChip(selected = code == active, enabled = !running, onClick = { ChatUi.chosen = code }, label = { Text(LangData.name(code)) }) }
             }
-            val offline = com.travelmate.app.speech.SpeechPrefs.useOffline(ctx, active)
-            com.travelmate.app.ui.theme.HintText(
-                when {
-                    (running && engine == "whisper") || (!running && com.travelmate.app.speech.WhisperPrefs.activeModel(ctx) != null) ->
-                        "Understanding $langName with high accuracy listening (Whisper): no internet needed, words appear a moment after you pause."
-                    running && engine == "on-device" -> "Understanding $langName with the phone's own speech (works without internet)."
-                    running && engine == "system" -> "Understanding $langName with the phone's online speech service (needs internet)."
-                    offline -> "Understanding $langName with the downloaded offline model: no internet needed."
-                    else -> "Understanding $langName with the phone's speech service. It uses its own offline speech if the phone has it, otherwise the online service (needs internet)."
-                },
-            )
+            val prefsTick by com.travelmate.app.speech.ListenPrefs.changed.collectAsState()
+            val engineLine = remember(active, running, engine, prefsTick, langName) {
+                com.travelmate.app.logic.ListenChoice.fromKey(engine)?.takeIf { running }?.let { com.travelmate.app.logic.ListenChoice.label(it, langName) }
+                    ?: com.travelmate.app.speech.ListenPlan.idleLabel(ctx, active, langName)
+            }
+            com.travelmate.app.ui.theme.HintText(engineLine)
             Button(
                 onClick = { if (running) stop() else start() },
                 modifier = Modifier.fillMaxWidth().height(60.dp),

@@ -19,16 +19,20 @@ interface AiBackend {
     /** Asks about one photo (JPEG bytes). Only backends that accept images implement this. */
     suspend fun askImage(key: String, model: String, system: String, user: String, jpeg: ByteArray, maxTokens: Long): AiResult =
         throw AiException("This AI service cannot read photos. Choose Gemini, Claude or ChatGPT in Settings.")
+
+    /** Transcribes one short clip (WAV bytes). Only Gemini accepts audio this way; the others say so plainly. */
+    suspend fun askAudio(key: String, model: String, system: String, user: String, wav: ByteArray, maxTokens: Long): AiResult =
+        throw AiException(GeminiListen.NOT_GEMINI)
 }
 
 internal object Http {
     data class Response(val status: Int, val body: String)
 
-    fun call(method: String, url: String, headers: Map<String, String>, body: String? = null, readTimeoutMs: Int = 60_000): Response {
+    fun call(method: String, url: String, headers: Map<String, String>, body: String? = null, readTimeoutMs: Int = 60_000, connectTimeoutMs: Int = 15_000): Response {
         try {
             val c = URL(url).openConnection() as HttpURLConnection
             c.requestMethod = method
-            c.connectTimeout = 15_000; c.readTimeout = readTimeoutMs
+            c.connectTimeout = connectTimeoutMs; c.readTimeout = readTimeoutMs
             headers.forEach { (k, v) -> c.setRequestProperty(k, v) }
             if (body != null) { c.doOutput = true; c.outputStream.use { it.write(body.toByteArray()) } }
             val code = c.responseCode
@@ -137,15 +141,17 @@ class GeminiBackend(private val base: String) : AiBackend {
         fun canSkipThinking(model: String, economy: Boolean, effort: Effort) =
             (economy || effort == Effort.LOW) && model.removePrefix("models/").startsWith("gemini-2.5") && "pro" !in model
 
-        fun body(system: String, user: String, jpeg: ByteArray?, maxTokens: Long, noThinking: Boolean): String {
+        fun body(system: String, user: String, jpeg: ByteArray?, maxTokens: Long, noThinking: Boolean, wav: ByteArray? = null): String {
             val parts = JSONArray().put(JSONObject().put("text", user))
             if (jpeg != null) parts.put(JSONObject().put("inline_data", JSONObject().put("mime_type", "image/jpeg").put("data", java.util.Base64.getEncoder().encodeToString(jpeg))))
+            if (wav != null) parts.put(JSONObject().put("inline_data", JSONObject().put("mime_type", "audio/wav").put("data", java.util.Base64.getEncoder().encodeToString(wav))))
             // Newer models think silently and that counts against the limit, so leave room for it.
             val out = if (noThinking) maxTokens else maxOf(maxTokens, 1024L)
             return JSONObject()
                 .put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", system))))
                 .put("contents", JSONArray().put(JSONObject().put("role", "user").put("parts", parts)))
                 .put("generationConfig", JSONObject().put("maxOutputTokens", out).also {
+                    if (wav != null) it.put("temperature", 0)          // a transcript should not be creative
                     if (noThinking) it.put("thinkingConfig", JSONObject().put("thinkingBudget", 0))
                 })
                 .toString()
@@ -164,6 +170,17 @@ class GeminiBackend(private val base: String) : AiBackend {
     override suspend fun askImage(key: String, model: String, system: String, user: String, jpeg: ByteArray, maxTokens: Long): AiResult =
         withContext(Dispatchers.IO) {
             val r = Http.call("POST", url(base, model), headers(key), body(system, user, jpeg, maxTokens, false), 90_000)
+            if (r.status !in 200..299) throw Http.failure(r)
+            parse(r.body)
+        }
+
+    override suspend fun askAudio(key: String, model: String, system: String, user: String, wav: ByteArray, maxTokens: Long): AiResult =
+        withContext(Dispatchers.IO) {
+            val canSkip = canSkipThinking(model, economy = true, effort = Effort.LOW)
+            // a short clip: fail fast (10 s) so the caller can use another listening engine
+            fun send(noThinking: Boolean) = Http.call("POST", url(base, model), headers(key), body(system, user, null, maxTokens, noThinking, wav), GeminiListen.TIMEOUT_MS, 8_000)
+            var r = send(canSkip)
+            if (r.status == 400 && canSkip && "thinking" in r.body.lowercase()) r = send(false)
             if (r.status !in 200..299) throw Http.failure(r)
             parse(r.body)
         }

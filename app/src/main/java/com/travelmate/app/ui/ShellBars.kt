@@ -143,9 +143,11 @@ fun WhisperTopIcon() {
         var status by remember { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = { open = false; tick++ },
-            title = { Text("Clearer listening") },
+            title = { Text("Listening") },
             text = {
                 androidx.compose.foundation.layout.Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Space.S)) {
+                    ListeningQuality(onChange = { tick++ })
+                    androidx.compose.material3.HorizontalDivider()
                     WhisperSettings(mobileData = false, inCard = false, onChange = { tick++ }) { status = it }
                     if (status.isNotEmpty()) Text(status, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                 }
