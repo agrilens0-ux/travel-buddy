@@ -52,8 +52,10 @@ object PlanBuilder {
             stops += Stop("Morning", d.morning)
             if (p.pace != Pace.RELAXED) stops += Stop("Afternoon", d.afternoon)
             stops += Stop("Evening", d.evening)
-            if (p.pace == Pace.PACKED && usedThings.isNotEmpty()) {
-                val t = usedThings.removeFirst()
+            // an extra is never something the plan already visits (checked against the whole plan's text)
+            val extra = if (p.pace == Pace.PACKED) usedThings.firstOrNull { t -> it.days.none { x -> listOf(x.morning, x.afternoon, x.evening).any { s -> s.contains(t.name, ignoreCase = true) } } } else null
+            if (extra != null) {
+                val t = extra; usedThings.remove(t)
                 stops += Stop("Extra", "Also consider: ${t.name} (${t.category.label}${if (t.costUsd > 0) ", about $${t.costUsd.toInt()}" else ", free or very cheap"}). ${t.note}")
             }
             PlanDay(d.title, p.start?.plusDays(i.toLong()), stops, d.cost.total, "Getting around: by ${p.transport.by}")
