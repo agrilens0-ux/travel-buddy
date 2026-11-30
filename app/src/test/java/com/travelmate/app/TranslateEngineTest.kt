@@ -1,12 +1,12 @@
 package com.travelmate.app
 
-import com.sun.net.httpserver.HttpServer
 import com.travelmate.app.ai.AiException
 import com.travelmate.app.ai.Effort
 import com.travelmate.app.ai.GeminiBackend
 import com.travelmate.app.lang.LangData
 import com.travelmate.app.logic.*
-import java.net.InetSocketAddress
+import java.net.InetAddress
+import java.net.ServerSocket
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
@@ -152,15 +152,43 @@ class TranslateEngineTest {
     }
 
     // ---------- a fake provider on the loopback address (real HTTP, no internet) ----------
-    private fun server(status: Int = 200, body: String, delayMs: Long = 0, seen: ((String) -> Unit)? = null): HttpServer {
-        val s = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
-        s.createContext("/") { ex ->
-            seen?.invoke(ex.requestBody.readBytes().toString(Charsets.UTF_8))
-            if (delayMs > 0) Thread.sleep(delayMs)
-            val b = body.toByteArray()
-            runCatching { ex.sendResponseHeaders(status, b.size.toLong()); ex.responseBody.use { it.write(b) } }
-        }
-        s.start(); return s
+    private class Fake(val ss: ServerSocket) { val port get() = ss.localPort; fun stop() { runCatching { ss.close() } } }
+    private fun server(status: Int = 200, body: String, delayMs: Long = 0, seen: ((String) -> Unit)? = null): Fake {
+        val ss = ServerSocket(0, 5, InetAddress.getByName("127.0.0.1"))
+        Thread {
+            while (!ss.isClosed) {
+                val c = try { ss.accept() } catch (e: Exception) { break }
+                Thread {
+                    runCatching {
+                        c.use { sock ->
+                            val inp = sock.getInputStream().buffered()
+                            var len = 0; val head = StringBuilder()
+                            while (true) {
+                                val line = StringBuilder(); var ch = inp.read()
+                                while (ch != -1 && ch != '
+'.code) { if (ch != ''.code) line.append(ch.toChar()); ch = inp.read() }
+                                if (line.isEmpty()) break
+                                head.append(line).append('
+')
+                                if (line.startsWith("content-length:", true)) len = line.substring(15).trim().toInt()
+                            }
+                            val bytes = ByteArray(len); var got = 0
+                            while (got < len) { val n = inp.read(bytes, got, len - got); if (n < 0) break; got += n }
+                            seen?.invoke(String(bytes, Charsets.UTF_8))
+                            if (delayMs > 0) Thread.sleep(delayMs)
+                            val b = body.toByteArray()
+                            sock.getOutputStream().apply { write("HTTP/1.1 $status X
+Content-Type: application/json
+Content-Length: ${b.size}
+Connection: close
+
+".toByteArray()); write(b); flush() }
+                        }
+                    }
+                }.start()
+            }
+        }.start()
+        return Fake(ss)
     }
     private fun geminiAi(port: Int) = AiTranslator(AiAsk { sys, user, max ->
         GeminiBackend("http://127.0.0.1:$port/v1beta").ask("KEY", "gemini-flash-latest", sys, user, max, Effort.LOW, true).text
@@ -170,7 +198,7 @@ class TranslateEngineTest {
         var req = ""
         val srv = server(body = """{"candidates":[{"content":{"parts":[{"text":"नमस्ते, आप कैसे हैं?"}]},"finishReason":"STOP"}]}""") { req = it }
         try {
-            val r = smart(geminiAi(srv.address.port)).translate("Hello, how are you?", "en", "hi", emptyList())
+            val r = smart(geminiAi(srv.port)).translate("Hello, how are you?", "en", "hi", emptyList())
             assertEquals("नमस्ते, आप कैसे हैं?", r.text); assertTrue(r.isAi)
             assertTrue("Hello, how are you?" in req); assertTrue("Devanagari" in req); assertTrue("ONLY the translation" in req)
         } finally { srv.stop(0) }
@@ -180,7 +208,7 @@ class TranslateEngineTest {
         listOf(429 to """{"error":{"message":"quota","status":"RESOURCE_EXHAUSTED"}}""", 401 to "{}", 503 to "").forEach { (code, body) ->
             val srv = server(code, body)
             try {
-                val r = smart(geminiAi(srv.address.port)).translate("Hi", "en", "fr", emptyList())
+                val r = smart(geminiAi(srv.port)).translate("Hi", "en", "fr", emptyList())
                 assertEquals("status $code", Engine.OFFLINE_FALLBACK, r.engine); assertEquals("OFF:Hi", r.text); assertNotNull(r.note)
             } finally { srv.stop(0) }
         }
@@ -190,7 +218,7 @@ class TranslateEngineTest {
         val srv = server(body = """{"candidates":[{"content":{"parts":[{"text":"late"}]}}]}""", delayMs = 3_000)
         try {
             val t0 = System.currentTimeMillis()
-            val r = smart(geminiAi(srv.address.port), timeout = 500).translate("Hi", "en", "fr", emptyList())
+            val r = smart(geminiAi(srv.port), timeout = 500).translate("Hi", "en", "fr", emptyList())
             assertEquals(Engine.OFFLINE_FALLBACK, r.engine)
             assertTrue("fell back late: ${System.currentTimeMillis() - t0}", System.currentTimeMillis() - t0 < 2_500)
         } finally { srv.stop(0) }
