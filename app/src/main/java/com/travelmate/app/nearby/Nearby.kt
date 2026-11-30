@@ -23,6 +23,51 @@ object Nearby {
 
     val labels = linkedMapOf(FOOD to "Food", VEG to "Vegetarian (marked on map)", CLUB to "Clubs", BAR to "Bars and pubs", HOSPITAL to "Hospitals", PHARMACY to "Pharmacies", ATM to "ATMs and banks", TRANSPORT to "Transport", POLICE to "Police")
 
+    // Kinds that need their own small question (fetched when the user opens that tile, saved on the phone like the rest).
+    const val HOTEL = "HOTEL"; const val ATTRACTION = "ATTRACTION"; const val SUPERMARKET = "SUPERMARKET"
+    const val EXCHANGE = "EXCHANGE"; const val SHOPPING = "SHOPPING"; const val FIRE = "FIRE"; const val AIRPORT = "AIRPORT"
+    // Views over the saved places (nothing extra is stored for these).
+    const val INDIAN = "INDIAN"; const val BANK = "BANK"; const val EMERGENCY = "EMERGENCY"; const val NIGHTLIFE = "NIGHTLIFE"; const val MORE = "MORE"
+
+    /** Saved kinds that come from [queryMore], not from [query]. */
+    val moreLabels = linkedMapOf(HOTEL to "Hotels", ATTRACTION to "Attractions", SUPERMARKET to "Supermarkets", EXCHANGE to "Currency exchange", SHOPPING to "Shopping", FIRE to "Fire stations", AIRPORT to "Airports")
+
+    /** The tiles of the Nearby page, in order. The key is what Home and the Assistant send (see NearbyBus); More opens the extra row [moreTiles]. */
+    val tiles = linkedMapOf(FOOD to "Food", VEG to "Veg food", INDIAN to "Indian food", SUPERMARKET to "Supermarkets", HOTEL to "Hotels", ATTRACTION to "Attractions",
+        ATM to "ATM", EXCHANGE to "Currency exchange", BANK to "Bank", HOSPITAL to "Hospital", PHARMACY to "Pharmacy", POLICE to "Police",
+        EMERGENCY to "Emergency services", TRANSPORT to "Transport", SHOPPING to "Shopping", NIGHTLIFE to "Nightlife", MORE to "More")
+    val moreTiles = linkedMapOf(CLUB to "Clubs", BAR to "Bars and pubs", FIRE to "Fire stations")
+    /** Every key NearbyBus may carry. */
+    val allKeys: Set<String> get() = labels.keys + tiles.keys + moreTiles.keys
+    /** The distance chips. Up to 2 km the saved question is the same as on iPhone; 5 and 10 km use the big-circle handling. */
+    val radii = listOf(500, 1000, 2000, 5000, 10000)
+
+    /** The transport filter chips: key (a place kind) to label. Null key means all. */
+    val transportKinds = linkedMapOf("" to "All", "airport" to "Airports", "rail" to "Railway", "bus" to "Bus stops", "taxi" to "Taxis")
+
+    /** Which extra kinds must be downloaded for this tile (empty when the base list holds it already). */
+    fun moreNeeded(key: String): List<String> = when (key) {
+        HOTEL, ATTRACTION, SUPERMARKET, EXCHANGE, SHOPPING, FIRE -> listOf(key)
+        EMERGENCY -> listOf(FIRE)
+        TRANSPORT -> listOf(AIRPORT)
+        else -> emptyList()
+    }
+
+    /** The saved places a tile shows, nearest first is the caller's job. [transportKind] narrows Transport to one kind. */
+    fun select(key: String, places: List<Place>, transportKind: String = ""): List<Place> = when (key) {
+        INDIAN -> places.filter { it.category == FOOD && info(it.extra).cuisine.lowercase().contains("indian") }
+        BANK -> places.filter { it.category == ATM && info(it.extra).kind == "bank" }
+        ATM -> places.filter { it.category == ATM && info(it.extra).kind != "bank" }
+        EMERGENCY -> places.filter { (it.category == HOSPITAL && info(it.extra).kind == "emergency") || it.category == POLICE || it.category == FIRE }
+        NIGHTLIFE -> places.filter { it.category == CLUB || it.category == BAR }
+        TRANSPORT -> places.filter { (it.category == TRANSPORT || it.category == AIRPORT) && (transportKind.isEmpty() || info(it.extra).kind == transportKind) }
+        else -> places.filter { it.category == key }
+    }
+
+    /** A message other apps can show: the name and a link that opens the spot in any maps app. */
+    fun shareText(name: String, lat: Double, lon: Double): String =
+        "$name\nhttps://www.openstreetmap.org/?mlat=${"%.5f".format(java.util.Locale.US, lat)}&mlon=${"%.5f".format(java.util.Locale.US, lon)}#map=18/${"%.5f".format(java.util.Locale.US, lat)}/${"%.5f".format(java.util.Locale.US, lon)}"
+
     /** Public Overpass servers, tried in order. Any one of them can be busy or down. Tests point this at a local fake. */
     internal var servers = listOf(
         "https://overpass.openstreetmap.fr/api/interpreter", "https://overpass.private.coffee/api/interpreter",
@@ -54,14 +99,32 @@ object Nearby {
     /** Radii up to this use the original small query (kept identical to the iOS app). Bigger ones get more time, more room and more rows. */
     const val SMALL_RADIUS_M = 2000
     /** How long the server may work on the question. A 5 km circle in a big city is a lot of data. */
-    fun queryTimeoutSec(radiusM: Int): Int = if (radiusM <= SMALL_RADIUS_M) 25 else 60
+    fun queryTimeoutSec(radiusM: Int): Int = if (radiusM <= SMALL_RADIUS_M) 25 else if (radiusM <= 5000) 60 else 90
     /** The most rows asked for. Overpass cuts the list at this number in no particular order, so it is set high for big circles. */
-    fun outLimit(radiusM: Int): Int = if (radiusM <= SMALL_RADIUS_M) 300 else 1500
+    fun outLimit(radiusM: Int): Int = if (radiusM <= SMALL_RADIUS_M) 300 else if (radiusM <= 5000) 1500 else 3000
     /** How long the phone waits for one server before trying the next. Bigger circles take the server longer. */
-    fun readTimeoutFor(radiusM: Int): Int = readTimeoutMs ?: when { radiusM <= 1000 -> 15_000; radiusM <= SMALL_RADIUS_M -> 25_000; else -> 45_000 }
+    fun readTimeoutFor(radiusM: Int): Int = readTimeoutMs ?: when { radiusM <= 1000 -> 15_000; radiusM <= SMALL_RADIUS_M -> 25_000; radiusM <= 5000 -> 45_000; else -> 70_000 }
 
     /** The most places kept per kind, nearest first, so one busy kind (food) cannot crowd out the others and the saved list stays small. */
-    val caps = mapOf(FOOD to 250, BAR to 120, CLUB to 80, HOSPITAL to 100, PHARMACY to 100, ATM to 120, TRANSPORT to 150, POLICE to 60)
+    val caps = mapOf(FOOD to 250, BAR to 120, CLUB to 80, HOSPITAL to 100, PHARMACY to 100, ATM to 120, TRANSPORT to 150, POLICE to 60,
+        HOTEL to 150, ATTRACTION to 150, SUPERMARKET to 100, EXCHANGE to 60, SHOPPING to 150, FIRE to 60, AIRPORT to 20)
+
+    private val moreFilters = mapOf(
+        HOTEL to listOf("[tourism~\"^(hotel|hostel|guest_house|motel|apartment)$\"]"),
+        ATTRACTION to listOf("[tourism~\"^(attraction|museum|viewpoint|gallery|zoo|theme_park)$\"]"),
+        SUPERMARKET to listOf("[shop=supermarket]"),
+        EXCHANGE to listOf("[amenity=bureau_de_change]"),
+        SHOPPING to listOf("[shop~\"^(mall|department_store|clothes|shoes|jewelry|gift|electronics|bag|books|variety_store)$\"]", "[amenity=marketplace]"),
+        FIRE to listOf("[amenity=fire_station]"),
+        AIRPORT to listOf("[aeroway=aerodrome]"),
+    )
+
+    /** The Overpass question for ONE extra kind (hotels, attractions...). Small, because it asks for a single kind. Same time/size rules as [query]. */
+    fun queryMore(category: String, lat: Double, lon: Double, radiusM: Int = 1000): String {
+        val a = "(around:$radiusM,${"%.5f".format(java.util.Locale.US, lat)},${"%.5f".format(java.util.Locale.US, lon)})"
+        val parts = (moreFilters[category] ?: emptyList()).flatMap { f -> listOf("node$a$f;", "way$a$f;") }.joinToString("")
+        return "[out:json][timeout:${queryTimeoutSec(radiusM)}]${if (radiusM > SMALL_RADIUS_M) "[maxsize:268435456]" else ""};($parts);out center body ${outLimit(radiusM)};"
+    }
 
     /** Keeps the nearest [caps] places of each kind, and returns everything sorted by distance from the point. */
     fun capNearest(places: List<Place>, lat: Double, lon: Double): List<Place> =
@@ -129,6 +192,14 @@ object Nearby {
             amenity == "taxi" -> TRANSPORT to "taxi"
             tags.optString("highway") == "bus_stop" -> TRANSPORT to "bus"
             tags.optString("railway") in setOf("station", "subway_entrance", "tram_stop") -> TRANSPORT to "rail"
+            amenity == "fire_station" -> FIRE to ""
+            amenity == "bureau_de_change" -> EXCHANGE to ""
+            tags.optString("tourism") in setOf("hotel", "hostel", "guest_house", "motel", "apartment") -> HOTEL to tags.optString("tourism")
+            tags.optString("tourism") in setOf("attraction", "museum", "viewpoint", "gallery", "zoo", "theme_park") -> ATTRACTION to tags.optString("tourism")
+            tags.optString("shop") == "supermarket" -> SUPERMARKET to ""
+            tags.optString("shop").isNotEmpty() && tags.optString("shop") in setOf("mall", "department_store", "clothes", "shoes", "jewelry", "gift", "electronics", "bag", "books", "variety_store") -> SHOPPING to tags.optString("shop")
+            amenity == "marketplace" -> SHOPPING to "market"
+            tags.optString("aeroway") == "aerodrome" -> AIRPORT to "airport"
             else -> null
         }
     }
@@ -137,6 +208,13 @@ object Nearby {
         category == TRANSPORT && kind == "bus" -> "Bus stop"
         category == TRANSPORT && kind == "rail" -> "Station"
         category == TRANSPORT -> "Taxi stand"
+        category == HOTEL -> "Hotel"
+        category == SUPERMARKET -> "Supermarket"
+        category == EXCHANGE -> "Currency exchange"
+        category == FIRE -> "Fire station"
+        category == AIRPORT -> "Airport"
+        category == SHOPPING -> "Shop"
+        category == ATTRACTION -> "Attraction"
         category == ATM && kind == "bank" -> "Bank"
         category == ATM -> "ATM"
         category == BAR && kind == "pub" -> "Pub"
@@ -213,6 +291,13 @@ object Nearby {
             ATM -> if (i.kind == "bank") "bank" else "cash machine"
             POLICE -> "police station"
             TRANSPORT -> when (i.kind) { "bus" -> "bus stop"; "rail" -> "train or metro stop"; else -> "taxi stand" }
+            HOTEL -> when (i.kind) { "hostel" -> "hostel"; "guest_house" -> "guest house"; "motel" -> "motel"; "apartment" -> "apartment stay"; else -> "hotel" }
+            ATTRACTION -> when (i.kind) { "museum" -> "museum"; "viewpoint" -> "viewpoint"; "gallery" -> "gallery"; "zoo" -> "zoo"; "theme_park" -> "theme park"; else -> "attraction" }
+            SUPERMARKET -> "supermarket"
+            EXCHANGE -> "currency exchange"
+            SHOPPING -> if (i.kind == "market") "market" else if (i.kind == "mall") "shopping mall" else "shop"
+            FIRE -> "fire station"
+            AIRPORT -> "airport"
             else -> "place"
         }
         val cuisine = i.cuisine.takeIf { it.isNotBlank() && category == FOOD }
@@ -290,7 +375,9 @@ object Nearby {
             val c = e.optJSONObject("center") ?: e
             if (!c.has("lat") || !c.has("lon") || !e.has("id")) continue
             val (cat, kind) = classify(tags) ?: continue
-            val name = tags.optString("name:en").ifBlank { tags.optString("name") }.ifBlank { fallbackName(cat, kind) }
+            val rawName = tags.optString("name:en").ifBlank { tags.optString("name") }
+            if (rawName.isBlank() && (cat == ATTRACTION || cat == SHOPPING)) continue      // an unnamed viewpoint or shop is no use in a list
+            val name = rawName.ifBlank { fallbackName(cat, kind) }
             val id = e.getLong("id").let { if (e.optString("type") == "way") -it else it }
             out += Place(id, name.take(80), cat, c.getDouble("lat"), c.getDouble("lon"), packExtra(kind, tags), now)
         }
@@ -301,7 +388,22 @@ object Nearby {
     suspend fun fetch(lat: Double, lon: Double, radiusM: Int = 1000): List<Place> = withContext(Dispatchers.IO) {
         val wait = 60_000L - (System.currentTimeMillis() - lastFetchAt)
         if (wait > 0) throw NearbyException("Please wait ${wait / 1000 + 1} seconds before updating again.")
-        val body = "data=" + URLEncoder.encode(query(lat, lon, radiusM), "UTF-8")
+        val places = post(query(lat, lon, radiusM), lat, lon, radiusM)
+        lastFetchAt = System.currentTimeMillis(); places
+    }
+
+    private var lastMoreAt = 0L
+    /** Downloads ONE extra kind (see [moreLabels]) near a point. A short 8 second pause between these, because each is a small question. */
+    suspend fun fetchMore(category: String, lat: Double, lon: Double, radiusM: Int = 1000): List<Place> = withContext(Dispatchers.IO) {
+        val wait = 8_000L - (System.currentTimeMillis() - lastMoreAt)
+        if (wait > 0) throw NearbyException("Please wait ${wait / 1000 + 1} seconds before asking again.")
+        val places = post(queryMore(category, lat, lon, radiusM), lat, lon, radiusM)
+        lastMoreAt = System.currentTimeMillis(); places
+    }
+
+    /** Asks the servers in turn and returns the nearest places of each kind. Throws [NearbyException] when none answered well. */
+    private fun post(question: String, lat: Double, lon: Double, radiusM: Int): List<Place> {
+        val body = "data=" + URLEncoder.encode(question, "UTF-8")
         var last: NearbyException? = null
         for (server in servers) {
             try {
@@ -309,7 +411,7 @@ object Nearby {
                 if (r.status in 200..299) {
                     if (isBusyReply(r.body)) { last = NearbyException("The places service is busy. Try again in a minute."); continue }      // it ran out of time: try the next server
                     val places = try { parse(r.body) } catch (e: NearbyException) { last = e; continue }      // a damaged reply: try the next server
-                    lastFetchAt = System.currentTimeMillis(); return@withContext capNearest(places, lat, lon)
+                    return capNearest(places, lat, lon)
                 }
                 last = NearbyException(if (r.status == 429 || r.status == 504 || r.status == 503 || r.status == 502) "The places service is busy. Try again in a minute." else "The places service answered ${r.status}.")
             } catch (e: com.travelmate.app.ai.AiException) { last = NearbyException("The places service did not answer: there is no internet, or the free service is busy. Try again in a minute.") }

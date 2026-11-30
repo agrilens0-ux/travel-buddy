@@ -43,6 +43,17 @@ class NearbyVectorsTest {
       {"type":"node","id":21,"lat":21.055,"lon":105.875,"tags":{"amenity":"restaurant","name":"Steak","diet:vegetarian":"no"}},
       {"type":"node","id":22,"lat":21.056,"lon":105.876,"tags":{"amenity":"restaurant","name":"Curry","cuisine":"indian"}},
       "junk"]}"""
+    private val overpassMore = """{"elements":[
+      {"type":"node","id":101,"lat":21.01,"lon":105.85,"tags":{"tourism":"hotel","name":"Grand Hotel","phone":"+84 24 111","wheelchair":"yes"}},
+      {"type":"way","id":102,"center":{"lat":21.011,"lon":105.851},"tags":{"tourism":"museum","name":"City Museum","opening_hours":"Tu-Su 09:00-17:00"}},
+      {"type":"node","id":103,"lat":21.012,"lon":105.852,"tags":{"tourism":"viewpoint"}},
+      {"type":"node","id":104,"lat":21.013,"lon":105.853,"tags":{"shop":"supermarket","name":"Mart"}},
+      {"type":"node","id":105,"lat":21.014,"lon":105.854,"tags":{"amenity":"bureau_de_change","name":"Exchange 1"}},
+      {"type":"node","id":106,"lat":21.015,"lon":105.855,"tags":{"shop":"clothes","name":"Fashion"}},
+      {"type":"node","id":107,"lat":21.016,"lon":105.856,"tags":{"amenity":"fire_station"}},
+      {"type":"way","id":108,"center":{"lat":21.017,"lon":105.857},"tags":{"aeroway":"aerodrome","name":"Noi Bai Airport"}},
+      {"type":"node","id":109,"lat":21.018,"lon":105.858,"tags":{"shop":"clothes"}},
+      {"type":"node","id":110,"lat":21.019,"lon":105.859,"tags":{"amenity":"marketplace","name":"Night Market"}}]}"""
     private val wiki = """{"query":{"pages":[
       {"pageid":10,"title":"Hoan Kiem Lake","extract":"A lake in the centre of Hanoi. It is popular.","coordinates":[{"lat":21.0285,"lon":105.8522}]},
       {"pageid":11,"title":"No text","extract":"","coordinates":[{"lat":21.0,"lon":105.0}]},
@@ -68,6 +79,18 @@ class NearbyVectorsTest {
             val fri = java.time.LocalDateTime.of(2026, 11, 27, 23, 30)       // a Friday
             listOf("Mo-Fr 09:00-18:00; Sa 10:00-14:00; Su off", "Fr,Sa 22:00-04:00", "24/7", "", "Mo-Fr sunrise-sunset", "Mo-Fr 09:00-18:00; PH off", "Sa 22:00-04:00", "Fr 18:00-24:00").forEach { add(it, fri) }
             add("Fr,Sa 22:00-04:00", java.time.LocalDateTime.of(2026, 11, 28, 2, 0)) })
+        o.put("radii", arr(Nearby.radii))
+        o.put("bigRadius", arr(listOf(5000, 10000).map { obj("radius" to it, "timeout" to Nearby.queryTimeoutSec(it), "outLimit" to Nearby.outLimit(it), "readTimeoutMs" to Nearby.readTimeoutFor(it)) }))
+        o.put("moreLabels", JSONArray().also { a -> Nearby.moreLabels.forEach { (k, v) -> a.put(obj("key" to k, "label" to v)) } })
+        o.put("tiles", JSONArray().also { a -> Nearby.tiles.forEach { (k, v) -> a.put(obj("key" to k, "label" to v, "fetch" to arr(Nearby.moreNeeded(k)))) } })
+        o.put("moreTiles", JSONArray().also { a -> Nearby.moreTiles.forEach { (k, v) -> a.put(obj("key" to k, "label" to v)) } })
+        o.put("queryMore", JSONArray().also { a -> Nearby.moreLabels.keys.forEach { c -> a.put(obj("category" to c, "r1000" to Nearby.queryMore(c, 21.0285, 105.8542, 1000), "r10000" to Nearby.queryMore(c, 21.0285, 105.8542, 10000))) } })
+        val morePlaces = Nearby.parse(overpassMore, 1_800_000_000_000L)
+        o.put("overpassMore", obj("json" to overpassMore, "places" to JSONArray().also { a -> morePlaces.forEach { a.put(obj("id" to it.id, "name" to it.name, "category" to it.category, "extra" to it.extra)) } }))
+        val allPlaces = places + morePlaces
+        o.put("select", JSONArray().also { a -> (Nearby.tiles.keys + Nearby.moreTiles.keys).filter { it != "MORE" && it != "VEG" }.forEach { k -> a.put(obj("key" to k, "ids" to arr(Nearby.select(k, allPlaces).map { it.id }))) }
+            Nearby.transportKinds.keys.forEach { t -> a.put(obj("key" to "TRANSPORT", "kind" to t, "ids" to arr(Nearby.select("TRANSPORT", allPlaces, t).map { it.id }))) } })
+        o.put("shareText", Nearby.shareText("Quan Chay", 21.0286, 105.8543))
         o.put("walkMinutes", arr(listOf(0.0, 50.0, 1000.0, 2500.0).map { obj("metres" to it, "minutes" to Nearby.walkMinutes(it)) }))
         o.put("googleUrl", arr(listOf(Nearby.googleMapsUrl("Quan Chay & Co", 21.0286, 105.8543), Nearby.googleMapsUrl("Phở 24", -33.8688, 151.2093))))
         o.put("wikipediaRef", arr(listOf("en:Hoan Kiem Lake", "Hoan Kiem Lake", "fr:Tour Eiffel", "").map { obj("tag" to it, "lang" to Nearby.wikipediaRef(it)?.first, "title" to Nearby.wikipediaRef(it)?.second) }))
