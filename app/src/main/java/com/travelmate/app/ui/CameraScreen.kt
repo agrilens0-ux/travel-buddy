@@ -157,7 +157,7 @@ fun CameraScreen(lang: LangManager, onNeedPack: () -> Unit = {}, rates: com.trav
     val inflight = remember { HashSet<String>() }
     val failedAt = remember { HashMap<String, Long>() }
     val previewView = remember { PreviewView(ctx).apply { implementationMode = PreviewView.ImplementationMode.COMPATIBLE; scaleType = PreviewView.ScaleType.FILL_CENTER } }
-    val langId = remember { LanguageIdentification.getClient(LanguageIdentificationOptions.Builder().setConfidenceThreshold(0.5f).build()) }
+    val langId = remember { LanguageIdentification.getClient(LanguageIdentificationOptions.Builder().setConfidenceThreshold(0.3f).build()) }
     var lastIdText by remember { mutableStateOf("") }
 
     fun supported(c: String) = TranslateLanguage.fromLanguageTag(c) != null
@@ -206,7 +206,10 @@ fun CameraScreen(lang: LangManager, onNeedPack: () -> Unit = {}, rates: com.trav
     }
     val frameSink = remember { arrayOf<(LiveFrame) -> Unit>({ }) }
     val analyzer = remember {
-        LiveScan({ f -> frameSink[0](f) }, { sc, e -> message = "Could not read text (${sc.name.lowercase()}): ${e.message ?: e.javaClass.simpleName}. The reader for this script downloads the first time; connect to the internet once." })
+        LiveScan({ f -> frameSink[0](f) }, { sc, e ->
+            if (from == CameraLang.AUTO && sc != Ocr.Script.LATIN) { auto.disable(sc); message = "Reading ${sc.name.lowercase()} writing needs a one-time download, so Auto skips it for now. Choose the language to try it." }
+            else message = "Could not read text (${sc.name.lowercase()}): ${e.message ?: e.javaClass.simpleName}. The reader for this script downloads the first time; connect to the internet once."
+        })
     }
     // keep the reader on the right script, and translate whatever the reader found
     LaunchedEffect(from, live) {
@@ -252,11 +255,13 @@ fun CameraScreen(lang: LangManager, onNeedPack: () -> Unit = {}, rates: com.trav
                     dets = StillScan.detect(bmp, sc)
                 } else {
                     for (sc in scriptOrder) {
-                        val d = runCatching { StillScan.detect(bmp, sc) }.getOrDefault(emptyList())
+                        if (!auto.enabled(sc)) continue
+                        val d = runCatching { StillScan.detect(bmp, sc) }.onFailure { if (sc != Ocr.Script.LATIN) auto.disable(sc) }.getOrDefault(emptyList())
                         if (d.isEmpty()) continue
-                        val code = CameraLang.fromIdentified(runCatching { langId.identifyLanguage(d.joinToString("\n") { it.text }).await() }.getOrNull())
-                        if (code != null) { dets = d; src = code; break }
-                        if (dets.isEmpty()) dets = d
+                        val raw = runCatching { langId.identifyLanguage(d.joinToString("\n") { it.text }).await() }
+                        Log.d("CamScan", "still lang id: ${raw.getOrNull()} ${raw.exceptionOrNull()}")
+                        val code = CameraLang.fromIdentified(raw.getOrNull())
+                        dets = d; src = code; break      // text was found with this script: stop here (other scripts may need a download)
                     }
                     detected = src
                 }
@@ -348,14 +353,14 @@ fun CameraScreen(lang: LangManager, onNeedPack: () -> Unit = {}, rates: com.trav
                     .border(1.dp, Brand.Gold.copy(alpha = 0.45f), RoundedCornerShape(Space.Corner)).background(Color.Black),
             ) {
                 val bmp = still
-                if (bmp != null) Image(bmp.asImageBitmap(), "Captured picture", Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                if (bmp != null) Image(bmp.asImageBitmap(), "Captured picture", Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
                 else if (hasPermission) CameraLayer(active = true, live = live, previewView = previewView, analyzer = analyzer) { c, cam -> capture = c; camera = cam }
                 else Column(Modifier.fillMaxSize().padding(Space.L), Arrangement.Center, Alignment.CenterHorizontally) {
                     Text("Allow the camera to translate what you see", color = Color.White, style = MaterialTheme.typography.titleMedium)
                     Text("Pictures stay on this phone.", color = Color(0xCCFFFFFF), style = MaterialTheme.typography.bodySmall)
                     Button(onClick = { askPermission.launch(Manifest.permission.CAMERA) }, modifier = Modifier.padding(top = Space.M)) { Text("Allow camera") }
                 }
-                if (frameW > 0 && (live || still != null)) TranslationOverlay(tracks, frameW, frameH, Modifier.fillMaxSize())
+                if (frameW > 0 && (live || still != null)) TranslationOverlay(tracks, frameW, frameH, Modifier.fillMaxSize(), contain = still != null)
 
                 // top: language pill + flash
                 Row(Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(Space.M), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S)) {
@@ -407,7 +412,7 @@ fun CameraScreen(lang: LangManager, onNeedPack: () -> Unit = {}, rates: com.trav
                     }
                     is LangPlan.Unsupported -> Text("This phone cannot translate ${LangData.name(p.code)}.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                     is LangPlan.SameAsTarget -> Text("This text is already in ${LangData.name(p.code)}. Choose another language to translate into.", style = MaterialTheme.typography.bodySmall)
-                    is LangPlan.Unknown -> if (from == CameraLang.AUTO && (live || still != null)) Text("Looking for the language of the text…", style = MaterialTheme.typography.bodySmall)
+                    is LangPlan.Unknown -> if (from == CameraLang.AUTO && (live || still != null)) Text(if (still != null && !working) "Could not tell the language of this text. Choose it at the top left." else "Looking for the language of the text…", style = MaterialTheme.typography.bodySmall)
                     else -> {}
                 }
                 if (from != CameraLang.AUTO && Ocr.scriptFor(from) == null) Text("This phone cannot read ${LangData.name(from)} writing from a picture yet. Type or paste the text below.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)

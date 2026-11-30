@@ -95,9 +95,9 @@ object CameraOverlay {
 
     /** Where the upright picture (pw x ph) lands in a view (vw x vh) when it is scaled to fill and centred (what the preview does). */
     data class Fit(val scale: Float, val dx: Float, val dy: Float)
-    fun fillCenter(pw: Float, ph: Float, vw: Float, vh: Float): Fit {
+    fun fillCenter(pw: Float, ph: Float, vw: Float, vh: Float, contain: Boolean = false): Fit {
         if (pw <= 0f || ph <= 0f) return Fit(1f, 0f, 0f)
-        val s = max(vw / pw, vh / ph)
+        val s = if (contain) min(vw / pw, vh / ph) else max(vw / pw, vh / ph)
         return Fit(s, (vw - pw * s) / 2f, (vh - ph * s) / 2f)
     }
 
@@ -287,12 +287,19 @@ class LangVote(private val window: Int = 4, private val needed: Int = 2) {
 class AutoScript<T>(private val order: List<T>, private val patience: Int = 2) {
     private var idx = 0
     private var misses = 0
+    private val off = HashSet<T>()
     val current: T get() = order[idx]
-    /** Call after each analysed frame. [found] = a language was identified from this frame's text. */
+    /** Call after each analysed frame. [found] = text was read from this frame. */
     fun report(found: Boolean) {
         if (found) { misses = 0; return }
         misses++
-        if (misses >= patience) { misses = 0; idx = (idx + 1) % order.size }
+        if (misses >= patience) { misses = 0; step() }
     }
-    fun lock(item: T) { idx = order.indexOf(item).coerceAtLeast(0); misses = 0 }
+    private fun step() {
+        for (i in 1..order.size) { val n = (idx + i) % order.size; if (order[n] !in off) { idx = n; return } }
+    }
+    fun lock(item: T) { if (item !in off) idx = order.indexOf(item).coerceAtLeast(0); misses = 0 }
+    /** A script that cannot be used now (its reader is not downloaded): leave it out of the rotation. */
+    fun disable(item: T) { if (order.size - off.size > 1) off += item; if (current in off) step() }
+    fun enabled(item: T) = item !in off
 }

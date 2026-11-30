@@ -105,13 +105,13 @@ fun CameraLayer(
  * [frameW] x [frameH] is the size of the picture the blocks were measured in; it is mapped like the preview fills the view.
  */
 @Composable
-fun TranslationOverlay(tracks: List<Track>, frameW: Int, frameH: Int, modifier: Modifier = Modifier) {
+fun TranslationOverlay(tracks: List<Track>, frameW: Int, frameH: Int, modifier: Modifier = Modifier, contain: Boolean = false) {
     val measurer = rememberTextMeasurer()
     Box(modifier) {
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
             val density = LocalDensity.current
             val vw = with(density) { maxWidth.toPx() }; val vh = with(density) { maxHeight.toPx() }
-            val fit = CameraOverlay.fillCenter(frameW.toFloat(), frameH.toFloat(), vw, vh)
+            val fit = CameraOverlay.fillCenter(frameW.toFloat(), frameH.toFloat(), vw, vh, contain)
             tracks.forEach { t -> androidx.compose.runtime.key(t.id) { BlockOverlay(t, fit, measurer) } }
         }
     }
