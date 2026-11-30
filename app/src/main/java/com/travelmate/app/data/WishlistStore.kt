@@ -20,6 +20,13 @@ private class PrefsWishlistStorage(ctx: Context) : WishlistStorage {
     override fun write(text: String) { prefs.edit().putString("ids", text).apply() }
 }
 
+/** Remembers the last Places filter (not the typed search) on this phone, so it is still set the next time the page opens. */
+class PlaceFilterStore(ctx: Context) {
+    private val prefs = ctx.applicationContext.getSharedPreferences("destination_filter", Context.MODE_PRIVATE)
+    fun load(): com.travelmate.app.logic.Destinations.PlaceFilter = com.travelmate.app.logic.Destinations.PlaceFilter.fromJson(prefs.getString("filter", null))
+    fun save(f: com.travelmate.app.logic.Destinations.PlaceFilter) { prefs.edit().putString("filter", f.toJson()).apply() }
+}
+
 /**
  * The places a person has hearted, in the order they were added. Private to this phone.
  * [knownIds] (when given) drops ids that no longer exist when the list is loaded.

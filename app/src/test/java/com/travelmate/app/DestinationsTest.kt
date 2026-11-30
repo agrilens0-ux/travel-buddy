@@ -223,6 +223,100 @@ class DestinationsTest {
         assertEquals("My travel wishlist:\n- Paris\n- Udaipur", Destinations.wishlistShareText(listOf("Paris", "Udaipur")).replace("\r\n", "\n"))
     }
 
+    // ---------------------------------------------------------------- filter tags
+    private val tagMap = Destinations.parseTags(File(assets, "destination-tags.json").readText())
+    private val tagged = Destinations.withTags(all, tagMap)
+    private fun place(id: String) = tagged.first { it.id == id }
+
+    @Test fun tagFileOnlyNamesRealPlacesAndKnownTags() {
+        val ids = all.map { it.id }.toSet()
+        assertTrue(tagMap.size > 30)
+        tagMap.forEach { (id, t) -> assertTrue("unknown place $id", id in ids); assertTrue(id, t.isNotEmpty() && t.all { it in setOf("adventure", "nature", "beaches", "shopping") }) }
+        Destinations.Experience.values().forEach { e -> assertTrue(e.name, tagged.any { e in Destinations.experiences(it) }) }
+    }
+
+    @Test fun travelTypeAndExperienceRules() {
+        assertEquals(setOf(Destinations.TravelType.FAMILY, Destinations.TravelType.COUPLE), Destinations.travelTypes(place("algarve")))
+        assertEquals(setOf(Destinations.TravelType.COUPLE), Destinations.travelTypes(place("paris")))
+        assertTrue(Destinations.Experience.CULTURE in Destinations.experiences(place("paris")))          // mood culture
+        assertTrue(Destinations.Experience.NATURE in Destinations.experiences(place("borneo")))           // mood wild
+        assertTrue(Destinations.Experience.BEACHES in Destinations.experiences(place("maldives-private-atolls")))
+        assertTrue(Destinations.Experience.SHOPPING in Destinations.experiences(place("jaipur")))
+        assertTrue(Destinations.Experience.ADVENTURE in Destinations.experiences(place("annapurna")))
+        assertTrue(Destinations.Experience.BEACHES !in Destinations.experiences(place("paris")))
+        assertTrue(Destinations.experiences(all.first { it.id == "maldives-private-atolls" }).none { it == Destinations.Experience.BEACHES })   // tags only come from withTags
+    }
+
+    @Test fun budgetBandRules() {
+        val b = Destinations.BudgetBand.values().toList()
+        assertEquals(setOf(b[0]), Destinations.budgetBands("Budget-friendly. Street food is very cheap (check before you go)."))
+        assertEquals(setOf(b[0], b[1]), Destinations.budgetBands("Budget to mid-range. Hotels are good value."))
+        assertEquals(setOf(b[1], b[2]), Destinations.budgetBands("Mid-range to high in summer, especially Dubrovnik and Hvar; cheaper in spring."))
+        assertEquals(setOf(b[0], b[1], b[2]), Destinations.budgetBands("Budget to high. Self-drive stays are cheap."))
+        assertEquals(setOf(b[2]), Destinations.budgetBands("Very high. Switzerland is among the most expensive."))
+        assertEquals(setOf(b[2]), Destinations.budgetBands("High for hotels, mid-range for food."))      // only the words before the first comma
+        assertEquals(setOf(b[1]), Destinations.budgetBands("Mid-range. Beach resorts range widely."))
+        assertTrue(Destinations.budgetBands("").isEmpty())
+        assertEquals("Budget to Mid-range", Destinations.budgetLabel(setOf(b[1], b[0]))); assertEquals("Luxury", Destinations.budgetLabel(setOf(b[2])))
+        tagged.filter { it.guide.budget.isNotBlank() }.forEach { assertTrue("budget band for ${it.id}: ${it.guide.budget}", Destinations.budgetBands(it.guide.budget).isNotEmpty()) }
+    }
+
+    @Test fun durationRules() {
+        assertEquals(4..5, Destinations.stayDays("4 to 5 days for the main sights, a week if you like museums."))
+        assertEquals(3..3, Destinations.stayDays("3 days at the temples, plus a spare half day."))
+        assertEquals(1..2, Destinations.stayDays("1 to 2 days in Petra; 5 to 7 days for the Jordan circuit."))   // the first figure is the headline
+        assertNull(Destinations.stayDays("A week or so")); assertNull(Destinations.stayDays(""))
+        assertEquals("4 to 5 days", Destinations.stayLabel("4 to 5 days; a week with day trips.")); assertEquals("3 days", Destinations.stayLabel("3 days in Munich plus 1 to 2."))
+        assertEquals(setOf(Destinations.Stay.WEEKEND), Destinations.stays("1 to 2 days."))
+        assertEquals(setOf(Destinations.Stay.WEEKEND, Destinations.Stay.SHORT), Destinations.stays("2 to 3 days."))     // 3 days is in both buckets
+        assertEquals(setOf(Destinations.Stay.WEEKEND, Destinations.Stay.SHORT), Destinations.stays("3 days."))
+        assertEquals(setOf(Destinations.Stay.SHORT, Destinations.Stay.LONG), Destinations.stays("5 to 8 days."))
+        assertEquals(setOf(Destinations.Stay.LONG), Destinations.stays("7 to 10 days, with the first 2 to 3 for rest."))
+        assertEquals(setOf(Destinations.Stay.SHORT), Destinations.stays("4 to 5 days in Tokyo; 7 or more."))
+        assertTrue(Destinations.stays("6 days").isEmpty())
+        tagged.filter { it.guide.bestDays.isNotBlank() }.forEach { assertNotNull("days for ${it.id}: ${it.guide.bestDays}", Destinations.stayDays(it.guide.bestDays)) }
+    }
+
+    @Test fun placeFilterCombines() {
+        val now = 4
+        val d = Destinations.PlaceFilter()
+        assertEquals(tagged, Destinations.browse(tagged, d, now))
+        assertEquals(0, d.activeCount)
+        val beachesIn = Destinations.browse(tagged, d.copy(experience = setOf(Destinations.Experience.BEACHES), month = 7), now)
+        assertTrue(beachesIn.isNotEmpty() && beachesIn.all { 7 in it.months && Destinations.Experience.BEACHES in Destinations.experiences(it) })
+        val indiaFamily = Destinations.browse(tagged, d.copy(quick = Destinations.Filter.INDIA, travel = setOf(Destinations.TravelType.FAMILY)), now)
+        assertTrue(indiaFamily.isNotEmpty() && indiaFamily.all { it.isIndia && "family" in it.moods })
+        // groups are AND, choices inside a group are OR
+        val either = Destinations.browse(tagged, d.copy(experience = setOf(Destinations.Experience.BEACHES, Destinations.Experience.SHOPPING)), now)
+        val onlyBeach = Destinations.browse(tagged, d.copy(experience = setOf(Destinations.Experience.BEACHES)), now)
+        assertTrue(either.size > onlyBeach.size)
+        // budget and duration need a guide
+        val cheap = Destinations.browse(tagged, d.copy(budget = setOf(Destinations.BudgetBand.BUDGET)), now)
+        assertTrue(cheap.isNotEmpty() && cheap.all { !it.guide.isEmpty })
+        val weekend = Destinations.browse(tagged, d.copy(duration = setOf(Destinations.Stay.WEEKEND)), now)
+        assertTrue(weekend.isNotEmpty() && weekend.all { Destinations.Stay.WEEKEND in Destinations.stays(it.guide.bestDays) })
+        // country, region, this month, wishlist and search
+        assertTrue(Destinations.browse(tagged, d.copy(countries = setOf("IT")), now).all { it.countryCode == "IT" })
+        assertTrue(Destinations.browse(tagged, d.copy(area = "Africa"), now).all { Destinations.continent(it.countryCode) == "Africa" })
+        assertTrue(Destinations.browse(tagged, d.copy(quick = Destinations.Filter.THIS_MONTH), 4).all { 4 in it.months })
+        assertEquals(listOf("paris"), Destinations.browse(tagged, d.copy(wishlistOnly = true), now, "seine", listOf("paris", "jaipur")).map { it.id })
+        assertTrue(Destinations.browse(tagged, d.copy(wishlistOnly = true), now).isEmpty())
+        assertEquals(3, d.copy(month = 4, budget = setOf(Destinations.BudgetBand.LUXURY), wishlistOnly = true).activeCount)
+        assertEquals(2, d.copy(month = 4, budget = setOf(Destinations.BudgetBand.LUXURY), wishlistOnly = true).sheetCount)
+    }
+
+    @Test fun placeFilterIsRemembered() {
+        val f = Destinations.PlaceFilter(
+            Destinations.Filter.INTERNATIONAL, true, "Asia", setOf("JP", "TH"), setOf(Destinations.TravelType.COUPLE), setOf(Destinations.BudgetBand.MID_RANGE, Destinations.BudgetBand.LUXURY),
+            setOf(Destinations.Stay.LONG), setOf(Destinations.Experience.CULTURE), 11, setOf("romance"),
+        )
+        assertEquals(f, Destinations.PlaceFilter.fromJson(f.toJson()))
+        assertEquals(Destinations.PlaceFilter(), Destinations.PlaceFilter.fromJson("garbage")); assertEquals(Destinations.PlaceFilter(), Destinations.PlaceFilter.fromJson(null))
+        assertEquals(Destinations.PlaceFilter(), Destinations.PlaceFilter.fromJson("""{"quick":"NOPE","month":99,"area":"Mars","budget":["X"]}"""))
+        assertTrue(Destinations.countries(tagged).contains("JP" to "Japan"))
+        assertEquals(Destinations.countries(tagged).map { it.second }.sortedBy { Destinations.fold(it) }, Destinations.countries(tagged).map { it.second })
+    }
+
     // ---------------------------------------------------------------- golden examples for the iPhone app
     private fun ids(l: List<Destination>) = JSONArray().also { a -> l.forEach { a.put(it.id) } }
 
@@ -240,6 +334,20 @@ class DestinationsTest {
         o.put("moodList", JSONArray().also { a -> moods.forEach { m -> a.put(JSONObject().put("id", m.id).put("label", m.label).put("description", m.description)) } })
         o.put("moods", JSONArray().also { a -> moods.forEach { m -> a.put(JSONObject().put("mood", m.id).put("ids", ids(Destinations.byMood(all, m.id)))) } })
         o.put("combined", JSONArray().also { a -> a.put(JSONObject().put("note", "India + culture + best in December").put("ids", ids(Destinations.browse(all, Destinations.Filter.INDIA, 12, mood = "culture")))) })
+        o.put("filterTags", JSONArray().also { a -> tagged.forEach { s -> a.put(JSONObject().put("id", s.id)
+            .put("travel", JSONArray(Destinations.travelTypes(s).map { it.name }.sorted()))
+            .put("experience", JSONArray(Destinations.experiences(s).map { it.name }.sorted()))
+            .put("budget", JSONArray(Destinations.budgetBands(s.guide.budget).map { it.name }.sorted()))
+            .put("stay", JSONArray(Destinations.stays(s.guide.bestDays).map { it.name }.sorted()))
+            .put("stayLabel", Destinations.stayLabel(s.guide.bestDays))) } })
+        fun combo(note: String, f: Destinations.PlaceFilter, month: Int) = JSONObject().put("note", note).put("nowMonth", month).put("filter", JSONObject(f.toJson())).put("ids", ids(Destinations.browse(tagged, f, month)))
+        o.put("filterCombos", JSONArray().also { a ->
+            a.put(combo("beaches in July", Destinations.PlaceFilter(experience = setOf(Destinations.Experience.BEACHES), month = 7), 1))
+            a.put(combo("India family", Destinations.PlaceFilter(quick = Destinations.Filter.INDIA, travel = setOf(Destinations.TravelType.FAMILY)), 1))
+            a.put(combo("budget or mid-range, 3-5 days", Destinations.PlaceFilter(budget = setOf(Destinations.BudgetBand.BUDGET, Destinations.BudgetBand.MID_RANGE), duration = setOf(Destinations.Stay.SHORT)), 1))
+            a.put(combo("this month in April, adventure", Destinations.PlaceFilter(quick = Destinations.Filter.THIS_MONTH, experience = setOf(Destinations.Experience.ADVENTURE)), 4))
+            a.put(combo("Italy", Destinations.PlaceFilter(countries = setOf("IT")), 1))
+        })
         return o
     }
 
