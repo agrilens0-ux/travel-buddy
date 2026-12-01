@@ -237,6 +237,16 @@ class MainActivity : FragmentActivity() {
         }
     }
 
+    /** The short wait while the saved data opens: the gold compass on the dark background, like the lock screen. */
+    @Composable
+    private fun DbLoading() {
+        Column(Modifier.fillMaxSize().padding(32.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(Icons.Filled.Explore, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(bottom = 16.dp))
+            Text("Travel Buddy", style = MaterialTheme.typography.headlineMedium)
+            Text("Opening your data…", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+
     /** Shown instead of a crash when the saved data cannot be opened. Nothing is erased unless the traveller confirms. */
     @Composable
     private fun RecoveryScreen(reason: String, retry: () -> Unit) {
@@ -258,12 +268,23 @@ class MainActivity : FragmentActivity() {
     @Composable
     private fun Shell(decoy: Boolean) {
         // Open the data first. A damaged file or a lost key must never crash the app on every launch.
-        var problem by remember(decoy) {
-            var p = AppDb.probe(this, decoy)
-            if (p != null && decoy) { AppDb.recover(this, true); p = AppDb.probe(this, true) }          // the decoy holds nothing real, so it may rebuild itself
-            mutableStateOf(p)
+        // Opening the encrypted file takes a moment, so it happens off the main thread behind a short loading screen. The database is a
+        // process-level singleton (AppDb), so turning the phone finds it already open and shows no loading at all.
+        var problem by remember(decoy) { mutableStateOf<String?>(null) }
+        var ready by remember(decoy) { mutableStateOf(AppDb.isReady(decoy)) }
+        var attempt by remember(decoy) { mutableIntStateOf(0) }
+        LaunchedEffect(decoy, attempt) {
+            if (!ready) {
+                problem = withContext(Dispatchers.IO) {
+                    var p = AppDb.probe(applicationContext, decoy)
+                    if (p != null && decoy) { AppDb.recover(applicationContext, true); p = AppDb.probe(applicationContext, true) }          // the decoy holds nothing real, so it may rebuild itself
+                    p
+                }
+                ready = true
+            }
         }
-        if (problem != null) { RecoveryScreen(problem!!) { problem = AppDb.probe(this, decoy) }; return }
+        if (!ready) { DbLoading(); return }
+        if (problem != null) { RecoveryScreen(problem!!) { ready = false; attempt++ }; return }
         val db = remember(decoy) { AppDb.get(this, decoy) }
         // First run: ask who the traveller is once, on the front page, instead of burying it in settings. Never shown in the decoy.
         var showWelcome by remember(decoy) { mutableStateOf<Boolean?>(if (decoy || com.travelmate.app.ui.Welcome.done(this)) false else null) }

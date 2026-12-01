@@ -36,6 +36,12 @@ abstract class AppDb : RoomDatabase() {
 
         @Volatile private var real: AppDb? = null
         @Volatile private var decoy: AppDb? = null
+        @Volatile private var realProbed = false
+        @Volatile private var decoyProbed = false
+
+        /** True once [probe] has opened this database successfully in this process, so the screen need not wait for it again (e.g. after rotation). */
+        fun isReady(decoy: Boolean = false): Boolean = if (decoy) decoyProbed && this.decoy != null else realProbed && real != null
+        private fun setProbed(decoy: Boolean, v: Boolean) { if (decoy) decoyProbed = v else realProbed = v }
 
         /** Each migration only adds a table, so existing expenses, events and passwords are untouched. */
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -190,8 +196,10 @@ abstract class AppDb : RoomDatabase() {
         fun probe(context: Context, decoy: Boolean = false): String? = try {
             val db = get(context, decoy)
             db.openHelper.writableDatabase.query("SELECT COUNT(*) FROM expense").use { it.moveToFirst() }
+            setProbed(decoy, true)
             null
         } catch (t: Throwable) {
+            setProbed(decoy, false)
             synchronized(this) { runCatching { (if (decoy) this.decoy else real)?.close() }; if (decoy) this.decoy = null else real = null }
             "The saved data on this phone could not be opened (${t.javaClass.simpleName})."
         }
@@ -204,6 +212,7 @@ abstract class AppDb : RoomDatabase() {
             val app = context.applicationContext
             runCatching { (if (decoy) this.decoy else real)?.close() }
             if (decoy) this.decoy = null else real = null
+            setProbed(decoy, false)
             app.deleteDatabase(if (decoy) DECOY_FILE else REAL_FILE)
             if (!decoy) runCatching { androidx.work.WorkManager.getInstance(app).cancelAllWork() }          // old reminders must not fire for new data
             DbKey.forget(app, if (decoy) DbKey.DECOY else DbKey.REAL)
@@ -212,7 +221,7 @@ abstract class AppDb : RoomDatabase() {
         }
 
         /** Test helper: closes the open handles so a test can damage the file. */
-        internal fun closeForTest() = synchronized(this) { runCatching { real?.close() }; runCatching { decoy?.close() }; real = null; decoy = null }
+        internal fun closeForTest() = synchronized(this) { runCatching { real?.close() }; runCatching { decoy?.close() }; real = null; decoy = null; realProbed = false; decoyProbed = false }
 
         /**
          * Erases all real data for good: the file is deleted and its key is forgotten, so even a
@@ -228,6 +237,7 @@ abstract class AppDb : RoomDatabase() {
             val app = context.applicationContext
             real?.close()
             real = null
+            realProbed = false
             app.deleteDatabase(REAL_FILE)
             runCatching { androidx.work.WorkManager.getInstance(app).cancelAllWork() }          // no reminder for erased plans may fire later
             DbKey.forget(app, DbKey.REAL)
