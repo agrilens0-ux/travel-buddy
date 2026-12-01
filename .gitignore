@@ -28,3 +28,6 @@ app/libs/*.aar
 keystore.properties
 *.jks
 *.p12
+
+# leftover screenshots from test runs
+tour-shots*/
