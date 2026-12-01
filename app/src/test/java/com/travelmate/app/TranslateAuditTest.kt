@@ -38,6 +38,23 @@ def"), "{}"); fail("expected AiException") }
         } finally { first.stop(0); other.stop(0) }
     }
 
+    @Test fun crashReportsNeverHoldAnApiKey() {
+        val err = IllegalArgumentException("Illegal header: Bearer sk-ant-api03-ABCDEFGHIJKLMN\nx; key AIzaSyA1234567890abcdefg gsk_abcdefghijklmnop")
+        val text = com.travelmate.app.diag.CrashLog.format("1.0", "main", err, 0L)
+        assertFalse(text.contains("ABCDEFGHIJKLMN")); assertFalse(text.contains("AIzaSyA1234567890")); assertFalse(text.contains("gsk_abcdefgh"))
+        assertTrue(text.contains("Travel Buddy crash report"))
+    }
+
+    @Test fun nativeLibraryHashCheckBeforeLoad() {
+        val f = java.io.File.createTempFile("lib", ".so"); f.writeBytes("hello".toByteArray())
+        try {
+            assertTrue(com.travelmate.app.speech.WhisperNative.sha256Matches(f, "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"))
+            f.writeBytes("hellO".toByteArray())
+            assertFalse(com.travelmate.app.speech.WhisperNative.sha256Matches(f, "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"))
+            assertFalse(com.travelmate.app.speech.WhisperNative.sha256Matches(java.io.File("/no/such/file"), "00"))
+        } finally { f.delete() }
+    }
+
     @Test fun aFullSizePartThatFailedItsChecksumIsNotResumed() {
         assertTrue(WhisperModels.resumable(0, 100)); assertTrue(WhisperModels.resumable(99, 100))
         assertFalse(WhisperModels.resumable(100, 100)); assertFalse(WhisperModels.resumable(101, 100))
