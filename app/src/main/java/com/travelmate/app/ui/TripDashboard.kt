@@ -118,7 +118,7 @@ fun TripDashboardScreen(
     var tick by remember { mutableIntStateOf(0) }
     LaunchedEffect(Unit) { withContext(Dispatchers.IO) { runCatching { TripActions.adoptImports(ctx, store) } }; tick++ }
 
-    val today = LocalDate.now()
+    val today = rememberToday()
     val trips = remember(tick) { store.list() }
     val links = remember(tick) { store.links() }
     val active = remember(tick) { TripMath.effectiveActive(trips, store.activeId, today) }

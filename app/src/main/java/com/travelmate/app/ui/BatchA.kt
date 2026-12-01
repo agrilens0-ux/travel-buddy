@@ -176,8 +176,8 @@ fun TravelsScreen(db: AppDb, country: String?) {
     val scope = rememberCoroutineScope()
     val trip = remember { TripState(ctx) }
     val stays by db.stays().all().collectAsState(initial = emptyList())
-    val today = remember { LocalDate.now().toEpochDay() }
-    val year = remember { LocalDate.now().year }
+    val today = rememberToday().toEpochDay()
+    val year = rememberToday().year
     var home by remember { mutableStateOf(trip.homeCountry) }
     var newCountry by remember { mutableStateOf("") }
     var from by remember { mutableStateOf("") }

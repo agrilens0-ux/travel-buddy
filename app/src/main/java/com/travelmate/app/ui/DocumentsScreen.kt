@@ -136,7 +136,7 @@ private fun WalletBody(db: AppDb, store: DocStore, decoy: Boolean, lock: DocLock
     val docs by db.documents().all().collectAsState(initial = emptyList())
     val trash by db.documents().trashed().collectAsState(initial = emptyList())
     var showTrash by remember { mutableStateOf(false) }
-    val today = remember { LocalDate.now() }
+    val today = rememberToday()
     val tripStore = remember(decoy) { TripStore(ctx, decoy) }
     var linkTick by remember { mutableIntStateOf(0) }
     val links = remember(linkTick, docs) { tripStore.links() }

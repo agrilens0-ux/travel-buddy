@@ -278,6 +278,15 @@ object ChartData {
     }
 
     /** A round number at or above [v] for the top of an axis: 1, 2, 5 times a power of ten. */
+    /** The bar chart in words for screen readers: the days covered, the total, the busiest day. */
+    fun describeDays(data: List<Pair<LocalDate, Double>>, home: String): String {
+        val total = data.sumOf { it.second }
+        if (data.isEmpty() || total <= 0.0) return "Spending per day chart. No spending in the last ${data.size} days."
+        val top = data.maxByOrNull { it.second }!!
+        return "Spending per day chart for the last ${data.size} days. Total ${CurrencyLogic.format(total, home)} $home. " +
+            "Busiest day ${top.first.dayOfMonth} ${top.first.month.getDisplayName(java.time.format.TextStyle.SHORT, Locale.ENGLISH)}, ${CurrencyLogic.format(top.second, home)} $home."
+    }
+
     fun niceMax(v: Double): Double {
         if (v <= 0 || !v.isFinite()) return 1.0
         val p = Math.pow(10.0, Math.floor(Math.log10(v)))

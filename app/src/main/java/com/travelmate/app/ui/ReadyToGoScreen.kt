@@ -73,7 +73,7 @@ fun ReadinessScreen(lang: LangManager, maps: MapOffline, rates: RateStore, count
     val store = remember { TripStore(ctx) }
     val ready = remember { TripReadyStore(ctx) }
     var tick by remember { mutableIntStateOf(0) }
-    val today = remember { LocalDate.now() }
+    val today = rememberToday()
     val active = remember(tick) { store.active(today) }
     var dest by remember { mutableStateOf(country?.lowercase().orEmpty().takeIf { Essentials.byCountry.containsKey(it) } ?: "") }
     // with a trip, the trip is the destination; without one the traveller can still pick a country and get the same checklist

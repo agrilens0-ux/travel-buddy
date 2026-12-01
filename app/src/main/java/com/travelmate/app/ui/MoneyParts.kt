@@ -25,6 +25,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -97,7 +99,8 @@ fun DayBars(data: List<Pair<LocalDate, Double>>, home: String, modifier: Modifie
     val many = data.size > 10
     Column(modifier.fillMaxWidth()) {
         Text("Scale: up to ${CurrencyLogic.format(top, home)} $home a day", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Box(Modifier.fillMaxWidth().height(120.dp)) {
+        val words = remember(data, home) { ChartData.describeDays(data, home) }
+        Box(Modifier.fillMaxWidth().height(120.dp).semantics(mergeDescendants = true) { contentDescription = words }) {
             Canvas(Modifier.fillMaxWidth().fillMaxHeight()) {
                 listOf(0f, 0.5f, 1f).forEach { f -> val y = size.height * (1 - f); drawLine(grid, Offset(0f, y), Offset(size.width, y), strokeWidth = 1f) }
             }

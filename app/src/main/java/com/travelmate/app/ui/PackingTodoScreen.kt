@@ -69,7 +69,7 @@ fun PackingScreen(db: AppDb) {
     val all by dao.all().collectAsState(initial = emptyList())
     val store = remember { TripStore(ctx) }
     val ready = remember { TripReadyStore(ctx) }
-    val today = remember { LocalDate.now() }
+    val today = rememberToday()
     var tick by remember { mutableIntStateOf(0) }
     val active = remember(tick) { store.active(today) }
     val trip = active ?: Trip(id = "none", name = "")

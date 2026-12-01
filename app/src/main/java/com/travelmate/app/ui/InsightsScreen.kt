@@ -84,6 +84,11 @@ fun InsightsScreen(dao: ExpenseDao, rates: RateStore) {
         if (heading == null) tripState.budget.takeIf { it > 0 } else ledgerStore.budgetFor(heading)?.let { Budgets.inHome(it, home, rateMap) }
     }
     val ov = remember(allExpenses, heading, home, rateMap, budgetHome) { MoneyOverview.build(allExpenses, heading, home, rateMap, budgetHome) }
+    // derived once per change of data, not on every recomposition
+    val byPerson = remember(expenses, home, rateMap) { Insights.perPerson(expenses, home, rateMap) }
+    val headingNames = remember(allExpenses, tripHeading) {
+        Ledgers.names(allExpenses).let { n -> if (tripHeading != null && n.none { it.equals(tripHeading, true) }) n + tripHeading else n }
+    }
 
     fun shareCsv() {
         runCatching {
@@ -114,7 +119,6 @@ fun InsightsScreen(dao: ExpenseDao, rates: RateStore) {
     LazyColumn(verticalArrangement = Arrangement.spacedBy(Space.Between)) {
         item { com.travelmate.app.ui.theme.ScreenHeader("Spending insights", "Where the money goes, per day, category and person", com.travelmate.app.ui.theme.PageIcons.Insights) }
 
-        val headingNames = Ledgers.names(allExpenses).let { n -> if (tripHeading != null && n.none { it.equals(tripHeading, true) }) n + tripHeading else n }
         if (headingNames.size > 1) item {
             androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 item(key = "ih-all") { FilterChip(selected = heading == null, onClick = { heading = null }, label = { Text("All headings") }) }
@@ -152,7 +156,8 @@ fun InsightsScreen(dao: ExpenseDao, rates: RateStore) {
                         FilterChip(selected = days == 7, onClick = { days = 7 }, label = { Text("7 days") })
                         FilterChip(selected = days == 30, onClick = { days = 30 }, label = { Text("30 days") })
                     }
-                    val perDay = remember(expenses, rateMap, days) { ChartData.perDay(expenses, home, rateMap, days, java.time.LocalDate.now()) }
+                    val today = rememberToday()
+                    val perDay = remember(expenses, rateMap, days, today) { ChartData.perDay(expenses, home, rateMap, days, today) }
                     DayBars(perDay, home)
                     val busiest = perDay.maxByOrNull { it.second }
                     if (busiest != null && busiest.second > 0) HintText("Busiest day: ${busiest.first.dayOfMonth} ${busiest.first.month.getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.getDefault())}, ${CurrencyLogic.format(busiest.second, home)} $home")
@@ -189,7 +194,6 @@ fun InsightsScreen(dao: ExpenseDao, rates: RateStore) {
                 }
             }
 
-            val byPerson = Insights.perPerson(expenses, home, rateMap)
             if (byPerson.size > 1) item {
                 AppCard(title = "By person") {
                     val shares = remember(byPerson) { ChartData.shares(byPerson) }

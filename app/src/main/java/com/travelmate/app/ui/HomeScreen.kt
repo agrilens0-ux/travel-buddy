@@ -199,7 +199,7 @@ fun HomeScreen(
     val docs = docsN.orEmpty()
     var mode by remember { mutableStateOf(trip.mode) }
     var lpMode by remember { mutableStateOf(trip.lowPower) }
-    val today = remember { LocalDate.now() }
+    val today = rememberToday()
     val timeFmt = remember { DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT) }
     val shortFmt = remember { DateFormat.getTimeInstance(DateFormat.SHORT) }
 
@@ -233,7 +233,7 @@ fun HomeScreen(
     val tripZone = activeTrip?.zone ?: zone
 
     // money: everything (for the Ready checklist) and what belongs to the trip's expense heading (for the Money line)
-    val spend = remember(expenses, rateMap, home, activeTrip?.ledger) {
+    val spend = remember(expenses, rateMap, home, activeTrip?.ledger, today) {
         var total = 0.0; var todaySum = 0.0; var tripTotal = 0.0; var tripToday = 0.0; var tripCount = 0
         val ledger = activeTrip?.ledger?.takeIf { it.isNotBlank() }
         expenses.filter { it.category != com.travelmate.app.logic.Insights.SETTLEMENT }.forEach { e ->
@@ -651,7 +651,7 @@ private fun DecoyHome(db: AppDb, rates: RateStore, country: String?, onOpen: (St
     val docsN by db.documents().all().collectAsState(initial = null)
     val loaded = eventsN != null && expensesN != null && docsN != null
     val events = eventsN.orEmpty(); val expenses = expensesN.orEmpty(); val docs = docsN.orEmpty()
-    val today = remember { LocalDate.now() }
+    val today = rememberToday()
     val timeFmt = remember { DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT) }
     val countryName = country?.takeIf { it.isNotBlank() }?.let { LangData.countryName(it) }
     val nextEvent = events.filter { it.timeMillis >= System.currentTimeMillis() }.minByOrNull { it.timeMillis }

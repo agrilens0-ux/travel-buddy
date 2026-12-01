@@ -185,7 +185,7 @@ fun MyTripsScreen(
     var sharing by remember { mutableStateOf<Trip?>(null) }
     var form by remember { mutableStateOf<TripFormState?>(null) }
     var showImport by remember { mutableStateOf(false) }
-    val today = LocalDate.now()
+    val today = rememberToday()
 
     // "Start a trip" / the pencil on the Trip page send us here with a request
     LaunchedEffect(TripUi.startForm, TripUi.editId, trips.size) {

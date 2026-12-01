@@ -152,7 +152,7 @@ fun PlanScreen(db: AppDb, remind: Boolean, onOpen: (String, String) -> Unit = { 
     val loaded by dao.all().collectAsState(initial = null)
     val events = loaded ?: emptyList()
     val phone = remember { ZoneId.systemDefault() }
-    val today = remember { LocalDate.now() }
+    val today = rememberToday()
     val h24 = remember { android.text.format.DateFormat.is24HourFormat(ctx) }
     val store = remember(remind) { TripStore(ctx, decoy = !remind) }
     val extraStore = remember(remind) { PlanExtraStore(ctx, decoy = !remind) }

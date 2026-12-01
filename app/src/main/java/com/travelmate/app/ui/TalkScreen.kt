@@ -150,7 +150,7 @@ private fun ChatLogPage(
                     "Travel Buddy conversation") ?: ""
             }) { Text("Export") }
         }
-        val todayDate = remember { java.time.LocalDate.now() }
+        val todayDate = rememberToday()
         val dayFmt = remember { java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM) }
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), reverseLayout = true, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item(key = "past") { PastConversationsCard(com.travelmate.app.data.ConvKind.CHAT, pastRefresh, ai, gateway, onMessage = { message = it }, onSpeak = { t, code -> speak(t, code)?.let { message = it } }) }
