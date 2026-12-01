@@ -528,8 +528,10 @@ struct MonthGuideView: View {
 /// One section that opens with a single tap and is closed when the page opens. Nothing is remembered.
 struct ExpandSection<Content: View>: View {
     let title: String
+    var startOpen = false
     @ViewBuilder var content: () -> Content
     @State private var open = false
+    @State private var seeded = false
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Button { withAnimation(.easeInOut(duration: 0.15)) { open.toggle() } } label: {
@@ -541,5 +543,6 @@ struct ExpandSection<Content: View>: View {
             }.buttonStyle(.plain).accessibilityLabel(open ? "Close \(title)" : "Open \(title)").accessibilityIdentifier("section-" + title)
             if open { VStack(alignment: .leading, spacing: 8) { content() }.padding(.horizontal, 16).padding(.bottom, 16) }
         }.frame(maxWidth: .infinity, alignment: .leading).background(Brand.card, in: RoundedRectangle(cornerRadius: 20))
+        .onAppear { if startOpen && !seeded { open = true }; seeded = true }
     }
 }
