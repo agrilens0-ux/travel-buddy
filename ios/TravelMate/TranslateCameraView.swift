@@ -106,14 +106,17 @@ final class LiveCamera {
     private let cs = CamSession()
     var session: AVCaptureSession { cs.session }
     private let sink = FrameSink()
-    private(set) var available = false, denied = false
+    private(set) var available = false
+    private(set) var denied = false
     private(set) var tracks: [Track] = []
-    private(set) var picW: Float = 0, picH: Float = 0
+    private(set) var picW: Float = 0
+    private(set) var picH: Float = 0
     private(set) var detected: String?
     private(set) var plan: LangPlan = .unknown
     private(set) var torch = false
     var config: TranslationSession.Configuration?
-    var source = CameraLang.auto, target = "hi"
+    var source = CameraLang.auto
+    var target = "hi"
     private let tracker = BlockTracker()
     private var cache: [String: String] = [:]; private var pending = Set<String>()
     private var pair: (String, String)?
@@ -158,7 +161,7 @@ final class LiveCamera {
         let now = Int64(Date().timeIntervalSince1970 * 1000)
         guard case .ready(let s) = plan else { tracks = tracker.update(now: now, dets: dets, translations: { _ in nil }); return }
         if pair?.0 != s || pair?.1 != target { newPair(s, target) }
-        tracks = tracker.update(now: now, dets: dets) { [cache] in cache[CameraOverlay.cacheKey($0, from: s, to: self.target)] }
+        tracks = tracker.update(now: now, dets: dets) { self.cache[CameraOverlay.cacheKey($0, from: s, to: self.target)] }
         for t in tracks where t.translated == nil {
             let k = CameraOverlay.cacheKey(t.text, from: s, to: target)
             if pending.insert(k).inserted { cont?.yield(t.text) }

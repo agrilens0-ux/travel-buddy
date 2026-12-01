@@ -229,11 +229,11 @@ public enum Budget {
     public static func monthKey(year: Int, month: Int) -> String { String(format: "%04d-%02d", year, month) }
 }
 
-public enum AiKind: String, CaseIterable { case guide = "GUIDE", insight = "INSIGHT", plan = "PLAN", test = "TEST" }
+public enum AiKind: String, CaseIterable { case guide = "GUIDE", insight = "INSIGHT", plan = "PLAN", test = "TEST", translate = "TRANSLATE" }
 public enum AiGateway {
     public static let maxSaved = 150
     /// Short answers cost fewer tokens. Hidden "thinking" also counts, so the limits leave a little room for it.
-    public static func economyCap(_ k: AiKind) -> Int64 { switch k { case .guide: return 1500; case .insight: return 1200; case .plan: return 3500; case .test: return 64 } }
+    public static func economyCap(_ k: AiKind) -> Int64 { switch k { case .guide: return 1500; case .insight: return 1200; case .plan: return 3500; case .test: return 64; case .translate: return 2000 } }
     public static func effectiveMax(_ k: AiKind, requested: Int64, economy: Bool) -> Int64 { economy ? min(requested, economyCap(k)) : requested }
     public static func hash(_ p: Provider, _ model: String, _ system: String, _ user: String) -> String {
         SHA256.hash(data: Data("\(p.id)|\(model)|\(system)|\(user)".utf8)).map { String(format: "%02x", $0) }.joined()
