@@ -59,3 +59,11 @@ Android limits offline downloads to 4 parallel requests and sends its own name i
 ## AI differences
 - Claude on Android goes through Anthropic's official library, which also sets the thinking effort and a server-side "fallback" option. On iPhone Claude is called directly with the plain request, without those two extras. Answers can differ slightly; the privacy preview, limits, saved answers and cost counting are the same.
 - Keys live in the Android Keystore on Android and in the iPhone Keychain on iPhone, and are never put in a backup on either.
+
+## Money, Home and Menu differences the platforms force (iPhone)
+- Receipt and price reading uses Apple's Vision text recogniser on a picture from the camera or the photo picker (Android uses ML Kit). Results can differ slightly. There is no live camera preview that reads continuously; the person takes one picture. Receipt photos are kept in the app's private folder (excluded from backups and from Photos), deleted with the expense and by Erase all data, never in the backup file, never kept in the decoy.
+- "Speak it" (voice add of an expense) and "Also send to a group" in the add form are not on iPhone yet.
+- Wi-Fi only (`tm_offline.wifi_only`, default on) is checked with NWPathMonitor (a connection that is expensive or in Low Data Mode counts as not Wi-Fi). It guards the iPhone downloads that exist: offline map areas and Nearby place lists. Language models are downloaded by iOS itself (Apple Translation), so the app cannot size, delete or hold them back; the Offline Center says so and links to iOS Settings. Offline speech models and Whisper (clearer listening) do not exist on iPhone.
+- Home "Today" uses the Plan items in time order (no repeat expansion or finished state yet), and the My trip hero reads the active trip through `ActiveTripBridge` (filled by the Trip area). Until a source is plugged in, Home shows "NO TRIP YET".
+- Language pack chip on Home only opens the Languages page (iOS does not tell the app which languages are downloaded).
+- Help texts are the Android `assets/help` files, shown from the app bundle. Report a problem has no saved crash report on iPhone (iOS does not hand the app a stop reason); the note holds version, build, model, iOS version and storage sizes only.
