@@ -35,6 +35,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -72,12 +73,15 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** Copies a document number so it is flagged as sensitive (no preview in the keyboard or clipboard pop-up) and clears it after 30 seconds. */
+private val clipHandler = Handler(Looper.getMainLooper())
+
 private fun copySecret(ctx: Context, number: String) {
     val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
     val clip = ClipData.newPlainText("Document number", number)
     clip.description.extras = android.os.PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) }
     cm.setPrimaryClip(clip)
-    Handler(Looper.getMainLooper()).postDelayed({
+    clipHandler.removeCallbacksAndMessages(null)      // a second copy gets its own full time, the first timer must not clear it early
+    clipHandler.postDelayed({
         runCatching {
             if (Build.VERSION.SDK_INT >= 28) cm.clearPrimaryClip() else cm.setPrimaryClip(ClipData.newPlainText("", ""))
         }
@@ -95,6 +99,15 @@ fun DocumentsScreen(db: AppDb, store: DocStore, decoy: Boolean = false) {
     val lock = remember { DocLock(ctx) }
     val canAuth = remember { DocLock.canAuthenticate(ctx) }
     var opened by remember { mutableStateOf(decoy || !DocLock.needsWallet(lock, canAuth)) }
+    // coming back to the app after the unlock window has run out closes the wallet again (otherwise it stays open for as long as the app is alive)
+    val owner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    DisposableEffect(owner) {
+        val obs = androidx.lifecycle.LifecycleEventObserver { _, e ->
+            if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME && !decoy && opened && DocLock.needsWallet(lock, canAuth)) opened = false
+        }
+        owner.lifecycle.addObserver(obs)
+        onDispose { owner.lifecycle.removeObserver(obs) }
+    }
     if (opened) WalletBody(db, store, decoy, lock, canAuth) { opened = false }
     else LockedWallet { opened = true }
 }

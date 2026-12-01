@@ -110,6 +110,8 @@ object TripActions {
         if (t.fileId != null) runCatching { TripImporter.delete(ctx, db, t.fileId) }
         for (eid in t.ownedEvents) db.events().byId(eid)?.let { EventReminders.delete(ctx, db.events(), it) }
         store.delete(id)
+        // the trip's own small facts (pickup card, luggage limits, ticks) and its pickup logo go with it
+        runCatching { TripReadyStore(ctx).forgetTrip(id); TripReadyStore.logoFile(ctx, id).delete() }
     }
 
     fun archive(store: TripStore, id: String, archived: Boolean, now: Long = System.currentTimeMillis()) {

@@ -125,6 +125,7 @@ fun TripDashboardScreen(
     val events by db.events().all().collectAsState(initial = emptyList())
     val docs by db.documents().all().collectAsState(initial = emptyList())
     val packing by db.packing().all().collectAsState(initial = emptyList())
+    val planExtras = remember(events) { runCatching { com.travelmate.app.data.PlanExtraStore(ctx).all() }.getOrDefault(emptyMap()) }
 
     // readiness: the existing checks (language pack, offline map, passport, backup...) plus any registered by other tools
     var ready by remember { mutableStateOf<List<ReadyCheck>?>(null) }
@@ -163,7 +164,7 @@ fun TripDashboardScreen(
             val myPack = TripMath.packingFor(active, packing, links, active.id)
             val summary = ready?.let { TripReadiness.summary(it) }
             val packP = TripMath.packingProgress(myPack)
-            val next = TripMath.nextActivity(myEvents, System.currentTimeMillis(), active.zone)
+            val next = TripMath.nextActivity(myEvents, System.currentTimeMillis(), active.zone) { planExtras[it] ?: com.travelmate.app.logic.PlanExtra() }
 
             item { Switcher(active, live, today, onPick = { t ->
                 store.activeId = t.id; tick++

@@ -81,6 +81,13 @@ fun ReadinessScreen(lang: LangManager, maps: MapOffline, rates: RateStore, count
     var checks by remember { mutableStateOf<List<ReadyCheck>?>(null) }
     var manual by remember { mutableStateOf<Set<String>>(emptySet()) }
 
+    // coming back from the phone's Settings (notifications, for one) must re-read the automatic checks
+    val owner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(owner) {
+        val obs = androidx.lifecycle.LifecycleEventObserver { _, e -> if (e == androidx.lifecycle.Lifecycle.Event.ON_RESUME) tick++ }
+        owner.lifecycle.addObserver(obs)
+        onDispose { owner.lifecycle.removeObserver(obs) }
+    }
     LaunchedEffect(trip.id, trip.country, tick) {
         ReadyGather.install(ctx, maps)
         withContext(Dispatchers.IO) {

@@ -103,7 +103,7 @@ fun PackingScreen(db: AppDb) {
 
     editing?.let { p -> EditItemDialog(p, metaOf(p), isTask = kind == Packing.HOME, onDismiss = { editing = null }, onSave = { text, m ->
         scope.launch {
-            if (text != p.text) { dao.delete(p); val id = dao.insert(p.copy(id = 0, text = text)); if (active != null) store.link(LinkKind.PACKING, id, trip.id); ready.putMeta(PackPlan.metaKey(trip.id, p.kind, p.text), null); ready.putMeta(PackPlan.metaKey(trip.id, p.kind, text), m) }
+            if (text != p.text) { TaskReminders.cancel(ctx, p.id); dao.delete(p); val id = dao.insert(p.copy(id = 0, text = text)); if (active != null) store.link(LinkKind.PACKING, id, trip.id); m.remindAt?.let { TaskReminders.schedule(ctx, id, it) }; ready.putMeta(PackPlan.metaKey(trip.id, p.kind, p.text), null); ready.putMeta(PackPlan.metaKey(trip.id, p.kind, text), m) }
             else ready.putMeta(PackPlan.metaKey(trip.id, p.kind, p.text), m)
             editing = null; tick++
         }

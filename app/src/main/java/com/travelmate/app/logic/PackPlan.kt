@@ -148,10 +148,10 @@ object PackPlan {
 
     fun decodeMeta(json: String?): Map<String, PackMeta> = runCatching {
         val o = JSONObject(json ?: return emptyMap())
-        o.keys().asSequence().associateWith { k ->
-            val j = o.getJSONObject(k)
-            PackMeta(j.optInt("q", 1).coerceIn(1, 99), j.optInt("w", 0).coerceIn(0, 50_000), Bag.of(j.optString("b")), if (j.has("r")) j.optLong("r") else null)
-        }
+        // one damaged entry must not wipe the others (the next save would write the shortened list back)
+        o.keys().asSequence().mapNotNull { k ->
+            o.optJSONObject(k)?.let { j -> k to PackMeta(j.optInt("q", 1).coerceIn(1, 99), j.optInt("w", 0).coerceIn(0, 50_000), Bag.of(j.optString("b")), if (j.has("r")) j.optLong("r") else null) }
+        }.toMap()
     }.getOrDefault(emptyMap())
 
     // ------------------------------- templates -------------------------------
@@ -168,13 +168,13 @@ object PackPlan {
 
     fun decodeTemplates(json: String?): List<PackTemplate> = runCatching {
         val a = JSONArray(json ?: return emptyList())
-        (0 until a.length()).map { n ->
+        (0 until a.length()).mapNotNull { n -> runCatching {
             val o = a.getJSONObject(n); val ia = o.getJSONArray("items")
-            PackTemplate(o.getString("name"), (0 until ia.length()).map { k ->
+            PackTemplate(o.getString("name"), (0 until ia.length()).mapNotNull { k -> runCatching {
                 val i = ia.getJSONObject(k)
                 TemplateItem(i.optString("g", G_MINE), i.getString("t"), i.optInt("q", 1).coerceIn(1, 99), i.optInt("w", 0).coerceIn(0, 50_000), Bag.of(i.optString("b")))
-            })
-        }
+            }.getOrNull() })
+        }.getOrNull() }
     }.getOrDefault(emptyList())
 
     /** Saves [t] (a template of the same name, any case, is replaced). Blank names and empty lists are refused (null). */

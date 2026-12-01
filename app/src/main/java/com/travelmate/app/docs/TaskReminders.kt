@@ -46,7 +46,7 @@ object TaskReminders {
         val open = PendingIntent.getActivity(app, 0, Intent(app, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val public = NotificationCompat.Builder(app, CHANNEL).setSmallIcon(android.R.drawable.ic_popup_reminder).setContentTitle("Trip reminder").build()
         nm.notify(
-            9000 + (id % 5000).toInt(),
+            "task", 9000 + (id % 5000).toInt(),
             NotificationCompat.Builder(app, CHANNEL).setSmallIcon(android.R.drawable.ic_popup_reminder)
                 .setContentTitle("Before you leave").setContentText(item.text)
                 .setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setPublicVersion(public)

@@ -140,7 +140,7 @@ object ReadyGo {
     /** Manual ticks as one text per trip: a set of keys. Only keys of [MANUAL] are ever kept. */
     fun parseManual(json: String?): Map<String, Set<String>> = runCatching {
         val o = org.json.JSONObject(json ?: return emptyMap())
-        o.keys().asSequence().associateWith { k -> o.getJSONArray(k).let { a -> (0 until a.length()).map { a.getString(it) }.filter { it in MANUAL }.toSet() } }
+        o.keys().asSequence().mapNotNull { k -> o.optJSONArray(k)?.let { a -> k to (0 until a.length()).map { a.optString(it) }.filter { it in MANUAL }.toSet() } }.toMap()
     }.getOrDefault(emptyMap())
 
     fun encodeManual(m: Map<String, Set<String>>): String =

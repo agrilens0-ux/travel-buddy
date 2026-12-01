@@ -73,7 +73,7 @@ object EventReminders {
         if (x.status != null) return                                       // cancelled or marked done: no reminders
         val policy = if (replace) ExistingWorkPolicy.REPLACE else ExistingWorkPolicy.KEEP
         for (occ in PlanLogic.nextStarts(e.timeMillis, x, now)) {
-            for ((lead, at) in PlanLogic.reminderTimes(occ, x.effectiveLeads, now)) enqueue(ctx, name(e.id, e.timeMillis, occ, lead, KIND_START), e.id, occ, lead, KIND_START, at, now, policy)
+            for ((lead, at) in PlanLogic.reminderTimes(occ, x.effectiveLeads, now, allowImmediate = replace)) enqueue(ctx, name(e.id, e.timeMillis, occ, lead, KIND_START), e.id, occ, lead, KIND_START, at, now, policy)
             if (x.leaveAlert && !x.repeat.active && x.leaveAtMillis > now && x.leaveAtMillis < occ)
                 enqueue(ctx, name(e.id, e.timeMillis, occ, 0, KIND_LEAVE), e.id, occ, 0, KIND_LEAVE, x.leaveAtMillis, now, policy)
         }
@@ -104,6 +104,13 @@ object EventReminders {
         }
     }
 
+    /** After a restore the plan items are new rows: clears any job left under the same numbers and sets every upcoming reminder again. */
+    fun rescheduleAfterRestore(ctx: Context, events: List<Event>) {
+        val now = System.currentTimeMillis()
+        val extras = PlanExtraStore(ctx).all()
+        events.forEach { e -> scheduleItem(ctx, e, extras[e.id] ?: PlanExtra(), now, replace = true) }
+    }
+
     /** The text of a reminder: "Starts at 09:30 (in 3 h 0 min)", the time in the item's own zone, with the zone named when it is not the phone's. */
     fun startText(e: Event, x: PlanExtra, startMillis: Long, now: Long): String {
         val zone = x.zone
@@ -124,16 +131,18 @@ object EventReminders {
         val start = expectedMillis ?: e.timeMillis
         if (kind == KIND_START && x.leads != null && lead !in x.leads) return false     // that reminder was removed since
         if (x.repeat.active && java.time.Instant.ofEpochMilli(start).atZone(x.zone).toLocalDate().toEpochDay() in x.skipDays) return false
-        if (start < now - 10 * 60_000L) return false                       // long past: stale
+        // a repeating item must keep lining up its next occurrences even when this one is stale or notifications are off,
+        // or one late job (phone off, Doze) would end the chain until the app is opened again
+        if (start < now - 10 * 60_000L) { if (x.repeat.active) scheduleItem(app, e, x, now, replace = false); return false }   // long past: stale
         val nm = NotificationManagerCompat.from(app)
-        if (!nm.areNotificationsEnabled()) return false
+        if (!nm.areNotificationsEnabled()) { if (x.repeat.active) scheduleItem(app, e, x, now, replace = false); return false }
         app.getSystemService(NotificationManager::class.java)
             .createNotificationChannel(NotificationChannel(CHANNEL, "Plan reminders", NotificationManager.IMPORTANCE_HIGH))
         val open = PendingIntent.getActivity(app, 0, Intent(app, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val public = NotificationCompat.Builder(app, CHANNEL).setSmallIcon(android.R.drawable.ic_popup_reminder).setContentTitle("Plan reminder").build()
         val leave = kind == KIND_LEAVE
         nm.notify(
-            3000 + ((id * 31 + (if (leave) 99 else lead)) % 5000).toInt(),
+            "plan", 3000 + ((id * 31 + (if (leave) 99 else lead)) % 5000).toInt(),
             NotificationCompat.Builder(app, CHANNEL)
                 .setSmallIcon(android.R.drawable.ic_popup_reminder)
                 .setContentTitle(if (leave) "Time to leave: ${e.title}" else e.title)

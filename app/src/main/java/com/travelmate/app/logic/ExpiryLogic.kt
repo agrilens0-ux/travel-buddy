@@ -38,6 +38,13 @@ object ExpiryLogic {
     }
 
     /**
+     * The stage to treat as already announced. Time only moves forward, so days left can never be above the stage announced; if it is, the
+     * expiry date was edited (a renewed passport) and the new date starts again from the beginning. Kept apart from [thresholdToNotify],
+     * whose output the shared golden vectors pin.
+     */
+    fun announcedStage(daysLeft: Long, lastNotified: Int?): Int? = lastNotified?.takeIf { daysLeft <= it }
+
+    /**
      * Which reminder (if any) should be sent now. Returns the smallest threshold already reached that
      * has not been announced yet, so each stage is announced once and a long gap never floods the user.
      */
