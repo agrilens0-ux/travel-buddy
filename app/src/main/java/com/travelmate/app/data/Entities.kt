@@ -344,6 +344,8 @@ interface PinDao {
     @Delete suspend fun delete(p: Pin)
 
     @Query("UPDATE pin SET kind = :kind WHERE id = :id") suspend fun setKind(id: Long, kind: String)
+    /** Rename in place: the row keeps its id, so nothing that points at it breaks, and there is no moment with the place missing. */
+    @Query("UPDATE pin SET name = :name, kind = :kind WHERE id = :id") suspend fun rename(id: Long, name: String, kind: String)
     @Query("UPDATE pin SET home = 0") suspend fun clearHome()
     @Query("UPDATE pin SET home = 1 WHERE id = :id") suspend fun markHome(id: Long)
     @Query("DELETE FROM pin") suspend fun deleteAll()

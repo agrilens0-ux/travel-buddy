@@ -118,9 +118,10 @@ object HelpDoc {
 
     /** Placeholders the owner has not filled in yet are shown honestly, not as brackets that look like a mistake. */
     fun fillPlaceholders(text: String): String =
-        text.replace(OWNER_PLACEHOLDER, "(owner name: to be filled in by the owner)").replace(EMAIL_PLACEHOLDER, "(contact email: to be filled in by the owner)")
+        text.replace(OWNER_PLACEHOLDER, "(owner name: to be added before public release)").replace(EMAIL_PLACEHOLDER, "(contact email: to be added before public release)")
+            .replace("[PLACEHOLDER]", "owner detail")
 
-    fun hasPlaceholders(text: String) = OWNER_PLACEHOLDER in text || EMAIL_PLACEHOLDER in text
+    fun hasPlaceholders(text: String) = OWNER_PLACEHOLDER in text || EMAIL_PLACEHOLDER in text || "[PLACEHOLDER]" in text
 
     private fun clean(s: String) = s.replace("**", "").replace("__", "").replace("`", "").replace(Regex("\\[([^\\]]+)]\\(([^)]+)\\)"), "$1 ($2)").trim()
 

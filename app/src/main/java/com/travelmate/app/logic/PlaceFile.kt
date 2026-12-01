@@ -43,19 +43,42 @@ object PlaceFile {
         append("</Document></kml>\n")
     }
 
-    private val wpt = Regex("<wpt\\b([^>]*?)(/>|>(.*?)</wpt>)", setOf(RegexOption.DOT_MATCHES_ALL))
+    /**
+     * Elements named [name] as (attributes, body). Linear time: a hostile file with thousands of unclosed tags
+     * cannot make the lazy regexes rescan the whole text each time. Bodies are capped at 20 000 characters.
+     */
+    internal fun elements(xml: String, name: String): Sequence<Pair<String, String>> = sequence {
+        var i = 0
+        var noClose = false
+        val open = "<$name"; val close = "</$name>"
+        while (true) {
+            val s = xml.indexOf(open, i, ignoreCase = true)
+            if (s < 0) return@sequence
+            val after = s + open.length
+            val c = xml.getOrNull(after)
+            if (c == null || !(c.isWhitespace() || c == '>' || c == '/')) { i = after; continue }
+            val gt = xml.indexOf('>', after)
+            if (gt < 0) return@sequence
+            val attrs = xml.substring(after, gt)
+            if (attrs.endsWith("/")) { yield(attrs to ""); i = gt + 1; continue }
+            val e = if (noClose) -1 else xml.indexOf(close, gt + 1, ignoreCase = true)
+            if (e < 0) { noClose = true; i = gt + 1; continue }
+            yield(attrs to xml.substring(gt + 1, minOf(e, gt + 1 + 20_000)))
+            i = e + close.length
+        }
+    }
+
     private val attr = { n: String -> Regex("\\b$n\\s*=\\s*[\"']([^\"']*)[\"']") }
     private val latRe = attr("lat"); private val lonRe = attr("lon")
-    private fun tag(body: String, t: String) = Regex("<$t\\b[^>]*>(.*?)</$t>", RegexOption.DOT_MATCHES_ALL).find(body)?.groupValues?.get(1)?.let(::unesc).orEmpty()
+    private fun tag(body: String, t: String) = elements(body, t).firstOrNull { it.second.isNotEmpty() || !it.first.endsWith("/") }?.second?.let(::unesc).orEmpty()
 
     /** Waypoints of a GPX file. Tracks and routes are ignored. */
     fun parseGpx(xml: String): List<PlacePoint> {
         if (xml.length > MAX_BYTES) return emptyList()
         val out = ArrayList<PlacePoint>()
-        for (m in wpt.findAll(xml)) {
-            val lat = latRe.find(m.groupValues[1])?.groupValues?.get(1)?.trim()?.toDoubleOrNull() ?: continue
-            val lon = lonRe.find(m.groupValues[1])?.groupValues?.get(1)?.trim()?.toDoubleOrNull() ?: continue
-            val body = m.groupValues[3]
+        for ((attrs, body) in elements(xml, "wpt")) {
+            val lat = latRe.find(attrs)?.groupValues?.get(1)?.trim()?.toDoubleOrNull() ?: continue
+            val lon = lonRe.find(attrs)?.groupValues?.get(1)?.trim()?.toDoubleOrNull() ?: continue
             val p = PlacePoint(tag(body, "name").take(80).ifBlank { "Imported place" }, lat, lon, tag(body, "desc").take(240))
             if (valid(p)) out += p
             if (out.size >= MAX_POINTS) break
@@ -63,15 +86,12 @@ object PlaceFile {
         return out
     }
 
-    private val placemark = Regex("<Placemark\\b[^>]*>(.*?)</Placemark>", RegexOption.DOT_MATCHES_ALL)
-
     /** Point placemarks of a KML file (lines and areas are ignored). KML writes longitude first. */
     fun parseKml(xml: String): List<PlacePoint> {
         if (xml.length > MAX_BYTES) return emptyList()
         val out = ArrayList<PlacePoint>()
-        for (m in placemark.findAll(xml)) {
-            val body = m.groupValues[1]
-            val point = Regex("<Point\\b[^>]*>(.*?)</Point>", RegexOption.DOT_MATCHES_ALL).find(body)?.groupValues?.get(1) ?: continue
+        for ((_, body) in elements(xml, "Placemark")) {
+            val point = elements(body, "Point").firstOrNull()?.second ?: continue
             val c = tag(point, "coordinates").split(',', ' ', '\n', '\t').filter { it.isNotBlank() }.mapNotNull { it.toDoubleOrNull() }
             if (c.size < 2) continue
             val p = PlacePoint(tag(body, "name").take(80).ifBlank { "Imported place" }, c[1], c[0], tag(body, "description").take(240))

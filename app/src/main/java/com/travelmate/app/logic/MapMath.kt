@@ -32,6 +32,8 @@ object MapMath {
 
     /** Number of map tiles needed to cover a box from minZoom to maxZoom (web-mercator tiles). */
     fun tileCount(west: Double, south: Double, east: Double, north: Double, minZoom: Int, maxZoom: Int): Long {
+        // a box that crosses the antimeridian (west is east of "east") is two boxes: counting it as one would claim almost no tiles
+        if (west > east) return tileCount(west, south, 180.0, north, minZoom, maxZoom) + tileCount(-180.0, south, east, north, minZoom, maxZoom)
         var total = 0L
         for (z in minZoom..maxZoom) {
             val x0 = tileX(west, z); val x1 = tileX(east, z)

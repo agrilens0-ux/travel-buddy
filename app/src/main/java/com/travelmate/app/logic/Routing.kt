@@ -71,7 +71,7 @@ object Routing {
         val r = root.optJSONArray("routes")?.optJSONObject(0) ?: throw RoutingException("No route was found between these two places.")
         val coords = r.optJSONObject("geometry")?.optJSONArray("coordinates") ?: throw RoutingException("The route had no line to draw.")
         val points = ArrayList<LatLon>(coords.length())
-        for (i in 0 until coords.length()) { val c = coords.optJSONArray(i) ?: continue; if (c.length() >= 2) points += LatLon(c.getDouble(1), c.getDouble(0)) }
+        for (i in 0 until coords.length()) { val c = coords.optJSONArray(i) ?: continue; if (c.length() >= 2) { val la = c.optDouble(1, Double.NaN); val lo = c.optDouble(0, Double.NaN); if (Geo.validLat(la) && Geo.validLon(lo)) points += LatLon(la, lo) } }
         if (points.size < 2) throw RoutingException("The route was too short to follow.")
         val line = simplify(points)
         val steps = ArrayList<RouteStep>()
@@ -82,11 +82,13 @@ object Routing {
                 val s = ss.optJSONObject(i) ?: continue
                 val m = s.optJSONObject("maneuver") ?: continue
                 val loc = m.optJSONArray("location") ?: continue
+                val sla = loc.optDouble(1, Double.NaN); val slo = loc.optDouble(0, Double.NaN)
+                if (!Geo.validLat(sla) || !Geo.validLon(slo)) continue
                 val exit = if (m.has("exit")) m.optInt("exit") else null
                 val bearing = if (m.has("bearing_after")) m.optDouble("bearing_after") else null
                 steps += RouteStep(
                     instruction(m.optString("type"), m.optString("modifier").ifEmpty { null }, s.optString("name"), exit, bearing),
-                    s.optDouble("distance", 0.0), LatLon(loc.getDouble(1), loc.getDouble(0)),
+                    s.optDouble("distance", 0.0), LatLon(sla, slo),
                 )
             }
         }

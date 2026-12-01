@@ -81,7 +81,7 @@ fun HelpDocScreen(title: String, subtitle: String, asset: String) {
     LazyColumn(verticalArrangement = Arrangement.spacedBy(Space.M)) {
         item { ScreenHeader(title, subtitle, Icons.Filled.Description) }
         if (HelpDoc.hasPlaceholders(raw)) item {
-            AppCard(title = "Draft text") { HintText("The owner's name and contact email are still to be filled in by the owner before the app is published.") }
+            AppCard(title = "Draft text") { HintText("Owner details to be added before public release: the owner's name and contact email are not filled in yet.") }
         }
         items(blocks) { b ->
             when (b) {

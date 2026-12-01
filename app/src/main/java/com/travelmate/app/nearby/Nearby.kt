@@ -373,13 +373,16 @@ object Nearby {
             val e = arr.optJSONObject(i) ?: continue
             val tags = e.optJSONObject("tags") ?: continue
             val c = e.optJSONObject("center") ?: e
-            if (!c.has("lat") || !c.has("lon") || !e.has("id")) continue
+            // a truncated or odd element (text where a number belongs, a position off the globe) is skipped, never thrown on
+            val la = c.optDouble("lat", Double.NaN); val lo = c.optDouble("lon", Double.NaN)
+            if (!c.has("lat") || !c.has("lon") || !e.has("id") || !com.travelmate.app.logic.Geo.validLat(la) || !com.travelmate.app.logic.Geo.validLon(lo)) continue
+            val rawId = e.optLong("id", Long.MIN_VALUE); if (rawId == Long.MIN_VALUE) continue
             val (cat, kind) = classify(tags) ?: continue
             val rawName = tags.optString("name:en").ifBlank { tags.optString("name") }
             if (rawName.isBlank() && (cat == ATTRACTION || cat == SHOPPING)) continue      // an unnamed viewpoint or shop is no use in a list
             val name = rawName.ifBlank { fallbackName(cat, kind) }
-            val id = e.getLong("id").let { if (e.optString("type") == "way") -it else it }
-            out += Place(id, name.take(80), cat, c.getDouble("lat"), c.getDouble("lon"), packExtra(kind, tags), now)
+            val id = if (e.optString("type") == "way") -rawId else rawId
+            out += Place(id, name.take(80), cat, la, lo, packExtra(kind, tags), now)
         }
         return out
     }

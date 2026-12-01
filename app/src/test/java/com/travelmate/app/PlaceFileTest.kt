@@ -46,6 +46,18 @@ class PlaceFileTest {
         assertEquals(0, PlaceFile.parseGpx(PlaceFile.gpx(listOf(PlacePoint("bad", 200.0, 0.0)))).size)
     }
 
+    @Test fun hostileUnclosedTagsParseQuickly() {
+        val t0 = System.nanoTime()
+        PlaceFile.parseGpx("<gpx>" + "<wpt lat=\"1\" lon=\"2\"><name>x".repeat(60_000) + "</gpx>")
+        PlaceFile.parseKml("<kml>" + "<Placemark><name>a<Point>".repeat(60_000))
+        assertTrue((System.nanoTime() - t0) / 1_000_000 < 3000)
+    }
+
+    @Test fun selfClosingWaypointAndSimilarTagNames() {
+        val r = PlaceFile.parseGpx("<gpx><wptx lat=\"1\" lon=\"1\"></wptx><wpt lat=\"5\" lon=\"6\"/><wpt lat=\"7\" lon=\"8\"><name>N</name></wpt></gpx>")
+        assertEquals(2, r.size); assertEquals("N", r[1].name)
+    }
+
     @Test fun searchFindsSavedPlacesByNameParts() {
         val pts = listOf(PlacePoint("Grand Hotel Hanoi", 1.0, 1.0), PlacePoint("Hanoi Airport", 2.0, 2.0), PlacePoint("Car park", 3.0, 3.0))
         assertEquals(listOf("Hanoi Airport", "Grand Hotel Hanoi"), com.travelmate.app.logic.PlaceSearch.filter(pts, "hanoi").map { it.name })

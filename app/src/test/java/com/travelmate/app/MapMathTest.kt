@@ -8,6 +8,15 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MapMathTest {
+    @Test fun boxAcrossTheAntimeridianCountsBothSides() {
+        // Fiji-style box 179.5E .. 179.5W: two thin slivers, never "almost nothing" and never a whole-world box
+        val across = MapMath.tileCount(179.5, -17.0, -179.5, -16.0, 6, 6)
+        val east = MapMath.tileCount(179.5, -17.0, 180.0, -16.0, 6, 6)
+        val west = MapMath.tileCount(-180.0, -17.0, -179.5, -16.0, 6, 6)
+        assertEquals(east + west, across)
+        assertTrue(across in 2L..8L)
+    }
+
     @Test fun wholeWorldTileCounts() {
         assertEquals(1L, MapMath.tileCount(-180.0, -85.0, 179.99, 85.0, 0, 0))
         assertEquals(4L, MapMath.tileCount(-180.0, -85.0, 179.99, 85.0, 1, 1))

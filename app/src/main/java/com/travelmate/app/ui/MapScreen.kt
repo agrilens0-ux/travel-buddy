@@ -165,6 +165,9 @@ private fun installLayers(style: Style) {
     )
 }
 
+/** Where the map was last left, so switching tabs and coming back does not reopen on the world view. */
+private var rememberedCamera: CameraPosition? = null
+
 /**
  * Explore > Maps. Search box with mic, a large map with floating buttons (layers, my location, zoom, scale), the route preview,
  * four tiles (Save Place, Offline Map, My Places, Map Tools) and the saved offline maps.
@@ -183,7 +186,9 @@ fun MapScreen(maps: MapOffline, country: String?, pinDao: PinDao) {
     var areas by remember { mutableStateOf(listOf<SavedArea>()) }
     var name by remember { mutableStateOf("") }
     var message by remember { mutableStateOf("") }
-    var mobileData by remember { mutableStateOf(false) }
+    // same choice as Offline Center ("Wi-Fi only"), so every download button obeys one setting
+    var mobileDataState by remember { mutableStateOf(!OfflinePrefs.wifiOnly(ctx)) }
+    val mobileData = mobileDataState
     var me by remember { mutableStateOf<LatLng?>(null) }
     var tapped by remember { mutableStateOf<LatLng?>(null) }
     var panel by remember { mutableStateOf(Panel.NONE) }
@@ -219,11 +224,11 @@ fun MapScreen(maps: MapOffline, country: String?, pinDao: PinDao) {
         mapView.getMapAsync { m ->
             map = m
             m.setStyle(Style.Builder().fromUri(MAP_LAYERS[0].url)) { style -> installLayers(style); styleReady = true }
-            m.cameraPosition = CameraPosition.Builder().target(LatLng(20.0, 78.0)).zoom(2.0).build()
+            m.cameraPosition = rememberedCamera ?: CameraPosition.Builder().target(LatLng(20.0, 78.0)).zoom(2.0).build()
             m.uiSettings.isLogoEnabled = false
             m.addOnMapClickListener { p -> tapped = p; true }
             m.addOnCameraMoveListener { camera = m.cameraPosition }
-            m.addOnCameraIdleListener { camera = m.cameraPosition; view = runCatching { m.projection.visibleRegion.latLngBounds }.getOrNull() }
+            m.addOnCameraIdleListener { camera = m.cameraPosition; rememberedCamera = m.cameraPosition; view = runCatching { m.projection.visibleRegion.latLngBounds }.getOrNull() }
         }
         onDispose {
             lifecycle.removeObserver(obs)
@@ -323,11 +328,8 @@ fun MapScreen(maps: MapOffline, country: String?, pinDao: PinDao) {
         }
     }
 
-    fun onWifi(): Boolean {
-        val cm = ctx.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-        val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return false
-        return caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) || caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
-    }
+    // unmetered, not just "Wi-Fi": a phone hotspot is Wi-Fi but still costs data
+    fun onWifi(): Boolean = Net.unmetered(ctx)
 
     fun go(lat: Double, lon: Double, zoom: Double = 15.0) { map?.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(lat, lon), zoom)) }
     fun go(p: Pin) = go(p.lat, p.lon)
@@ -418,7 +420,7 @@ fun MapScreen(maps: MapOffline, country: String?, pinDao: PinDao) {
 
     renaming?.let { p -> RenameDialog(p, onDismiss = { renaming = null }) { newName, kind ->
         renaming = null
-        scope.launch { pinDao.delete(p); pinDao.insert(p.copy(id = 0, name = newName, kind = kind)) }
+        scope.launch { pinDao.rename(p.id, newName, kind) }
     } }
 
     LazyColumn(verticalArrangement = Arrangement.spacedBy(Space.Between)) {
@@ -574,7 +576,7 @@ fun MapScreen(maps: MapOffline, country: String?, pinDao: PinDao) {
                 }
                 Text("Free space on this phone: ${FreeSpace.mb(free)} MB" + if (!roomOk && maxZ != null) ". Not enough room: free some space first." else "",
                     style = MaterialTheme.typography.bodySmall, color = if (roomOk) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error)
-                LabeledCheck(mobileData, { mobileData = it }, "Allow mobile data for map downloads")
+                LabeledCheck(mobileData, { mobileDataState = it; OfflinePrefs.setWifiOnly(ctx, !it) }, "Allow mobile data for map downloads")
                 Button(
                     enabled = maxZ != null && roomOk && percent < 0, modifier = Modifier.fillMaxWidth().touchTarget(),
                     onClick = {

@@ -164,4 +164,14 @@ class NearbyPlacesTest {
         assertEquals(setOf(7L), PlaceNotes.decode("""[{"id":7,"s":2},{"s":3},"x",{"id":8,"s":0,"t":""}]""").keys)
         assertEquals("★★★☆☆", PlaceNotes.stars(3))
     }
+
+    @Test fun oddElementsAreSkippedNotThrown() {
+        val json = """{"elements":[
+          {"type":"node","id":"abc","lat":1.0,"lon":2.0,"tags":{"amenity":"cafe","name":"A"}},
+          {"type":"node","id":2,"lat":"x","lon":2.0,"tags":{"amenity":"cafe","name":"B"}},
+          {"type":"node","id":3,"lat":95.0,"lon":2.0,"tags":{"amenity":"cafe","name":"C"}},
+          {"type":"node","id":4,"lat":10.0,"lon":200.0,"tags":{"amenity":"cafe","name":"D"}},
+          {"type":"node","id":5,"lat":10.0,"lon":20.0,"tags":{"amenity":"cafe","name":"Ok"}}]}"""
+        assertEquals(listOf("Ok"), Nearby.parse(json).map { it.name })
+    }
 }

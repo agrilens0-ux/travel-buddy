@@ -69,7 +69,7 @@ fun IntelScreen(db: AppDb, country: String?) {
                 val r = get(year)
                 val ok = r.status in 200..299 && Intel.parseHolidays(r.body).isNotEmpty()
                 // late in the year the list for this year runs out, so also fetch next year's
-                val next = if (ok && LocalDate.now().monthValue >= 11) runCatching { get(year + 1) }.getOrNull()?.takeIf { it.status in 200..299 }?.body else null
+                val next = if (ok && LocalDate.now().monthValue >= 11) runCatching { get(year + 1) }.getOrNull()?.takeIf { it.status in 200..299 }?.body?.takeIf { Intel.parseHolidays(it).isNotEmpty() } else null     // an empty or damaged next-year reply must not spoil the saved list
                 if (ok) {
                     val merged = if (next != null) "[" + r.body.trim().removeSurrounding("[", "]") + "," + next.trim().removeSurrounding("[", "]") + "]" else r.body
                     cache.put(cc.lowercase(), merged); holidayJson = merged; holidayAt = System.currentTimeMillis(); "Holidays updated."

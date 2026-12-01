@@ -87,6 +87,7 @@ fun DirectionsCard(pins: List<Pin>, route: Route?, onRoute: (Route?) -> Unit, on
             try {
                 val r = withContext(Dispatchers.IO) {
                     val resp = Http.call("GET", Routing.url(m, from, LatLon(to.lat, to.lon)), mapOf("User-Agent" to "TravelMate/0.8 (Android; directions)"), null, 20_000)
+                    if (resp.status == 429 || resp.status >= 500) throw RoutingException("The routing service is busy. Try again in a minute.")
                     Routing.parse(resp.body, to.name, m, System.currentTimeMillis())
                 }
                 RouteStore.save(ctx, r); onRoute(r); following = false

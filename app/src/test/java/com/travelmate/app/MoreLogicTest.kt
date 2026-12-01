@@ -74,10 +74,10 @@ class MoreLogicTest {
     }
 
     @Test fun placeholdersAreShownHonestly() {
-        val raw = "Made by **[OWNER NAME]**. Contact: [CONTACT EMAIL]."
+        val raw = "Made by **[OWNER NAME]**. Contact: [CONTACT EMAIL]. Fill in every [PLACEHOLDER]."
         assertTrue(HelpDoc.hasPlaceholders(raw))
         val shown = HelpDoc.fillPlaceholders(raw)
-        assertFalse(shown.contains("[OWNER NAME]") || shown.contains("[CONTACT EMAIL]")); assertTrue(shown.contains("to be filled in by the owner"))
+        assertFalse(shown.contains("[OWNER NAME]") || shown.contains("[CONTACT EMAIL]") || shown.contains("PLACEHOLDER")); assertTrue(shown.contains("to be added before public release"))
         assertFalse(HelpDoc.hasPlaceholders(shown))
     }
 

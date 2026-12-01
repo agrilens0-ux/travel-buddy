@@ -83,4 +83,11 @@ class RoutingTest {
         val p = Guidance.progress(Route("x", Routing.WALK, 0.0, 0.0, emptyList(), listOf(RouteStep("a", 0.0, LatLon(0.0, 0.0))), 0), LatLon(1.0, 1.0))
         assertNotNull(p); assertFalse(p.arrived)
     }
+
+    @Test fun damagedCoordinatesAreSkippedNotThrown() {
+        val json = """{"code":"Ok","routes":[{"distance":10,"duration":5,"geometry":{"coordinates":[[1,2],["x",2],[500,2],[1.1,2.1],[1.2,2.2]]},
+            "legs":[{"steps":[{"name":"A","distance":1,"maneuver":{"type":"turn","modifier":"left","location":["bad",1]}}]}]}]}"""
+        val r = Routing.parse(json, "x", Routing.WALK, 0)
+        assertEquals(3, r.points.size); assertEquals(0, r.steps.size)
+    }
 }
