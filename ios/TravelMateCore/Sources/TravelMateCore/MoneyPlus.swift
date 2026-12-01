@@ -9,7 +9,7 @@ public enum Budgets {
         public let name: String, currency: String, amount: Double
         public init(name: String, currency: String, amount: Double) { self.name = name; self.currency = currency; self.amount = amount }
     }
-    public enum Level { case none, ok, warn, over }
+    public enum Level { case noBudget, ok, warn, over }
 
     private static func key(_ name: String) -> String { name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }
 
@@ -60,7 +60,7 @@ public enum Budgets {
 
     /// none with no budget, ok under 80%, warn from 80% up to the budget, over once the budget is reached or passed.
     public static func level(spent: Double, budget: Double) -> Level {
-        if budget <= 0 { return .none }
+        if budget <= 0 { return .noBudget }
         if spent >= budget { return .over }
         if spent >= budget * 0.8 { return .warn }
         return .ok
@@ -77,10 +77,10 @@ public enum Budgets {
 
 /// How old the saved exchange rates are, in plain words, with a stronger warning when they are old.
 public enum RateAge {
-    public enum Level { case none, fresh, old, stale }
+    public enum Level { case noRates, fresh, old, stale }
 
     public static func level(_ ageDays: Int64?) -> Level {
-        guard let a = ageDays else { return .none }
+        guard let a = ageDays else { return .noRates }
         return a >= 7 ? .stale : a >= 3 ? .old : .fresh
     }
 
@@ -93,7 +93,7 @@ public enum RateAge {
     /// The extra line shown when the rates are old, or nil when they are fresh.
     public static func warning(_ ageDays: Int64?) -> String? {
         switch level(ageDays) {
-        case .none: return "Tap Update rates once while online. After that it works offline."
+        case .noRates: return "Tap Update rates once while online. After that it works offline."
         case .old: return "These rates are \(ageDays!) days old. Update them when you are online."
         case .stale: return "These rates are \(ageDays!) days old and may be far off. Update them as soon as you are online, and check big prices again."
         case .fresh: return nil
@@ -146,7 +146,7 @@ public enum MoneyOverview {
         let sorted = catOrder.enumerated().sorted { cat[$0.element]! != cat[$1.element]! ? cat[$0.element]! > cat[$1.element]! : $0.offset < $1.offset }.map { (label: $0.element, amount: cat[$0.element]!) }
         let b = budgetHome.flatMap { $0 > 0 ? $0 : nil }
         return Overview(heading: heading, count: count, spent: spent, today: todayV, byCategory: sorted, cash: cash, card: card, other: other, fees: fees,
-                        unconverted: looseOrder.map { ($0, loose[$0]!) }, budget: b, level: b == nil ? .none : Budgets.level(spent: spent, budget: b!))
+                        unconverted: looseOrder.map { ($0, loose[$0]!) }, budget: b, level: b == nil ? .noBudget : Budgets.level(spent: spent, budget: b!))
     }
 
     /// One line of text: what the Trip dashboard's expense tile shows. The tile and the overview card use the same `build`.

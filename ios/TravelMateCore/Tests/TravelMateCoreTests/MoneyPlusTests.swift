@@ -12,7 +12,7 @@ final class MoneyPlusTests: XCTestCase {
     }
 
     func testBudgetAlertsAt80And100() {
-        XCTAssertEqual(Budgets.level(spent: 50, budget: 0), .none)
+        XCTAssertEqual(Budgets.level(spent: 50, budget: 0), .noBudget)
         XCTAssertEqual(Budgets.level(spent: 79.99, budget: 100), .ok)
         XCTAssertEqual(Budgets.level(spent: 80, budget: 100), .warn)
         XCTAssertEqual(Budgets.level(spent: 99.99, budget: 100), .warn)
@@ -45,18 +45,19 @@ final class MoneyPlusTests: XCTestCase {
     }
 
     func testOverviewCashCardFeesAndToday() {
-        let list = [e("Lunch", 1000, pay: "Cash"), e("Hotel", 5000, pay: "Card", day: today - 1), e("ATM fee", 300, pay: "Cash", cat: "Fees"), e("Souvenir", 2000),
-                    e("Paid back", 9999, cat: "Settlement"), e("Other trip", 7000, ledger: "Goa")]
+        var list: [Expense] = []
+        list.append(e("Lunch", 1000, pay: "Cash")); list.append(e("Hotel", 5000, day: today - 1, pay: "Card")); list.append(e("ATM fee", 300, pay: "Cash", cat: "Fees"))
+        list.append(e("Souvenir", 2000)); list.append(e("Paid back", 9999, cat: "Settlement")); list.append(e("Other trip", 7000, ledger: "Goa"))
         let o = MoneyOverview.build(list, heading: nil, home: "USD", rates: rates, budgetHome: 180, today: today, zone: utc)
         XCTAssertEqual(o.count, 5)
-        XCTAssertEqual(o.spent, 10 + 50 + 3 + 20 + 70, accuracy: 0.001)
-        XCTAssertEqual(o.today, 10 + 3 + 20 + 70, accuracy: 0.001)
+        XCTAssertEqual(o.spent, 153.0, accuracy: 0.001)
+        XCTAssertEqual(o.today, 103.0, accuracy: 0.001)
         XCTAssertEqual(o.cash, 13, accuracy: 0.001); XCTAssertEqual(o.card, 50, accuracy: 0.001); XCTAssertEqual(o.other, 90, accuracy: 0.001)
         XCTAssertEqual(o.fees, 3, accuracy: 0.001)
         XCTAssertEqual(o.spent, o.cash + o.card + o.other, accuracy: 0.001)
         XCTAssertEqual(o.level, .warn)
         let goa = MoneyOverview.build(list, heading: "Goa", home: "USD", rates: rates, budgetHome: nil, today: today, zone: utc)
-        XCTAssertEqual(goa.spent, 70, accuracy: 0.001); XCTAssertEqual(goa.level, .none)
+        XCTAssertEqual(goa.spent, 70, accuracy: 0.001); XCTAssertEqual(goa.level, .noBudget)
     }
 
     func testOverviewListsUnconvertedSeparately() {
