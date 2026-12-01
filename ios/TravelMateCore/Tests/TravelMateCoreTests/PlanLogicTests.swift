@@ -30,7 +30,7 @@ final class PlanLogicTests: XCTestCase {
     func testWeeklyRepeatAndTheCap() {
         var x = PlanExtra(); x.tz = "UTC"; x.repeatRule = Repeat(kind: .weekly, untilDay: d(2027, 1, 31))
         let first = TripMath.startOfDay(d(2027, 1, 4), utc) + 10 * 3_600_000
-        XCTAssertEqual(PlanLogic.starts(first, x, from: 0, to: Int64.max / 2).count, 5)
+        XCTAssertEqual(PlanLogic.starts(first, x, from: 0, to: Int64.max / 2).count, 4)      // 4, 11, 18, 25 January
         x.repeatRule = Repeat(kind: .daily, untilDay: d(2035, 1, 1))
         XCTAssertEqual(PlanLogic.starts(first, x, from: 0, to: Int64.max / 2).count, PlanLogic.maxOccurrences)
         XCTAssertEqual(PlanLogic.starts(first, PlanExtra(), from: first, to: first + 1), [first]); XCTAssertEqual(PlanLogic.starts(first, PlanExtra(), from: first + 1, to: first + 5), [])
@@ -79,7 +79,7 @@ final class PlanLogicTests: XCTestCase {
         XCTAssertEqual(PlanLogic.offsetText(TimeZone(identifier: "Asia/Kolkata")!, at: Date(timeIntervalSince1970: 0)), "UTC+5:30")
         XCTAssertEqual(PlanLogic.destinationZone(tripTz: "Asia/Bangkok", countryZones: [], phone: utc).identifier, "Asia/Bangkok")
         XCTAssertEqual(PlanLogic.destinationZone(tripTz: "", countryZones: ["Asia/Ho_Chi_Minh"], phone: utc).identifier, "Asia/Ho_Chi_Minh")
-        XCTAssertEqual(PlanLogic.destinationZone(tripTz: "", countryZones: ["a", "b"], phone: utc).identifier, "UTC")
+        XCTAssertEqual(PlanLogic.destinationZone(tripTz: "", countryZones: ["a", "b"], phone: utc).identifier, utc.identifier)
     }
 
     func testJsonRoundTripAndPlainRecordsAreNotStored() {
