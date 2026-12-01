@@ -130,6 +130,7 @@ fun TripDashboardScreen(
     var ready by remember { mutableStateOf<List<ReadyCheck>?>(null) }
     LaunchedEffect(active?.id, tick) {
         val t = active ?: run { ready = null; return@LaunchedEffect }
+        com.travelmate.app.data.ReadyGather.install(ctx, maps)      // the Ready-to-go checks: the hero, the tile and the Ready page share them
         ready = withContext(Dispatchers.IO) {
             runCatching {
                 val code = t.country.ifBlank { country.orEmpty() }

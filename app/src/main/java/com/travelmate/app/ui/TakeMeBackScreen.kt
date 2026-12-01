@@ -124,6 +124,9 @@ fun TakeMeBackScreen(db: AppDb, lang: com.travelmate.app.lang.LangManager, count
             }
         }
 
+        // the hotel first: name, both addresses, directions, distance estimate, call, taxi card and the honest offline status
+        item { HotelBackSection(lang, country, pins, if (st.enabled) fix else null, onOpen) }
+
         if (!granted && st.enabled) item {
             AppCard(title = "Location needed") {
                 Text("To point you the right way, the phone needs to know where you are. This stays on the phone.", style = MaterialTheme.typography.bodyMedium)
@@ -234,7 +237,6 @@ fun TakeMeBackScreen(db: AppDb, lang: com.travelmate.app.lang.LangManager, count
             }
         }
         if (message.isNotEmpty()) item { Text(message, style = MaterialTheme.typography.bodySmall) }
-        // getting back to the hotel by taxi: the same hotel, shown to the driver in the local language
-        item { TaxiCard(lang, country) }
+        // the taxi card now lives in the hotel section above (same saved hotel, full screen)
     }
 }
