@@ -508,7 +508,8 @@ private fun PlanRow(
                 }
                 if (st != PlanStatus.CANCELLED && e.lat != null && e.lon != null)
                     TextButton(onClick = { RouteBus.request = RouteRequest(e.placeName ?: e.title, e.lat, e.lon); onOpen("Trip", "Maps") }, modifier = Modifier.touchTarget()) { Text("Directions to ${e.placeName ?: "this place"}") }
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.S)) {
+                Column {
+                  Row(horizontalArrangement = Arrangement.spacedBy(Space.S)) {
                     TextButton(onClick = onEdit, modifier = Modifier.touchTarget()) { Text(if (o.repeats) "Edit series" else "Edit") }
                     if (st == PlanStatus.CANCELLED) TextButton(onClick = { onStatus(null) }, modifier = Modifier.touchTarget()) { Text("Restore") }
                     else {
@@ -516,7 +517,8 @@ private fun PlanRow(
                         if (o.repeats) TextButton(onClick = onSkip, modifier = Modifier.touchTarget()) { Text("Skip this day") }
                         TextButton(onClick = { onStatus(PlanStatus.CANCELLED) }, modifier = Modifier.touchTarget()) { Text(if (o.repeats) "Cancel series" else "Cancel") }
                     }
-                    TextButton(onClick = onDelete, modifier = Modifier.touchTarget()) { Text("Delete", color = Color(0xFFFF8A80)) }
+                  }
+                  TextButton(onClick = onDelete, modifier = Modifier.touchTarget()) { Text("Delete", color = Color(0xFFFF8A80)) }
                 }
                 if (st == PlanStatus.CANCELLED) HintText("Cancelled: its reminders are off.")
             }
