@@ -478,7 +478,7 @@ private fun PlanRow(
                 ).joinToString("  ·  ")
                 if (sub.isNotEmpty()) Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.S), verticalArrangement = Arrangement.spacedBy(Space.Xs)) {
-                    if (remind && st == PlanStatus.UPCOMING) Chip(Icons.Filled.Notifications, "Reminder " + PlanLogic.leadsSummary(x.effectiveLeads))
+                    if (remind && st == PlanStatus.UPCOMING) Chip(Icons.Filled.Notifications, if (x.effectiveLeads.size == 1) "Reminder " + PlanLogic.leadsSummary(x.effectiveLeads) else PlanLogic.leadsSummary(x.effectiveLeads))
                     if (o.repeats) Chip(Icons.Filled.Repeat, x.repeat.kind.label)
                     if (x.confirmation.isNotBlank() || x.docIds.isNotEmpty() || x.files.isNotEmpty()) Chip(Icons.Filled.Event, "Booking")
                 }
@@ -516,7 +516,7 @@ private fun PlanRow(
                         if (o.repeats) TextButton(onClick = onSkip, modifier = Modifier.touchTarget()) { Text("Skip this day") }
                         TextButton(onClick = { onStatus(PlanStatus.CANCELLED) }, modifier = Modifier.touchTarget()) { Text(if (o.repeats) "Cancel series" else "Cancel") }
                     }
-                    TextButton(onClick = onDelete, modifier = Modifier.touchTarget()) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+                    TextButton(onClick = onDelete, modifier = Modifier.touchTarget()) { Text("Delete", color = Color(0xFFFF8A80)) }
                 }
                 if (st == PlanStatus.CANCELLED) HintText("Cancelled: its reminders are off.")
             }
