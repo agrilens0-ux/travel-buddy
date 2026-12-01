@@ -32,6 +32,7 @@ import androidx.compose.material.icons.filled.Navigation
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
@@ -60,6 +61,7 @@ import com.travelmate.app.logic.EmergencyData
 import com.travelmate.app.logic.ExpiryLogic
 import com.travelmate.app.logic.Shortcuts
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import androidx.compose.foundation.layout.defaultMinSize
 import com.travelmate.app.money.RateStore
@@ -373,42 +375,6 @@ fun HomeScreen(
             }
         }
 
-        // ---- 2. Do it now: one-tap shortcuts (never waits for the database) ----
-        item {
-            HomeSection("Do it now", "Edit shortcuts") { editing = true }
-            ShortcutGrid(shown) { tap(it) }
-        }
-
-        // ---- 3. Next up ----
-        item {
-            val minutes = nextEvent?.let { (it.timeMillis - nowMs) / 60_000L }
-            val daysTo = nextEvent?.let { java.time.temporal.ChronoUnit.DAYS.between(today, java.time.Instant.ofEpochMilli(it.timeMillis).atZone(zone).toLocalDate()) }
-            AppCard(title = "Next up", accent = MaterialTheme.colorScheme.secondaryContainer) {
-                if (!loaded) Text("Loading your plan…", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                else if (nextEvent == null || minutes == null || daysTo == null) {
-                    Text("Nothing planned yet.", style = MaterialTheme.typography.titleMedium)
-                    OutlinedButton(onClick = { onOpen("Trip", "Plan") }, Modifier.defaultMinSize(minHeight = com.travelmate.app.ui.theme.Space.MinTouch)) { Text("Plan something") }
-                } else {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text(nextEvent.title, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, maxLines = 2)
-                        Text(com.travelmate.app.logic.HomePlan.countdown(minutes, daysTo), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                    }
-                    Text(timeFmt.format(Date(nextEvent.timeMillis)) + (nextEvent.placeName?.takeIf { it.isNotBlank() }?.let { " · $it" } ?: ""), style = MaterialTheme.typography.bodyMedium)
-                    // when to leave: from where the phone last saw you (or the hotel) to the place; no network, no live traffic
-                    val refPoint = produceStateOnce { Where.lastKnown(ctx)?.point }.value ?: hotel?.let { com.travelmate.app.logic.LatLon(it.lat, it.lon) }
-                    val lat = nextEvent.lat; val lon = nextEvent.lon
-                    if (lat != null && lon != null && refPoint != null && minutes > -30) {
-                        val d = com.travelmate.app.logic.Geo.distanceKm(refPoint.lat, refPoint.lon, lat, lon) * 1000.0
-                        Text(com.travelmate.app.logic.LeaveBy.describe(com.travelmate.app.logic.LeaveBy.estimate(d, nextEvent.timeMillis), shortFmt), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
-                    }
-                    if (lat != null && lon != null) {
-                        Button(onClick = { RouteBus.request = RouteRequest(nextEvent.placeName ?: nextEvent.title, lat, lon); onOpen("Explore", "Maps") }, Modifier.fillMaxWidth().defaultMinSize(minHeight = com.travelmate.app.ui.theme.Space.MinTouch)) { Icon(Icons.Filled.Navigation, null); Text("  Directions") }
-                        TextButton(onClick = { onOpen("Trip", "Plan") }) { Text("Open my plan") }
-                    } else Button(onClick = { onOpen("Trip", "Plan") }, Modifier.fillMaxWidth().defaultMinSize(minHeight = com.travelmate.app.ui.theme.Space.MinTouch)) { Text("Open my plan") }
-                }
-            }
-        }
-
         // ---- the app closed unexpectedly last time ----
         if (com.travelmate.app.diag.CrashLog.read(ctx) != null || com.travelmate.app.diag.ExitReasons.report(ctx).isNotBlank()) item {
             AppCard(title = "The app closed unexpectedly last time", accent = MaterialTheme.colorScheme.errorContainer) {
@@ -456,8 +422,88 @@ fun HomeScreen(
             }
         }
 
+        // ---- the cards, in the order the traveller chose (Edit home). Cards below the fold are only built when scrolled to. ----
+        order.forEach { card -> when (card) {
+
+        // ---- the trip hero ----
+        com.travelmate.app.logic.HomeCards.Card.TRIP -> item {
+            HomeTripHero(
+                trip = activeTrip, today = today, summary = readyChecks?.let { com.travelmate.app.logic.TripReadiness.summary(it) }, flag = activeTrip?.let { ArrivalLogic.flag(it.country) }.orEmpty(),
+                onOpenTrip = { onOpen("Trip", "TripHub") }, onStart = { TripUi.startForm = true; onOpen("Trip", "Trips") },
+            )
+        }
+
+        // ---- 2. Do it now: one-tap shortcuts (never waits for the database) ----
+        com.travelmate.app.logic.HomeCards.Card.SHORTCUTS -> item {
+            HomeSection("Do it now", "Edit shortcuts") { editing = true }
+            ShortcutGrid(shown) { tap(it) }
+        }
+
+        // ---- Today: the next three things of the trip, plus the saved weather ----
+        com.travelmate.app.logic.HomeCards.Card.TODAY -> item {
+            val zoneNote = if (activeTrip != null && !com.travelmate.app.logic.PlanLogic.sameClock(tripZone, zone, java.time.Instant.now()))
+                "Times are in ${com.travelmate.app.logic.HomeClock.city(tripZone.id)} time (${com.travelmate.app.logic.PlanLogic.offsetText(tripZone, java.time.Instant.now())})" else ""
+            HomeTodayCard(
+                items = agendaPair?.first, weather = agendaPair?.second.orEmpty(), hasTrip = activeTrip != null, zoneNote = zoneNote,
+                onOpenPlan = { onOpen("Trip", "Plan") }, onStart = { TripUi.startForm = true; onOpen("Trip", "Trips") },
+            )
+        }
+
+        // ---- 3. Next up ----
+        com.travelmate.app.logic.HomeCards.Card.NEXT -> item {
+            val minutes = nextEvent?.let { (it.timeMillis - nowMs) / 60_000L }
+            val daysTo = nextEvent?.let { java.time.temporal.ChronoUnit.DAYS.between(today, java.time.Instant.ofEpochMilli(it.timeMillis).atZone(zone).toLocalDate()) }
+            AppCard(title = "Next up", accent = MaterialTheme.colorScheme.secondaryContainer) {
+                if (!loaded) Text("Loading your plan…", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                else if (nextEvent == null || minutes == null || daysTo == null) {
+                    Text("Nothing planned yet.", style = MaterialTheme.typography.titleMedium)
+                    OutlinedButton(onClick = { onOpen("Trip", "Plan") }, Modifier.defaultMinSize(minHeight = com.travelmate.app.ui.theme.Space.MinTouch)) { Text("Plan something") }
+                } else {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(nextEvent.title, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, maxLines = 2)
+                        Text(com.travelmate.app.logic.HomePlan.countdown(minutes, daysTo), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                    }
+                    Text(timeFmt.format(Date(nextEvent.timeMillis)) + (nextEvent.placeName?.takeIf { it.isNotBlank() }?.let { " · $it" } ?: ""), style = MaterialTheme.typography.bodyMedium)
+                    // when to leave: from where the phone last saw you (or the hotel) to the place; no network, no live traffic
+                    val refPoint = produceStateOnce { Where.lastKnown(ctx)?.point }.value ?: hotel?.let { com.travelmate.app.logic.LatLon(it.lat, it.lon) }
+                    val lat = nextEvent.lat; val lon = nextEvent.lon
+                    if (lat != null && lon != null && refPoint != null && minutes > -30) {
+                        val d = com.travelmate.app.logic.Geo.distanceKm(refPoint.lat, refPoint.lon, lat, lon) * 1000.0
+                        Text(com.travelmate.app.logic.LeaveBy.describe(com.travelmate.app.logic.LeaveBy.estimate(d, nextEvent.timeMillis), shortFmt), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                    }
+                    if (lat != null && lon != null) {
+                        OutlinedButton(onClick = { RouteBus.request = RouteRequest(nextEvent.placeName ?: nextEvent.title, lat, lon); onOpen("Explore", "Maps") }, Modifier.fillMaxWidth().defaultMinSize(minHeight = com.travelmate.app.ui.theme.Space.MinTouch)) { Icon(Icons.Filled.Navigation, null); Text("  Directions") }
+                        TextButton(onClick = { onOpen("Trip", "Plan") }) { Text("Open my plan") }
+                    } else OutlinedButton(onClick = { onOpen("Trip", "Plan") }, Modifier.fillMaxWidth().defaultMinSize(minHeight = com.travelmate.app.ui.theme.Space.MinTouch)) { Text("Open my plan") }
+                }
+            }
+        }
+
+        // ---- money today against the budget (read only, from the trip's expense heading) ----
+        com.travelmate.app.logic.HomeCards.Card.MONEY -> item {
+            val budget = remember(tripTick) { trip.budget }
+            HomeMoneyCard(
+                line = com.travelmate.app.logic.HomeCards.moneyLine(spend[3], spend[2], budget, home), fraction = com.travelmate.app.logic.HomeCards.budgetFraction(spend[2], budget),
+                hasExpenses = loaded && spend[4] > 0.0, onOpenMoney = { onOpen("Money", "Expenses") }, onAdd = { ExpenseBus.focusAdd = true; onOpen("Money", "Expenses") },
+            )
+        }
+
+        // ---- offline readiness chips: maps, language, contacts, each with its one-tap fix ----
+        com.travelmate.app.logic.HomeCards.Card.OFFLINE -> item {
+            if (maps != null && ai != null) {
+                val tc = rememberTravelContext(db, lang, maps, rates, ai, country)
+                val contactsN by db.contacts().all().collectAsState(initial = null)
+                val missing = tc.missingLanguage
+                HomeOfflineChips(listOf(
+                    OfflineChip("Offline map", tc.offline.mapAreas > 0) { onOpen("Explore", "Maps") },
+                    OfflineChip(if (missing != null) "${LangData.name(missing)} pack" else "Language pack", missing == null) { onOpen("More", "Languages") },
+                    OfflineChip("Emergency contact", (contactsN?.size ?: 1) > 0) { onOpen("More", "Safety") },
+                ))
+            }
+        }
+
         // ---- 4. Around you now: from the places already saved on the phone. Nothing is fetched here. ----
-        item {
+        com.travelmate.app.logic.HomeCards.Card.AROUND -> item {
             val placesSaved by db.places().all().collectAsState(initial = emptyList())
             val picks by androidx.compose.runtime.produceState<Pair<List<com.travelmate.app.logic.HomePlan.Near>, Boolean>?>(null, placesSaved, hotel) {
                 value = withContext(Dispatchers.IO) {
@@ -491,7 +537,7 @@ fun HomeScreen(
         }
 
         // ---- 5. Ready to go: what is missing, each with a one-tap fix ----
-        item {
+        com.travelmate.app.logic.HomeCards.Card.READY -> item {
             val tc = if (maps != null && ai != null) rememberTravelContext(db, lang, maps, rates, ai, country) else null
             val contacts by db.contacts().all().collectAsState(initial = null)
             val daysLeft = soonest?.expiryDay?.let { com.travelmate.app.logic.ExpiryLogic.daysLeft(it, today) }
@@ -510,7 +556,7 @@ fun HomeScreen(
         }
 
         // ---- 6. Safety row ----
-        item {
+        com.travelmate.app.logic.HomeCards.Card.SAFETY -> item {
             val numbers = EmergencyData.forCountry(country).take(2)
             val contacts by db.contacts().all().collectAsState(initial = emptyList())
             val me by db.groups().profile().collectAsState(initial = null)
@@ -542,10 +588,10 @@ fun HomeScreen(
         }
 
         // ---- kind of trip: changes the suggested shortcuts, tips and text size ----
-        item { TravelModeRow(mode) { m -> mode = m; trip.mode = m } }
+        com.travelmate.app.logic.HomeCards.Card.MODE -> item { TravelModeRow(mode) { m -> mode = m; trip.mode = m } }
 
         // ---- 7. This month: a short idea for the next trip ----
-        item {
+        com.travelmate.app.logic.HomeCards.Card.MONTH -> item {
             val ideas by androidx.compose.runtime.produceState<List<String>>(emptyList()) {
                 value = withContext(Dispatchers.Default) {
                     val m = LocalDate.now().monthValue
@@ -560,7 +606,7 @@ fun HomeScreen(
         }
 
         // ---- rarely used: what works now, tips, battery saver ----
-        if (maps != null && ai != null) item {
+        com.travelmate.app.logic.HomeCards.Card.TIPS -> if (maps != null && ai != null) item {
             CollapsibleCard("Tips and battery saver", "More options: tips, battery saver, what works now") {
                 val tc = rememberTravelContext(db, lang, maps, rates, ai, country)
                 val caps = remember(tc.online, tc.offline, tc.notificationsOn, tc.keyForAiSaved) { com.travelmate.app.logic.Capabilities.evaluate(tc) }
@@ -579,6 +625,11 @@ fun HomeScreen(
             }
         }
 
+        } }
+
+        item {
+            TextButton(onClick = { editingHome = true }, Modifier.fillMaxWidth().defaultMinSize(minHeight = com.travelmate.app.ui.theme.Space.MinTouch)) { Text("Edit home: reorder or hide cards") }
+        }
         item { com.travelmate.app.ui.theme.BrandFooter() }
     }
 }
