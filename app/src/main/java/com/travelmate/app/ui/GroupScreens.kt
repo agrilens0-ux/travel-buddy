@@ -473,16 +473,18 @@ private fun androidx.compose.foundation.lazy.LazyListScope.expensesTab(
     items(live, key = { "gx-${it.id}" }) { e -> ExpenseRow(repo, g, e, active, me, nameOf, links.any { it.groupExpenseId == e.id }, say) }
 }
 
+private val StringSetSaver = androidx.compose.runtime.saveable.Saver<Set<String>, ArrayList<String>>(save = { ArrayList(it) }, restore = { it.toSet() })
+
 @Composable
 private fun ExpenseForm(ctx: Context, repo: GroupRepo, g: TravelGroup, active: List<com.travelmate.app.logic.GMember>, me: String, say: (String) -> Unit, editing: GExpense? = null, onDone: () -> Unit = {}) {
     val scope = rememberCoroutineScope()
     val defaultCur = remember { runCatching { com.travelmate.app.money.RateStore(ctx).homeCurrency }.getOrDefault("USD") }
-    var open by remember { mutableStateOf(editing != null) }
-    var title by remember(editing?.id) { mutableStateOf(editing?.title ?: "") }
-    var amount by remember(editing?.id) { mutableStateOf(editing?.let { Splitter.format(it.amountMinor) } ?: "") }
-    var currency by remember(editing?.id) { mutableStateOf(editing?.currency ?: defaultCur) }
-    var payer by remember(editing?.id) { mutableStateOf(editing?.payerId ?: me) }
-    var shared by remember(editing?.id) { mutableStateOf(editing?.sharedWith?.toSet() ?: emptySet<String>()) }     // empty = everyone
+    var open by rememberSaveable { mutableStateOf(editing != null) }
+    var title by rememberSaveable(editing?.id) { mutableStateOf(editing?.title ?: "") }
+    var amount by rememberSaveable(editing?.id) { mutableStateOf(editing?.let { Splitter.format(it.amountMinor) } ?: "") }
+    var currency by rememberSaveable(editing?.id) { mutableStateOf(editing?.currency ?: defaultCur) }
+    var payer by rememberSaveable(editing?.id) { mutableStateOf(editing?.payerId ?: me) }
+    var shared by rememberSaveable(editing?.id, stateSaver = StringSetSaver) { mutableStateOf(editing?.sharedWith?.toSet() ?: emptySet<String>()) }     // empty = everyone
     var error by remember { mutableStateOf("") }
     var heard by remember { mutableStateOf("") }
 

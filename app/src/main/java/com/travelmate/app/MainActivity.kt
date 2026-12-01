@@ -293,7 +293,7 @@ class MainActivity : FragmentActivity() {
         if (showWelcome == true) { com.travelmate.app.ui.WelcomeScreen(db) { showWelcome = false }; return }
         val lang = remember { LangManager(this) }
         val maps = remember { MapOffline(this) }
-        val rateStore = remember { RateStore(this) }
+        val rateStore = remember(decoy) { RateStore(this, decoy) }          // the decoy gets its own in-memory home currency and pairs
         val docStore = remember(decoy) { DocStore(this, decoy) }
         val aiSettings = remember { AiSettings(this) }
         val gateway = remember { AiGateway(this, aiSettings) }

@@ -25,6 +25,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -43,9 +44,10 @@ import kotlinx.coroutines.launch
 fun CurrencyScreen(store: RateStore, country: String?) {
     val scope = rememberCoroutineScope()
     var rates by remember { mutableStateOf(store.rates()) }
-    var home by remember { mutableStateOf(store.homeCurrency) }
-    var local by remember { mutableStateOf(CurrencyLogic.currencyOf(country) ?: "USD") }
-    var amount by remember { mutableStateOf("1000") }
+    // the choices survive turning the phone
+    var home by rememberSaveable { mutableStateOf(store.homeCurrency) }
+    var local by rememberSaveable { mutableStateOf(CurrencyLogic.currencyOf(country) ?: "USD") }
+    var amount by rememberSaveable { mutableStateOf("1000") }
     var status by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var favs by remember { mutableStateOf(store.favourites) }
@@ -54,9 +56,9 @@ fun CurrencyScreen(store: RateStore, country: String?) {
     val ctx = LocalContext.current
     var camMsg by remember { mutableStateOf("") }
     var scanning by remember { mutableStateOf(false) }
-    var tipPct by remember { mutableStateOf(10.0) }
-    var tipPeople by remember { mutableStateOf(1) }
-    var tipRound by remember { mutableStateOf(false) }
+    var tipPct by rememberSaveable { mutableStateOf(10.0) }
+    var tipPeople by rememberSaveable { mutableStateOf(1) }
+    var tipRound by rememberSaveable { mutableStateOf(false) }
 
     // read a price from a photo of a tag or menu with the on-phone reader (the photo is deleted straight away)
     fun readPrice(uri: android.net.Uri, cleanup: java.io.File?) {

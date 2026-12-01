@@ -13,7 +13,7 @@ import org.json.JSONObject
  * of the public rate table, so nothing about you is sent. Refreshing is limited to once per daily
  * update, as the source asks.
  */
-class RateStore(context: Context) {
+class RateStore(context: Context, private val decoy: Boolean = false) {
     private val appContext: Context = context.applicationContext
     private val prefs = context.applicationContext.getSharedPreferences("tm_rates", Context.MODE_PRIVATE)
 
@@ -29,18 +29,24 @@ class RateStore(context: Context) {
     fun ageDays(now: Long = System.currentTimeMillis()): Long? =
         fetchedAtMillis().takeIf { it > 0 }?.let { (now - it) / 86_400_000L }
 
+    /**
+     * The home currency and saved pairs are personal, so the decoy (opened by the duress PIN) never reads or writes them: it keeps its own
+     * in memory only (gone when the app closes). The downloaded rates are public data and are shared.
+     */
     var homeCurrency: String
-        get() = prefs.getString("home", "USD") ?: "USD"
-        set(v) { prefs.edit().putString("home", v.uppercase()).apply() }
+        get() = if (decoy) DecoyMemory.home else prefs.getString("home", "USD") ?: "USD"
+        set(v) { if (decoy) DecoyMemory.home = v.uppercase() else prefs.edit().putString("home", v.uppercase()).apply() }
 
     var favourites: List<com.travelmate.app.logic.RateTrend.Pair>
-        get() = com.travelmate.app.logic.RateTrend.parseFavourites(prefs.getString("favs", ""))
-        set(v) { prefs.edit().putString("favs", com.travelmate.app.logic.RateTrend.encodeFavourites(v)).apply(); recordHistory() }
+        get() = if (decoy) DecoyMemory.favs else com.travelmate.app.logic.RateTrend.parseFavourites(prefs.getString("favs", ""))
+        set(v) { if (decoy) DecoyMemory.favs = v else { prefs.edit().putString("favs", com.travelmate.app.logic.RateTrend.encodeFavourites(v)).apply(); recordHistory() } }
 
-    fun history(): com.travelmate.app.logic.RateHistory = com.travelmate.app.logic.RateTrend.decodeHistory(prefs.getString("history", null))
+    fun history(): com.travelmate.app.logic.RateHistory =
+        if (decoy) com.travelmate.app.logic.RateTrend.decodeHistory(null) else com.travelmate.app.logic.RateTrend.decodeHistory(prefs.getString("history", null))
 
     /** Today's values of home, the saved pairs and [extra] go into the history (also done after every download). */
     fun recordHistory(extra: Collection<String> = emptyList(), now: Long = System.currentTimeMillis()) {
+        if (decoy) return                      // the decoy leaves no trace of its pairs in the real history
         val r = rates(); if (r.isEmpty()) return
         val codes = (favourites.flatMap { listOf(it.from, it.to) } + homeCurrency + extra + (prefs.getString("tracked", "") ?: "").split(',')).filter { it.length == 3 }.toSet()
         val h = com.travelmate.app.logic.RateTrend.record(history(), now / 86_400_000L, r, codes)
@@ -74,6 +80,12 @@ class RateStore(context: Context) {
         } catch (e: Exception) {
             "Could not download rates (${e.javaClass.simpleName}). Saved rates are kept."
         }
+    }
+
+    /** Process-only memory for the decoy's own currency choices. */
+    internal object DecoyMemory {
+        @Volatile var home: String = "USD"
+        @Volatile var favs: List<com.travelmate.app.logic.RateTrend.Pair> = emptyList()
     }
 
     companion object {
