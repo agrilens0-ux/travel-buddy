@@ -51,7 +51,7 @@ struct SpeakView: View {
                     }.accessibilityIdentifier("speak-status")
                     HStack(spacing: 0) {
                         WaveBars(listening: listener.listening, level: { listener.level })
-                        Button { toggle(ad) } label: { MicOrb(listening: listener.listening, level: { listener.level }, size: 112) }
+                        Button { toggle(ad) } label: { MicOrb(listening: listener.listening, size: 112, level: { listener.level }) }
                             .frame(width: 150, height: 150).accessibilityLabel(listener.listening ? "Stop and translate" : "Tap to speak").accessibilityIdentifier("speak-orb")
                         WaveBars(listening: listener.listening, level: { listener.level })
                     }
