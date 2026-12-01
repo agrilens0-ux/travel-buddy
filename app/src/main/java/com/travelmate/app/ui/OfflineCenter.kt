@@ -232,7 +232,7 @@ fun OfflineCenterScreen(db: AppDb, lang: LangManager, maps: MapOffline, onOpen: 
                                     sg.action == OfflineLogic.Action.OPEN_MAPS -> "Open Maps"
                                     else -> "Download"
                                 }
-                                val click = { if (running) jobs[sg.id]?.cancel() else download(sg) }
+                                val click: () -> Unit = { if (running) { jobs[sg.id]?.cancel() } else download(sg) }
                                 if (i == 0) Button(onClick = click, modifier = Modifier.touchTarget()) { Text(label) }
                                 else OutlinedButton(onClick = click, modifier = Modifier.touchTarget()) { Text(label) }
                             }
