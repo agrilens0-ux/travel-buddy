@@ -82,4 +82,31 @@ func stampText(_ at: Int64) -> String {
     return f.string(from: Date(timeIntervalSince1970: Double(at) / 1000))
 }
 
+/// Puts chips side by side and wraps them onto the next line when the row is full.
+struct FlowLayout: Layout {
+    var spacing: CGFloat = 8
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let r = rows(proposal.width ?? 320, subviews)
+        return CGSize(width: proposal.width ?? r.width, height: r.height)
+    }
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var x = bounds.minX, y = bounds.minY, rowH: CGFloat = 0
+        for v in subviews {
+            let s = v.sizeThatFits(.unspecified)
+            if x > bounds.minX && x + s.width > bounds.maxX { x = bounds.minX; y += rowH + spacing; rowH = 0 }
+            v.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(s))
+            x += s.width + spacing; rowH = max(rowH, s.height)
+        }
+    }
+    private func rows(_ width: CGFloat, _ subviews: Subviews) -> (width: CGFloat, height: CGFloat) {
+        var x: CGFloat = 0, y: CGFloat = 0, rowH: CGFloat = 0, maxW: CGFloat = 0
+        for v in subviews {
+            let s = v.sizeThatFits(.unspecified)
+            if x > 0 && x + s.width > width { x = 0; y += rowH + spacing; rowH = 0 }
+            x += s.width + spacing; rowH = max(rowH, s.height); maxW = max(maxW, x - spacing)
+        }
+        return (maxW, y + rowH)
+    }
+}
+
 func openURLString(_ s: String) { if let u = URL(string: s) { UIApplication.shared.open(u) } }

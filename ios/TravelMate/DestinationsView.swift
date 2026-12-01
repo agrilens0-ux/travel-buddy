@@ -30,7 +30,8 @@ final class DestinationCatalog {
     func load() async {
         if loaded { return }
         let result = await Task.detached(priority: .userInitiated) { () -> ([Destination], [DestinationMood]) in
-            (Destinations.parse(destinationText(Destinations.destinationsFile)), Destinations.parseMoods(destinationText(Destinations.moodsFile)))
+            let tags = Destinations.parseTags(destinationText(Destinations.tagsFile))
+            return (Destinations.withTags(Destinations.parse(destinationText(Destinations.destinationsFile)), tags), Destinations.parseMoods(destinationText(Destinations.moodsFile)))
         }.value
         all = result.0; moods = result.1
         loaded = !result.0.isEmpty
@@ -146,16 +147,19 @@ private struct PageHeader: View {
 
 // MARK: Destinations
 
+/// The Places page, the same as Android: header, search, one chip row (All, India, International, This month, Wishlist, Filters), the match count,
+/// and the Filters sheet. The last filter (not the typed search) is remembered.
 struct DestinationsView: View {
     @Environment(AppModel.self) private var model
     /// Opens the Trip planner for a country code. Places show the planner buttons only when this is given.
     var onOpenPlanner: ((String) -> Void)? = nil
+    /// Opened from the old Seasons link: start on the This month chip.
+    var thisMonth = false
     private var catalog: DestinationCatalog { DestinationCatalog.shared }
+    static let filterKey = "placeFilter"
     @State private var query = ""
-    @State private var filter: Destinations.Filter = .all
-    @State private var area = ""
-    @State private var moodId = ""
-    @State private var onlyWish = false
+    @State private var filter = Destinations.PlaceFilter.fromJson(UserDefaults.standard.string(forKey: DestinationsView.filterKey))
+    @State private var showFilters = false
     @FocusState private var searching: Bool
 
     var body: some View {
@@ -163,36 +167,23 @@ struct DestinationsView: View {
         let wish = WishlistStore.shared(directory: model.stores?.root ?? FileManager.default.temporaryDirectory)
         let known = Set(all.map { $0.id })
         let hearted = wish.ids.filter { known.contains($0) }                 // places that still exist, in the order they were added
-        let shown = Destinations.browse(all, filter: filter, month: month, area: area, mood: moodId, query: query, onlyIds: onlyWish ? hearted : nil)
-        let mood = catalog.moods.first { $0.id == moodId }
+        let shown = Destinations.browse(all, filter, nowMonth: month, query: query, wishIds: hearted)
         let names = hearted.compactMap { Destinations.byId(all, $0)?.name }
         ScrollView {
             LazyVStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 10) {
-                    PageHeader(title: "Destinations", subtitle: "Places to browse and dream about.")
+                    BrandHeader(title: "Destinations", subtitle: "Explore places, plan & get travel ideas", icon: "globe.europe.africa")
                     searchField
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 8) {
-                            BrandChip(text: hearted.isEmpty ? "My wishlist" : "My wishlist (\(hearted.count))", selected: onlyWish) { onlyWish.toggle() }
-                            ForEach(Destinations.Filter.allCases, id: \.self) { f in
-                                BrandChip(text: f.label, selected: area.isEmpty && filter == f) { filter = f; area = "" }
-                            }
-                            ForEach(Destinations.continents, id: \.self) { c in
-                                BrandChip(text: c, selected: area == c) { area = c; filter = .all }
-                            }
+                    chipRow(heartedCount: hearted.count)
+                    if filter.activeCount > 0 || !query.isEmpty {
+                        HStack {
+                            Text(shown.count == 1 ? "1 place matches" : "\(shown.count) places match").font(.system(size: 13)).foregroundStyle(Brand.ivory.opacity(0.7)).accessibilityIdentifier("places-count")
+                            Spacer()
+                            if filter.activeCount > 0 { Button("Clear filters") { filter = Destinations.PlaceFilter() }.font(.system(size: 13, weight: .semibold)).foregroundStyle(Brand.gold).frame(minHeight: Space.minTouch).accessibilityIdentifier("places-clear") }
                         }
+                    } else if !shown.isEmpty {
+                        Text("\(shown.count) places").font(.system(size: 13)).foregroundStyle(Brand.ivory.opacity(0.6))
                     }
-                    if !catalog.moods.isEmpty {
-                        Text("What kind of trip?").font(Brand.display(15)).foregroundStyle(Brand.gold)
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: 8) {
-                                BrandChip(text: "Any mood", selected: moodId.isEmpty) { moodId = "" }
-                                ForEach(catalog.moods) { m in BrandChip(text: m.label, selected: moodId == m.id) { moodId = moodId == m.id ? "" : m.id } }
-                            }
-                        }
-                        if let mood, !mood.description.isEmpty { Text(mood.description).font(.system(size: 14)).foregroundStyle(Brand.ivory.opacity(0.75)) }
-                    }
-                    Text(countLine(shown.count, month: month)).font(.system(size: 13)).foregroundStyle(Brand.ivory.opacity(0.6))
                 }
                 if shown.isEmpty {
                     Text(emptyLine(all: all, hearted: hearted)).foregroundStyle(Brand.ivory.opacity(0.7)).frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 24)
@@ -203,13 +194,17 @@ struct DestinationsView: View {
                         HeartButton(on: wish.contains(s.id), name: s.name) { wish.toggle(s.id) }.padding(10)
                     }
                 }
+                NavigationLink { MonthGuideView(onOpenPlanner: onOpenPlanner) } label: {
+                    Text("Where to go, month by month").font(.system(size: 15, weight: .medium)).foregroundStyle(Brand.goldBright).frame(maxWidth: .infinity, minHeight: Space.minTouch)
+                        .overlay(Capsule().stroke(Brand.gold.opacity(0.5), lineWidth: 1))
+                }.buttonStyle(.plain).accessibilityIdentifier("places-month-guide")
                 DestinationFooter().padding(.top, 8)
             }
             .padding(16)
         }
         .scrollDismissesKeyboard(.interactively)
         .safeAreaInset(edge: .bottom) {
-            if !hearted.isEmpty && !searching {
+            if filter.wishlistOnly && !hearted.isEmpty && !searching {
                 ShareLink(item: Destinations.wishlistShareText(names), subject: Text("Share my wishlist")) { Text("Share my wishlist (\(names.count))") }
                     .buttonStyle(GoldButtonStyle()).padding(.horizontal, 16).padding(.vertical, 12)
                     .background(LinearGradient(colors: [.clear, Brand.obsidian], startPoint: .top, endPoint: .bottom))
@@ -218,32 +213,98 @@ struct DestinationsView: View {
         .navigationTitle("").navigationBarTitleDisplayMode(.inline)
         .navigationDestination(for: DestinationRoute.self) { DestinationDetailView(id: $0.id, onOpenPlanner: onOpenPlanner) }
         .modifier(DestinationsBackdrop())
+        .onAppear { if thisMonth { filter.quick = .thisMonth } }
+        .onChange(of: filter) { _, f in UserDefaults.standard.set(f.toJson(), forKey: DestinationsView.filterKey) }
+        .sheet(isPresented: $showFilters) { PlaceFiltersSheet(filter: $filter, all: all, moods: catalog.moods, hearted: hearted, month: month) }
         .task { await catalog.load() }
     }
 
-    private func countLine(_ n: Int, month: Int) -> String {
-        if n == 0 { return "" }
-        if filter == .thisMonth && area.isEmpty { return "\(n) places at their best in \(Destinations.monthName(month))" }
-        return n == 1 ? "1 place" : "\(n) places"
+    private func chipRow(heartedCount: Int) -> some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                BrandChip(text: "All", selected: filter.quick == .all && !filter.wishlistOnly) { filter.quick = .all; filter.wishlistOnly = false }.accessibilityIdentifier("places-chip-all")
+                BrandChip(text: "India", selected: filter.quick == .india) { filter.quick = filter.quick == .india ? .all : .india }.accessibilityIdentifier("places-chip-india")
+                BrandChip(text: "International", selected: filter.quick == .international) { filter.quick = filter.quick == .international ? .all : .international }.accessibilityIdentifier("places-chip-international")
+                BrandChip(text: "This month", selected: filter.quick == .thisMonth) { filter.quick = filter.quick == .thisMonth ? .all : .thisMonth }.accessibilityIdentifier("places-chip-month")
+                BrandChip(text: "Wishlist (\(heartedCount))", selected: filter.wishlistOnly) { filter.wishlistOnly.toggle() }.accessibilityIdentifier("places-chip-wishlist")
+                BrandChip(text: filter.sheetCount > 0 ? "Filters (\(filter.sheetCount))" : "Filters", selected: filter.sheetCount > 0) { showFilters = true }.accessibilityIdentifier("places-chip-filters")
+            }
+        }
     }
 
     private func emptyLine(all: [Destination], hearted: [String]) -> String {
         if all.isEmpty { return "Loading the places..." }
-        if onlyWish && hearted.isEmpty { return "Your wishlist is empty. Tap the heart on any place to save it here, then share the list." }
-        if onlyWish { return "None of your hearted places match these filters. Try clearing the mood or the area." }
-        return "No place matches that. Try a shorter word, or clear the filter."
+        if filter.wishlistOnly && hearted.isEmpty { return "Your wishlist is empty. Tap the heart on any place to save it here, then share the list." }
+        if filter.wishlistOnly { return "None of your hearted places match these filters. Try clearing some filters." }
+        return "No place matches that. Try a shorter word, or clear the filters."
     }
 
     private var searchField: some View {
         HStack(spacing: 10) {
             Image(systemName: "magnifyingglass").foregroundStyle(Brand.gold)
             TextField("", text: $query, prompt: Text("Search a place or country").foregroundStyle(Brand.ivory.opacity(0.5)))
-                .focused($searching).foregroundStyle(Brand.ivory).tint(Brand.goldBright).submitLabel(.search).autocorrectionDisabled()
+                .focused($searching).foregroundStyle(Brand.ivory).tint(Brand.goldBright).submitLabel(.search).autocorrectionDisabled().accessibilityIdentifier("places-search")
             if !query.isEmpty { Button { query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Brand.muted) }.accessibilityLabel("Clear search") }
         }
         .padding(.horizontal, 16).frame(height: 52).background(Capsule().fill(Brand.card))
         .overlay(Capsule().stroke(searching ? Brand.gold : Brand.gold.opacity(0.35), lineWidth: 1))
     }
+}
+
+/// The Filters sheet: choices apply at once and the button shows how many places match. Choices inside a group are OR, groups are AND.
+struct PlaceFiltersSheet: View {
+    @Binding var filter: Destinations.PlaceFilter
+    let all: [Destination]
+    let moods: [DestinationMood]
+    let hearted: [String]
+    let month: Int
+    @Environment(\.dismiss) private var dismiss
+
+    private func flip<T: Hashable>(_ s: Set<T>, _ v: T) -> Set<T> { var c = s; if c.contains(v) { c.remove(v) } else { c.insert(v) }; return c }
+
+    private func group<C: View>(_ title: String, note: String? = nil, @ViewBuilder _ chips: () -> C) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title).font(Brand.display(16, weight: .bold)).foregroundStyle(Brand.gold)
+            if let note { Text(note).font(.system(size: 12)).foregroundStyle(Brand.ivory.opacity(0.5)) }
+            FlowLayout(spacing: 8) { chips() }
+        }.frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    var body: some View {
+        let count = Destinations.browse(all, filter, nowMonth: month, wishIds: hearted).count
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    group("Travel type") { ForEach(Destinations.TravelType.allCases, id: \.self) { t in BrandChip(text: t.label, selected: filter.travel.contains(t)) { filter.travel = flip(filter.travel, t) }.accessibilityIdentifier("filter-" + t.rawValue) } }
+                    group("Budget", note: "Only places with a trip guide have a budget band.") { ForEach(Destinations.BudgetBand.allCases, id: \.self) { t in BrandChip(text: t.label, selected: filter.budget.contains(t)) { filter.budget = flip(filter.budget, t) } } }
+                    group("Duration", note: "Only places with a trip guide have a suggested stay.") { ForEach(Destinations.Stay.allCases, id: \.self) { t in BrandChip(text: t.label, selected: filter.duration.contains(t)) { filter.duration = flip(filter.duration, t) } } }
+                    group("Experience") { ForEach(Destinations.Experience.allCases, id: \.self) { t in BrandChip(text: t.label, selected: filter.experience.contains(t)) { filter.experience = flip(filter.experience, t) }.accessibilityIdentifier("filter-" + t.rawValue) } }
+                    group("Season (best month)") { ForEach(1...12, id: \.self) { m in BrandChip(text: Destinations.shortMonth(m), selected: filter.month == m) { filter.month = filter.month == m ? 0 : m } } }
+                    group("Region") { ForEach(Destinations.continents, id: \.self) { c in BrandChip(text: c, selected: filter.area == c) { filter.area = filter.area == c ? "" : c } } }
+                    if !moods.isEmpty { group("Mood") { ForEach(moods) { m in BrandChip(text: m.label, selected: filter.moods.contains(m.id)) { filter.moods = flip(filter.moods, m.id) } } } }
+                    group("Country") { ForEach(Destinations.countries(all), id: \.code) { c in BrandChip(text: c.name, selected: filter.countries.contains(c.code)) { filter.countries = flip(filter.countries, c.code) } } }
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Visa").font(Brand.display(16, weight: .bold)).foregroundStyle(Brand.gold)
+                        Text("Visa rules change often and depend on your passport, so the app shows none. Check the official embassy site of the country.").font(.system(size: 13)).foregroundStyle(Brand.ivory.opacity(0.6))
+                        Button { openVisaSearch("") } label: { Text(Destinations.visaNote).font(.system(size: 14, weight: .semibold)).foregroundStyle(Brand.goldBright).frame(minHeight: Space.minTouch) }
+                    }
+                }.padding(16)
+            }
+            .background(Brand.obsidian.ignoresSafeArea())
+            .safeAreaInset(edge: .bottom) {
+                Button(count == 1 ? "Show 1 place" : "Show \(count) places") { dismiss() }.buttonStyle(GoldButtonStyle()).padding(.horizontal, 16).padding(.vertical, 10).background(Brand.obsidian).accessibilityIdentifier("filters-show")
+            }
+            .navigationTitle("Filters").navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Clear") { filter = Destinations.PlaceFilter() }.foregroundStyle(Brand.gold).disabled(filter.activeCount == 0) } }
+        }
+        .preferredColorScheme(.dark).presentationDetents([.large])
+    }
+}
+
+/// Opens a web search for the official embassy visa page. No visa facts are stored in the app.
+func openVisaSearch(_ country: String) {
+    let q = (country.isEmpty ? "" : country + " ") + "embassy visa requirements official"
+    openURLString("https://duckduckgo.com/?q=" + Geo.urlEncode(q))
 }
 
 private struct DestinationCard: View {
@@ -289,6 +350,64 @@ struct DestinationDetailView: View {
         .task { await catalog.load() }
     }
 
+    /// Three facts in one strip: Duration, Best season, Budget. A fact with no data is left out.
+    @ViewBuilder private func summaryStrip(_ s: Destination) -> some View {
+        let cells = [("Duration", Destinations.stayLabel(s.guide.bestDays)), ("Best season", Destinations.bestLabel(s)), ("Budget", Destinations.budgetLabel(Destinations.budgetBands(s.guide.budget)))].filter { !$0.1.isEmpty }
+        if !cells.isEmpty {
+            HStack(alignment: .top, spacing: 4) {
+                ForEach(cells, id: \.0) { c in
+                    VStack(spacing: 4) {
+                        Text(c.0).font(.system(size: 12)).foregroundStyle(Brand.ivory.opacity(0.55))
+                        Text(c.1).font(Brand.display(15, weight: .bold)).foregroundStyle(Brand.goldBright).multilineTextAlignment(.center)
+                    }.frame(maxWidth: .infinity)
+                }
+            }.padding(.vertical, 14).padding(.horizontal, 8).background(Brand.card, in: RoundedRectangle(cornerRadius: 20)).accessibilityIdentifier("place-summary")
+        }
+    }
+
+    private func bullets(_ items: [String]) -> some View {
+        VStack(alignment: .leading, spacing: 6) { ForEach(Array(items.enumerated()), id: \.offset) { _, t in Text("\u{2022}  " + t).font(.system(size: 14)).foregroundStyle(Brand.ivory.opacity(0.85)).lineSpacing(3) } }
+    }
+    private func plain(_ t: String) -> some View { Text(t).font(.system(size: 14)).foregroundStyle(Brand.ivory.opacity(0.85)).lineSpacing(3) }
+
+    /// The trip guide as expandable sections, closed when the page opens. Only sections that have data are shown; nothing is written for the rest
+    /// (no data yet for: Best areas to stay, Safety and travel advice, Shopping and local markets).
+    @ViewBuilder private func guideSections(_ s: Destination, month: Int) -> some View {
+        let g = s.guide
+        if !g.highlights.isEmpty { ExpandSection(title: "Top attractions") { bullets(g.highlights) } }
+        if !g.itinerary.isEmpty || !g.routes.isEmpty {
+            ExpandSection(title: "Day-by-day itinerary") {
+                ForEach(Array(g.itinerary.enumerated()), id: \.offset) { i, d in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Day \(i + 1)" + (d.title.isEmpty ? "" : ": \(d.title)")).font(.system(size: 15, weight: .semibold)).foregroundStyle(Brand.goldBright)
+                        plain(d.text)
+                    }
+                }
+                if !g.routes.isEmpty { Text("Classic routes and tours").font(.system(size: 15, weight: .semibold)).foregroundStyle(Brand.goldBright); bullets(g.routes) }
+            }
+        }
+        if !g.budget.isEmpty {
+            ExpandSection(title: "Estimated trip expenses") {
+                Text("Estimate").font(.system(size: 12, weight: .semibold)).foregroundStyle(Brand.gold)
+                plain(g.budget)
+                Text("A general band, not a price quote. No exact prices are shown.").font(.system(size: 12)).foregroundStyle(Brand.ivory.opacity(0.45))
+            }
+        }
+        if !g.gettingAround.isEmpty { ExpandSection(title: "Transport and getting around") { plain(g.gettingAround) } }
+        if !g.food.isEmpty { ExpandSection(title: "Local food and restaurants") { bullets(g.food) } }
+        if !g.bookAhead.isEmpty { ExpandSection(title: "Tickets and advance bookings") { bullets(g.bookAhead) } }
+        ExpandSection(title: "Weather and best time to visit") {
+            ForEach([Array(1...6), Array(7...12)], id: \.self) { r in
+                HStack(spacing: 6) { ForEach(r, id: \.self) { m in MonthBox(month: m, good: s.months.contains(m), now: m == month) } }
+            }
+            if !s.bestSeason.isEmpty { Text(s.bestSeason).font(.system(size: 13)).foregroundStyle(Brand.ivory.opacity(0.7)) }
+            Text("Gold months are the best ones. The ring marks this month.").font(.system(size: 12)).foregroundStyle(Brand.ivory.opacity(0.45))
+        }
+        Button { openVisaSearch(s.country) } label: { Text(Destinations.visaNote).font(.system(size: 14, weight: .semibold)).foregroundStyle(Brand.goldBright).frame(minHeight: Space.minTouch, alignment: .leading) }
+            .accessibilityIdentifier("place-visa")
+        if !s.photoCredit.isEmpty { Text("Photo: \(s.photoCredit)").font(.system(size: 11)).foregroundStyle(Brand.ivory.opacity(0.4)) }
+    }
+
     private func detail(_ s: Destination, wish: WishlistStore) -> some View {
         let month = currentMonth(), iso = Destinations.plannerIso(s)
         let moodLabels = s.moods.compactMap { m in catalog.moods.first { $0.id == m }?.label }
@@ -309,20 +428,13 @@ struct DestinationDetailView: View {
                     if !moodLabels.isEmpty { Text(moodLabels.joined(separator: "  |  ")).font(.system(size: 13)).foregroundStyle(Brand.gold) }
                     Text(s.longDescription.isEmpty ? s.description : s.longDescription).font(.system(size: 15)).foregroundStyle(Brand.ivory.opacity(0.85)).lineSpacing(5)
 
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text("Best time to go").font(Brand.display(18, weight: .bold)).foregroundStyle(Brand.gold)
-                        ForEach([Array(1...6), Array(7...12)], id: \.self) { r in
-                            HStack(spacing: 6) { ForEach(r, id: \.self) { m in MonthBox(month: m, good: s.months.contains(m), now: m == month) } }
-                        }
-                        if !s.bestSeason.isEmpty { Text(s.bestSeason).font(.system(size: 13)).foregroundStyle(Brand.ivory.opacity(0.7)) }
-                        Text("Gold months are the best ones. The ring marks this month.").font(.system(size: 12)).foregroundStyle(Brand.ivory.opacity(0.45))
-                    }
-                    .padding(16).frame(maxWidth: .infinity, alignment: .leading).background(Brand.card, in: RoundedRectangle(cornerRadius: 20))
+                    summaryStrip(s)
+                    guideSections(s, month: month)
 
                     if let iso, let open = onOpenPlanner {
-                        Button("See a sample itinerary") { open(iso) }.buttonStyle(GoldButtonStyle())
+                        Button(s.guide.itinerary.isEmpty ? "See a sample itinerary" : "Open the Trip planner for \(s.country)") { open(iso) }.buttonStyle(GoldButtonStyle()).accessibilityIdentifier("place-sample-itinerary")
                         Button { open(iso) } label: {
-                            Text("Add to my trip planner").font(.system(size: 15, weight: .medium)).foregroundStyle(Brand.goldBright)
+                            Text("+ Add to my trip planner").font(.system(size: 15, weight: .medium)).foregroundStyle(Brand.goldBright)
                                 .frame(maxWidth: .infinity, minHeight: 48).overlay(Capsule().stroke(Brand.gold.opacity(0.5), lineWidth: 1))
                         }.buttonStyle(.plain)
                     }
@@ -410,5 +522,24 @@ struct MonthGuideView: View {
         }
         .padding(8).background(Brand.card, in: RoundedRectangle(cornerRadius: 16))
         .overlay(RoundedRectangle(cornerRadius: 16).stroke(Brand.gold.opacity(0.2), lineWidth: 1))
+    }
+}
+
+/// One section that opens with a single tap and is closed when the page opens. Nothing is remembered.
+struct ExpandSection<Content: View>: View {
+    let title: String
+    @ViewBuilder var content: () -> Content
+    @State private var open = false
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button { withAnimation(.easeInOut(duration: 0.15)) { open.toggle() } } label: {
+                HStack {
+                    Text(title).font(Brand.display(17, weight: .bold)).foregroundStyle(Brand.gold).multilineTextAlignment(.leading)
+                    Spacer(minLength: 8)
+                    Image(systemName: open ? "chevron.up" : "chevron.down").foregroundStyle(Brand.gold)
+                }.padding(.horizontal, 16).frame(minHeight: Space.minTouch).contentShape(Rectangle())
+            }.buttonStyle(.plain).accessibilityLabel(open ? "Close \(title)" : "Open \(title)").accessibilityIdentifier("section-" + title)
+            if open { VStack(alignment: .leading, spacing: 8) { content() }.padding(.horizontal, 16).padding(.bottom, 16) }
+        }.frame(maxWidth: .infinity, alignment: .leading).background(Brand.card, in: RoundedRectangle(cornerRadius: 20))
     }
 }

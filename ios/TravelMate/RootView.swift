@@ -203,13 +203,8 @@ struct NearbyHost: View {
 struct PlacesTab: View {
     @Environment(AppNav.self) private var nav
     var body: some View {
-        VStack(spacing: Space.s) {
-            SegmentedTabs(labels: ["All places", "This month"], selected: nav.placesThisMonth ? "This month" : "All places") { nav.placesThisMonth = $0 == "This month" }
-                .padding(.horizontal, Space.screen)
-            Group {
-                if nav.placesThisMonth { MonthGuideView(onOpenPlanner: openPlanner) } else { DestinationsView(onOpenPlanner: openPlanner) }
-            }.frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
+        // the chips inside the list (All, India, International, This month, Wishlist, Filters) replace the old switch
+        DestinationsView(onOpenPlanner: openPlanner, thisMonth: nav.placesThisMonth).frame(maxWidth: .infinity, maxHeight: .infinity)
     }
     /// "See a sample itinerary" and "Add to my trip planner" open the Planner on that country.
     private func openPlanner(_ iso: String) { nav.plannerCountry = iso; nav.open("Explore", "Planner") }
