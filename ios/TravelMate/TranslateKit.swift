@@ -30,7 +30,7 @@ import TravelMateCore
         listenMode = ListenChoice.Mode.fromPref(d.string(forKey: "tr_listen")); transMode = TransMode.fromId(d.string(forKey: "tr_quality"))
         geminiListening = d.bool(forKey: "tr_gemini"); geminiConsent = d.bool(forKey: "tr_gemini_ok"); helpWithGemini = d.bool(forKey: "tr_gemini_help"); hindiRoman = d.bool(forKey: "tr_hindi_roman")
     }
-    func swap() { Swift.swap(&from, &to) }
+    func swap() { let a = from; from = to; to = a }
 }
 
 /// Whether the internet is reachable right now.
