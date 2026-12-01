@@ -137,6 +137,12 @@ object HelpDoc {
                 line.trimStart().startsWith("- ") || line.trimStart().startsWith("* ") -> { flush(); out += Block.Bullet(clean(line.trimStart().drop(2))) }
                 Regex("^\\d+[.)] .*").matches(line.trimStart()) -> { flush(); out += Block.Bullet(clean(line.trimStart())) }
                 line.trim() == "---" -> flush()
+                line.trimStart().startsWith("|") -> {
+                    flush()
+                    val cells = line.trim().trim('|').split('|').map { clean(it) }
+                    if (!cells.all { c -> c.isEmpty() || c.all { it == '-' || it == ':' } }) out += Block.Bullet(cells.filter { it.isNotEmpty() }.joinToString("  ·  "))
+                }
+                line.startsWith(">") -> { if (para.isNotEmpty()) para.append(' '); para.append(line.trimStart('>').trim()) }
                 else -> { if (para.isNotEmpty()) para.append(' '); para.append(line.trim()) }
             }
         }
