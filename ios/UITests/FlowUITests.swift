@@ -97,6 +97,19 @@ final class FlowUITests: XCTestCase {
         XCTAssertTrue(has("Please take me to this address"), "taxi card not shown"); XCTAssertTrue(has("Grand Hanoi")); snap("taxi_card")
     }
 
+    func testStartATripShowsTheDashboardAndTheReadyChecklist() {
+        openTab("Trip")
+        let start = app.buttons["start-trip"]; XCTAssertTrue(start.waitForExistence(timeout: 5), "no Start a trip button"); start.tap()
+        type("Trip name", "Flow Vietnam")
+        let save = app.buttons["trip-save"]; XCTAssertTrue(save.waitForExistence(timeout: 5), "no Save in the trip form"); save.tap()
+        XCTAssertTrue(has("Flow Vietnam"), "trip not listed in My trips"); snap("trip_my_trips")
+        openTab("Trip")
+        XCTAssertTrue(has("Trip readiness", timeout: 8), "no readiness card on the Trip dashboard"); snap("trip_dashboard")
+        let ready = app.buttons["tile-Ready to go?"]; scrollTo(ready); XCTAssertTrue(ready.exists, "no Ready to go tile"); ready.tap()
+        XCTAssertTrue(has("Passport valid for this trip", timeout: 10), "Ready to go does not list the passport check"); snap("trip_ready")
+        XCTAssertTrue(has("Offline preparation"), "Ready to go has no groups")
+    }
+
     func testStayAddedByHandAndPrivacyScoreShows() {
         openMenu("My travels")
         app.buttons["Add a stay by hand"].tap()

@@ -64,7 +64,7 @@ struct TripFormView: View {
         NavigationStack {
             Form {
                 Section("Trip") {
-                    TextField("Trip name", text: $state.name).accessibilityIdentifier("trip-name")
+                    TextField("Trip name", text: $state.name)
                     Picker("Country", selection: $state.country) {
                         Text("Not set").tag("")
                         ForEach(Self.regions, id: \.code) { r in Text("\(ArrivalLogic.flag(r.code)) \(r.name)").tag(r.code) }
