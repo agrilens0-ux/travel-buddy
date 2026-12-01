@@ -45,7 +45,7 @@ class BackupNudgeDeviceTest {
             val n = nm.activeNotifications.first { it.id == BackupNudger.NOTIF_ID }.notification
             val text = n.extras.getCharSequence("android.text").toString()
             assertTrue(text.contains("not made a backup")); assertFalse("must not mention what is stored", text.contains(title))
-            assertNotNull(n.publicVersion); assertEquals("TravelMate", n.publicVersion.extras.getString("android.title")); assertNotNull(n.contentIntent)
+            assertNotNull(n.publicVersion); assertEquals(com.travelmate.app.docs.PrivateNotif.PUBLIC_TITLE, n.publicVersion.extras.getString("android.title")); assertEquals(com.travelmate.app.docs.PrivateNotif.TEXT_BACKUP, n.publicVersion.extras.getString("android.text")); assertNotNull(n.contentIntent)
 
             assertFalse("not again the same week", BackupNudger.run(ctx, day0.plusDays(10)))
             assertTrue("a week later, again", BackupNudger.run(ctx, day0.plusDays(14)))

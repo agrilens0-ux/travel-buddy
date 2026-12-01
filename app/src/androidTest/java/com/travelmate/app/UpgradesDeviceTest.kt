@@ -49,7 +49,7 @@ class UpgradesDeviceTest {
                 ?: throw AssertionError("reminder not found. Enabled=${nm.areNotificationsEnabled()} active=" + nm.activeNotifications.map { "${it.id}:${it.notification.extras.getCharSequence("android.title")}" })
             println("REMINDER text='${n.notification.extras.getString("android.text")}'")
             assertTrue(n.notification.extras.getString("android.text")!!.contains("Bring brochures"))
-            assertEquals("Plan reminder", n.notification.publicVersion.extras.getString("android.title"))   // lock screen shows no details
+            assertEquals(com.travelmate.app.docs.PrivateNotif.PUBLIC_TITLE, n.notification.publicVersion.extras.getString("android.title")); assertEquals(com.travelmate.app.docs.PrivateNotif.TEXT_REMINDER, n.notification.publicVersion.extras.getString("android.text"))   // lock screen shows no details
         } finally { dao.byId(id)?.let { dao.delete(it) }; nm.cancelAll() }
         assertFalse("a deleted plan must not trigger a reminder", EventReminders.fire(ctx, id))
     }

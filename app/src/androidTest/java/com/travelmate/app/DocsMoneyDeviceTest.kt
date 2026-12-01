@@ -86,7 +86,7 @@ class DocsMoneyDeviceTest {
             assertTrue("no reminder for a passport expiring in 20 days", ours.isNotEmpty())
             assertFalse("number leaked into notification", ours.first().notification.extras.getString("android.text")!!.contains("X1234567"))
             assertNotNull("lock-screen version missing", ours.first().notification.publicVersion)
-            assertEquals("Document reminder", ours.first().notification.publicVersion.extras.getString("android.title"))
+            assertEquals(com.travelmate.app.docs.PrivateNotif.PUBLIC_TITLE, ours.first().notification.publicVersion.extras.getString("android.title")); assertEquals(com.travelmate.app.docs.PrivateNotif.TEXT_DOCUMENT, ours.first().notification.publicVersion.extras.getString("android.text"))
 
             val second = ExpiryNotifier.run(ctx, today)
             assertEquals("same stage must not be repeated", 0, second)

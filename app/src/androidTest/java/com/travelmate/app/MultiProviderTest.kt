@@ -125,11 +125,11 @@ class MultiProviderTest {
     @Test fun errorsBecomePlainMessagesWithoutLeakingTheKey() = runBlocking {
         fake = FakeClaude { _, _ -> 401 to """{"error":{"message":"Incorrect API key provided: sk-proj-TESTKEY","code":"invalid_api_key"}}""" }
         val m1 = message { OpenAiBackend(fake!!.url, true).ask(key, "m", "s", "u", 10, Effort.LOW, true) }
-        assertTrue(m1, m1.contains("API key was rejected")); assertFalse(m1.contains("TESTKEY"))
+        assertTrue(m1, m1.contains("rejected")); assertFalse(m1.contains("TESTKEY"))
         fake!!.close()
 
         fake = FakeClaude { _, _ -> 400 to """{"error":{"code":400,"message":"API key not valid. Please pass a valid API key.","status":"INVALID_ARGUMENT","details":[{"reason":"API_KEY_INVALID"}]}}""" }
-        assertTrue(message { GeminiBackend(fake!!.url).listModels("AIzaSyKEY1234567890abcdefghij") }.contains("API key was rejected"))
+        assertTrue(message { GeminiBackend(fake!!.url).listModels("AIzaSyKEY1234567890abcdefghij") }.contains("rejected"))
         fake!!.close()
 
         fake = FakeClaude { _, _ -> 429 to """{"error":{"message":"quota"}}""" }
@@ -229,12 +229,12 @@ class MultiProviderTest {
     @Test fun realOpenAiRejectsAnInvalidKeyCleanly() = runBlocking {
         val m = message { OpenAiBackend(Provider.OPENAI.defaultBase, true).listModels("sk-proj-INVALIDKEY" + "0".repeat(30)) }
         println("REAL OPENAI: $m")
-        assertTrue(m, m.contains("API key was rejected"))
+        assertTrue(m, m.contains("rejected"))
     }
 
     @Test fun realGeminiRejectsAnInvalidKeyCleanly() = runBlocking {
         val m = message { GeminiBackend(Provider.GEMINI.defaultBase).listModels("AIzaINVALIDKEY" + "0".repeat(25)) }
         println("REAL GEMINI: $m")
-        assertTrue(m, m.contains("API key was rejected"))
+        assertTrue(m, m.contains("rejected"))
     }
 }

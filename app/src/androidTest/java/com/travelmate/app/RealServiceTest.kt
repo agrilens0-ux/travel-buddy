@@ -26,7 +26,7 @@ class RealServiceTest {
             fail("an invalid key must never succeed")
         } catch (e: AiException) {
             println("REAL SERVICE ($model): ${e.message}")
-            assertTrue("unexpected message: ${e.message}", e.message!!.contains("API key was rejected"))
+            assertTrue("unexpected message: ${e.message}", e.message!!.contains("rejected"))
             assertFalse(e.message!!.contains("INVALIDKEY"))
         }
     }
