@@ -33,6 +33,12 @@ final class PlanStore {
         nextId += 1; save(); return true
     }
 
+    /// Adds a ready-made event (new id) and returns the id it got. Used by trips, which link the item to themselves.
+    @discardableResult
+    func insert(_ e: PlanEvent) -> Int64 {
+        var x = e; x.id = nextId; events.append(x); nextId += 1; save(); return x.id
+    }
+
     func delete(_ id: Int64) { events.removeAll { $0.id == id }; save() }
 
     func replaceAll(_ list: [PlanEvent]) { events = list; nextId = (list.map { $0.id }.max() ?? 0) + 1; save() }
