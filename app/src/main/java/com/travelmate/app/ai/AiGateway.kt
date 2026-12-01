@@ -5,7 +5,6 @@ import com.travelmate.app.data.AiCacheEntry
 import com.travelmate.app.data.AppDb
 import java.security.MessageDigest
 
-/** [saved] false: the request and its answer are never kept in the answer cache (private text, or nothing worth keeping). */
 enum class Kind(val saved: Boolean = true) { GUIDE, INSIGHT, PLAN, TEST(false), TRANSLATE(false), CONVERSATION(false) }
 
 /**
@@ -33,7 +32,7 @@ class AiGateway(
         }
 
         /** Short answers cost fewer tokens. Hidden "thinking" also counts, so the limits leave a little room for it. */
-        fun economyCap(kind: Kind): Long = when (kind) { Kind.GUIDE -> 1500L; Kind.INSIGHT -> 1200L; Kind.PLAN -> 3500L; Kind.TEST -> 64L; Kind.TRANSLATE -> 2000L; Kind.CONVERSATION -> 1200L }
+        fun economyCap(kind: Kind): Long = when (kind) { Kind.GUIDE -> 1500L; Kind.INSIGHT -> 1200L; Kind.PLAN -> 3500L; Kind.TEST -> 64L; Kind.TRANSLATE -> 2000L }
 
         fun hash(provider: Provider, model: String, system: String, user: String): String =
             MessageDigest.getInstance("SHA-256").digest("${provider.id}|$model|$system|$user".toByteArray())
@@ -49,21 +48,22 @@ class AiGateway(
 
     /** Whether the saved answer for this exact request exists, so the UI can say "no tokens needed". */
     suspend fun cachedAnswer(kind: Kind, system: String, user: String): AiCacheEntry? {
-        if (!kind.saved) return null
+        if (kind == Kind.TEST || kind == Kind.TRANSLATE) return null
         val p = settings.provider
         val e = AppDb.get(app).aiCache().get(hash(p, settings.model(p), systemFor(kind, system), user)) ?: return null
         val ttl = if (kind == Kind.PLAN) DAY else 30 * DAY
         return if (System.currentTimeMillis() - e.timeMillis <= ttl) e else null
     }
 
-    suspend fun ask(kind: Kind, system: String, user: String, maxTokens: Long, effort: Effort): AiResult {
+    /** [keep] false: neither the question nor the answer is saved in the answer cache (private text such as a conversation). */
+    suspend fun ask(kind: Kind, system: String, user: String, maxTokens: Long, effort: Effort, keep: Boolean = true): AiResult {
         val p = settings.provider
         val model = settings.model(p)
         val sys = systemFor(kind, system)
         val cache = AppDb.get(app).aiCache()
 
         // 1. a saved answer: free, instant, and works with no internet
-        cachedAnswer(kind, system, user)?.let {
+        (if (keep) cachedAnswer(kind, system, user) else null)?.let {
             settings.noteCacheHit()
             return AiResult(it.answer, 0, 0, refused = false, cached = true)
         }
@@ -83,7 +83,7 @@ class AiGateway(
 
         // 4. keep count, and keep the answer
         settings.record(p, r.inputTokens, r.outputTokens)
-        if (kind.saved && !r.refused && r.text.isNotBlank()) {
+        if (keep && kind != Kind.TEST && kind != Kind.TRANSLATE && !r.refused && r.text.isNotBlank()) {
             cache.put(AiCacheEntry(hash(p, model, sys, user), kind.name, user, r.text.trim(), System.currentTimeMillis()))
             cache.trim(MAX_SAVED)
         }

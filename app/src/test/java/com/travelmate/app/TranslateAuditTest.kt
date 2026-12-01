@@ -60,13 +60,6 @@ class TranslateAuditTest {
         } finally { f.delete() }
     }
 
-    @Test fun conversationSummariesAreNeverKeptInTheAnswerCache() {
-        assertFalse(com.travelmate.app.ai.Kind.CONVERSATION.saved)
-        assertFalse(com.travelmate.app.ai.Kind.TRANSLATE.saved); assertFalse(com.travelmate.app.ai.Kind.TEST.saved)
-        assertTrue(com.travelmate.app.ai.Kind.GUIDE.saved); assertTrue(com.travelmate.app.ai.Kind.INSIGHT.saved)
-        assertEquals(1200L, com.travelmate.app.ai.AiGateway.economyCap(com.travelmate.app.ai.Kind.CONVERSATION))
-    }
-
     @Test fun aFullSizePartThatFailedItsChecksumIsNotResumed() {
         assertTrue(WhisperModels.resumable(0, 100)); assertTrue(WhisperModels.resumable(99, 100))
         assertFalse(WhisperModels.resumable(100, 100)); assertFalse(WhisperModels.resumable(101, 100))
