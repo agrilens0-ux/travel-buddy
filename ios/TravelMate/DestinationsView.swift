@@ -282,7 +282,7 @@ struct PlaceFiltersSheet: View {
                     group("Season (best month)") { ForEach(1...12, id: \.self) { m in BrandChip(text: Destinations.shortMonth(m), selected: filter.month == m) { filter.month = filter.month == m ? 0 : m } } }
                     group("Region") { ForEach(Destinations.continents, id: \.self) { c in BrandChip(text: c, selected: filter.area == c) { filter.area = filter.area == c ? "" : c } } }
                     if !moods.isEmpty { group("Mood") { ForEach(moods) { m in BrandChip(text: m.label, selected: filter.moods.contains(m.id)) { filter.moods = flip(filter.moods, m.id) } } } }
-                    group("Country") { ForEach(Destinations.countries(all), id: \.code) { c in BrandChip(text: c.name, selected: filter.countries.contains(c.code)) { filter.countries = flip(filter.countries, c.code) } } }
+                    group("Country") { ForEach(Destinations.countries(all), id: \.0) { c in BrandChip(text: c.name, selected: filter.countries.contains(c.code)) { filter.countries = flip(filter.countries, c.code) } } }
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Visa").font(Brand.display(16, weight: .bold)).foregroundStyle(Brand.gold)
                         Text("Visa rules change often and depend on your passport, so the app shows none. Check the official embassy site of the country.").font(.system(size: 13)).foregroundStyle(Brand.ivory.opacity(0.6))

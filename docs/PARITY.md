@@ -59,3 +59,13 @@ Android limits offline downloads to 4 parallel requests and sends its own name i
 ## AI differences
 - Claude on Android goes through Anthropic's official library, which also sets the thinking effort and a server-side "fallback" option. On iPhone Claude is called directly with the plain request, without those two extras. Answers can differ slightly; the privacy preview, limits, saved answers and cost counting are the same.
 - Keys live in the Android Keystore on Android and in the iPhone Keychain on iPhone, and are never put in a backup on either.
+
+## Explore differences the platforms force (iPhone, branch ios/parity-explore)
+- **Maps search by voice**: the Android search box has a microphone (phone speech dialog). The iPhone search box is typing only.
+- **Follow me with voice**: Android can follow your live position with spoken steps, off-route and battery guards. The iPhone Maps page shows the route, the first step and all steps, and "Open in Apple Maps" for turn-by-turn. In-app following with voice is not built on iPhone.
+- **Allow mobile data for downloads**: Android has a switch. iOS decides this itself for the map library, so the iPhone page only says so.
+- **"From other countries" cleanup card** in Saved Maps is Android-only for now.
+- **Directions from a Nearby row** open Apple Maps (walking), not the in-app route preview.
+- **Map tools**: Google Maps opens through its web link, Organic Maps through its om:// link (the page says so when it is not installed), and Apple Maps replaces "any maps app".
+- **Camera guide** (Guide > Ask AI) does not exist on iPhone. Camera translation is under Translate > Camera.
+- **Tipping photos**: the iPhone keeps the JPEG photos of Places (Android ships WebP copies of the same pictures).
