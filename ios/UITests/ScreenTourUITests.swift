@@ -110,12 +110,65 @@ final class ScreenTourUITests: XCTestCase {
             if app.buttons["sub-Chat"].exists { app.buttons["sub-Chat"].tap(); if app.buttons["sub-Phrases"].waitForExistence(timeout: 3) { app.buttons["sub-Phrases"].tap(); sleep(1); snap("Translate_Chat_Phrases") } }
         }
 
-        // Explore: Places has a switch, "All places" and "This month"; the Ask button sits next to the title
+        // Explore (parity with Android): Maps tiles and panels, Nearby tiles and map, Places chips and Filters, Guide modes, Planner result; the Ask button sits next to the title
         if openTab("Explore") {
+            func tapIf(_ id: String, wait: Double = 4, snapAs: String? = nil, _ note: String) -> Bool {
+                let b = app.buttons[id]
+                guard b.waitForExistence(timeout: wait) else { log.append("Explore: no \(id)"); XCTFail("Explore: no \(id)"); return false }
+                scrollTo(b, max: 4); b.tap(); sleep(1); if let s = snapAs { snap(s) }; log.append("ok \(note)"); return !crashed(note)
+            }
+            // Maps
+            if app.buttons["sub-Maps"].waitForExistence(timeout: 5) {
+                app.buttons["sub-Maps"].tap(); sleep(2)
+                _ = tapIf("maps-status-chip", snapAs: "Explore_Maps_status", "Explore > Maps > status chip")
+                if app.buttons["Got it"].waitForExistence(timeout: 3) { app.buttons["Got it"].tap(); sleep(1) }
+                if tapIf("maps-tile-offline", snapAs: "Explore_Maps_offline_panel", "Explore > Maps > Offline Map") { _ = app.buttons["maps-tile-offline"].exists }
+                _ = tapIf("maps-tile-places", snapAs: "Explore_Maps_my_places", "Explore > Maps > My Places")
+                _ = tapIf("maps-tile-save", snapAs: "Explore_Maps_save_place", "Explore > Maps > Save Place")
+                let nameField = app.textFields["place-name"]
+                if nameField.waitForExistence(timeout: 3) { nameField.tap(); nameField.typeText("Test Hotel"); dismissKeyboard(); _ = tapIf("place-save", "Explore > Maps > saved a hotel") }
+                sleep(1); snap("Explore_Maps_after_save")
+            }
+            // Nearby
+            if app.buttons["sub-Nearby"].waitForExistence(timeout: 5) {
+                app.buttons["sub-Nearby"].tap(); sleep(1); snap("Explore_Nearby_top")
+                _ = tapIf("nearby-tile-HOTEL", snapAs: "Explore_Nearby_hotels", "Explore > Nearby > Hotels")
+                _ = tapIf("nearby-tile-MORE", snapAs: "Explore_Nearby_more_row", "Explore > Nearby > More")
+                _ = tapIf("nearby-radius-10000", "Explore > Nearby > 10 km")
+                if app.buttons["sub-Map view"].waitForExistence(timeout: 3) { app.buttons["sub-Map view"].tap(); sleep(2); snap("Explore_Nearby_map_view"); log.append("ok Explore > Nearby > Map view"); app.buttons["sub-List view"].tap() }
+            }
+            // Places
             if app.buttons["sub-Places"].waitForExistence(timeout: 5) {
-                app.buttons["sub-Places"].tap(); sleep(1)
-                if app.buttons["sub-This month"].waitForExistence(timeout: 5) { app.buttons["sub-This month"].tap(); sleep(1); snap("Explore_Places_This_month"); log.append("ok Explore > Places > This month") }
-                else { log.append("Places: no This month switch"); XCTFail("no This month switch") }
+                app.buttons["sub-Places"].tap(); sleep(1); snap("Explore_Places_list")
+                if tapIf("places-chip-filters", snapAs: "Explore_Places_filters_sheet", "Explore > Places > Filters") {
+                    _ = tapIf("filter-BEACHES", "Explore > Places > Filters > Beaches"); snap("Explore_Places_filters_beaches")
+                    _ = tapIf("filters-show", "Explore > Places > Show")
+                    if app.staticTexts["places-count"].waitForExistence(timeout: 3) { snap("Explore_Places_filtered"); log.append("ok Places count: " + app.staticTexts["places-count"].label) }
+                    _ = tapIf("places-clear", "Explore > Places > Clear filters")
+                }
+                _ = tapIf("places-chip-month", snapAs: "Explore_Places_This_month", "Explore > Places > This month")
+                _ = tapIf("places-chip-all", "Explore > Places > All")
+                let card = app.buttons.containing(NSPredicate(format: "label CONTAINS 'Best:'")).firstMatch
+                if card.waitForExistence(timeout: 5) {
+                    card.tap(); sleep(2); snap("Explore_Place_details"); log.append("ok Explore > Place details")
+                    if app.buttons["place-visa"].exists || app.buttons["section-Weather and best time to visit"].exists {
+                        let w = app.buttons["section-Weather and best time to visit"]; scrollTo(w, max: 10); if w.exists { w.tap(); sleep(1) }; snap("Explore_Place_details_expanded")
+                    }
+                    back()
+                } else { log.append("Places: no card to open") }
+            }
+            // Guide
+            if app.buttons["sub-Guide"].waitForExistence(timeout: 5) {
+                app.buttons["sub-Guide"].tap(); sleep(1); snap("Explore_Guide_country")
+                if app.buttons["sub-Ask AI"].waitForExistence(timeout: 3) { app.buttons["sub-Ask AI"].tap(); sleep(1); snap("Explore_Guide_ask_ai"); log.append("ok Explore > Guide > Ask AI"); app.buttons["sub-Country guide"].tap() }
+            }
+            // Planner
+            if app.buttons["sub-Planner"].waitForExistence(timeout: 5) {
+                app.buttons["sub-Planner"].tap(); sleep(1); snap("Explore_Planner_rows")
+                if tapIf("planner-create", snapAs: "Explore_Planner_result_top", "Explore > Planner > Create my trip plan") {
+                    for k in 1...3 { app.swipeUp(); snap("Explore_Planner_result_\(k)") }
+                    for _ in 0..<12 { app.swipeDown() }
+                }
             }
             let ask = app.buttons["top-ask"]
             if ask.waitForExistence(timeout: 3) { ask.tap(); sleep(1); snap("Explore_Ask"); log.append("ok Explore > Ask"); back() } else { log.append("Explore: no Ask"); XCTFail("no Ask on Explore") }
