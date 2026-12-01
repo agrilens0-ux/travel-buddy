@@ -70,6 +70,10 @@ object Ledgers {
     fun movedToPersonal(expenses: List<Expense>, name: String): List<Expense> =
         if (isFixed(name)) emptyList() else filter(expenses, name).map { it.copy(ledger = "") }
 
+    /** The trips whose linked heading is [from] (ignoring case), pointing at [to] instead ("" when the heading was deleted). Only changed trips are returned. */
+    fun retargetTrips(trips: List<Trip>, from: String, to: String): List<Trip> =
+        trips.filter { it.ledger.isNotBlank() && it.ledger.equals(from, true) && !it.ledger.equals(to, false) }.map { it.copy(ledger = to) }
+
     /** The list of created (still empty) headings after [from] became [to]. */
     fun renameInList(list: List<String>, from: String, to: String): List<String> {
         val n = clean(to) ?: return list

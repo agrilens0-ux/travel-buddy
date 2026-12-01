@@ -99,6 +99,7 @@ object GroupSanitize {
 
     fun member(m: GMember): GMember? {
         if (!GroupIds.validUser(m.userId)) return null
+        if (m.updatedAt !in 0..YEAR_2100 || m.joinedAt !in 0..YEAR_2100) return null           // a time far in the future would make an entry win every merge forever
         val name = text(m.name, 40); if (name.isEmpty()) return null
         val phone = m.phone?.let { text(it, 24) }?.takeIf { p -> p.any { it.isDigit() } }
         val removedBy = m.removedBy?.takeIf { GroupIds.validUser(it) }
@@ -110,7 +111,7 @@ object GroupSanitize {
         if (e.amountMinor !in 1..MAX_AMOUNT) return null
         val cur = currency(e.currency) ?: return null
         val shared = e.sharedWith.filter { GroupIds.validUser(it) }.distinct().take(GroupMeta.LARGE)
-        if (shared.isEmpty() || !time(e.dateMillis) || e.updatedAt < 0) return null
+        if (shared.isEmpty() || !time(e.dateMillis) || e.updatedAt !in 0..YEAR_2100) return null
         val title = text(e.title, 100); if (title.isEmpty()) return null
         return e.copy(title = title, currency = cur, category = text(e.category, 20), sharedWith = shared)
     }
@@ -118,6 +119,7 @@ object GroupSanitize {
     fun notice(n: GNotice): GNotice? {
         if (!GroupIds.validItem(n.id) || !GroupIds.validUser(n.authorId) || GroupIds.ownerOfItem(n.id) != n.authorId) return null
         if (n.kind != GNotice.NOTICE && n.kind != GNotice.MEET) return null
+        if (n.updatedAt !in 0..YEAR_2100 || n.atMillis !in 0..YEAR_2100) return null
         val text = text(n.text, 300); if (text.isEmpty() && !n.deleted) return null
         val ok = n.lat != null && n.lon != null && Geo.validLat(n.lat) && Geo.validLon(n.lon)
         return n.copy(text = text, lat = if (ok) n.lat else null, lon = if (ok) n.lon else null)
@@ -199,6 +201,7 @@ object GroupSplit {
         val net = sortedMapOf<String, Long>()
         for (e in expenses.filter { !it.deleted && it.currency == currency }.sortedBy { it.id }) {
             val people = e.sharedWith.distinct().sorted()
+            if (people.isEmpty()) continue                                  // nobody shares it (damaged row): nothing to divide, and never a division by zero
             val base = e.amountMinor / people.size; val extra = (e.amountMinor % people.size).toInt()
             net.merge(e.payerId, e.amountMinor, Long::plus)
             people.forEachIndexed { i, p -> net.merge(p, -(base + if (i < extra) 1 else 0), Long::plus) }

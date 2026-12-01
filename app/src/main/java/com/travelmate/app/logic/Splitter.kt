@@ -1,6 +1,7 @@
 package com.travelmate.app.logic
 
 import com.travelmate.app.data.Expense
+import java.util.Locale
 
 data class Transfer(val from: String, val to: String, val amountMinor: Long, val currency: String)
 
@@ -55,7 +56,11 @@ object Splitter {
         return out
     }
 
-    fun format(minor: Long): String = "%d.%02d".format(minor / 100, minor % 100)
+    fun format(minor: Long): String {
+        if (minor == Long.MIN_VALUE) return "-92233720368547758.08"
+        val a = Math.abs(minor)
+        return (if (minor < 0) "-" else "") + "%d.%02d".format(Locale.US, a / 100, a % 100)
+    }
 
     /** Parses "12.5", "12,50", "1200" -> minor units. Returns null if not a valid positive amount. */
     fun parseMinor(text: String): Long? {

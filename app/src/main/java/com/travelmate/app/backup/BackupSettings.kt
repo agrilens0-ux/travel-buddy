@@ -10,10 +10,10 @@ import org.json.JSONObject
  * no keys for the AI, no saved route), and each one must have the right type to be accepted.
  */
 object BackupSettings {
-    private enum class T { STRING, BOOL, INT }
+    private enum class T { STRING, BOOL, INT, FLOAT }
 
     private val allowed: Map<String, Map<String, T>> = mapOf(
-        "tm_trip" to mapOf("home_country" to T.STRING, "home_zone" to T.STRING, "mode" to T.STRING, "low_power" to T.STRING, "world_zones" to T.STRING, "allowance" to T.STRING, "home_saved" to T.BOOL, "shortcuts" to T.STRING, "shortcuts_use" to T.BOOL, "home_cards" to T.STRING),
+        "tm_trip" to mapOf("home_country" to T.STRING, "home_zone" to T.STRING, "mode" to T.STRING, "low_power" to T.STRING, "world_zones" to T.STRING, "allowance" to T.STRING, "home_saved" to T.BOOL, "budget" to T.FLOAT, "shortcuts" to T.STRING, "shortcuts_use" to T.BOOL, "home_cards" to T.STRING),
         "tm_rates" to mapOf("home" to T.STRING, "favs" to T.STRING),
         "tm_ledgers" to mapOf("names" to T.STRING, "last" to T.STRING, "budgets" to T.STRING),
         "tm_people" to mapOf("names" to T.STRING),
@@ -37,13 +37,16 @@ object BackupSettings {
         else -> 4000
     }
 
+    /** The settings files that travel in the backup (for the test that checks the wipe covers them). */
+    val files: Set<String> get() = allowed.keys
+
     /** The current values of the listed settings, for the backup file. Settings that were never changed are simply left out. */
     fun snapshot(ctx: Context): JSONObject {
         val out = JSONObject()
         for ((file, keys) in allowed) {
             val p = ctx.applicationContext.getSharedPreferences(file, Context.MODE_PRIVATE)
             val part = JSONObject()
-            for ((k, t) in keys) if (p.contains(k)) runCatching { when (t) { T.STRING -> part.put(k, p.getString(k, "")); T.BOOL -> part.put(k, p.getBoolean(k, false)); T.INT -> part.put(k, p.getInt(k, 0)) } }
+            for ((k, t) in keys) if (p.contains(k)) runCatching { when (t) { T.STRING -> part.put(k, p.getString(k, "")); T.BOOL -> part.put(k, p.getBoolean(k, false)); T.INT -> part.put(k, p.getInt(k, 0)); T.FLOAT -> part.put(k, p.getFloat(k, 0f).toDouble()) } }
             if (part.length() > 0) out.put(file, part)
         }
         return out
@@ -62,6 +65,7 @@ object BackupSettings {
                     T.STRING -> if (v is String && v.length <= maxChars(file)) ok[k] = v
                     T.BOOL -> if (v is Boolean) ok[k] = v
                     T.INT -> if (v is Int && v in 1..100_000) ok[k] = v
+                    T.FLOAT -> if (v is Number && v !is Boolean) { val d = v.toDouble(); if (d.isFinite() && d >= 0 && d <= 1e12) ok[k] = d.toFloat() }
                 }
             }
             if (ok.isNotEmpty()) out[file] = ok
@@ -73,7 +77,7 @@ object BackupSettings {
     fun apply(ctx: Context, raw: JSONObject) {
         for ((file, values) in accepted(raw)) {
             val e = ctx.applicationContext.getSharedPreferences(file, Context.MODE_PRIVATE).edit()
-            for ((k, v) in values) when (v) { is String -> e.putString(k, v); is Boolean -> e.putBoolean(k, v); is Int -> e.putInt(k, v) }
+            for ((k, v) in values) when (v) { is String -> e.putString(k, v); is Boolean -> e.putBoolean(k, v); is Int -> e.putInt(k, v); is Float -> e.putFloat(k, v) }
             e.apply()
         }
     }

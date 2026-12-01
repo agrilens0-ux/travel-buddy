@@ -218,6 +218,12 @@ abstract class AppDb : RoomDatabase() {
          * Erases all real data for good: the file is deleted and its key is forgotten, so even a
          * recovered copy of the file cannot be opened. The next open starts a fresh empty database.
          */
+        /**
+         * The settings files erased with the real data. Every settings file that travels in the backup (BackupSettings) must be listed here
+         * (or be public data such as the downloaded exchange-rate table), so a wipe leaves no names, budgets or links behind; a test checks it.
+         */
+        val WIPED_PREFS: List<String> get() = WipeList.prefs
+
         fun wipeReal(context: Context) = synchronized(this) {
             val app = context.applicationContext
             real?.close()

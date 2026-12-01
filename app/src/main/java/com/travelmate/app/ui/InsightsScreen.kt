@@ -207,7 +207,7 @@ fun InsightsScreen(dao: ExpenseDao, rates: RateStore) {
                         val bad = ov.level != Budgets.Level.OK
                         LinearProgressIndicator(progress = { ov.used.coerceIn(0.0, 1.0).toFloat() }, modifier = Modifier.fillMaxWidth().height(10.dp),
                             color = if (bad) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
-                        Text("Budget ${CurrencyLogic.format(b, home)} $home · ${(ov.used * 100).toInt()}% used", style = MaterialTheme.typography.bodyMedium)
+                        Text("Budget ${CurrencyLogic.format(b, home)} $home · ${Budgets.percent(ov.spent, b)}% used", style = MaterialTheme.typography.bodyMedium)
                         Budgets.message(ov.level, ov.spent, b, home)?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error) }
                     }
                     TextButton(onClick = { budgetDialog = true }, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) { Text(if (b == null) "Set a budget" else "Change budget") }
