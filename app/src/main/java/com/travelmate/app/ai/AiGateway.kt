@@ -5,7 +5,7 @@ import com.travelmate.app.data.AiCacheEntry
 import com.travelmate.app.data.AppDb
 import java.security.MessageDigest
 
-enum class Kind(val saved: Boolean = true) { GUIDE, INSIGHT, PLAN, TEST(false), TRANSLATE(false), CONVERSATION(false) }
+enum class Kind { GUIDE, INSIGHT, PLAN, TEST, TRANSLATE }
 
 /**
  * The one place every AI request goes through. It picks the service the user chose, keeps answers short in
