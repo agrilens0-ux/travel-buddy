@@ -25,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -129,7 +130,7 @@ fun MoneyOverviewCard(o: MoneyOverview.Overview, home: String, scopeLabel: Strin
         if (o.budget != null) {
             LinearProgressIndicator(progress = { o.used.coerceIn(0.0, 1.0).toFloat() }, modifier = Modifier.fillMaxWidth().height(10.dp),
                 color = if (o.level == Budgets.Level.OK) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
-            Text("Budget ${CurrencyLogic.format(o.budget, home)} $home · ${(o.used * 100).toInt()}% used", style = MaterialTheme.typography.bodySmall)
+            Text("Budget ${CurrencyLogic.format(o.budget, home)} $home · ${Budgets.percent(o.spent, o.budget)}% used", style = MaterialTheme.typography.bodySmall)
             Budgets.message(o.level, o.spent, o.budget, home)?.let {
                 Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (over) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primaryContainer).padding(Space.M)) {
                     Text(it, style = MaterialTheme.typography.bodyMedium, color = if (over) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onPrimaryContainer)
@@ -152,16 +153,27 @@ fun MoneyOverviewCard(o: MoneyOverview.Overview, home: String, scopeLabel: Strin
 /** Asks for the budget of one heading, in the home currency. Saving an empty box removes the budget. */
 @Composable
 fun BudgetDialog(heading: String, home: String, current: Double?, onSave: (Double?) -> Unit, onClose: () -> Unit) {
-    var text by remember { mutableStateOf(current?.let { "%.0f".format(Locale.US, it) } ?: "") }
+    var text by rememberSaveable { mutableStateOf(current?.let { Budgets.editText(it) } ?: "") }
+    var error by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onClose, title = { Text("Budget for $heading") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(Space.S)) {
-                OutlinedTextField(text, { text = it.filter { c -> c.isDigit() || c == '.' }.take(12) }, label = { Text("Budget in $home") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(text, { text = it.filter { c -> c.isDigit() || c == '.' || c == ',' }.take(15); error = "" }, label = { Text("Budget in $home") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                    isError = error.isNotEmpty(), keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal))
+                if (error.isNotEmpty()) Text(error, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                 HintText("You get a message at 80% and again when you reach it. Leave it empty to have no budget.")
             }
         },
-        confirmButton = { TextButton(onClick = { onSave(text.toDoubleOrNull()?.takeIf { it > 0 }); onClose() }) { Text("Save") } },
-        dismissButton = { TextButton(onClick = onClose) { Text("Cancel") } },
+        confirmButton = {
+            TextButton(onClick = {
+                when (val t = Budgets.parseTyped(text)) {
+                    is Budgets.Typed.Empty -> { onSave(null); onClose() }
+                    is Budgets.Typed.Amount -> { onSave(t.value); onClose() }
+                    is Budgets.Typed.Invalid -> error = "Type a number like 1500 or 1500.50, or leave it empty for no budget."
+                }
+            }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Save") }
+        },
+        dismissButton = { TextButton(onClick = onClose, modifier = Modifier.heightIn(min = 48.dp)) { Text("Cancel") } },
     )
 }

@@ -61,17 +61,44 @@ object Budgets {
     fun inHome(b: Budget, home: String, rates: Map<String, Double>): Double? =
         if (b.currency.equals(home, true)) b.amount else CurrencyLogic.convert(b.amount, b.currency, home, rates)
 
-    /** NONE with no budget, OK under 80%, WARN from 80% up to the budget, OVER once the budget is reached or passed. */
-    fun level(spent: Double, budget: Double): Level = when {
-        budget <= 0 -> Level.NONE
-        spent >= budget -> Level.OVER
-        spent >= budget * 0.8 -> Level.WARN
-        else -> Level.OK
+    /** Spent and budget in whole cents, so 80.00 of 100.00 is exactly 80% whatever the floating-point sums look like. */
+    private fun cents(v: Double): Long = Math.round(v * 100.0)
+
+    /** Whole percent of the budget used, rounded down in cents (79.999999 of 100 that is really 80.00 counts as 80). 0 with no budget. */
+    fun percent(spent: Double, budget: Double): Int {
+        if (budget <= 0) return 0
+        val b = cents(budget).coerceAtLeast(1L)
+        return (cents(spent).coerceAtLeast(0L) * 100L / b).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
     }
 
+    /** NONE with no budget, OK under 80%, WARN from 80% up to the budget, OVER once the budget is reached or passed. Compared in cents. */
+    fun level(spent: Double, budget: Double): Level {
+        if (budget <= 0) return Level.NONE
+        val b = cents(budget).coerceAtLeast(1L); val s = cents(spent)
+        return when {
+            s >= b -> Level.OVER
+            s * 5L >= b * 4L -> Level.WARN
+            else -> Level.OK
+        }
+    }
+
+    /** What the typed budget means: null for an empty box (no budget), a positive amount, or [Invalid] when the text is not a number. */
+    sealed class Typed { object Empty : Typed(); object Invalid : Typed(); data class Amount(val value: Double) : Typed() }
+
+    fun parseTyped(text: String): Typed {
+        val t = text.trim().replace(',', '.')
+        if (t.isEmpty()) return Typed.Empty
+        if (!Regex("""\d{1,12}(\.\d{1,2})?""").matches(t)) return Typed.Invalid
+        val v = t.toDouble()
+        return if (v > 0) Typed.Amount(v) else Typed.Invalid
+    }
+
+    /** The budget as shown in the box: whole numbers plain, otherwise up to two decimals. */
+    fun editText(v: Double): String = if (Math.abs(v - Math.rint(v)) < 0.005) "%.0f".format(Locale.US, v) else "%.2f".format(Locale.US, v)
+
     fun message(level: Level, spent: Double, budget: Double, home: String): String? = when (level) {
-        Level.WARN -> "You have used ${(spent / budget * 100).toInt()}% of your budget. ${CurrencyLogic.format(budget - spent, home)} $home left."
-        Level.OVER -> if (spent > budget) "Over budget by ${CurrencyLogic.format(spent - budget, home)} $home." else "You have used all of your budget."
+        Level.WARN -> "You have used ${percent(spent, budget)}% of your budget. ${CurrencyLogic.format(budget - spent, home)} $home left."
+        Level.OVER -> if (cents(spent) > cents(budget)) "Over budget by ${CurrencyLogic.format(spent - budget, home)} $home." else "You have used all of your budget."
         else -> null
     }
 }
