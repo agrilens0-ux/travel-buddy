@@ -160,6 +160,11 @@ class TripState(context: Context) {
         get() = prefs.getBoolean("shortcuts_use", false)
         set(v) { prefs.edit().putBoolean("shortcuts_use", v).apply() }
 
+    /** Which Home cards show and in which order (see HomeCards.encode). Empty = the default order, all shown. */
+    var homeCards: String
+        get() = prefs.getString("home_cards", "") ?: ""
+        set(v) { prefs.edit().putString("home_cards", v).apply() }
+
     /** Trip budget in the home currency. 0 = none set. */
     var budget: Double
         get() = prefs.getFloat("budget", 0f).toDouble()
@@ -216,13 +221,28 @@ fun HomeScreen(
 
     val home = rates.homeCurrency
     val rateMap = remember(expenses) { rates.rates() }
-    var spentTotal = 0.0; var spentToday = 0.0
     val zone = java.time.ZoneId.systemDefault()
-    expenses.filter { it.category != com.travelmate.app.logic.Insights.SETTLEMENT }.forEach { e ->
-        val v = com.travelmate.app.logic.Insights.homeValue(e, home, rateMap) ?: return@forEach
-        spentTotal += v
-        if (java.time.Instant.ofEpochMilli(e.dateMillis).atZone(zone).toLocalDate() == today) spentToday += v
+
+    // the active trip (a few bytes of settings, read once; the hero and Today never wait for the database)
+    val tripStore = remember { com.travelmate.app.data.TripStore(ctx) }
+    var tripTick by remember { mutableStateOf(0) }
+    val activeTrip = remember(tripTick) { runCatching { tripStore.active(today) }.getOrNull() }
+    val tripLinks = remember(tripTick) { runCatching { tripStore.links() }.getOrDefault(com.travelmate.app.logic.TripLinks()) }
+    val tripZone = activeTrip?.zone ?: zone
+
+    // money: everything (for the Ready checklist) and what belongs to the trip's expense heading (for the Money line)
+    val spend = remember(expenses, rateMap, home, activeTrip?.ledger) {
+        var total = 0.0; var todaySum = 0.0; var tripTotal = 0.0; var tripToday = 0.0; var tripCount = 0
+        val ledger = activeTrip?.ledger?.takeIf { it.isNotBlank() }
+        expenses.filter { it.category != com.travelmate.app.logic.Insights.SETTLEMENT }.forEach { e ->
+            val v = com.travelmate.app.logic.Insights.homeValue(e, home, rateMap) ?: return@forEach
+            val isToday = java.time.Instant.ofEpochMilli(e.dateMillis).atZone(zone).toLocalDate() == today
+            total += v; if (isToday) todaySum += v
+            if (ledger == null || com.travelmate.app.logic.Ledgers.of(e).equals(ledger, ignoreCase = true)) { tripTotal += v; tripCount++; if (isToday) tripToday += v }
+        }
+        doubleArrayOf(total, todaySum, tripTotal, tripToday, tripCount.toDouble())
     }
+    val spentTotal = spend[0]; val spentToday = spend[1]
 
     var homeTick by remember { mutableStateOf(0) }
     var showHomeSetup by remember { mutableStateOf(false) }
@@ -244,6 +264,58 @@ fun HomeScreen(
         if (s.sub == "Nearby" && s.arg != null) NearbyBus.category = s.arg
         if (s.key == "expense") ExpenseBus.focusAdd = true
         onOpen(s.group, s.sub)
+    }
+
+    // which cards show and in which order ("Edit home")
+    var cardsTick by remember { mutableStateOf(0) }
+    var editingHome by remember { mutableStateOf(false) }
+    val order = remember(cardsTick) { com.travelmate.app.logic.HomeCards.visible(trip.homeCards) }
+    if (editingHome) EditHomeDialog(
+        start = remember { com.travelmate.app.logic.HomeCards.decode(trip.homeCards) },
+        onSave = { entries -> trip.homeCards = com.travelmate.app.logic.HomeCards.encode(entries); cardsTick++; editingHome = false },
+        onReset = { trip.homeCards = ""; cardsTick++; editingHome = false },
+        onDismiss = { editingHome = false },
+    )
+
+    // the readiness number of the active trip (the same checks as the Trip page), computed off the main thread after the first frame
+    val readyChecks by androidx.compose.runtime.produceState<List<com.travelmate.app.logic.ReadyCheck>?>(null, activeTrip?.id, maps) {
+        val t = activeTrip ?: return@produceState
+        if (maps == null || com.travelmate.app.logic.HomeCards.Card.TRIP !in order) return@produceState
+        value = withContext(Dispatchers.IO) {
+            runCatching {
+                com.travelmate.app.data.ReadyGather.install(ctx, maps)
+                val code = t.country.ifBlank { country.orEmpty() }
+                val first = LangData.suggest(code).firstOrNull()
+                val have = runCatching { lang.downloaded() }.getOrDefault(emptySet())
+                val areas = runCatching { maps.list() }.getOrDefault(emptyList())
+                val passport = db.documents().all().first().filter { it.type == "Passport" && it.expiryDay != null }.maxOfOrNull { it.expiryDay!! }
+                val cur = CurrencyLogic.currencyOf(code)
+                val input = com.travelmate.app.logic.ReadinessInput(
+                    needsLanguage = first != null, languageReady = first != null && first in have,
+                    speechApplicable = first != null && com.travelmate.app.speech.VoskModels.entry(first) != null, speechReady = first != null && com.travelmate.app.speech.VoskModels.isInstalled(ctx, first),
+                    mapSaved = areas.any { it.complete && it.country.equals(code, true) },
+                    currencyNeeded = cur != null && cur != rates.homeCurrency, ratesAgeDays = rates.ageDays(),
+                    passportDaysLeft = passport?.let { ExpiryLogic.daysLeft(it, LocalDate.now()) },
+                    contacts = db.contacts().all().first().size, backupDaysAgo = com.travelmate.app.backup.BackupInfo.daysAgo(ctx),
+                    notificationsOn = androidx.core.app.NotificationManagerCompat.from(ctx).areNotificationsEnabled(),
+                )
+                com.travelmate.app.logic.TripReadiness.run(com.travelmate.app.logic.ReadinessContext(t, LocalDate.now(), input))
+            }.getOrNull()
+        }
+    }
+
+    // the Today agenda and the saved weather, also off the main thread
+    val agendaPair by androidx.compose.runtime.produceState<Pair<List<com.travelmate.app.logic.HomeCards.AgendaItem>, String>?>(null, eventsN, activeTrip?.id, tripLinks) {
+        val evs = eventsN ?: return@produceState
+        if (com.travelmate.app.logic.HomeCards.Card.TODAY !in order) return@produceState
+        value = withContext(Dispatchers.IO) {
+            val mine = activeTrip?.let { com.travelmate.app.logic.TripMath.eventsFor(it, evs, tripLinks) } ?: evs
+            val extras = runCatching { com.travelmate.app.data.PlanExtraStore(ctx).all() }.getOrDefault(emptyMap())
+            val items = com.travelmate.app.logic.HomeCards.agenda(mine, { extras[it] ?: com.travelmate.app.logic.PlanExtra() }, System.currentTimeMillis(), tripZone, android.text.format.DateFormat.is24HourFormat(ctx))
+            val w = com.travelmate.app.ui.WeatherStore.cached(ctx)
+            val line = if (w == null) "" else com.travelmate.app.logic.HomeCards.weatherLine(w.first, java.time.LocalDate.now(), ((System.currentTimeMillis() - w.second) / 3_600_000L).coerceAtLeast(0))
+            items to line
+        }
     }
 
     LazyColumn(verticalArrangement = Arrangement.spacedBy(com.travelmate.app.ui.theme.Space.Between)) {
@@ -283,6 +355,9 @@ fun HomeScreen(
                                 java.time.ZonedDateTime.ofInstant(nowI, here).format(java.time.format.DateTimeFormatter.ofPattern("EEE, d MMM")) + (countryName?.let { " · $flag $it" } ?: ""),
                                 style = MaterialTheme.typography.bodySmall, color = androidx.compose.ui.graphics.Color(0xCCFFFFFF), maxLines = 1,
                             )
+                        }
+                        androidx.compose.material3.IconButton(onClick = { editingHome = true }, Modifier.size(com.travelmate.app.ui.theme.Space.MinTouch)) {
+                            Icon(Icons.Filled.Tune, "Edit home: reorder or hide cards", tint = androidx.compose.ui.graphics.Color.White)
                         }
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(com.travelmate.app.ui.theme.Space.S)) {
