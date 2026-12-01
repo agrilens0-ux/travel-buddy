@@ -178,6 +178,7 @@ class TripFileTest {
         override suspend fun setKind(id: Long, kind: String) { list.value = list.value.map { if (it.id == id) it.copy(kind = kind) else it } }
         override suspend fun clearHome() { list.value = list.value.map { it.copy(home = false) } }
         override suspend fun markHome(id: Long) { list.value = list.value.map { if (it.id == id) it.copy(home = true) else it } }
+        override suspend fun rename(id: Long, name: String, kind: String) { list.value = list.value.map { if (it.id == id) it.copy(name = name, kind = kind) else it } }
         override suspend fun deleteAll() { list.value = emptyList() }
     }
 
