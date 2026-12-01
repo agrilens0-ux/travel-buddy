@@ -277,6 +277,9 @@ public enum AiReplies {
         return AiResult(text: text, inputTokens: num(u?["input_tokens"]), outputTokens: num(u?["output_tokens"]), refused: (j["stop_reason"] as? String) == "refusal")
     }
 
+    static let keyLike = Rx.make("AIza[A-Za-z0-9_\\-]{10,}|sk-[A-Za-z0-9_\\-]{10,}")
+
+    /// Turns a failed response into a plain message. The response text is never shown whole, and the key never appears.
     public static func failure(status: Int, body: String) -> AiError {
         let text = body.lowercased()
         let err = ((try? JSONSerialization.jsonObject(with: Data(body.utf8))) as? [String: Any])?["error"] as? [String: Any]

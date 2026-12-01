@@ -32,7 +32,7 @@ final class AiSettingsStore {
     func model(_ p: Provider? = nil) -> String {
         let p = p ?? provider
         if let m = chosenModel(p) { return m }
-        switch p { case .claude: return economy ? "claude-haiku-5-5" : Pricing.defaultModel; case .openai: return "gpt-5-mini"; case .gemini: return "gemini-2.5-flash"; case .custom: return "" }
+        return AiRequests.defaultModel(p, economy: economy)
     }
     func baseUrl(_ p: Provider? = nil) -> String { let p = p ?? provider; return p == .custom ? customBase : p.defaultBase }
 
@@ -109,7 +109,9 @@ struct AiBackend {
     }
 
     func geminiBody(system: String, user: String, maxTokens: Int64, noThinking: Bool) -> [String: Any] {
-        var cfg: [String: Any] = ["maxOutputTokens": maxTokens]; if noThinking { cfg["thinkingConfig"] = ["thinkingBudget": 0] }
+        // newer models think silently and that counts against the limit, so leave room for it
+        let out: Int64 = noThinking ? maxTokens : Swift.max(maxTokens, 1024)
+        var cfg: [String: Any] = ["maxOutputTokens": out]; if noThinking { cfg["thinkingConfig"] = ["thinkingBudget": 0] }
         return ["systemInstruction": ["parts": [["text": system]]], "contents": [["role": "user", "parts": [["text": user]]]], "generationConfig": cfg]
     }
 
@@ -127,7 +129,7 @@ struct AiBackend {
             return try AiReplies.parseOpenAI(text(d))
         case .gemini:
             let path = "/models/" + (model.hasPrefix("models/") ? String(model.dropFirst(7)) : model) + ":generateContent"
-            let canSkip = (economy || effort == .low) && model.contains("flash")
+            let canSkip = AiRequests.geminiCanSkipThinking(model: model, economy: economy, low: effort == .low)
             var (d, s) = try await call(request("POST", path, key: key, body: geminiBody(system: system, user: user, maxTokens: maxTokens, noThinking: canSkip)))
             if s == 400, canSkip, text(d).lowercased().contains("thinking") { (d, s) = try await call(request("POST", path, key: key, body: geminiBody(system: system, user: user, maxTokens: maxTokens, noThinking: false))) }
             guard (200...299).contains(s) else { throw AiReplies.failure(status: s, body: text(d)) }
