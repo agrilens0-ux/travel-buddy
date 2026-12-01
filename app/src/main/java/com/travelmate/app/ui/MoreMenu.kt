@@ -7,6 +7,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.CloudDownload
+import androidx.compose.material.icons.filled.SupportAgent
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Luggage
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.MaterialTheme
@@ -105,33 +108,46 @@ object TripHubData {
     )
 }
 
-/** What is in the Menu (opened from the top bar), in at most four plain headings. Nothing here is a bottom tab. */
+/** What is in the Menu (opened from the top bar), under five plain headings. Nothing here is a bottom tab, and no page is listed twice. */
 object MoreMenuData {
     val sections: List<Pair<String, List<MoreItem>>> get() = listOf(
+        "Me" to listOf(
+            MoreItem("MyDetails", "My details", "Your name and contact, used on cards and groups", PageIcons.Profile),
+            MoreItem("Notes", "Notes", "Saved conversations, camera translations and your own notes", PageIcons.Chat),
+            MoreItem("Travels", "My travels", "Days abroad and Schengen days", PageIcons.Travels),
+        ),
         "Safety and backup" to listOf(
             MoreItem("SOS", "SOS", "Emergency numbers, medical card, tell someone", PageIcons.Sos),
             MoreItem("Safety", "Backup and security", "Backup, safety copies, PIN, emergency contacts", PageIcons.Safety),
             MoreItem("Vault", "Passwords", "Saved passwords, encrypted", PageIcons.Vault),
             MoreItem("Privacy", "Privacy and storage", "What is protected and what takes space", PageIcons.Privacy),
         ),
-        "Travel info" to listOf(
-            MoreItem("Notes", "Notes", "Saved conversations, camera translations and your own notes", PageIcons.Chat),
+        "Offline Center" to listOf(
+            MoreItem("Offline", "Offline Center", "Everything downloaded, its size, and what to get for your trip", Icons.Filled.CloudDownload),
             MoreItem("Languages", "Language packs", "Download languages so translation works offline", PageIcons.Languages),
             MoreItem("Essentials", "Country essentials", "Plugs, driving side, tipping, dialling", PageIcons.Essentials),
             MoreItem("Time", "Time and calls", "Home time, other cities, jet lag", PageIcons.Time),
             MoreItem("Intel", "Destination facts", "Holidays and local facts, with their source", PageIcons.Intel),
-            MoreItem("Travels", "My travels", "Days abroad and Schengen days", PageIcons.Travels),
         ),
-        "Me and the app" to listOf(
-            MoreItem("MyDetails", "My details", "Your name and contact, used on cards and groups", PageIcons.Profile),
+        "Settings" to listOf(
+            MoreItem("AllSettings", "All settings", "Listening, translation, home, notifications, text size, lock", Icons.Filled.Tune),
             MoreItem("Settings", "AI settings", "Your own AI key, if you want the AI guide", PageIcons.Settings),
+        ),
+        "Help and support" to listOf(
+            MoreItem("Help", "Help and support", "How-to steps, privacy, terms, about, report a problem", Icons.Filled.SupportAgent),
         ),
     )
 
-    /** Every page that lives in the Menu. */
-    val subs: Set<String> get() = sections.flatMap { it.second }.map { it.sub }.toSet()
+    /** Pages that open from the Help page (not listed in the Menu itself). */
+    val subPages: List<Pair<String, String>> = listOf(
+        "HelpHowTo" to "How to use the app", "HelpPrivacy" to "Privacy policy", "HelpTerms" to "Terms of use",
+        "HelpAbout" to "About", "HelpCredits" to "Credits and licences", "HelpReport" to "Report a problem",
+    )
 
-    fun title(sub: String): String = sections.flatMap { it.second }.firstOrNull { it.sub == sub }?.title ?: sub
+    /** Every page that lives in the Menu, including the pages opened from the Help page. */
+    val subs: Set<String> get() = sections.flatMap { it.second }.map { it.sub }.toSet() + subPages.map { it.first }
+
+    fun title(sub: String): String = sections.flatMap { it.second }.firstOrNull { it.sub == sub }?.title ?: subPages.firstOrNull { it.first == sub }?.second ?: sub
 }
 
 @Composable
@@ -144,10 +160,7 @@ fun MoreMenuScreen(onPick: (String) -> Unit) {
             }
         }
         item {
-            AppCard(title = "About") {
-                Text("Travel Buddy ${com.travelmate.app.BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.titleSmall)
-                Text("Made for travellers. Your data stays on this phone.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+            Text("Travel Buddy ${com.travelmate.app.BuildConfig.VERSION_NAME}. Made for travellers. Your data stays on this phone.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         item { com.travelmate.app.ui.theme.BrandFooter() }
     }

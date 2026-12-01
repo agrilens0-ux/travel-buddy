@@ -230,7 +230,7 @@ abstract class AppDb : RoomDatabase() {
             DbKey.forget(app, DocStore.REAL_KEY)
             com.travelmate.app.ai.AiSettings(app).wipe()      // the API key and AI settings go too
             // trip details (country, mode, budget, hotel-related prefs) and saved holiday lists go too
-            listOf("tm_trip", "tm_intel", "tm_backup", "tm_nearby", "tm_weather", "tm_route", "tm_checkin", "tm_lostphone", "tm_ledgers", "tm_trips", "tm_tready", "tm_plan").forEach { app.getSharedPreferences(it, Context.MODE_PRIVATE).edit().clear().apply() }
+            listOf("tm_trip", "tm_intel", "tm_backup", "tm_nearby", "tm_weather", "tm_route", "tm_checkin", "tm_lostphone", "tm_ledgers", "tm_trips", "tm_tready", "tm_plan", "tm_offline").forEach { app.getSharedPreferences(it, Context.MODE_PRIVATE).edit().clear().apply() }
             TripReadyStore.deleteLogos(app)      // pickup card logos go too
             runCatching { java.io.File(app.filesDir, "trips").deleteRecursively() }      // imported trip files and the list of trips go too
         }

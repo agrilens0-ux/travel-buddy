@@ -24,6 +24,7 @@ object BackupSettings {
         "tm_checkin" to mapOf("enabled" to T.BOOL, "repeat" to T.BOOL, "minutes" to T.INT),
         "tm_lostphone" to mapOf("show" to T.BOOL),
         "tm_backup" to mapOf("remind" to T.BOOL),
+        "tm_offline" to mapOf("wifi_only" to T.BOOL),
     )
 
     /** The current values of the listed settings, for the backup file. Settings that were never changed are simply left out. */
