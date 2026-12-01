@@ -39,7 +39,7 @@ object ExpiryNotifier {
 
         // forget reminder history for documents that no longer exist
         val live = docs.map { "doc_${it.id}" }.toSet()
-        prefs.all.keys.filter { it !in live }.forEach { prefs.edit().remove(it).apply() }
+        prefs.all.keys.filter { it.startsWith("doc_") && it !in live }.forEach { prefs.edit().remove(it).apply() }
 
         for (d in docs) {
             val expiry = d.expiryDay ?: continue
@@ -53,6 +53,34 @@ object ExpiryNotifier {
             prefs.edit().putInt("doc_${d.id}", stage).apply()
             sent++
         }
+        sent += runTripPassportAlerts(app, docs, prefs, nm, today)
+        return sent
+    }
+
+    /**
+     * A passport that expires before a trip ends, or soon after it ("trip dates + 6 months"), is announced once per trip. The text only
+     * compares dates and says to check the destination's own rule; it never states a universal rule.
+     */
+    private fun runTripPassportAlerts(
+        app: Context, docs: List<com.travelmate.app.data.DocumentItem>, prefs: android.content.SharedPreferences,
+        nm: NotificationManagerCompat, today: LocalDate,
+    ): Int {
+        val store = com.travelmate.app.data.TripStore(app)
+        val links = store.links()
+        val trips = store.list().filter { t -> !t.archived && t.endDay?.isBefore(today) == false && t.startDay?.isBefore(today.plusDays(366)) != false }
+        val liveKeys = HashSet<String>()
+        var sent = 0
+        for (t in trips) for (d in com.travelmate.app.logic.TripMath.documentsFor(t, docs, links)) {
+            val key = "pp_${d.id}_${t.id}_${d.expiryDay}"
+            liveKeys += key
+            val text = com.travelmate.app.logic.DocFields.passportTripAlert(d, t, today) ?: continue
+            if (prefs.getBoolean(key, false) || !nm.areNotificationsEnabled()) continue
+            ensureChannel(app)
+            nm.notify(7000 + ((d.id * 31 + t.id.hashCode()) and 0xFFF).toInt(), build(app, "$text (${t.name})"))
+            prefs.edit().putBoolean(key, true).apply()
+            sent++
+        }
+        prefs.all.keys.filter { it.startsWith("pp_") && it !in liveKeys }.forEach { prefs.edit().remove(it).apply() }
         return sent
     }
 
