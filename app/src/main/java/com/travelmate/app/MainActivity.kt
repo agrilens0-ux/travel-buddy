@@ -490,6 +490,16 @@ class MainActivity : FragmentActivity() {
                         "Vault" -> VaultScreen(db.vault())
                         "Privacy" -> com.travelmate.app.ui.StorageScreen(pins, aiSettings)
                         "Settings" -> SettingsScreen(aiSettings, gateway)
+                        // the new Menu pages: Offline Center, All settings, Help and the pages opened from Help (one step deeper, so Back returns)
+                        "Offline" -> com.travelmate.app.ui.OfflineCenterScreen(db, lang, maps, ::open)
+                        "AllSettings" -> com.travelmate.app.ui.SettingsHubScreen { stackText = (stack + it).joinToString(",") }
+                        "Help" -> com.travelmate.app.ui.HelpScreen { stackText = (stack + it).joinToString(",") }
+                        "HelpHowTo" -> com.travelmate.app.ui.HelpDocScreen("How to use the app", "Short steps, no internet needed", "howto.md")
+                        "HelpPrivacy" -> com.travelmate.app.ui.HelpDocScreen("Privacy policy", "What is stored and what is sent", "privacy.md")
+                        "HelpTerms" -> com.travelmate.app.ui.HelpDocScreen("Terms of use", "The rules of using the app", "terms.md")
+                        "HelpCredits" -> com.travelmate.app.ui.HelpDocScreen("Credits and licences", "Photos, maps, fonts and open-source parts", "credits.md")
+                        "HelpAbout" -> com.travelmate.app.ui.AboutScreen()
+                        "HelpReport" -> com.travelmate.app.ui.ReportProblemScreen()
                         "Group" -> com.travelmate.app.ui.GroupScreen(db, ::open)
                         "Places" -> com.travelmate.app.ui.PlacesPage(placesMonth, { placesMonth = it },
                             onOpenPlanner = { iso -> plannerIso = iso; open("Explore", "Planner") },

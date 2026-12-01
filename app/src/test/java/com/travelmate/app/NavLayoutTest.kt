@@ -25,8 +25,14 @@ class NavLayoutTest {
         NavData.tabNames.flatMap { NavData.subsOf(it) }.forEach { assertTrue("short label: $it", NavData.tabLabel(it).length <= 10) }
     }
 
-    @Test fun menuHasAtMostFourPlainHeadings() {
-        assertTrue(MoreMenuData.sections.size <= 4)
+    @Test fun menuHasTheFivePlainHeadings() {
+        assertEquals(listOf("Me", "Safety and backup", "Offline Center", "Settings", "Help and support"), MoreMenuData.sections.map { it.first })
+        // every page the old Menu had is still reachable, and so are the new ones and the Help pages
+        listOf("Notes", "Languages", "Essentials", "Time", "Intel", "Travels", "SOS", "Safety", "Vault", "Privacy", "Settings", "MyDetails",
+            "Offline", "AllSettings", "Help", "HelpHowTo", "HelpPrivacy", "HelpTerms", "HelpAbout", "HelpCredits", "HelpReport")
+            .forEach { assertTrue("$it is in the Menu", it in MoreMenuData.subs); assertEquals(Dest.Page(it, null), NavData.resolve("More", it)) }
+        assertTrue("sub pages are not also listed in the Menu", MoreMenuData.subPages.none { sp -> MoreMenuData.sections.any { s -> s.second.any { it.sub == sp.first } } })
+        MoreMenuData.subPages.forEach { assertTrue(NavData.pageTitle(it.first).isNotBlank() && NavData.pageTitle(it.first) != it.first) }
         MoreMenuData.sections.forEach { (title, items) -> assertTrue(title.isNotBlank() && items.isNotEmpty()) }
         val subs = MoreMenuData.sections.flatMap { it.second }.map { it.sub }
         assertEquals("no page listed twice", subs.size, subs.toSet().size)
