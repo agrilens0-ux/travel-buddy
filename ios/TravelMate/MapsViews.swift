@@ -58,6 +58,7 @@ struct TakeMeBackView: View {
         let here = loc.here
         let target = SafePlaces.choose(places.safePlaces, here: here)
         List {
+            HotelBackSections(loc: loc)
             if places.pins.isEmpty { Section { Text("Save your hotel first in Saved places.").foregroundStyle(.orange); NavigationLink("Saved places") { PlacesView() } } }
             if let t = target {
                 Section(retrace ? "Retracing your steps" : "Back to \(t.name)") {
