@@ -44,7 +44,7 @@ public enum PlanBuilder {
         }
     }
 
-    static let utc: Calendar = { var c = Calendar(identifier: .gregorian); c.timeZone = TimeZone(identifier: "UTC")!; return c }()
+    public static let utc: Calendar = { var c = Calendar(identifier: .gregorian); c.timeZone = TimeZone(identifier: "UTC")!; return c }()
     public static func addDays(_ d: Date, _ n: Int) -> Date { utc.date(byAdding: .day, value: n, to: d) ?? d }
 
     public struct Stop: Equatable { public var time: String, text: String, note: String, own: Bool

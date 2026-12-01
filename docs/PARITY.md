@@ -68,4 +68,4 @@ Android limits offline downloads to 4 parallel requests and sends its own name i
 - **Directions from a Nearby row** open Apple Maps (walking), not the in-app route preview.
 - **Map tools**: Google Maps opens through its web link, Organic Maps through its om:// link (the page says so when it is not installed), and Apple Maps replaces "any maps app".
 - **Camera guide** (Guide > Ask AI) does not exist on iPhone. Camera translation is under Translate > Camera.
-- **Tipping photos**: the iPhone keeps the JPEG photos of Places (Android ships WebP copies of the same pictures).
+- **Photos in Places**: the iPhone keeps the JPEG photos of Places (Android ships WebP copies of the same pictures).
