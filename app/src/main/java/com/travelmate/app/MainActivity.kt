@@ -501,7 +501,9 @@ class MainActivity : FragmentActivity() {
                         "Camera" -> CameraScreen(lang, { open("More", "Languages") }, rateStore, country)
                         "Languages" -> TranslateScreen(lang)
                         "Assistant" -> com.travelmate.app.ui.AssistantScreen(db, rateStore, country, ::open, lang, maps, aiSettings)
-                        "Guide" -> GuideScreen(aiSettings, gateway, country, db.events(), onOpenSettings = { open("More", "Settings") }, onOpenPhrases = { open("Translate", "Phrases") })
+                        "Guide" -> GuideScreen(aiSettings, gateway,
+                            // with an active trip the guide opens on the trip's country, otherwise on where the phone is
+                            androidx.compose.ui.platform.LocalContext.current.let { c -> androidx.compose.runtime.remember(c, decoy) { com.travelmate.app.data.TripStore(c, decoy).active()?.country?.takeIf { it.isNotBlank() } } } ?: country, db.events(), onOpenSettings = { open("More", "Settings") }, onOpenPhrases = { open("Translate", "Phrases") })
                         "Planner" -> com.travelmate.app.ui.TripPlannerScreen(db, aiSettings, gateway, plannerIso ?: country, rateStore.homeCurrency, { rateStore.rates() }, { open("More", "Settings") })
                         "Notes" -> com.travelmate.app.ui.NotesScreen()
                         "Maps" -> MapScreen(maps, country, db.pins())
