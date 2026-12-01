@@ -1,11 +1,9 @@
 package com.travelmate.app
 
 import com.travelmate.app.lang.CameraTranslator
-import com.sun.net.httpserver.HttpServer
 import com.travelmate.app.ai.AiException
 import com.travelmate.app.ai.Http
 import com.travelmate.app.speech.WhisperModels
-import java.net.InetSocketAddress
 import org.junit.Assert.assertEquals
 import org.junit.Assert.fail
 import org.junit.Assert.assertFalse
@@ -26,15 +24,27 @@ class TranslateAuditTest {
     }
 
     @Test fun aRedirectIsNotFollowedSoTheKeyStaysWithTheChosenAddress() {
-        val seen = java.util.concurrent.atomic.AtomicInteger()
-        val other = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply { createContext("/") { ex -> seen.incrementAndGet(); ex.sendResponseHeaders(200, -1); ex.close() }; start() }
-        val first = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply {
-            createContext("/") { ex -> ex.responseHeaders.add("Location", "http://127.0.0.1:${other.address.port}/steal"); ex.sendResponseHeaders(302, -1); ex.close() }; start()
-        }
+        val other = java.net.ServerSocket(0, 5, java.net.InetAddress.getByName("127.0.0.1"))
+        val first = java.net.ServerSocket(0, 5, java.net.InetAddress.getByName("127.0.0.1"))
+        val hits = java.util.concurrent.atomic.AtomicInteger()
+        val t1 = Thread { runCatching { while (true) { other.accept().use { hits.incrementAndGet() } } } }.apply { isDaemon = true; start() }
+        val t2 = Thread {
+            runCatching {
+                while (true) first.accept().use { c ->
+                    c.getInputStream().read(ByteArray(2048))
+                    c.getOutputStream().write("HTTP/1.1 302 Found
+Location: http://127.0.0.1:${other.localPort}/steal
+Content-Length: 0
+Connection: close
+
+".toByteArray())
+                }
+            }
+        }.apply { isDaemon = true; start() }
         try {
-            val r = Http.call("GET", "http://127.0.0.1:${first.address.port}/v1/models", mapOf("Authorization" to "Bearer secret"))
-            assertEquals(302, r.status); assertEquals(0, seen.get())
-        } finally { first.stop(0); other.stop(0) }
+            val r = Http.call("GET", "http://127.0.0.1:${first.localPort}/v1/models", mapOf("Authorization" to "Bearer secret"))
+            assertEquals(302, r.status); assertEquals(0, hits.get())
+        } finally { runCatching { first.close() }; runCatching { other.close() }; t1.interrupt(); t2.interrupt() }
     }
 
     @Test fun crashReportsNeverHoldAnApiKey() {
