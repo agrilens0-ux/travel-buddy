@@ -69,3 +69,10 @@ Android limits offline downloads to 4 parallel requests and sends its own name i
 - **Map tools**: Google Maps opens through its web link, Organic Maps through its om:// link (the page says so when it is not installed), and Apple Maps replaces "any maps app".
 - **Camera guide** (Guide > Ask AI) does not exist on iPhone. Camera translation is under Translate > Camera.
 - **Photos in Places**: the iPhone keeps the JPEG photos of Places (Android ships WebP copies of the same pictures).
+## Trip area differences the platforms force
+- The trip model, storage keys (`tm_trips`, `tm_plan`, `tm_tready`), JSON, exports (text, PDF, .ics, trip file) and the 16 Ready-to-go checks are the same shared logic as Android, so a backup restores on either phone.
+- Ready to go: on iPhone speech uses the phone's own service, so "Offline speech" is always "not needed"; an offline map counts when any finished area is saved (the iPhone map library does not say which country an area is in); the language pack check uses Apple's translator (iOS 18 or later).
+- My plan: linked files are not offered (an iPhone file link stops working after a restart); linked Documents are. Reminders are local notifications (the soonest 60, iPhone allows 64). The country-zone menu for trips whose country has several zones is not on iPhone yet: the trip's own time zone, else the phone's.
+- Documents wallet: Face ID, Touch ID or the phone passcode (LocalAuthentication). A phone with no passcode cannot authenticate, so the lock does nothing there, the same rule as Android.
+- Pickup name card: the second-language lines are typed by the traveller (Apple's translator only runs inside its own sheet, so it cannot fill them in), and the card turns with the phone (no forced portrait or landscape). The logo comes from the photo library, shrunk to 512 px and kept in the app's private folder.
+- Take me back to my hotel: the hotel card is the same; the offline translator button for the local-language address is not offered on iPhone (typed or imported only). The offline TURN-BY-TURN line says honestly that the app has no turn-by-turn.

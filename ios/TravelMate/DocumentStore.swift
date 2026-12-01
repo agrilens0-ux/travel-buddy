@@ -85,6 +85,29 @@ final class DocumentStore {
         nextId += 1; save(); return true
     }
 
+    /// Like `add`, but returns the new id (so the document can be linked to a trip). `notes` is the stored text (DocFields.encode puts the category fields in it).
+    func addDoc(type: String, title: String, number: String, holder: String, expiryDay: Int64?, notes: String, photo: Data?) -> Int64? {
+        let id = nextId
+        guard add(type: type, title: title, number: number, holder: holder, expiryDay: expiryDay, notes: notes, photo: photo) else { return nil }
+        return id
+    }
+
+    /// Changes a document's own details. A new photo replaces the old one; nil keeps it.
+    @discardableResult
+    func update(_ id: Int64, type: String, title: String, number: String, holder: String, expiryDay: Int64?, notes: String, photo: Data?) -> Bool {
+        guard let i = docs.firstIndex(where: { $0.id == id }) else { return false }
+        let t = GroupSanitize.text(title, 80); guard !t.isEmpty else { return false }
+        var file = docs[i].photoFile
+        if let p = photo {
+            let name = "photo_\(id)_\(UUID().uuidString.prefix(6)).bin"
+            guard let blob = try? Vault.seal(p, key: key), (try? blob.write(to: dir.appendingPathComponent(name), options: [.atomic, .completeFileProtection])) != nil else { return false }
+            if !file.isEmpty { try? FileManager.default.removeItem(at: dir.appendingPathComponent(file)) }
+            file = name
+        }
+        docs[i].type = type; docs[i].title = t; docs[i].number = number; docs[i].holder = holder; docs[i].expiryDay = expiryDay; docs[i].notes = notes; docs[i].photoFile = file
+        save(); return true
+    }
+
     func photo(of d: DocumentItem) -> Data? {
         guard !d.photoFile.isEmpty, let blob = try? Data(contentsOf: dir.appendingPathComponent(d.photoFile)) else { return nil }
         return try? Vault.open(blob, key: key)

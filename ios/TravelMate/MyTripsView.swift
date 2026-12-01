@@ -57,7 +57,14 @@ struct MyTripsView: View {
     @Environment(PlanStore.self) private var plan
     @Environment(PlacesStore.self) private var places
     @Environment(\.openURL) private var openURL
+    @Environment(TripsModel.self) private var tm
+    @Environment(ExpenseStore.self) private var expenses
     @State private var trips: [TripEntry] = []
+    @State private var form: TripFormState?
+    @State private var confirmTrip: Trip?
+    @State private var shareItems: ShareItems?
+    @State private var chooseFor: Trip?
+    @State private var shareFields: Set<ShareField> = [.summary, .plan]
     @State private var pasted = ""
     @State private var message: String?
     @State private var busy = false
@@ -76,14 +83,15 @@ struct MyTripsView: View {
                     Text("My trips").font(Brand.display(32, weight: .bold)).foregroundStyle(Brand.goldBright).accessibilityAddTraits(.isHeader)
                     Text("Trips sent to you, ready offline").font(.system(size: 14)).foregroundStyle(Brand.muted)
                 }
-                if trips.isEmpty {
+                Button { form = TripFormState() } label: { Label("Start a trip", systemImage: "plus") }.buttonStyle(GoldButtonStyle()).accessibilityIdentifier("start-trip")
+                if tm.trips.isEmpty && trips.isEmpty {
                     TripCard(title: "No trip yet") {
                         Text("A travel agent, friend or family member can send your whole trip as one trip file or one piece of text. Import it here and your days, hotel, contacts and reminders appear in the app. It works offline.")
                             .font(.system(size: 14)).foregroundStyle(Brand.ivory.opacity(0.75))
                     }
                 }
                 importCard
-                ForEach(trips, id: \.trip.id) { entry in tripBlock(entry, today: today) }
+                tripSections(today: today)
                 BrandFooter()
             }.padding(16)
         }
@@ -108,9 +116,22 @@ struct MyTripsView: View {
         } message: { e in
             Text("This removes \"\(e.trip.title)\" and the Plan items and hotel place it added. Anything you added yourself stays.")
         }
+        .alert("Delete this trip?", isPresented: Binding(get: { confirmTrip != nil }, set: { if !$0 { confirmTrip = nil } }), presenting: confirmTrip) { t in
+            Button("Delete", role: .destructive) { tm.delete(t.id, plan: plan, places: places, files: store); confirmTrip = nil; reload(); message = "Trip deleted." }
+            Button("Keep it", role: .cancel) { confirmTrip = nil }
+        } message: { t in
+            Text("This removes \"\(t.name)\" and the Plan items it added itself. Your expenses, documents and packing list stay.")
+        }
+        .sheet(item: $form) { f in
+            TripFormView(state: f) { s in saveForm(s) }
+        }
+        .sheet(item: $shareItems) { s in ShareSheet(items: s.items) }
+        .sheet(item: $chooseFor) { t in shareFieldsSheet(t) }
+        .onAppear { if TripUi.shared.startForm { TripUi.shared.startForm = false; form = TripFormState() }
+                    if let id = TripUi.shared.editId, let t = tm.get(id) { TripUi.shared.editId = nil; form = TripFormState(t) } }
     }
 
-    private func reload() { trips = store.list() }
+    private func reload() { trips = store.list(); tm.adoptImports(files: store, ledgers: expenses.ledgers, expenses: expenses.expenses) }
 
     private func doImport(_ text: String) {
         if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { message = "Paste your trip text first, or choose the file."; return }
@@ -142,7 +163,6 @@ struct MyTripsView: View {
     private func tripBlock(_ entry: TripEntry, today: Int64) -> some View {
         let trip = entry.trip
         let focus = TripFile.focusDay(trip, today: today)
-        header(trip, today: today)
         ForEach(Array(trip.days.enumerated()), id: \.offset) { idx, day in
             DayCard(trip: trip, index: idx, isToday: day.date == today, startOpen: idx == focus, openURL: { openURL($0) }, copy: copy)
         }
@@ -153,7 +173,7 @@ struct MyTripsView: View {
                 Text("Show Pickup name card").font(.system(size: 15, weight: .medium)).foregroundStyle(Brand.goldBright)
                     .frame(maxWidth: .infinity, minHeight: 48).background(Capsule().fill(Brand.cardRaised))
             }.buttonStyle(.plain)
-            Button { confirmDelete = entry } label: { Text("Delete this trip").foregroundStyle(Brand.danger).frame(maxWidth: .infinity, minHeight: 44) }
+            Button { if let t = tm.trips.first(where: { $0.fileId == entry.trip.id }) { confirmTrip = t } else { confirmDelete = entry } } label: { Text("Delete this trip").foregroundStyle(Brand.danger).frame(maxWidth: .infinity, minHeight: 44) }
         }
     }
 
@@ -303,5 +323,122 @@ struct TripLinkHandler: ViewModifier {
             .alert("My trips", isPresented: Binding(get: { link.note != nil }, set: { if !$0 { link.note = nil } })) {
                 Button("OK", role: .cancel) {}
             } message: { Text(link.note ?? "") }
+    }
+}
+
+// MARK: - My trips: sections, cards, form, exports (Android MyTripsScreens.kt)
+
+struct ShareItems: Identifiable { let id = UUID(); let items: [Any] }
+
+extension MyTripsView {
+    @ViewBuilder
+    fileprivate func tripSections(today: Int64) -> some View {
+        let sorted = TripMath.sorted(tm.trips, today: today)
+        let activeId = tm.active(today: today)?.id
+        ForEach([TripSection.active, .upcoming, .past, .archived], id: \.rawValue) { sec in
+            let list = sorted.filter { TripMath.section($0, today: today) == sec }
+            if !list.isEmpty {
+                Text(sec.label).font(Brand.display(20, weight: .bold)).foregroundStyle(Brand.ivory).padding(.top, 6)
+                ForEach(list) { t in tripCard(t, today: today, isActive: t.id == activeId) }
+            }
+        }
+    }
+
+    fileprivate func tripCard(_ t: Trip, today: Int64, isActive: Bool) -> some View {
+        TripCard(accent: isActive) {
+            HStack(spacing: 8) {
+                let flag = ArrivalLogic.flag(t.country)
+                if !flag.isEmpty { Text(flag).font(.title2) }
+                Text(t.name).font(Brand.display(20, weight: .semibold)).foregroundStyle(Brand.goldBright)
+                Spacer(minLength: 0)
+                if isActive { Text("Active").font(.caption.weight(.semibold)).foregroundStyle(Brand.ink).padding(.horizontal, 10).padding(.vertical, 4).background(Brand.gold, in: Capsule()) }
+            }
+            Text(TripMath.rangeText(t)).font(.subheadline).foregroundStyle(Brand.ivory)
+            Text(TripMath.statusText(t, today: today)).font(.subheadline.weight(.bold)).foregroundStyle(Brand.gold)
+            if !t.cities.isEmpty { Text(TripMath.citiesLine(t)).font(.footnote).foregroundStyle(Brand.muted) }
+            if !t.travellers.isEmpty { Text(t.travellers.joined(separator: ", ")).font(.footnote).foregroundStyle(Brand.muted) }
+            HStack(spacing: 8) {
+                if !isActive && !t.archived { OutlineButton(title: "Make active", icon: "checkmark.circle") { tm.setActive(t.id); tm.applyHotel(t, places: places) } }
+                OutlineButton(title: "Edit", icon: "pencil") { form = TripFormState(t) }
+                Menu {
+                    Button("Share details...") { chooseFor = t }
+                    Button("Export PDF") { exportPdf(t) }
+                    Button("Export calendar (.ics)") { exportIcs(t) }
+                    Button("Export trip file") { exportTripFile(t) }
+                    Button("Duplicate") { duplicate(t) }
+                    Button(t.archived ? "Bring back" : "Archive") { tm.archive(t.id, !t.archived) }
+                    Button("Delete", role: .destructive) { confirmTrip = t }
+                } label: {
+                    HStack(spacing: 6) { Image(systemName: "ellipsis.circle"); Text("More") }
+                        .font(.system(size: 14, weight: .medium)).foregroundStyle(Brand.goldBright)
+                        .padding(.horizontal, 14).frame(minHeight: 40).overlay(Capsule().stroke(Brand.gold.opacity(0.5), lineWidth: 1))
+                }.accessibilityIdentifier("trip-more")
+            }.padding(.top, 2)
+            if let entry = trips.first(where: { $0.trip.id == t.fileId }) {
+                DisclosureGroup("Show days and contacts") { VStack(alignment: .leading, spacing: 12) { tripBlock(entry, today: today) } }
+                    .foregroundStyle(Brand.goldBright).tint(Brand.gold)
+            }
+        }
+    }
+
+    fileprivate func eventsOf(_ t: Trip) -> [PlanEvent] { TripMath.eventsFor(t, plan.events, tm.links) }
+    fileprivate func hotelOf(_ t: Trip) -> Pin? { t.hotelPinId.flatMap { id in places.pins.first { $0.id == id } } }
+    fileprivate func nowMillis() -> Int64 { Int64(Date().timeIntervalSince1970 * 1000) }
+
+    fileprivate func saveForm(_ s: TripFormState) {
+        var base = s.tripId.flatMap { tm.get($0) } ?? Trip(id: tm.store.newId(), name: "")
+        base = s.applied(to: base)
+        let saved = tm.save(base, makeActive: s.makeActive, plan: plan, ledgers: expenses.ledgers, expenses: expenses.expenses)
+        tm.applyHotel(saved, places: places)
+        message = s.tripId == nil ? "Trip added." : "Trip saved."
+    }
+
+    fileprivate func duplicate(_ t: Trip) {
+        let c = TripMath.duplicate(t, newId: tm.store.newId(), now: nowMillis())
+        tm.save(c, plan: plan, ledgers: expenses.ledgers, expenses: expenses.expenses)
+        message = "Trip duplicated."
+    }
+
+    private func tempFile(_ name: String) -> URL { FileManager.default.temporaryDirectory.appendingPathComponent(name) }
+
+    fileprivate func exportPdf(_ t: Trip) {
+        let f = tempFile("\(TripExport.fileStem(t)).pdf")
+        if TripPdf.write(title: t.name, sections: TripExport.pdfSections(t, eventsOf(t), hotel: hotelOf(t)), to: f) { shareItems = ShareItems(items: [f]) } else { message = "The PDF could not be made." }
+    }
+
+    fileprivate func exportIcs(_ t: Trip) {
+        let ev = eventsOf(t)
+        guard !ev.isEmpty else { message = "This trip has no Plan items yet, so there is nothing to put in a calendar."; return }
+        let f = tempFile("\(TripExport.fileStem(t)).ics")
+        do { try TripExport.ics(ev, now: nowMillis()).write(to: f, atomically: true, encoding: .utf8); shareItems = ShareItems(items: [f]) } catch { message = "The calendar file could not be made." }
+    }
+
+    fileprivate func exportTripFile(_ t: Trip) {
+        guard let json = TripExport.tripFileJson(t, eventsOf(t), hotel: hotelOf(t)) else { message = "A trip file needs first and last days, and at most \(TripFile.maxDays) days."; return }
+        let f = tempFile("\(TripExport.fileStem(t)).travelbuddy.json")
+        do { try json.write(to: f, atomically: true, encoding: .utf8); shareItems = ShareItems(items: [f]) } catch { message = "The trip file could not be made." }
+    }
+
+    fileprivate func shareFieldsSheet(_ t: Trip) -> some View {
+        NavigationStack {
+            Form {
+                Section("Choose what to share") {
+                    ForEach(ShareField.allCases, id: \.self) { fld in
+                        Toggle(fld.label, isOn: Binding(get: { shareFields.contains(fld) }, set: { on in if on { shareFields.insert(fld) } else { shareFields.remove(fld) } }))
+                    }
+                }
+                Section { Text("Passport and document numbers and expenses are never included.").font(.footnote).foregroundStyle(Brand.muted) }
+                Section {
+                    Button("Share") {
+                        let text = TripExport.shareText(t, eventsOf(t), hotel: hotelOf(t), fields: shareFields)
+                        chooseFor = nil
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { shareItems = ShareItems(items: [text]) }
+                    }
+                }
+            }
+            .scrollContentBackground(.hidden).background(Brand.obsidian)
+            .navigationTitle("Share details").navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { chooseFor = nil } } }
+        }.preferredColorScheme(.dark)
     }
 }

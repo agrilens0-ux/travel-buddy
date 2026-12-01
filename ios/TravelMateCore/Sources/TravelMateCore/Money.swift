@@ -283,7 +283,7 @@ public enum ExpenseReport {
             if let h = l.homeMinor, e.currency.lowercased() != r.homeCurrency.lowercased() { t += " = \(money(h)) \(r.homeCurrency)" }
             return t
         }))
-        out.append(TripSheet.Section(title: "Note", lines: ["Amounts in \(r.homeCurrency) use the exchange rate of the day each expense was entered.", "Travel Buddy does not keep receipt photos. Keep the paper or original receipts for your records."]))
+        out.append(TripSheet.Section(title: "Note", lines: ["Amounts in \(r.homeCurrency) use the exchange rate of the day each expense was entered.", "Receipt photos are not included in this report (any photo you kept stays private on the phone). Keep the paper or original receipts for your records."]))
         return out
     }
 }
