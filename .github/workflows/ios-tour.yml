@@ -1,6 +1,7 @@
 name: iOS screen tour
 on:
   push:
+    branches: [main, ios-integration]
     paths: ["ios/**", ".github/workflows/ios-tour.yml"]
   workflow_dispatch:
 concurrency:
