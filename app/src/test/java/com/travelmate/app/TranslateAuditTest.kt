@@ -32,12 +32,8 @@ class TranslateAuditTest {
             runCatching {
                 while (true) first.accept().use { c ->
                     c.getInputStream().read(ByteArray(2048))
-                    c.getOutputStream().write("HTTP/1.1 302 Found
-Location: http://127.0.0.1:${other.localPort}/steal
-Content-Length: 0
-Connection: close
-
-".toByteArray())
+                    val nl = "" + 13.toChar() + 10.toChar()
+                    c.getOutputStream().write(("HTTP/1.1 302 Found" + nl + "Location: http://127.0.0.1:${other.localPort}/steal" + nl + "Content-Length: 0" + nl + "Connection: close" + nl + nl).toByteArray())
                 }
             }
         }.apply { isDaemon = true; start() }
