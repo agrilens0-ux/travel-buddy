@@ -52,6 +52,9 @@ object WhisperModels {
         ),
     )
 
+    /** A part-way file can be continued only while it is shorter than the whole file. */
+    fun resumable(partBytes: Long, totalBytes: Long) = partBytes < totalBytes
+
     fun entry(id: String?): Entry? = catalog.firstOrNull { it.id == id }
 
     /** Download progress 0..100 of the model being fetched (by id), or -1 while checking it. Absent when idle. */
@@ -112,7 +115,7 @@ object WhisperModels {
             for (f in e.files) {
                 val part = File(staging, f.name)
                 if (ModelVerify.full(part, f.size, f.sha256) == ModelVerify.Result.OK) { done += f.size; continue }       // finished earlier
-                if (part.length() > f.size) part.delete()
+                if (!resumable(part.length(), f.size)) part.delete()       // full size but wrong checksum (or too big): start again, a Range past the end would answer 416 forever
                 var from = part.length()
                 val c = URL(e.url(f)).openConnection() as HttpURLConnection
                 c.connectTimeout = 20_000; c.readTimeout = 60_000; c.instanceFollowRedirects = true
