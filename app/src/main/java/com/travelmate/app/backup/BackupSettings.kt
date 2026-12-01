@@ -19,6 +19,7 @@ object BackupSettings {
         "tm_people" to mapOf("names" to T.STRING),
         "tm_trips" to mapOf("trips" to T.STRING, "active" to T.STRING, "links" to T.STRING),
         "tm_tready" to mapOf("manual" to T.STRING, "packmeta" to T.STRING, "templates" to T.STRING, "limits" to T.STRING, "pickup" to T.STRING, "hotellocal" to T.STRING),
+        "tm_plan" to mapOf("extras" to T.STRING),
         "tm_gxlinks" to mapOf("links" to T.STRING),
         "tm_checkin" to mapOf("enabled" to T.BOOL, "repeat" to T.BOOL, "minutes" to T.INT),
         "tm_lostphone" to mapOf("show" to T.BOOL),
@@ -47,7 +48,7 @@ object BackupSettings {
                 if (!part.has(k) || part.isNull(k)) continue
                 val v = part.get(k)
                 when (t) {
-                    T.STRING -> if (v is String && v.length <= (if (file == "tm_trips") 400_000 else if (file == "tm_tready") 200_000 else 4000)) ok[k] = v
+                    T.STRING -> if (v is String && v.length <= (if (file == "tm_trips" || file == "tm_plan") 400_000 else if (file == "tm_tready") 200_000 else 4000)) ok[k] = v
                     T.BOOL -> if (v is Boolean) ok[k] = v
                     T.INT -> if (v is Int && v in 1..100_000) ok[k] = v
                 }

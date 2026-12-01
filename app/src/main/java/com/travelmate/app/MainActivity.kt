@@ -466,7 +466,7 @@ class MainActivity : FragmentActivity() {
                         "Maps" -> MapScreen(maps, country, db.pins())
                         "Nearby" -> com.travelmate.app.ui.NearbyScreen(db, ::open)
                         "Back" -> com.travelmate.app.ui.TakeMeBackScreen(db, lang, country, ::open)
-                        "Plan" -> com.travelmate.app.ui.PlanScreen(db.events(), remind = !decoy, onOpen = ::open)
+                        "Plan" -> com.travelmate.app.ui.PlanScreen(db, remind = !decoy, onOpen = ::open)
                         "Meetings" -> com.travelmate.app.ui.MeetingsScreen(db, ::open)
                         "Clients" -> com.travelmate.app.ui.ClientsScreen(db)
                         "Ready" -> com.travelmate.app.ui.ReadinessScreen(lang, maps, rateStore, country, ::open)
