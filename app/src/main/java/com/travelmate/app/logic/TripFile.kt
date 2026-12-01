@@ -56,6 +56,7 @@ object TripFile {
     const val MAX_PAYLOAD_BYTES = 200 * 1024
     const val MAX_PACKAGE_CHARS = 300 * 1024
     const val MAX_DAYS = 60
+    const val MAX_TRIP_DAYS = 365L
     const val MAX_ITEMS_PER_DAY = 60
     const val MAX_CONTACTS = 20
     /** A trip that ended more than this many days ago is refused. */
@@ -177,6 +178,9 @@ object TripFile {
         val start = date(str(o, "startDay")) ?: return Parsed.Bad("bad start day")
         val end = date(str(o, "endDay")) ?: return Parsed.Bad("bad end day")
         if (end.isBefore(start)) return Parsed.Bad("end day is before start day")
+        // a trip file is a real trip: a span of centuries would make every day list, PDF and reminder run for ever
+        if (ChronoUnit.DAYS.between(start, end) > MAX_TRIP_DAYS) return Parsed.Bad("longer than $MAX_TRIP_DAYS days")
+        if (start.year !in 1970..2200 || end.year !in 1970..2200) return Parsed.Bad("dates out of range")
         val tz = str(o, "tz").ifEmpty { "Asia/Kolkata" }
         if (runCatching { ZoneId.of(tz) }.isFailure) return Parsed.Bad("unknown time zone")
 
@@ -199,7 +203,7 @@ object TripFile {
         val days = ArrayList<SharedDay>()
         for (i in 0 until da.length()) {
             val d = da.optJSONObject(i) ?: return Parsed.Bad("day ${i + 1} is damaged")
-            val dd = date(str(d, "date")) ?: return Parsed.Bad("day ${i + 1} has a bad date")
+            val dd = date(str(d, "date"))?.takeIf { x -> x.year in 1970..2200 } ?: return Parsed.Bad("day ${i + 1} has a bad date")
             val ia = d.optJSONArray("items") ?: JSONArray()
             if (ia.length() > MAX_ITEMS_PER_DAY) return Parsed.Bad("too many items on day ${i + 1}")
             val items = ArrayList<SharedItem>()

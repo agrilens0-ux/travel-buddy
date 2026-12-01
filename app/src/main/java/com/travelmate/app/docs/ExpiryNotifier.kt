@@ -49,7 +49,7 @@ object ExpiryNotifier {
             if (!nm.areNotificationsEnabled()) continue     // try again on the next run, once allowed
 
             ensureChannel(app)
-            nm.notify(2000 + (d.id % 5000).toInt(), build(app, "${d.title}: ${ExpiryLogic.describe(expiry, today).lowercase()}"))
+            nm.notify("doc", 2000 + (d.id % 5000).toInt(), build(app, "${d.title}: ${ExpiryLogic.describe(expiry, today).lowercase()}"))
             prefs.edit().putInt("doc_${d.id}", stage).apply()
             sent++
         }
@@ -76,7 +76,7 @@ object ExpiryNotifier {
             val text = com.travelmate.app.logic.DocFields.passportTripAlert(d, t, today) ?: continue
             if (prefs.getBoolean(key, false) || !nm.areNotificationsEnabled()) continue
             ensureChannel(app)
-            nm.notify(7000 + ((d.id * 31 + t.id.hashCode()) and 0xFFF).toInt(), build(app, "$text (${t.name})"))
+            nm.notify("trippass", 7000 + ((d.id * 31 + t.id.hashCode()) and 0xFFF).toInt(), build(app, "$text (${t.name})"))
             prefs.edit().putBoolean(key, true).apply()
             sent++
         }

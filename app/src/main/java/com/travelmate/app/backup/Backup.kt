@@ -284,7 +284,9 @@ object Backup {
             }
         } catch (e: Exception) { newFiles.forEach { f -> photos?.delete(f) }; throw e }
         oldFiles.forEach { photos?.delete(it) }
-        if (ctx != null) j.optJSONObject("settings")?.let { BackupSettings.apply(ctx, it) }
+        if (ctx != null) BackupSettings.apply(ctx, j.optJSONObject("settings"))
+        // the restored plan items need their own reminders; jobs of the plans that were replaced are cancelled by item number
+        if (ctx != null) runCatching { com.travelmate.app.docs.EventReminders.rescheduleAfterRestore(ctx, db.events().all().first()) }
         if (ctx != null) j.optJSONArray("notes")?.let { com.travelmate.app.data.NotesStore(ctx).replaceFromJson(it) }      // only a backup that has notes replaces the notes on the phone
         return expenses.size + events.size + vault.size + contacts.size + documents.size + pins.size + clients.size + packing.size + stays.size
     }

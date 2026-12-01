@@ -59,9 +59,18 @@ object BackupSettings {
         return out
     }
 
+    /**
+     * Settings files that hold facts keyed by the id of a plan item, document or trip. A restore replaces those rows, so a file the backup
+     * does not carry must be emptied first: otherwise the phone's old facts (a cancelled mark, a repeat, a trip link) would land on the
+     * restored rows that happen to have the same number. A backup with no settings part at all (an old one) only empties the plan facts.
+     */
+    fun filesToClear(raw: JSONObject?): List<String> =
+        if (raw == null) listOf("tm_plan") else listOf("tm_plan", "tm_trips", "tm_tready")
+
     /** Writes the accepted values into the app's settings. */
-    fun apply(ctx: Context, raw: JSONObject) {
-        for ((file, values) in accepted(raw)) {
+    fun apply(ctx: Context, raw: JSONObject?) {
+        for (file in filesToClear(raw)) ctx.applicationContext.getSharedPreferences(file, Context.MODE_PRIVATE).edit().clear().apply()
+        for ((file, values) in accepted(raw ?: JSONObject())) {
             val e = ctx.applicationContext.getSharedPreferences(file, Context.MODE_PRIVATE).edit()
             for ((k, v) in values) when (v) { is String -> e.putString(k, v); is Boolean -> e.putBoolean(k, v); is Int -> e.putInt(k, v) }
             e.apply()

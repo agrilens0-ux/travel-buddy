@@ -64,6 +64,16 @@ class TripReadyStore(private val kv: KeyValue) {
         kv.put(K_LOCAL, HotelBack.encodeLocal(HotelBack.decodeLocal(kv.get(K_LOCAL)) + (tripId to h)))
     }
 
+    /** Removes everything this store keeps for one trip (ticks, limits, pickup card, local hotel address) and its pickup logo. Called when the trip is deleted. */
+    fun forgetTrip(tripId: String) = synchronized(lock) {
+        kv.put(K_MANUAL, ReadyGo.encodeManual(ReadyGo.parseManual(kv.get(K_MANUAL)) - tripId))
+        for (k in listOf(K_LIMITS, K_PICKUP)) {
+            val o = runCatching { JSONObject(kv.get(k) ?: return@runCatching null) }.getOrNull() ?: continue
+            if (o.has(tripId)) { o.remove(tripId); kv.put(k, o.toString()) }
+        }
+        kv.put(K_LOCAL, HotelBack.encodeLocal(HotelBack.decodeLocal(kv.get(K_LOCAL)) - tripId))
+    }
+
     companion object {
         const val PREFS = "tm_tready"
         const val K_MANUAL = "manual"; const val K_META = "packmeta"; const val K_TEMPLATES = "templates"; const val K_LIMITS = "limits"

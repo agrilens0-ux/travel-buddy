@@ -179,11 +179,13 @@ object PlanLogic {
      * past and the item has not begun, the shortest one fires after [minDelayMillis] (the old rule: an item starting in 5 minutes still gets its reminder).
      * Each is the START minus the lead in absolute milliseconds, so it lands on the right instant in any zone and across a clock change.
      */
-    fun reminderTimes(startMillis: Long, leads: List<Int>, nowMillis: Long, minDelayMillis: Long = 5_000L): List<Pair<Int, Long>> {
+    fun reminderTimes(startMillis: Long, leads: List<Int>, nowMillis: Long, minDelayMillis: Long = 5_000L, allowImmediate: Boolean = true): List<Pair<Int, Long>> {
         if (startMillis <= nowMillis) return emptyList()
         val all = leads.filter { it >= 0 }.distinct().sortedDescending().map { it to startMillis - it * 60_000L }
         val future = all.filter { it.second > nowMillis }
         if (future.isNotEmpty()) return future.sortedBy { it.second }
+        // a restart or re-check must not fire a reminder again that already went off: only a fresh save may fire "now"
+        if (!allowImmediate) return emptyList()
         val shortest = all.lastOrNull() ?: return emptyList()
         return listOf(shortest.first to nowMillis + minDelayMillis)
     }

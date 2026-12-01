@@ -57,6 +57,6 @@ object HotelBack {
 
     fun decodeLocal(json: String?): Map<String, HotelLocal> = runCatching {
         val o = JSONObject(json ?: return emptyMap())
-        o.keys().asSequence().associateWith { k -> o.getJSONObject(k).let { HotelLocal(it.optString("t").take(400), LocalSource.entries.firstOrNull { s -> s.name == it.optString("s") } ?: LocalSource.TYPED) } }
+        o.keys().asSequence().mapNotNull { k -> o.optJSONObject(k)?.let { k to HotelLocal(it.optString("t").take(400), LocalSource.entries.firstOrNull { s -> s.name == it.optString("s") } ?: LocalSource.TYPED) } }.toMap()
     }.getOrDefault(emptyMap())
 }

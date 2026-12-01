@@ -152,13 +152,13 @@ object TripMath {
             if (o.isNull("hotel")) null else o.optLong("hotel"), o.optBoolean("archived"), o.optLong("created"), o.optLong("updated"),
             TripSource.of(o.optString("source")), o.optString("notes", ""), o.optString("ledger", ""),
             if (o.isNull("file")) null else o.optString("file").ifEmpty { null }, o.optString("tz", ""),
-            o.optJSONArray("owned")?.let { a -> (0 until a.length()).map { a.getLong(it) } } ?: emptyList(),
+            o.optJSONArray("owned")?.let { a -> (0 until a.length()).mapNotNull { i -> a.optLong(i, Long.MIN_VALUE).takeIf { it != Long.MIN_VALUE } } } ?: emptyList(),
         )
     } catch (e: Exception) { null }
 
     fun listToJson(l: List<Trip>): String = JSONArray().also { a -> l.forEach { a.put(toJson(it)) } }.toString()
     fun listFromJson(s: String?): List<Trip> = try {
-        val a = JSONArray(s ?: "[]"); (0 until a.length()).mapNotNull { fromJson(a.getJSONObject(it)) }
+        val a = JSONArray(s ?: "[]"); (0 until a.length()).mapNotNull { i -> a.optJSONObject(i)?.let { fromJson(it) } }   // one damaged entry must not hide the others
     } catch (e: Exception) { emptyList() }
 
     // ---- time ----
