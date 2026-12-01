@@ -26,6 +26,14 @@ struct ReadyEnv {
     let trips: TripsModel, ready: TripReadyStore?, country: CountryService, maps: OfflineMaps
 }
 
+/// One OfflineMaps for the Trip pages. Making one starts the map library's offline storage and watches its progress, so it is made once, the first time a page
+/// needs it, and not every time a SwiftUI view is rebuilt (that made the Trip tab slow to answer).
+@MainActor
+enum SharedMaps {
+    private static var made: OfflineMaps?
+    static var instance: OfflineMaps { if let m = made { return m }; let m = OfflineMaps(); made = m; return m }
+}
+
 enum ReadyGather {
     /// The facts for one trip. Honest differences from Android: on iPhone speech uses the phone's own service (no download to check), and the offline map list
     /// does not say which country an area is in, so any finished area counts.

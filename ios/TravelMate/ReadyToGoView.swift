@@ -16,13 +16,13 @@ struct ReadinessView: View {
     @Environment(CheckInStore.self) private var checkIn
     @Environment(MedicalStore.self) private var medical
     @Environment(CountryService.self) private var country
-    @State private var maps = OfflineMaps()
+    @MainActor private var maps: OfflineMaps { SharedMaps.instance }
     @State private var checks: [ReadyCheck]?
     @State private var manual: Set<String> = []
     @State private var tick = 0
 
     private var ready: TripReadyStore? { model.stores?.readyKV.map { TripReadyStore($0) } }
-    private var env: ReadyEnv { ReadyEnv(rates: rates, docs: docs, plan: plan, places: places, checkIn: checkIn, medical: medical, trips: trips, ready: ready, country: country, maps: maps) }
+    @MainActor private var env: ReadyEnv { ReadyEnv(rates: rates, docs: docs, plan: plan, places: places, checkIn: checkIn, medical: medical, trips: trips, ready: ready, country: country, maps: maps) }
 
     var body: some View {
         let today = tripToday()
