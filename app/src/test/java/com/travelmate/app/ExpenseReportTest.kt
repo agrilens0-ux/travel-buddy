@@ -63,7 +63,7 @@ class ExpenseReportTest {
         assertTrue(s[0].lines.any { it.startsWith("Total: 4360.00 INR") })
         assertTrue(s[0].lines.any { it.contains("Not included") && it.contains("50.00 EUR") })
         assertTrue(s[1].lines.any { it.contains("12.50 USD = 1040.00 INR") })
-        assertTrue(s[2].lines.any { it.contains("does not keep receipt photos") })
+        assertTrue(s[2].lines.any { it.contains("Receipt photos are not included") })
         assertFalse(ExpenseReport.sections(ExpenseReport.build(emptyList(), 0, 1, true, "INR"), "x", true, utc)[1].lines.isEmpty())
     }
 
