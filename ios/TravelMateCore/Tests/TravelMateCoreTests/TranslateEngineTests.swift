@@ -41,7 +41,7 @@ final class TranslateEngineTests: XCTestCase {
         XCTAssertEqual(TransMode.fromId(nil), .offline); XCTAssertEqual(TransMode.fromId("auto"), .auto); XCTAssertEqual(TransMode.fromId("zzz"), .offline)
     }
     func testCacheKeys() {
-        func k(_ m: String = "gemini/m", _ to: String = "hi", _ t: String = "Hello there", _ c: [Turn] = [], _ hr: Bool = false) -> String { R.cacheKey(providerModel: m, from: "en", to: to, text: t, context: c, hindiRoman: hr, romanize: false) }
+        func k(_ m: String = "gemini/m", to: String = "hi", t: String = "Hello there", c: [Turn] = [], hr: Bool = false) -> String { R.cacheKey(providerModel: m, from: "en", to: to, text: t, context: c, hindiRoman: hr, romanize: false) }
         XCTAssertEqual(k(t: "Hello  there"), k(t: " Hello there "))
         XCTAssertNotEqual(k(), k("gemini/m2")); XCTAssertNotEqual(k(), k(hr: true)); XCTAssertNotEqual(k(), k(to: "ta"))
         XCTAssertNotEqual(k(), k(t: "hello there")); XCTAssertNotEqual(k(), k(c: [Turn(who: "Them", text: "she is late")]))
