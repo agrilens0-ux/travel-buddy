@@ -44,6 +44,37 @@ final class NearbyVectorsTests: XCTestCase {
         XCTAssertEqual(Nearby.servers.count, 4)
     }
 
+    func testTilesExtraKindsAndBigRadii() throws {
+        let j = try vectors()
+        XCTAssertEqual(Nearby.radii, (j["radii"] as! [NSNumber]).map { $0.intValue })
+        for v in j["bigRadius"] as! [[String: Any]] {
+            let r = i(v["radius"]); XCTAssertEqual(Nearby.queryTimeoutSec(r), i(v["timeout"])); XCTAssertEqual(Nearby.outLimit(r), i(v["outLimit"])); XCTAssertEqual(Nearby.readTimeoutMs(r), i(v["readTimeoutMs"]))
+        }
+        XCTAssertEqual(Nearby.moreLabels.map { "\($0.0)|\($0.1)" }, (j["moreLabels"] as! [[String: Any]]).map { "\($0["key"]!)|\($0["label"]!)" })
+        let tiles = j["tiles"] as! [[String: Any]]
+        XCTAssertEqual(Nearby.tiles.map { "\($0.0)|\($0.1)" }, tiles.map { "\($0["key"]!)|\($0["label"]!)" })
+        for t in tiles { XCTAssertEqual(Nearby.moreNeeded(t["key"] as! String), strs(t["fetch"]), "\(t)") }
+        XCTAssertEqual(Nearby.moreTiles.map { "\($0.0)|\($0.1)" }, (j["moreTiles"] as! [[String: Any]]).map { "\($0["key"]!)|\($0["label"]!)" })
+        for q in j["queryMore"] as! [[String: Any]] {
+            let c = q["category"] as! String
+            XCTAssertEqual(Nearby.queryMore(c, lat: 21.0285, lon: 105.8542, radiusM: 1000), q["r1000"] as? String, c)
+            XCTAssertEqual(Nearby.queryMore(c, lat: 21.0285, lon: 105.8542, radiusM: 10000), q["r10000"] as? String, c)
+        }
+        let om = j["overpassMore"] as! [String: Any]
+        let more = try Nearby.parse(om["json"] as! String, now: 1_800_000_000_000), want = om["places"] as! [[String: Any]]
+        XCTAssertEqual(more.map { $0.id }, want.map { l($0["id"]) }); XCTAssertEqual(more.map { $0.name }, want.map { $0["name"] as! String }); XCTAssertEqual(more.map { $0.category }, want.map { $0["category"] as! String })
+        func obj(_ s: String) -> NSDictionary { (try? JSONSerialization.jsonObject(with: Data(s.utf8))) as? NSDictionary ?? [:] }
+        for (p, w) in zip(more, want) { XCTAssertEqual(obj(p.extra), obj(w["extra"] as! String), p.name) }
+        let base = try Nearby.parse((j["overpass"] as! [String: Any])["json"] as! String, now: 1_800_000_000_000)
+        let all = base + more
+        for v in j["select"] as! [[String: Any]] {
+            let key = v["key"] as! String
+            XCTAssertEqual(Nearby.select(key, all, transportKind: s(v["kind"]) ?? "").map { $0.id }, (v["ids"] as! [NSNumber]).map { $0.int64Value }, "\(v)")
+        }
+        XCTAssertEqual(Nearby.shareText("Quan Chay", lat: 21.0286, lon: 105.8543), j["shareText"] as? String)
+        XCTAssertTrue(Nearby.isBusyReply("{\"remark\":\"runtime error: Query timed out\",\"elements\":[]}")); XCTAssertFalse(Nearby.isBusyReply("{\"elements\":[]}"))
+    }
+
     func testWikipediaSights() throws {
         let j = try vectors()
         for v in j["wikiUrl"] as! [[String: Any]] { XCTAssertEqual(Wiki.url(lat: d(v["lat"]), lon: d(v["lon"]), radiusM: i(v["radius"]), limit: i(v["limit"]), lang: v["lang"] as! String), v["url"] as? String, "\(v)") }
