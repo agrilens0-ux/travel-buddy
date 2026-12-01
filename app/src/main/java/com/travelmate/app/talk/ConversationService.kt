@@ -346,17 +346,14 @@ class ConversationService : Service() {
 
     private fun notification(): Notification {
         val nm = getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(
-            NotificationChannel(CHANNEL, "Conversation mode", NotificationManager.IMPORTANCE_LOW)
-        )
+        com.travelmate.app.docs.PrivateNotif.ensureChannel(this, CHANNEL, "Conversation mode", NotificationManager.IMPORTANCE_LOW)
         val open = PendingIntent.getActivity(
             this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
         )
         val stop = PendingIntent.getService(
             this, 1, Intent(this, ConversationService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE
         )
-        return NotificationCompat.Builder(this, CHANNEL)
-            .setSmallIcon(android.R.drawable.ic_btn_speak_now)
+        return com.travelmate.app.docs.PrivateNotif.builder(this, CHANNEL, android.R.drawable.ic_btn_speak_now, com.travelmate.app.docs.PrivateNotif.TEXT_CONVERSATION)
             .setContentTitle("Conversation mode: microphone is ON")
             .setContentText("Listening and translating. Tap Stop to end.")
             .setOngoing(true)
@@ -371,7 +368,7 @@ class ConversationService : Service() {
         /** The language to translate into (default English), and whether Auto Detect Language is on. */
         const val EXTRA_TO = "to"
         const val EXTRA_AUTO = "auto"
-        private const val CHANNEL = "conversation"
+        private const val CHANNEL = "conversation_p"
         private const val NOTIF_ID = 42
     }
 }

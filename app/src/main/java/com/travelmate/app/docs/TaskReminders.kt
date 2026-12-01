@@ -22,7 +22,7 @@ import java.util.concurrent.TimeUnit
  * goes to the scheduler; its text is read from the encrypted database when the reminder fires, and a task that is already ticked stays silent.
  */
 object TaskReminders {
-    private const val CHANNEL = "reminders"
+    private const val CHANNEL = "reminders_p"
     private fun name(id: Long) = "task_$id"
 
     fun schedule(ctx: Context, id: Long, atMillis: Long, now: Long = System.currentTimeMillis()) {
@@ -42,14 +42,12 @@ object TaskReminders {
         if (item.done) return false
         val nm = NotificationManagerCompat.from(app)
         if (!nm.areNotificationsEnabled()) return false
-        app.getSystemService(NotificationManager::class.java).createNotificationChannel(NotificationChannel(CHANNEL, "Plan reminders", NotificationManager.IMPORTANCE_HIGH))
+        PrivateNotif.ensureChannel(app, CHANNEL, "Plan reminders", NotificationManager.IMPORTANCE_HIGH)
         val open = PendingIntent.getActivity(app, 0, Intent(app, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
-        val public = NotificationCompat.Builder(app, CHANNEL).setSmallIcon(android.R.drawable.ic_popup_reminder).setContentTitle("Trip reminder").build()
         nm.notify(
             "task", 9000 + (id % 5000).toInt(),
-            NotificationCompat.Builder(app, CHANNEL).setSmallIcon(android.R.drawable.ic_popup_reminder)
+            PrivateNotif.builder(app, CHANNEL, android.R.drawable.ic_popup_reminder, PrivateNotif.TEXT_REMINDER)
                 .setContentTitle("Before you leave").setContentText(item.text)
-                .setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setPublicVersion(public)
                 .setCategory(NotificationCompat.CATEGORY_REMINDER).setAutoCancel(true).setContentIntent(open).build(),
         )
         return true

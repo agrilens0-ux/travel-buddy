@@ -20,7 +20,7 @@ import java.time.LocalDate
  * screen it only says "Travel Buddy".
  */
 object BackupNudger {
-    private const val CHANNEL = "backup"
+    private const val CHANNEL = "backup_p"
     const val NOTIF_ID = 4101
 
     /** Returns true when a reminder was posted. Always uses the real database, never the decoy. */
@@ -37,22 +37,19 @@ object BackupNudger {
         if (!BackupNudge.due(hasData, installDay, lastBackup, BackupInfo.lastNudgeDay(app), day)) return false
         val nm = NotificationManagerCompat.from(app)
         if (!nm.areNotificationsEnabled()) return false                 // try again tomorrow, once allowed
-        app.getSystemService(NotificationManager::class.java)
-            .createNotificationChannel(NotificationChannel(CHANNEL, "Backup reminder", NotificationManager.IMPORTANCE_DEFAULT))
+        PrivateNotif.ensureChannel(app, CHANNEL, "Backup reminder", NotificationManager.IMPORTANCE_DEFAULT)
         val open = PendingIntent.getActivity(
             app, 42,
             Intent(app, MainActivity::class.java).setAction("com.travelmate.app.OPEN").putExtra("tm_group", "More").putExtra("tm_sub", "Safety")
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val public = NotificationCompat.Builder(app, CHANNEL).setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle("Travel Buddy").build()
         nm.notify(
             NOTIF_ID,
-            NotificationCompat.Builder(app, CHANNEL)
-                .setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle("Make a backup")
+            PrivateNotif.builder(app, CHANNEL, android.R.drawable.ic_dialog_info, PrivateNotif.TEXT_BACKUP)
+                .setContentTitle("Make a backup")
                 .setContentText(BackupNudge.message(lastBackup?.let { day - it }))
                 .setStyle(NotificationCompat.BigTextStyle().bigText(BackupNudge.message(lastBackup?.let { day - it })))
-                .setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setPublicVersion(public)
                 .setAutoCancel(true).setContentIntent(open).build(),
         )
         BackupInfo.setLastNudgeDay(app, day)

@@ -25,7 +25,7 @@ import java.util.concurrent.TimeUnit
  */
 object CheckIn {
     private const val PREFS = "tm_checkin"
-    private const val CHANNEL = "checkin"
+    private const val CHANNEL = "checkin_p"
     private const val FIRST = "checkin_1"
     private const val FOLLOW = "checkin_2"
 
@@ -122,8 +122,7 @@ object CheckIn {
         if (a.deadlineMillis != deadline) return false
         val nm = NotificationManagerCompat.from(app)
         if (!nm.areNotificationsEnabled()) return false
-        app.getSystemService(NotificationManager::class.java)
-            .createNotificationChannel(NotificationChannel(CHANNEL, "Safety check-in", NotificationManager.IMPORTANCE_HIGH))
+        PrivateNotif.ensureChannel(app, CHANNEL, "Safety check-in", NotificationManager.IMPORTANCE_HIGH)
         // opens straight to the SOS page, where "I'm okay" and the prepared text are
         val open = PendingIntent.getActivity(
             app, 41,
@@ -131,14 +130,11 @@ object CheckIn {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val public = NotificationCompat.Builder(app, CHANNEL).setSmallIcon(android.R.drawable.ic_dialog_alert).setContentTitle("Safety check-in").build()
         nm.notify(
             if (kind == 1) NOTIF_FIRST else NOTIF_FOLLOW,
-            NotificationCompat.Builder(app, CHANNEL)
-                .setSmallIcon(android.R.drawable.ic_dialog_alert)
+            PrivateNotif.builder(app, CHANNEL, android.R.drawable.ic_dialog_alert, PrivateNotif.TEXT_SAFETY)
                 .setContentTitle(if (kind == 1) "Safety check-in: time is up" else "Safety check-in: still no answer")
                 .setContentText(if (kind == 1) "Tap to say you are okay, or to text your contact." else "Tap to text your contact now, or to say you are okay.")
-                .setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setPublicVersion(public)
                 .setPriority(NotificationCompat.PRIORITY_HIGH).setCategory(NotificationCompat.CATEGORY_ALARM)
                 .setAutoCancel(true).setContentIntent(open).build(),
         )

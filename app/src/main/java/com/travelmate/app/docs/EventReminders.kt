@@ -36,7 +36,7 @@ import java.util.concurrent.TimeUnit
  * nothing about your plans is stored in the scheduler's own (unencrypted) storage. A cancelled item has no reminders.
  */
 object EventReminders {
-    private const val CHANNEL = "reminders"
+    private const val CHANNEL = "reminders_p"
     const val KIND_START = "start"
     const val KIND_LEAVE = "leave"
     private fun tag(id: Long) = "evp_$id"
@@ -136,18 +136,14 @@ object EventReminders {
         if (start < now - 10 * 60_000L) { if (x.repeat.active) scheduleItem(app, e, x, now, replace = false); return false }   // long past: stale
         val nm = NotificationManagerCompat.from(app)
         if (!nm.areNotificationsEnabled()) { if (x.repeat.active) scheduleItem(app, e, x, now, replace = false); return false }
-        app.getSystemService(NotificationManager::class.java)
-            .createNotificationChannel(NotificationChannel(CHANNEL, "Plan reminders", NotificationManager.IMPORTANCE_HIGH))
+        PrivateNotif.ensureChannel(app, CHANNEL, "Plan reminders", NotificationManager.IMPORTANCE_HIGH)
         val open = PendingIntent.getActivity(app, 0, Intent(app, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
-        val public = NotificationCompat.Builder(app, CHANNEL).setSmallIcon(android.R.drawable.ic_popup_reminder).setContentTitle("Plan reminder").build()
         val leave = kind == KIND_LEAVE
         nm.notify(
             "plan", 3000 + ((id * 31 + (if (leave) 99 else lead)) % 5000).toInt(),
-            NotificationCompat.Builder(app, CHANNEL)
-                .setSmallIcon(android.R.drawable.ic_popup_reminder)
+            PrivateNotif.builder(app, CHANNEL, android.R.drawable.ic_popup_reminder, PrivateNotif.TEXT_REMINDER)
                 .setContentTitle(if (leave) "Time to leave: ${e.title}" else e.title)
                 .setContentText(if (leave) "Leave about now to arrive on time (an estimate, no live traffic). " + startText(e, x, start, now) else startText(e, x, start, now))
-                .setVisibility(NotificationCompat.VISIBILITY_PRIVATE).setPublicVersion(public)
                 .setCategory(NotificationCompat.CATEGORY_REMINDER).setAutoCancel(true).setContentIntent(open).build(),
         )
         // a repeating item: line up the occurrences that come after this one

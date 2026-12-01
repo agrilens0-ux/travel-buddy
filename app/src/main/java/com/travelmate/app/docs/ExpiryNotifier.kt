@@ -26,7 +26,7 @@ import kotlinx.coroutines.flow.first
  * screen it only says "Document reminder".
  */
 object ExpiryNotifier {
-    private const val CHANNEL = "documents"
+    private const val CHANNEL = "documents_p"
     private const val PREFS = "tm_expiry"
 
     /** Returns how many reminders were posted. Always uses the real database, never the decoy. */
@@ -85,20 +85,14 @@ object ExpiryNotifier {
     }
 
     private fun ensureChannel(ctx: Context) {
-        ctx.getSystemService(NotificationManager::class.java)
-            .createNotificationChannel(NotificationChannel(CHANNEL, "Document reminders", NotificationManager.IMPORTANCE_DEFAULT))
+        PrivateNotif.ensureChannel(ctx, CHANNEL, "Document reminders", NotificationManager.IMPORTANCE_DEFAULT)
     }
 
     private fun build(ctx: Context, text: String): Notification {
         val open = PendingIntent.getActivity(ctx, 0, Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
-        val publicVersion = NotificationCompat.Builder(ctx, CHANNEL)
-            .setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle("Document reminder").build()
-        return NotificationCompat.Builder(ctx, CHANNEL)
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
+        return PrivateNotif.builder(ctx, CHANNEL, android.R.drawable.ic_dialog_info, PrivateNotif.TEXT_DOCUMENT)
             .setContentTitle("Document reminder")
             .setContentText(text)
-            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
-            .setPublicVersion(publicVersion)
             .setAutoCancel(true)
             .setContentIntent(open)
             .build()
