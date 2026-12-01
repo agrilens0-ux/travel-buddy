@@ -32,6 +32,7 @@ final class Stores {
         savedPlans = SavedPlansStore(directory: root)      // planner package
         trips = TripsModel(directory: root, decoy: decoy)
         planKV = decoy ? nil : FileKeyValue(url: root.appendingPathComponent("tm_plan.json")); readyKV = decoy ? nil : FileKeyValue(url: root.appendingPathComponent("tm_tready.json"))
+        plan.attach(planKV.map { PlanExtraStore($0) })
     }
 }
 

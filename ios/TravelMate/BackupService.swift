@@ -52,6 +52,7 @@ enum BackupService {
         s.extras.set(f.passthrough)
         s.trips.restore(f.settingsPart(BackupFile.tripsSettingsFile, keys: BackupFile.tripKeys))      // trip package: a restore replaces trips, plan extras and Ready facts
         s.planKV?.replaceAll(f.settingsPart(BackupFile.planSettingsFile, keys: BackupFile.planKeys)); s.readyKV?.replaceAll(f.settingsPart(BackupFile.readySettingsFile, keys: BackupFile.readyKeys))
+        s.plan.reloadExtras()
         if let t = trip { let sc = f.tripShortcuts(); if let k = sc.keys { t.shortcuts = k }; if let u = sc.mostUsed { t.shortcutsUse = u } }      // Home shortcuts
         let led = f.ledgerSettings(); s.expenses.ledgers.restore(names: led.names, last: led.last)   // money package: headings created by hand
         return f.expenses.count + f.events.count + f.documents.count + f.packing.count + f.pins.count + (f.passthrough.values.compactMap { $0 as? [Any] }.reduce(0) { $0 + $1.count })
