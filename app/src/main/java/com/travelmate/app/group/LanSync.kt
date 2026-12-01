@@ -45,6 +45,7 @@ class LanSync(context: Context, private val repo: GroupRepo, private val scope: 
     private val resolving = java.util.ArrayDeque<NsdServiceInfo>()
     private var resolveBusy = false
     private var ourName = ""
+    private val active = java.util.concurrent.atomic.AtomicInteger(0)                          // accepted connections being served now
     @Volatile private var seenAny = false
 
     private fun push(status: String, running: Boolean = _state.value.running) { _state.value = NearbyState(running, status, results.toList()) }
@@ -140,8 +141,10 @@ class LanSync(context: Context, private val repo: GroupRepo, private val scope: 
     private fun acceptLoop(ss: ServerSocket) {
         while (!ss.isClosed) {
             val c = try { ss.accept() } catch (e: Exception) { return }
-            pool.execute {
-                LanExchange.answer(c) { blob ->
+            if (active.incrementAndGet() > LanExchange.MAX_CONNECTIONS) { active.decrementAndGet(); runCatching { c.close() }; continue }   // too many at once: drop the extra
+            try { pool.execute {
+              try {
+                LanExchange.answer(c, LanExchange.ACCEPT_READ_MS) { blob ->
                     val g = group
                     if (g == null || com.travelmate.app.logic.GroupCrypto.peekGroup(blob) != g.groupId) null       // a stranger, or another group, learns nothing
                     else runBlocking {
@@ -151,7 +154,9 @@ class LanSync(context: Context, private val repo: GroupRepo, private val scope: 
                         repo.export(g.groupId)
                     }
                 }
-            }
+              } catch (e: Throwable) { /* a hostile or broken peer must never crash the app */ }
+              finally { active.decrementAndGet() }
+            } } catch (e: Throwable) { active.decrementAndGet(); runCatching { c.close() } }
         }
     }
 

@@ -13,6 +13,13 @@ class LanException(message: String) : Exception(message)
  * on one computer. The one who connects calls [ask]; the one who accepts calls [answer].
  */
 object LanExchange {
+    const val FIRST_CHUNK = 64 * 1024
+    const val TOTAL_READ_MS = 60_000L
+    /** At most this many accepted connections are served at once; extra ones are dropped at once. */
+    const val MAX_CONNECTIONS = 4
+    /** A short wait for the first bytes of an accepted connection, so idle ones free their place quickly. */
+    const val ACCEPT_READ_MS = 8_000
+
     /** Reads exactly one frame. Returns null if the other side closed before sending anything. Throws [LanException] for anything wrong. */
     fun readFrame(input: InputStream): ByteArray? {
         val head = ByteArray(GroupLan.HEADER)
@@ -24,9 +31,17 @@ object LanExchange {
             val p = GroupLan.parse(head, GroupLan.HEADER)
             if (p is GroupLan.Parsed.Bad) throw LanException("That message had a bad size.")
             val missing = (p as GroupLan.Parsed.NeedMore).missing ?: throw LanException("That message was incomplete.")
-            val payload = ByteArray(missing)
+            // Never allocate the claimed size up front: a hostile phone can claim 8 MB and send nothing. The buffer grows only as data arrives.
+            var payload = ByteArray(minOf(missing, FIRST_CHUNK))
             var off = 0
-            while (off < missing) { val n = input.read(payload, off, missing - off); if (n < 0) throw EOFException(); off += n }
+            val deadline = System.currentTimeMillis() + TOTAL_READ_MS            // a phone that drips one byte at a time cannot hold the connection forever
+            while (off < missing) {
+                if (off == payload.size) payload = payload.copyOf(minOf(missing, maxOf(payload.size * 2, payload.size + FIRST_CHUNK)))
+                val n = input.read(payload, off, payload.size - off)
+                if (n < 0) throw EOFException()
+                off += n
+                if (System.currentTimeMillis() > deadline) throw java.net.SocketTimeoutException()
+            }
             return payload
         } catch (e: EOFException) { throw LanException("The other phone stopped in the middle of sending.") }
         catch (e: java.net.SocketTimeoutException) { throw LanException("The other phone took too long.") }
