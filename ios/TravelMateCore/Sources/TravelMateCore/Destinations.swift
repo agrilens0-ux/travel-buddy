@@ -11,8 +11,16 @@ public struct Destination: Equatable, Identifiable {
     /// Photo address (Unsplash). Empty means no photo; the app uses the bundled copy when there is one.
     public var image: String
     public var moods: [String]
+    /// Optional trip guide (new places have it, older ones may not).
+    public var guide: DestinationGuide
+    /// Photo credit line for a photo that is not from Unsplash. Empty for Unsplash photos.
+    public var photoCredit: String
+    /// Extra filter tags (adventure, nature, beaches, shopping) from destination-tags.json.
+    public var tags: Set<String>
     public init(id: String, name: String, city: String = "", region: String = "", country: String, countryCode: String = "", isIndia: Bool = false, tagline: String = "",
-                description: String = "", longDescription: String = "", bestSeason: String = "", months: [Int] = [], image: String = "", moods: [String] = []) {
+                description: String = "", longDescription: String = "", bestSeason: String = "", months: [Int] = [], image: String = "", moods: [String] = [],
+                guide: DestinationGuide = DestinationGuide(), photoCredit: String = "", tags: Set<String> = []) {
+        self.guide = guide; self.photoCredit = photoCredit; self.tags = tags
         self.id = id; self.name = name; self.city = city; self.region = region; self.country = country; self.countryCode = countryCode; self.isIndia = isIndia
         self.tagline = tagline; self.description = description; self.longDescription = longDescription; self.bestSeason = bestSeason; self.months = months; self.image = image; self.moods = moods
     }
@@ -85,12 +93,12 @@ public enum Destinations {
             }()
             out.append(Destination(id: id, name: name, city: s(o, "city"), region: s(o, "region"), country: country, countryCode: s(o, "countryCode").uppercased(), isIndia: isIndia,
                                    tagline: s(o, "tagline"), description: s(o, "description"), longDescription: s(o, "longDescription"), bestSeason: s(o, "bestSeason"),
-                                   months: months, image: s(o, "image"), moods: moods))
+                                   months: months, image: s(o, "image"), moods: moods, guide: parseGuide(o["guide"] as? [String: Any]), photoCredit: s(o, "photoCredit")))
         }
         return ordered(out)
     }
 
-    private static func lessU16(_ a: String, _ b: String) -> Bool { a.utf16.lexicographicallyPrecedes(b.utf16) }
+    static func lessU16(_ a: String, _ b: String) -> Bool { a.utf16.lexicographicallyPrecedes(b.utf16) }
 
     /// Stable order: India first, then by name (accents ignored), then by id.
     public static func ordered(_ list: [Destination]) -> [Destination] {
