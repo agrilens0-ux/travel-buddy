@@ -503,8 +503,8 @@ class MainActivity : FragmentActivity() {
                         "Assistant" -> com.travelmate.app.ui.AssistantScreen(db, rateStore, country, ::open, lang, maps, aiSettings)
                         "Guide" -> GuideScreen(aiSettings, gateway,
                             // with an active trip the guide opens on the trip's country, otherwise on where the phone is
-                            androidx.compose.ui.platform.LocalContext.current.let { c -> androidx.compose.runtime.remember(c, decoy) { com.travelmate.app.data.TripStore(c, decoy).active()?.country?.takeIf { it.isNotBlank() } } } ?: country, db.events(), onOpenSettings = { open("More", "Settings") }, onOpenPhrases = { open("Translate", "Phrases") })
-                        "Planner" -> com.travelmate.app.ui.TripPlannerScreen(db, aiSettings, gateway, plannerIso ?: country, rateStore.homeCurrency, { rateStore.rates() }, { open("More", "Settings") })
+                            activeTripCountry(decoy) ?: country, db.events(), onOpenSettings = { open("More", "Settings") }, onOpenPhrases = { open("Translate", "Phrases") })
+                        "Planner" -> com.travelmate.app.ui.TripPlannerScreen(db, aiSettings, gateway, plannerIso ?: activeTripCountry(decoy) ?: country, rateStore.homeCurrency, { rateStore.rates() }, { open("More", "Settings") })
                         "Notes" -> com.travelmate.app.ui.NotesScreen()
                         "Maps" -> MapScreen(maps, country, db.pins())
                         "Nearby" -> com.travelmate.app.ui.NearbyScreen(db, ::open)
@@ -559,4 +559,11 @@ class MainActivity : FragmentActivity() {
         }
         }
     }
+}
+
+/** The active trip's country (lower-case two letters), or null: Guide and Planner open on it instead of the phone's country. */
+@androidx.compose.runtime.Composable
+private fun activeTripCountry(decoy: Boolean): String? {
+    val c = androidx.compose.ui.platform.LocalContext.current
+    return androidx.compose.runtime.remember(c, decoy) { com.travelmate.app.data.TripStore(c, decoy).active()?.country?.takeIf { it.isNotBlank() } }
 }
