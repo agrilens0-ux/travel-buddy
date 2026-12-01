@@ -33,14 +33,18 @@ final class FlowUITests: XCTestCase {
         dismissKeyboard(); tab.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
     }
     private func openSub(_ name: String, file: StaticString = #filePath, line: UInt = #line) {
-        let b = app.buttons["sub-\(name)"]; XCTAssertTrue(b.waitForExistence(timeout: 5), "no sub-tab \(name)", file: file, line: line); b.tap()
+        let b = app.buttons["sub-\(name)"]; XCTAssertTrue(b.waitForExistence(timeout: 5), "no choice \(name)", file: file, line: line); b.tap()
     }
-    private func openMore(_ name: String, file: StaticString = #filePath, line: UInt = #line) {
-        openTab("More")
-        var row = app.buttons["more-\(name)"]; var n = 0
-        while !(row.exists && row.isHittable) && n < 8 { app.swipeUp(); row = app.buttons["more-\(name)"]; n += 1 }
-        if !row.exists { try? app.debugDescription.write(toFile: "\(dir)/missing_row_\(name.replacingOccurrences(of: " ", with: "_")).txt", atomically: true, encoding: .utf8); snap("missing_row_\(name.replacingOccurrences(of: " ", with: "_"))") }
-        XCTAssertTrue(row.exists, "no row \(name)", file: file, line: line); row.tap()
+    private func scrollTo(_ el: XCUIElement, max: Int = 10) { var n = 0; while !(el.exists && el.isHittable) && n < max { app.swipeUp(); n += 1 } }
+    /// Taps a row of the Trip list or the Menu (NavRow, identifier "nav-<title>"), scrolling to it first.
+    private func openRow(_ title: String, file: StaticString = #filePath, line: UInt = #line) {
+        let row = app.buttons["nav-\(title)"]; _ = row.waitForExistence(timeout: 5); scrollTo(row)
+        if !row.exists { try? app.debugDescription.write(toFile: "\(dir)/missing_row_\(title.replacingOccurrences(of: " ", with: "_")).txt", atomically: true, encoding: .utf8); snap("missing_row_\(title.replacingOccurrences(of: " ", with: "_"))") }
+        XCTAssertTrue(row.exists, "no row \(title)", file: file, line: line); row.tap()
+    }
+    private func openMenu(_ title: String) {
+        let m = app.buttons["top-menu"]; XCTAssertTrue(m.waitForExistence(timeout: 10), "no Menu button"); dismissKeyboard(); m.tap()
+        openRow(title)
     }
     private func type(_ field: String, _ text: String) {
         let f = app.textFields[field]; XCTAssertTrue(f.waitForExistence(timeout: 5), "no field \(field)"); f.tap()
@@ -52,8 +56,9 @@ final class FlowUITests: XCTestCase {
     }
 
     func testClientThenMeetingAppearsInPlan() {
-        openTab("Home"); app.buttons["Business"].tap()            // Meetings and Clients are tabs under Trip in Business mode
-        openTab("Trip"); openSub("Clients")
+        openTab("Home")
+        let business = app.buttons["Business"]; scrollTo(business); business.tap()      // Meetings and Clients are listed on the Trip page in Business mode
+        openTab("Trip"); openRow("Clients")
         app.buttons["Add client"].tap()
         type("Name", "Flow Tester"); type("Company", "Hanoi Silk")
         app.buttons["Save"].tap()
@@ -71,35 +76,40 @@ final class FlowUITests: XCTestCase {
         type("What for", "Flowlunch"); type("Amount", "12.50"); type("Cur", "USD")
         app.buttons["Save"].tap()
         snap("expense_list"); XCTAssertTrue(has("Flowlunch"), "expense not in list")
-        openMore("Search everything")
+        let top = app.buttons["top-search"]; XCTAssertTrue(top.waitForExistence(timeout: 5), "no Search in the top bar"); top.tap()
         let s = app.searchFields.firstMatch; XCTAssertTrue(s.waitForExistence(timeout: 5)); s.tap(); s.typeText("Flowlunch")
         XCTAssertTrue(has("Flowlunch"), "search did not find the expense"); snap("search_result")
     }
 
     func testAssistantAnswersAndTaxiCardShows() {
-        openMore("Assistant")
+        openTab("Explore"); let ask = app.buttons["top-ask"]; XCTAssertTrue(ask.waitForExistence(timeout: 5), "no Ask on Explore"); ask.tap()
         type("For example: I lost my passport", "I lost my passport")
         app.buttons["Ask"].tap()
         XCTAssertTrue(has("passport", timeout: 8) && has("Answer"), "no answer"); snap("assistant_answer")
-        openMore("Taxi card")
+        // the Taxi card lives on the Trip page: Take me back, then Show address
+        openTab("Trip"); let tmb = app.buttons["take-me-back"]; XCTAssertTrue(tmb.waitForExistence(timeout: 5), "no Take me back button"); tmb.tap()
+        let taxi = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'taxi card'")).firstMatch
+        var n = 0; while !(taxi.exists && taxi.isHittable) && n < 8 { app.swipeUp(); n += 1 }
+        if !taxi.exists { snap("missing_taxi_row"); try? app.debugDescription.write(toFile: "\(dir)/missing_taxi_row.txt", atomically: true, encoding: .utf8) }
+        XCTAssertTrue(taxi.exists, "no Show address (taxi card) row on Take me back"); taxi.tap()
         type("Hotel name", "Grand Hanoi")
         app.buttons["Show the driver"].tap()
         XCTAssertTrue(has("Please take me to this address"), "taxi card not shown"); XCTAssertTrue(has("Grand Hanoi")); snap("taxi_card")
     }
 
     func testStayAddedByHandAndPrivacyScoreShows() {
-        openMore("My travels")
+        openMenu("My travels")
         app.buttons["Add a stay by hand"].tap()
         type("Country code (for example fr)", "fr")
         app.buttons["Save"].tap()
         XCTAssertTrue(has("FR"), "stay not listed"); snap("stay_added")
         app.navigationBars.buttons.element(boundBy: 0).tap()
-        openMore("Privacy and storage")
+        openRow("Privacy and storage")
         XCTAssertTrue(has("Protection score") || has("Storage used"), "privacy screen empty"); snap("privacy")
     }
 
     private func openAiSettings() {
-        openMore("AI settings")
+        openMenu("AI settings")
     }
 
     func testAiKeySavesAndSurvivesRestart() {
@@ -122,7 +132,9 @@ final class FlowUITests: XCTestCase {
     }
 
     func testPaymentCompareAcceptsAnAmount() {
-        openMore("Card, ATM or desk?")
+        openTab("Money"); openSub("Insights")
+        let pay = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Card, ATM'")).firstMatch; scrollTo(pay)
+        XCTAssertTrue(pay.exists, "no Card, ATM or desk? row in Insights"); pay.tap()
         let f = app.textFields.matching(NSPredicate(format: "placeholderValue BEGINSWITH 'Price in'")).firstMatch
         XCTAssertTrue(f.waitForExistence(timeout: 5)); f.tap(); f.typeText("100")
         XCTAssertTrue(has("Cheapest first")); snap("payment_compare")

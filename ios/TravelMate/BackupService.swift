@@ -3,7 +3,7 @@ import TravelMateCore
 
 /// Making and restoring the encrypted backup file (the same file format as Android, so a backup made on either phone restores on the other).
 enum BackupService {
-    static func collect(_ s: Stores, now: Int64 = Int64(Date().timeIntervalSince1970 * 1000)) -> BackupFile {
+    static func collect(_ s: Stores, trip: TripSettings? = nil, now: Int64 = Int64(Date().timeIntervalSince1970 * 1000)) -> BackupFile {
         var f = BackupFile()
         f.exportedAt = now
         f.expenses = s.expenses.expenses
@@ -19,12 +19,13 @@ enum BackupService {
         // money package: the expense headings travel in the settings as tm_ledgers (names, last), the same as Android
         f.setLedgerSettings(names: s.expenses.ledgers.saved.names, last: s.expenses.ledgers.saved.last)
         f.notes = s.notes.notes                                            // notes package: same "notes" key as Android
+        if let t = trip { f.setTripShortcuts(keys: t.shortcuts.isEmpty ? nil : t.shortcuts, mostUsed: t.shortcuts.isEmpty && !t.shortcutsUse ? nil : t.shortcutsUse) }   // Home shortcuts: tm_trip shortcuts, shortcuts_use (same keys as Android)
         return f
     }
 
-    static func export(_ s: Stores, password: String) throws -> Data {
+    static func export(_ s: Stores, password: String, trip: TripSettings? = nil) throws -> Data {
         guard password.count >= BackupCrypto.minPassword else { throw BackupError("Use a password of at least \(BackupCrypto.minPassword) characters.") }
-        return try BackupCrypto.encrypt(try collect(s).toJSON(), password: password)
+        return try BackupCrypto.encrypt(try collect(s, trip: trip).toJSON(), password: password)
     }
 
     /// Opens a backup and counts what is inside WITHOUT changing anything: proves the file and password work.
@@ -34,7 +35,7 @@ enum BackupService {
 
     /// Replaces everything on this phone with the backup. The file is fully read and checked first, so a bad file changes nothing.
     @discardableResult
-    static func restore(_ blob: Data, password: String, into s: Stores) throws -> Int {
+    static func restore(_ blob: Data, password: String, into s: Stores, trip: TripSettings? = nil) throws -> Int {
         let f = try BackupFile.parse(try BackupCrypto.decrypt(blob, password: password))
         guard s.documents.replaceAll(f.documents) else { throw BackupError("The documents could not be saved. Nothing was changed.") }
         s.expenses.replaceAll(f.expenses); s.plan.replaceAll(f.events); s.packing.replaceAll(f.packing); s.places.replaceAll(f.pins); s.clients.replaceAll(f.clients); s.stays.replaceAll(f.stays)
@@ -46,6 +47,7 @@ enum BackupService {
         }
         if let n = f.notes { s.notes.replaceAll(n) }                      // notes package: only a backup that has notes replaces the notes (like Android)
         s.extras.set(f.passthrough)
+        if let t = trip { let sc = f.tripShortcuts(); if let k = sc.keys { t.shortcuts = k }; if let u = sc.mostUsed { t.shortcutsUse = u } }      // Home shortcuts
         let led = f.ledgerSettings(); s.expenses.ledgers.restore(names: led.names, last: led.last)   // money package: headings created by hand
         return f.expenses.count + f.events.count + f.documents.count + f.packing.count + f.pins.count + (f.passthrough.values.compactMap { $0 as? [Any] }.reduce(0) { $0 + $1.count })
     }

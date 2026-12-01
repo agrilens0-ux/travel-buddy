@@ -1,7 +1,7 @@
 import XCTest
 
-/// Opens every screen reachable from the five tabs (Home, Money, Translate, Trip, More), takes a picture of each,
-/// and fails if the app crashes. Pictures go to /tmp/tm-shots so the build can keep them.
+/// Opens every screen reachable from the five tabs (Home, Translate, Explore, Trip, Money), the second-level choices, the Menu and the pages on top,
+/// takes a picture of each, and fails if the app crashes. Pictures go to /tmp/tm-shots so the build can keep them.
 final class ScreenTourUITests: XCTestCase {
     let app = XCUIApplication()
     var log: [String] = []
@@ -24,9 +24,10 @@ final class ScreenTourUITests: XCTestCase {
         add(XCTAttachment(screenshot: shot))
     }
 
+    /// Goes back one level: closes a sheet, or taps the Back arrow of the page on top.
     private func back() {
-        let nav = app.navigationBars.firstMatch
         for name in ["Close", "Cancel", "Done"] where app.buttons[name].exists { app.buttons[name].firstMatch.tap(); return }
+        let nav = app.navigationBars.firstMatch
         if nav.buttons.count > 0 { nav.buttons.element(boundBy: 0).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
     }
 
@@ -47,63 +48,114 @@ final class ScreenTourUITests: XCTestCase {
         return false
     }
 
+    private func scrollTo(_ el: XCUIElement, max: Int = 8) {
+        var n = 0
+        while !(el.exists && el.isHittable) && n < max { app.swipeUp(); n += 1 }
+    }
+
     func testTourEveryScreen() {
         // the first page a new user sees
         if app.buttons["Skip for now"].waitForExistence(timeout: 20) { snap("welcome"); app.buttons["Skip for now"].tap() } else { log.append("no welcome page") }
 
-        // Home, and the buttons on it
+        // Home: the dashboard from top to bottom
         if openTab("Home") {
-            sleep(1); snap("tab_Home"); app.swipeUp(); snap("tab_Home_scrolled"); app.swipeUp(); snap("tab_Home_bottom")
-            for _ in 0..<4 { app.swipeDown() }
-            for label in ["Take me back to my hotel", "Ask Travel Buddy anything", "Search everything on this phone"] {
-                let b = app.buttons[label]
-                guard b.waitForExistence(timeout: 3) else { log.append("Home > \(label): not found"); continue }
-                b.tap(); sleep(1); snap("Home_\(label)")
-                if crashed("Home > \(label)") { _ = openTab("Home"); continue }
-                log.append("ok Home > \(label)"); back()
-                if !app.tabBars.buttons["Home"].waitForExistence(timeout: 3) { app.terminate(); app.launch(); _ = openTab("Home") }
+            sleep(1); snap("tab_Home")
+            let edit = app.buttons["Edit shortcuts"]
+            if edit.waitForExistence(timeout: 3) {
+                edit.tap(); sleep(1); snap("Home_edit_shortcuts"); log.append("ok Home > Edit shortcuts"); back()
+                _ = app.tabBars.buttons["Home"].waitForExistence(timeout: 3)
+            } else { log.append("Home: no Edit shortcuts button") }
+            app.swipeUp(); snap("tab_Home_scrolled"); app.swipeUp(); snap("tab_Home_scrolled2"); app.swipeUp(); snap("tab_Home_bottom")
+            for _ in 0..<6 { app.swipeDown() }
+            // the top bar and a few tiles
+            for id in ["top-search", "top-sos", "top-menu", "tile-back", "tile-expense", "tile-food"] {
+                let b = app.buttons[id]
+                guard b.waitForExistence(timeout: 3) else { log.append("Home > \(id): not found"); continue }
+                b.tap(); sleep(1); snap("Home_\(id)")
+                if crashed("Home > \(id)") { _ = openTab("Home"); continue }
+                log.append("ok Home > \(id)")
+                if id.hasPrefix("top-") { back() }          // a page on top of Home: Back returns to Home
+                _ = openTab("Home")                         // a tile opens a page in another tab: go Home again
+                if !app.buttons["top-search"].waitForExistence(timeout: 3) { app.terminate(); app.launch(); _ = openTab("Home") }
             }
         }
 
-        // the four tabs with a row of sub-tabs
+        // the tabs with a block of big choices
         let hubs: [(String, [String])] = [
-            ("Money", ["Expenses", "Group", "Currency"]),
-            ("Translate", ["Speak", "Talk", "Camera", "Phrases"]),
-            ("Trip", ["Maps", "Nearby", "Back", "Plan", "Ready", "Packing"]),
+            ("Translate", ["Speak", "Talk", "Chat", "Camera"]),
+            ("Explore", ["Maps", "Nearby", "Places", "Guide", "Planner"]),
+            ("Money", ["Expenses", "Group", "Currency", "Insights"]),
         ]
         for (tab, subs) in hubs {
             guard openTab(tab) else { continue }
             snap("tab_\(tab)")
             for sub in subs {
                 let b = app.buttons["sub-\(sub)"]
-                guard b.waitForExistence(timeout: 5) else { log.append("\(tab) > \(sub): no sub-tab"); continue }
+                guard b.waitForExistence(timeout: 5) else { log.append("\(tab) > \(sub): no choice"); XCTFail("\(tab) > \(sub) missing"); continue }
                 b.tap(); sleep(1); snap("\(tab)_\(sub)")
                 if crashed("\(tab) > \(sub)") { _ = openTab(tab); continue }
                 log.append("ok \(tab) > \(sub)")
             }
         }
 
-        // More: every row
-        if openTab("More") {
-            snap("tab_More")
-            var ids: [String] = []
-            let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'more-'"))
-            for _ in 0..<6 {
-                for i in 0..<rows.count { let id = rows.element(boundBy: i).identifier; if !ids.contains(id) { ids.append(id) } }
-                app.swipeUp()
+        // Translate: the clearer-listening microphone says plainly that it is Android-only
+        if openTab("Translate") {
+            let hq = app.buttons["top-hq"]
+            if hq.waitForExistence(timeout: 5) {
+                hq.tap(); sleep(1); snap("Translate_hq_sheet")
+                let said = app.staticTexts["Clearer listening is Android-only for now"].waitForExistence(timeout: 3)
+                if !said { log.append("HQ sheet text missing"); XCTFail("HQ sheet text missing") } else { log.append("ok Translate > HQ sheet") }
+                if app.buttons["hq-close"].exists { app.buttons["hq-close"].tap() } else { app.swipeDown() }
+            } else { log.append("Translate: no HQ microphone"); XCTFail("no HQ microphone on Translate") }
+            if app.buttons["sub-Chat"].exists { app.buttons["sub-Chat"].tap(); if app.buttons["sub-Phrases"].waitForExistence(timeout: 3) { app.buttons["sub-Phrases"].tap(); sleep(1); snap("Translate_Chat_Phrases") } }
+        }
+
+        // Explore: Places has a switch, "All places" and "This month"; the Ask button sits next to the title
+        if openTab("Explore") {
+            if app.buttons["sub-Places"].waitForExistence(timeout: 5) {
+                app.buttons["sub-Places"].tap(); sleep(1)
+                if app.buttons["sub-This month"].waitForExistence(timeout: 5) { app.buttons["sub-This month"].tap(); sleep(1); snap("Explore_Places_This_month"); log.append("ok Explore > Places > This month") }
+                else { log.append("Places: no This month switch"); XCTFail("no This month switch") }
             }
-            for _ in 0..<6 { app.swipeDown() }
-            for id in ids {
-                var row = app.buttons[id]; var tries = 0
-                while !(row.exists && row.isHittable) && tries < 6 { app.swipeUp(); row = app.buttons[id]; tries += 1 }
-                guard row.exists, row.isHittable else { log.append("More > \(id): could not tap (skipped)"); for _ in 0..<6 { app.swipeDown() }; continue }
-                row.tap(); sleep(1); snap("More_\(id)")
-                if crashed("More > \(id)") { _ = openTab("More"); continue }
-                log.append("ok More > \(id)")
-                back()
-                if !app.tabBars.buttons["More"].waitForExistence(timeout: 3) { log.append("stuck after \(id)"); app.terminate(); app.launch(); _ = openTab("More") }
+            let ask = app.buttons["top-ask"]
+            if ask.waitForExistence(timeout: 3) { ask.tap(); sleep(1); snap("Explore_Ask"); log.append("ok Explore > Ask"); back() } else { log.append("Explore: no Ask"); XCTFail("no Ask on Explore") }
+        }
+
+        // Trip: one page that lists everything; open every row
+        if openTab("Trip") {
+            sleep(1); snap("tab_Trip")
+            let rows = ["My plan", "Documents", "Ready to go?", "Packing and to-do", "My trips", "Pickup name card", "Saved places", "Directions", "Medical card", "Trip sheet (PDF)"]
+            for r in rows {
+                let row = app.buttons["nav-\(r)"]
+                scrollTo(row)
+                guard row.exists, row.isHittable else { log.append("Trip > \(r): could not tap"); XCTFail("Trip > \(r) not found"); for _ in 0..<6 { app.swipeDown() }; continue }
+                row.tap(); sleep(1); snap("Trip_\(r)")
+                if crashed("Trip > \(r)") { _ = openTab("Trip"); continue }
+                log.append("ok Trip > \(r)"); back()
+                if !app.tabBars.buttons["Trip"].waitForExistence(timeout: 3) { log.append("stuck after \(r)"); app.terminate(); app.launch(); _ = openTab("Trip") }
                 for _ in 0..<6 { app.swipeDown() }
             }
+            let tmb = app.buttons["take-me-back"]
+            if tmb.waitForExistence(timeout: 3) { tmb.tap(); sleep(1); snap("Trip_Take_me_back"); log.append("ok Trip > Take me back"); back() }
+        }
+
+        // the Menu: every row opens a page with a Back arrow
+        if openTab("Home") {
+            let menu = app.buttons["top-menu"]
+            if menu.waitForExistence(timeout: 5) {
+                menu.tap(); sleep(1); snap("Menu")
+                let titles = ["SOS", "Backup and security", "Passwords", "Privacy and storage", "Notes", "Language packs", "Country essentials", "Time and calls", "Destination facts", "My travels", "My details", "AI settings"]
+                for t in titles {
+                    let row = app.buttons["nav-\(t)"]
+                    scrollTo(row)
+                    guard row.exists, row.isHittable else { log.append("Menu > \(t): could not tap"); XCTFail("Menu > \(t) not found"); for _ in 0..<6 { app.swipeDown() }; continue }
+                    row.tap(); sleep(1); snap("Menu_\(t)")
+                    if crashed("Menu > \(t)") { _ = openTab("Home"); app.buttons["top-menu"].tap(); continue }
+                    log.append("ok Menu > \(t)"); back()
+                    if !app.buttons["nav-SOS"].waitForExistence(timeout: 3) && !app.buttons["nav-\(t)"].exists { log.append("stuck after \(t)"); app.terminate(); app.launch(); _ = openTab("Home"); app.buttons["top-menu"].tap() }
+                    for _ in 0..<8 { app.swipeDown() }
+                }
+            } else { log.append("Home: no Menu button"); XCTFail("no Menu button") }
         }
         try? log.joined(separator: "\n").write(toFile: "\(dir)/tour.txt", atomically: true, encoding: .utf8)
     }

@@ -58,7 +58,7 @@ final class AiServiceTests: XCTestCase {
         let net = Net([(200, #"{"choices":[{"message":{"content":null,"refusal":"no"}}]}"#), (401, "{}")]); let g = gateway(s, net)
         let r = try await g.ask(.guide, system: "s", user: "bad request", maxTokens: 100, effort: .low)
         XCTAssertTrue(r.refused); XCTAssertNil(g.cachedAnswer(.guide, system: "s", user: "bad request"))
-        do { _ = try await g.ask(.guide, system: "s", user: "another", maxTokens: 100, effort: .low); XCTFail("401") } catch { XCTAssertEqual((error as? AiError)?.message, "Your API key was rejected. Check it in Settings.") }
+        do { _ = try await g.ask(.guide, system: "s", user: "another", maxTokens: 100, effort: .low); XCTFail("401") } catch { XCTAssertEqual((error as? AiError)?.message, "The key was rejected (not accepted by the service). Check it in Settings.") }
     }
 
     func testRetriesOncePlainlyWhenAServiceRejectsASetting() async throws {

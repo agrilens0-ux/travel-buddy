@@ -21,6 +21,7 @@ struct LockView: View {
 
 struct SecurityView: View {
     @Environment(AppModel.self) private var model
+    @Environment(TripSettings.self) private var trip
     @State private var newPin = ""
     @State private var duressPin = ""
     @State private var note = ""
@@ -95,7 +96,7 @@ struct SecurityView: View {
 
     private func makeBackup(_ s: Stores) {
         do {
-            let data = try BackupService.export(s, password: passwordForBackup)
+            let data = try BackupService.export(s, password: passwordForBackup, trip: trip)
             let f = FileManager.default.temporaryDirectory.appendingPathComponent("Travel Buddy backup \(Date().formatted(.iso8601.year().month().day())).tmbackup")
             try data.write(to: f, options: .atomic); backupURL = f
             lastBackup = Date().timeIntervalSince1970; UserDefaults.standard.set(lastBackup, forKey: "tm_last_backup")
@@ -111,7 +112,7 @@ struct SecurityView: View {
 
     private func restore() {
         guard let d = pickedFile, let s = model.stores else { return }
-        do { let n = try BackupService.restore(d, password: restorePassword, into: s); backupNote = "Restored \(n) items."; pickedFile = nil; restorePassword = "" }
+        do { let n = try BackupService.restore(d, password: restorePassword, into: s, trip: trip); backupNote = "Restored \(n) items."; pickedFile = nil; restorePassword = "" }
         catch let e as BackupError { backupNote = e.message } catch { backupNote = "The backup could not be restored. Nothing was changed." }
     }
 }
