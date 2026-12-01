@@ -62,7 +62,7 @@ class RoundTripDeviceTest {
         gd.putMembers(listOf(GroupMemberRow("g1", "uid-asha", "Asha", "", null, now, now, false, null, now)))
         gd.putExpenses(listOf(GroupExpenseRow("g1", "e1", "uid-asha", "Dinner", 12000, "USD", "Food", "uid-asha", "uid-asha", now, now, false)))
         people.links = listOf(GroupBridge.Link(exp.first().id, "g1", "e1"))
-        NotesStore(ctx).add("Note A", "body text", com.travelmate.app.logic.NoteKind.values().first(), now)
+        NotesStore(ctx).add("Note A", "body text", NoteKind.MANUAL, now)
         db1.pins().insert(Pin(name = "Hotel Hanoi", lat = 21.03, lon = 105.85, home = true, kind = "hotel"))
         db1.pins().insert(Pin(name = "Cafe", lat = 21.04, lon = 105.86, kind = "other"))
         db1.packing().insert(PackingItem(kind = "pack", category = "Clothes", text = "Jacket", done = true))

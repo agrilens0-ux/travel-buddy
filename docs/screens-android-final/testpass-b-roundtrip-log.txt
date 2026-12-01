@@ -1,0 +1,38 @@
+﻿RT com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+RT before: {events=[(Dinner, ), (Flight HAN, gate 4)], docs=[[passport, P1234567, ASHA TEST, 21520]], docPhoto=[9], expenses=[[Hotel, 12000, Work, true, Asha,Raj], [Pho, 450, Vietnam RT, false, Asha,Raj]], groups=[Vietnam group], gexp=[Dinner], pins=[(Cafe, false), (Hotel Hanoi, true)], packing=[(Jacket, true)], stays=1, notes=[Note A], settings={"tm_trip":{"budget":99,"shortcuts":"x,y","home_cards":"a,b,c"},"tm_ledgers":{"names":"Vietnam RT\nWork","budgets":"Vietnam RT\tUSD\t1500.00"},"tm_people":{"names":"Asha\nRaj"},"tm_trips":{"trips":"[{\"id\":\"tfb9ca2af1a00\",\"name\":\"Vietnam RT\",\"country\":\"vn\",\"cities\":[\"Hanoi\"],\"start\":\"2026-12-05\",\"end\":\"2026-12-11\",\"days\":0,\"travellers\":[\"Asha\",\"Raj\"],\"adults\":2,\"children\":0,\"purpose\":\"LEISURE\",\"hotel\":null,\"archived\":false,\"created\":1796160293498,\"updated\":1796160293498,\"source\":\"MANUAL\",\"notes\":\"\",\"ledger\":\"Vietnam RT\",\"file\":null,\"tz\":\"\",\"owned\":[1,2]}]","active":"tfb9ca2af1a00","links":"{\"event:1\":\"tfb9ca2af1a00\",\"event:2\":\"tfb9ca2af1a00\"}"},"tm_tready":{"pickup":"{\"tfb9ca2af1a00\":\"{\\\"welcome\\\":\\\"Welcome\\\",\\\"name\\\":\\\"MR ASHA\\\",\\\"company\\\":\\\"\\\",\\\"subtitle\\\":\\\"\\\",\\\"welcomeT\\\":\\\"\\\",\\\"subtitleT\\\":\\\"\\\",\\\"size\\\":\\\"AUTO\\\",\\\"white\\\":false,\\\"lang\\\":\\\"\\\",\\\"logo\\\":false,\\\"bright\\\":true}\"}"},"tm_plan":{"extras":"{\"1\":{\"cf\":\"ABC123\",\"st\":\"CANCELLED\"}}"},"tm_gxlinks":{"links":"1|g1|e1"},"tm_offline":{"wifi_only":false}}, pickup={"welcome":"Welcome","name":"MR ASHA","company":"","subtitle":"","welcomeT":"","subtitleT":"","size":"AUTO","white":false,"lang":"","logo":false,"bright":true}, active=tfb9ca2af1a00, trips=[(Vietnam RT, 2)], extras=[(ABC123, CANCELLED)], budget=1500.0, links=[], wifi=false}
+RT backup bytes=3245 at /storage/emulated/0/Android/data/com.travelbuddy.app/files/roundtrip.tmb
+RT wrong pw msg: Wrong password, or the file is damaged.
+RT corrupt msg: Wrong password, or the file is damaged.
+RT junk msg: This is not a Travel Buddy backup file.
+RT trunc msg: This is not a Travel Buddy backup file.
+RT prefs after wipe: tm_keys keys=[] kept=true inWipe=false
+RT prefs after wipe: tm_ai keys=[] kept=true inWipe=false
+RT prefs after wipe: tm_trip keys=[] kept=false inWipe=true
+RT prefs after wipe: tm_intel keys=[] kept=false inWipe=true
+RT prefs after wipe: tm_backup keys=[] kept=false inWipe=true
+RT prefs after wipe: tm_nearby keys=[] kept=false inWipe=true
+RT prefs after wipe: tm_weather keys=[] kept=false inWipe=true
+RT prefs after wipe: tm_route keys=[] kept=false inWipe=true
+RT prefs after wipe: tm_checkin keys=[] kept=false inWipe=true
+RT prefs after wipe: tm_lostphone keys=[] kept=false inWipe=true
+RT prefs after wipe: tm_ledgers keys=[] kept=false inWipe=true
+RT prefs after wipe: tm_trips keys=[] kept=false inWipe=true
+RT prefs after wipe: tm_tready keys=[] kept=false inWipe=true
+RT prefs after wipe: tm_plan keys=[] kept=false inWipe=true
+RT prefs after wipe: tm_offline keys=[] kept=false inWipe=true
+RT prefs after wipe: tm_people keys=[] kept=false inWipe=true
+RT prefs after wipe: tm_gxlinks keys=[] kept=false inWipe=true
+RT prefs after wipe: tm_place_notes keys=[] kept=false inWipe=true
+RT prefs after wipe: tm_rates keys=[] kept=false inWipe=true
+RT prefs after wipe: tm_prefs keys=[] kept=false inWipe=true
+RT prefs after wipe: tm_expiry keys=[] kept=false inWipe=true
+RT prefs after wipe: destination_wishlist keys=[] kept=false inWipe=true
+RT prefs after wipe: destination_filter keys=[] kept=false inWipe=true
+RT prefs after wipe: tm_shortcut_use keys=[] kept=false inWipe=true
+RT prefs after wipe: tm_ledgers_decoy keys=[] kept=false inWipe=true
+RT prefs after wipe: tm_people_decoy keys=[] kept=false inWipe=true
+RT prefs after wipe: tm_gxlinks_decoy keys=[] kept=false inWipe=true
+RT files after wipe: [snapshots, profileInstalled]  cache=[]
+RT restored count=9
+RT after: {events=[(Dinner, ), (Flight HAN, gate 4)], docs=[[passport, P1234567, ASHA TEST, 21520]], docPhoto=[9], expenses=[[Hotel, 12000, Work, true, Asha,Raj], [Pho, 450, Vietnam RT, false, Asha,Raj]], groups=[Vietnam group], gexp=[Dinner], pins=[(Cafe, false), (Hotel Hanoi, true)], packing=[(Jacket, true)], stays=1, notes=[Note A], settings={"tm_trip":{"budget":99,"shortcuts":"x,y","home_cards":"a,b,c"},"tm_ledgers":{"names":"Vietnam RT\nWork","budgets":"Vietnam RT\tUSD\t1500.00"},"tm_people":{"names":"Asha\nRaj"},"tm_trips":{"trips":"[{\"id\":\"tfb9ca2af1a00\",\"name\":\"Vietnam RT\",\"country\":\"vn\",\"cities\":[\"Hanoi\"],\"start\":\"2026-12-05\",\"end\":\"2026-12-11\",\"days\":0,\"travellers\":[\"Asha\",\"Raj\"],\"adults\":2,\"children\":0,\"purpose\":\"LEISURE\",\"hotel\":null,\"archived\":false,\"created\":1796160293498,\"updated\":1796160293498,\"source\":\"MANUAL\",\"notes\":\"\",\"ledger\":\"Vietnam RT\",\"file\":null,\"tz\":\"\",\"owned\":[1,2]}]","active":"tfb9ca2af1a00","links":"{\"event:1\":\"tfb9ca2af1a00\",\"event:2\":\"tfb9ca2af1a00\"}"},"tm_tready":{"pickup":"{\"tfb9ca2af1a00\":\"{\\\"welcome\\\":\\\"Welcome\\\",\\\"name\\\":\\\"MR ASHA\\\",\\\"company\\\":\\\"\\\",\\\"subtitle\\\":\\\"\\\",\\\"welcomeT\\\":\\\"\\\",\\\"subtitleT\\\":\\\"\\\",\\\"size\\\":\\\"AUTO\\\",\\\"white\\\":false,\\\"lang\\\":\\\"\\\",\\\"logo\\\":false,\\\"bright\\\":true}\"}"},"tm_plan":{"extras":"{\"1\":{\"cf\":\"ABC123\",\"st\":\"CANCELLED\"}}"},"tm_gxlinks":{"links":"1|g1|e1"},"tm_offline":{"wifi_only":false}}, pickup={"welcome":"Welcome","name":"MR ASHA","company":"","subtitle":"","welcomeT":"","subtitleT":"","size":"AUTO","white":false,"lang":"","logo":false,"bright":true}, active=tfb9ca2af1a00, trips=[(Vietnam RT, 2)], extras=[(ABC123, CANCELLED)], budget=1500.0, links=[], wifi=false}
+RT counts: {Expenses=2, Plans=2, Passwords=0, Contacts=0, Documents=1, Places=2, Business contacts=0, Checklist items=1, Stays=1, Groups=1, Group expenses=1}

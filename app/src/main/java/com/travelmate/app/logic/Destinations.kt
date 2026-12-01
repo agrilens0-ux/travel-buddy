@@ -121,18 +121,20 @@ object Destinations {
 
     /** Stable order: India first, then by name (accents ignored), then by id. */
     fun ordered(list: List<Destination>): List<Destination> =
-        list.sortedWith(compareBy<Destination>({ !it.isIndia }, { fold(it.name) }, { it.id }))
+        list.map { it to fold(it.name) }.sortedWith(compareBy<Pair<Destination, String>>({ !it.first.isIndia }, { it.second }, { it.first.id })).map { it.first }
 
     // ------------------------------------------------------------------ search
     /** Lower case, with accents removed: "Île" and "ile" match. Letters that do not split into base + accent are mapped by hand (ø, ð, đ, ı, ł, æ, ß). */
+    private val MARKS = Regex("\\p{Mn}+")          // built once: fold runs for every destination on every keystroke of the search
+    private val SPACES = Regex("\\s+")
     fun fold(s: String): String =
-        Normalizer.normalize(s, Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "").lowercase().trim()
+        Normalizer.normalize(s, Normalizer.Form.NFD).replace(MARKS, "").lowercase().trim()
             .replace("ø", "o").replace("ð", "d").replace("đ", "d").replace("ı", "i").replace("ł", "l")
             .replace("æ", "ae").replace("ß", "ss")
 
     /** Every word you type must appear in the name, city, region, country or tagline. An empty search gives everything. */
     fun search(list: List<Destination>, query: String): List<Destination> {
-        val words = fold(query).split(Regex("\\s+")).filter { it.isNotEmpty() }
+        val words = fold(query).split(SPACES).filter { it.isNotEmpty() }
         if (words.isEmpty()) return list
         return list.filter { s ->
             val hay = fold("${s.name} ${s.city} ${s.region} ${s.country} ${s.tagline}")
