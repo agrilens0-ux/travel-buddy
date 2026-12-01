@@ -140,6 +140,8 @@ public enum CurrencyLogic {
 
 public enum Cat: String, CaseIterable {
     case food = "Food", transport = "Transport", stay = "Stay", shopping = "Shopping", fun = "Activities", other = "Other"
+    /// ATM and exchange fees, so the true cost of the trip shows. Never guessed from a title (see `Insights.categorize`).
+    case fees = "Fees"
     public static func fromLabel(_ s: String) -> Cat? { allCases.first { $0.rawValue.lowercased() == s.lowercased() } }
 }
 
@@ -283,7 +285,7 @@ public enum ExpenseReport {
             if let h = l.homeMinor, e.currency.lowercased() != r.homeCurrency.lowercased() { t += " = \(money(h)) \(r.homeCurrency)" }
             return t
         }))
-        out.append(TripSheet.Section(title: "Note", lines: ["Amounts in \(r.homeCurrency) use the exchange rate of the day each expense was entered.", "Travel Buddy does not keep receipt photos. Keep the paper or original receipts for your records."]))
+        out.append(TripSheet.Section(title: "Note", lines: ["Amounts in \(r.homeCurrency) use the exchange rate of the day each expense was entered.", "Receipt photos are not included in this report (any photo you kept stays private on the phone). Keep the paper or original receipts for your records."]))
         return out
     }
 }
