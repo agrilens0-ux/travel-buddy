@@ -117,7 +117,7 @@ fun CurrencyScreen(store: RateStore, country: String?) {
                     if (pairMsg.isNotEmpty()) Text(pairMsg, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
                 }
                 Text("Amount in $local", style = MaterialTheme.typography.labelMedium)
-                Text(amount.ifEmpty { "0" }, style = MaterialTheme.typography.displaySmall, maxLines = 1,
+                Text(amount.ifEmpty { "0" }, style = MaterialTheme.typography.displaySmall.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.SansSerif), maxLines = 1,
                     color = if (amount.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
                 com.travelmate.app.ui.AmountKeypad(amount, { amount = it })
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

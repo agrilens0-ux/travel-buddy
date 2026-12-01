@@ -314,7 +314,7 @@ fun ExpensesScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("Amount", style = MaterialTheme.typography.labelMedium)
-                    Text(amount.ifEmpty { "0" }, style = MaterialTheme.typography.headlineLarge, maxLines = 1,
+                    Text(amount.ifEmpty { "0" }, style = MaterialTheme.typography.headlineLarge.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.SansSerif), maxLines = 1,
                         color = if (amount.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
                 }
                 OutlinedTextField(currency, { currency = it.uppercase().take(3) }, label = { Text("Currency") }, singleLine = true, modifier = Modifier.width(112.dp))

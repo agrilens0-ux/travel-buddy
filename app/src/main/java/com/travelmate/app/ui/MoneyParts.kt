@@ -60,7 +60,7 @@ fun AmountKeypad(text: String, onChange: (String) -> Unit, modifier: Modifier = 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.S)) {
                 row.forEach { k ->
                     OutlinedButton(onClick = { onChange(Keypad.press(text, k, maxDecimals)) }, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
-                        Text(if (k == "<") "Del" else k, style = MaterialTheme.typography.titleLarge, maxLines = 1)
+                        Text(if (k == "<") "Del" else k, style = MaterialTheme.typography.titleLarge.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.SansSerif), maxLines = 1)
                     }
                 }
             }
@@ -123,7 +123,7 @@ fun DayBars(data: List<Pair<LocalDate, Double>>, home: String, modifier: Modifie
 fun MoneyOverviewCard(o: MoneyOverview.Overview, home: String, scopeLabel: String, ratesNote: String, onBudget: () -> Unit, modifier: Modifier = Modifier) {
     AppCard(modifier, title = "Money overview") {
         Text(scopeLabel, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text("${CurrencyLogic.format(o.spent, home)} $home", style = MaterialTheme.typography.headlineMedium)
+        Text("${CurrencyLogic.format(o.spent, home)} $home", style = MaterialTheme.typography.headlineMedium.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.SansSerif))
         Text(if (o.count == 0) "Nothing spent yet" else "spent so far in ${o.count} expense${if (o.count == 1) "" else "s"}, ${CurrencyLogic.format(o.today, home)} $home today", style = MaterialTheme.typography.bodyMedium)
         val over = o.level == Budgets.Level.OVER
         if (o.budget != null) {
