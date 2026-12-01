@@ -21,6 +21,9 @@ targets:
       # destinations package: the Android asset folder (places, moods, photos), referenced as a folder and NOT copied
       - path: ../app/src/main/assets/destinations
         type: folder
+      # help and legal texts shared with Android (how-to, privacy, terms, credits), referenced as a folder and NOT copied
+      - path: ../app/src/main/assets/help
+        type: folder
       # planner package: the bundled trip plans, written by the Android tests, used as a resource (not copied)
       - path: ../docs/ios/planner-plans.json
         buildPhase: resources
@@ -38,7 +41,8 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: "Travel Buddy"
         INFOPLIST_KEY_NSMicrophoneUsageDescription: "TravelMate listens only between your two taps in Talk, so it can translate what is said."
         INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: "TravelMate turns what you or the other person says into text so it can be translated. It stays on the phone when the phone can do it."
-        INFOPLIST_KEY_NSCameraUsageDescription: "TravelMate uses the camera only to scan a group invitation QR code. Nothing is saved or sent."
+        INFOPLIST_KEY_NSCameraUsageDescription: "TravelMate uses the camera only when you ask: to scan a group invitation QR code, or to read a price or receipt. The picture is read on the phone and is not sent anywhere."
+        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: "TravelMate reads a picture you choose, to find the price or receipt amount in it. Nothing is sent anywhere."
         INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: "TravelMate uses your position only when you ask: SOS, a check-in message, directions and nearby places. It stays on your phone."
         CODE_SIGNING_ALLOWED: YES
         CODE_SIGNING_REQUIRED: NO
