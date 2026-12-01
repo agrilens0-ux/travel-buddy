@@ -28,7 +28,7 @@ public enum TripExport {
         return "Dates not set"
     }
 
-    static func clock(_ ms: Int64, _ zone: TimeZone) -> String {
+    public static func clock(_ ms: Int64, _ zone: TimeZone) -> String {
         var cal = Calendar(identifier: .gregorian); cal.timeZone = zone
         let c = cal.dateComponents([.hour, .minute], from: Date(timeIntervalSince1970: Double(ms) / 1000))
         return String(format: "%02d:%02d", c.hour ?? 0, c.minute ?? 0)

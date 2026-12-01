@@ -132,13 +132,16 @@ public struct NextActivity: Equatable { public let event: PlanEvent; public let 
 public enum TripMath {
     // MARK: JSON
     public static func toJson(_ t: Trip) -> [String: Any] {
-        [
-            "id": t.id, "name": t.name, "country": t.country, "cities": t.cities,
-            "start": t.startDay.map { ExpiryLogic.format($0) as Any } ?? NSNull(), "end": t.endDay.map { ExpiryLogic.format($0) as Any } ?? NSNull(), "days": t.plannedDays,
-            "travellers": t.travellers, "adults": t.adults, "children": t.children, "purpose": t.purpose.rawValue,
-            "hotel": t.hotelPinId.map { $0 as Any } ?? NSNull(), "archived": t.archived, "created": t.createdAt, "updated": t.updatedAt, "source": t.source.rawValue, "notes": t.notes,
-            "ledger": t.ledger, "file": t.fileId.map { $0 as Any } ?? NSNull(), "tz": t.tz, "owned": t.ownedEvents,
-        ]
+        var o: [String: Any] = [:]
+        o["id"] = t.id; o["name"] = t.name; o["country"] = t.country; o["cities"] = t.cities
+        if let s = t.startDay { o["start"] = ExpiryLogic.format(s) } else { o["start"] = NSNull() }
+        if let e = t.endDay { o["end"] = ExpiryLogic.format(e) } else { o["end"] = NSNull() }
+        o["days"] = t.plannedDays; o["travellers"] = t.travellers; o["adults"] = t.adults; o["children"] = t.children; o["purpose"] = t.purpose.rawValue
+        if let h = t.hotelPinId { o["hotel"] = h } else { o["hotel"] = NSNull() }
+        o["archived"] = t.archived; o["created"] = t.createdAt; o["updated"] = t.updatedAt; o["source"] = t.source.rawValue; o["notes"] = t.notes; o["ledger"] = t.ledger
+        if let f = t.fileId { o["file"] = f } else { o["file"] = NSNull() }
+        o["tz"] = t.tz; o["owned"] = t.ownedEvents
+        return o
     }
 
     public static func fromJson(_ o: [String: Any]) -> Trip? {
@@ -215,7 +218,7 @@ public enum TripMath {
     }
 
     // MARK: what belongs to a trip
-    static func startOfDay(_ day: Int64, _ zone: TimeZone) -> Int64 {
+    public static func startOfDay(_ day: Int64, _ zone: TimeZone) -> Int64 {
         let c = ExpiryLogic.civil(fromEpochDay: day)
         var cal = Calendar(identifier: .gregorian); cal.timeZone = zone
         let d = cal.date(from: DateComponents(timeZone: zone, year: c.year, month: c.month, day: c.day, hour: 0, minute: 0, second: 0)) ?? Date(timeIntervalSince1970: Double(day) * 86400)

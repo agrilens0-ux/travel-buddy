@@ -77,6 +77,7 @@ final class AppModel {
         stores = nil
         try? FileManager.default.removeItem(at: base.appendingPathComponent("real"))
         AiSettingsStore().wipe()                                      // the AI keys and settings go too
+        for k in ["tm_hotel_phone", "tm_doclock_wallet", "tm_doclock_reveal"] { UserDefaults.standard.removeObject(forKey: k) }      // trip package: hotel phone and wallet lock switches
         for s in ["com.travelbuddy.app.vault", "com.travelbuddy.app.medical"] {
             SecItemDelete([kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: s] as CFDictionary)
         }
