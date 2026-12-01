@@ -40,7 +40,7 @@ struct OfflineCenterView: View {
     @Environment(TripSettings.self) private var settings
     @Environment(NearbyStore.self) private var nearby
     @Environment(ExpenseStore.self) private var expenses
-    @State private var maps = OfflineMaps()
+    @MainActor private var maps: OfflineMaps { SharedMaps.instance }
     @State private var gate = NetworkGate.shared
     @State private var deleting: OfflineLogic.Item?
     @State private var deletingReceipts = false

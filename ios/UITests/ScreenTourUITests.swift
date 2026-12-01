@@ -33,7 +33,7 @@ final class ScreenTourUITests: XCTestCase {
 
     private func dismissKeyboard() {
         guard app.keyboards.count > 0 else { return }
-        for n in ["Return", "return", "Done", "done", "Go", "go", "Search", "search", "Next", "next"] where app.keyboards.buttons[n].exists { app.keyboards.buttons[n].tap(); break }
+        for n in ["Return", "return", "Done", "done", "Go", "go", "Search", "search", "Next", "next"] where app.keyboards.buttons[n].exists { app.keyboards.buttons[n].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); break }
         if app.keyboards.count > 0 { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.06)).tap() }
         _ = app.keyboards.element.waitForNonExistence(timeout: 2)
     }

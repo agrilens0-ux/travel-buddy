@@ -22,7 +22,7 @@ struct HomeTripCard: View {
     @Environment(CheckInStore.self) private var checkIn
     @Environment(MedicalStore.self) private var medical
     @Environment(CountryService.self) private var country
-    @State private var maps = OfflineMaps()
+    @MainActor private var maps: OfflineMaps { SharedMaps.instance }
     @State private var tick = 0
 
     var body: some View {
