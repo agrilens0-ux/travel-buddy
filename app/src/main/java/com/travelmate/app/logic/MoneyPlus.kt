@@ -330,7 +330,7 @@ object SettleMessage {
     fun build(heading: String, lines: List<Line>): String {
         if (lines.isEmpty()) return "Settling up, $heading: everyone is even. Nothing to pay."
         return buildString {
-            append("Settling up, $heading").append(" (fewest payments)\n")
+            append("Settling up, $heading").append(" ${SettleText.MESSAGE_SUFFIX}\n")
             lines.forEach { append("- ${it.from} pays ${it.to} ${Splitter.format(it.amountMinor)} ${it.currency}\n") }
             append("Sent from Travel Buddy.")
         }

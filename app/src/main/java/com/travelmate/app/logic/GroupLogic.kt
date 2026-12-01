@@ -209,7 +209,7 @@ object GroupSplit {
         return net
     }
 
-    /** The fewest payments that settle everyone, counting each family or room as one unit. */
+    /** A short list of payments that settles everyone (greedy, not proven to be the fewest possible), counting each family or room as one unit. */
     fun settle(state: GroupState): List<Transfer> {
         val out = ArrayList<Transfer>()
         for (cur in state.expenses.values.filter { !it.deleted }.map { it.currency }.distinct().sorted()) {

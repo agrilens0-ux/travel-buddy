@@ -474,7 +474,7 @@ fun ExpensesScreen(
         if (mode == "Settle") item {
           val transfers = Splitter.settle(items)
           com.travelmate.app.ui.theme.AppCard(title = "Who pays whom") {
-            com.travelmate.app.ui.theme.HintText("The fewest payments that settle everything.")
+            com.travelmate.app.ui.theme.HintText(com.travelmate.app.logic.SettleText.SHORT_LIST)
             if (transfers.isEmpty()) Text("Everyone is even.")
             transfers.forEach { t ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {

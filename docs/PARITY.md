@@ -59,3 +59,6 @@ Android limits offline downloads to 4 parallel requests and sends its own name i
 ## AI differences
 - Claude on Android goes through Anthropic's official library, which also sets the thinking effort and a server-side "fallback" option. On iPhone Claude is called directly with the plain request, without those two extras. Answers can differ slightly; the privacy preview, limits, saved answers and cost counting are the same.
 - Keys live in the Android Keystore on Android and in the iPhone Keychain on iPhone, and are never put in a backup on either.
+
+## Settle-up wording (iPhone team, please match)
+Android no longer says 'the fewest payments' because the greedy algorithm is not proven minimal. Use the sentences in app/src/main/java/com/travelmate/app/logic/SettleText.kt: 'A short list of payments that settles everything.', the group sentence, and the message suffix '(a short list of payments)'. Also new on Android: lock-screen notifications hide details (title 'Travel Buddy' plus 'A reminder' / 'A document alert'), and a PIN delay after 5 wrong tries (see docs/KNOWN-LIMITS.md).

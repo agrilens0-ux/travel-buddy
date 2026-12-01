@@ -99,7 +99,10 @@ class DocStore(context: Context, decoy: Boolean) {
         }
 
         /** Reads a picked photo, shrinks it so the longest side is at most 1600 px, and returns JPEG bytes. */
-        fun compress(context: Context, uri: Uri): ByteArray? {
+        fun compress(context: Context, uri: Uri): ByteArray? =
+            try { compressOnce(context, uri) } catch (e: OutOfMemoryError) { null }          // a huge photo must never crash the app
+
+        private fun compressOnce(context: Context, uri: Uri): ByteArray? {
             val cr = context.contentResolver
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             // With inJustDecodeBounds the decoder returns no bitmap by design; only the size is filled in.

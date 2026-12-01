@@ -50,10 +50,18 @@ import kotlinx.coroutines.withContext
 
 /** A small preview-sized bitmap of a photo file, turned upright using its EXIF orientation. */
 private fun decodePhoto(f: java.io.File, maxEdge: Int): android.graphics.Bitmap? {
+    // a huge photo on a phone with little free memory: decode again at half, then a quarter of the size instead of crashing
+    for (extra in intArrayOf(1, 2, 4, 8)) {
+        try { return decodePhotoOnce(f, maxEdge, extra) } catch (e: OutOfMemoryError) { /* try a smaller size */ }
+    }
+    return null
+}
+
+private fun decodePhotoOnce(f: java.io.File, maxEdge: Int, extraSample: Int): android.graphics.Bitmap? {
     val b = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
     android.graphics.BitmapFactory.decodeFile(f.path, b)
     if (b.outWidth <= 0) return null
-    val o = android.graphics.BitmapFactory.Options().apply { inSampleSize = com.travelmate.app.ai.GuidePhoto.sampleSize(b.outWidth, b.outHeight, maxEdge) }
+    val o = android.graphics.BitmapFactory.Options().apply { inSampleSize = com.travelmate.app.ai.GuidePhoto.sampleSize(b.outWidth, b.outHeight, maxEdge) * extraSample }
     val bmp = android.graphics.BitmapFactory.decodeFile(f.path, o) ?: return null
     val deg = when (runCatching { android.media.ExifInterface(f.path).getAttributeInt(android.media.ExifInterface.TAG_ORIENTATION, 1) }.getOrDefault(1)) {
         android.media.ExifInterface.ORIENTATION_ROTATE_90 -> 90f
@@ -69,7 +77,7 @@ private fun decodePhoto(f: java.io.File, maxEdge: Int): android.graphics.Bitmap?
 /** The photo as a small JPEG (long edge at most 1280 px) for sending. Location data in the file is not included. */
 private fun photoJpeg(f: java.io.File): ByteArray? {
     val bmp = decodePhoto(f, com.travelmate.app.ai.GuidePhoto.MAX_EDGE) ?: return null
-    return java.io.ByteArrayOutputStream().also { bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 80, it) }.toByteArray()
+    return try { java.io.ByteArrayOutputStream().also { bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 80, it) }.toByteArray() } catch (e: OutOfMemoryError) { null }
 }
 
 /** What is about to be sent, shown to the user for approval. Nothing leaves the phone before they tap Send. */
