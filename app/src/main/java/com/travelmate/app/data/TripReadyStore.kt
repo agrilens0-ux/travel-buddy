@@ -72,6 +72,7 @@ class TripReadyStore(private val kv: KeyValue) {
             if (o.has(tripId)) { o.remove(tripId); kv.put(k, o.toString()) }
         }
         kv.put(K_LOCAL, HotelBack.encodeLocal(HotelBack.decodeLocal(kv.get(K_LOCAL)) - tripId))
+        kv.put(K_META, PackPlan.encodeMeta(PackPlan.decodeMeta(kv.get(K_META)).filterKeys { !it.startsWith("$tripId|") }))
     }
 
     companion object {

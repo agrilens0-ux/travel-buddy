@@ -237,9 +237,17 @@ object TripMath {
 
     fun packingProgress(items: List<PackingItem>): Pair<Int, Int> = Packing.progress(items)
 
-    /** The next Plan item that has not started (up to 30 minutes ago counts as "starting now"). */
-    fun nextActivity(events: List<Event>, nowMillis: Long, zone: ZoneId): NextActivity? {
-        val e = events.filter { it.timeMillis >= nowMillis - 30 * 60_000L }.minByOrNull { it.timeMillis } ?: return null
+    /**
+     * The next Plan item that has not started (up to 30 minutes ago counts as "starting now"). With [extraOf] the smart-plan facts count: a
+     * cancelled or finished item is never "next", and a repeating item gives its next real occurrence (the returned event carries that time).
+     */
+    fun nextActivity(events: List<Event>, nowMillis: Long, zone: ZoneId, extraOf: ((Long) -> PlanExtra)? = null): NextActivity? {
+        val from = nowMillis - 30 * 60_000L
+        val e: Event = if (extraOf == null) events.filter { it.timeMillis >= from }.minByOrNull { it.timeMillis } ?: return null
+        else events.mapNotNull { ev ->
+            val x = extraOf(ev.id)
+            if (x.status != null) null else PlanLogic.nextStarts(ev.timeMillis, x, from - 1, 1).firstOrNull()?.let { ev.copy(timeMillis = it) }
+        }.minByOrNull { it.timeMillis } ?: return null
         val today = Instant.ofEpochMilli(nowMillis).atZone(zone).toLocalDate()
         val days = ChronoUnit.DAYS.between(today, Instant.ofEpochMilli(e.timeMillis).atZone(zone).toLocalDate())
         val text = HomePlan.countdown((e.timeMillis - nowMillis) / 60_000L, days)
