@@ -118,7 +118,8 @@ interface DocumentDao {
     @Query("SELECT * FROM document_item WHERE deletedAt IS NOT NULL ORDER BY deletedAt DESC")
     fun trashed(): Flow<List<DocumentItem>>
 
-    @Insert suspend fun insert(d: DocumentItem)
+    @Insert suspend fun insert(d: DocumentItem): Long
+    @androidx.room.Update suspend fun update(d: DocumentItem)
     @Delete suspend fun delete(d: DocumentItem)
 
     @Query("UPDATE document_item SET deletedAt = :at WHERE id = :id") suspend fun moveToTrash(id: Long, at: Long)

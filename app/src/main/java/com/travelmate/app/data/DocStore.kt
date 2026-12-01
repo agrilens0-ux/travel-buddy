@@ -60,6 +60,40 @@ class DocStore(context: Context, decoy: Boolean) {
         const val DECOY_KEY = "doc_decoy_key"
         private const val MAX_SIDE = 1600
         private const val QUALITY = 70
+        /** A PDF attachment bigger than this is refused, to keep the encrypted folder (and the backup) small. */
+        const val MAX_PDF_BYTES = 8 * 1024 * 1024
+
+        fun isPdf(b: ByteArray) = b.size >= 4 && b[0] == '%'.code.toByte() && b[1] == 'P'.code.toByte() && b[2] == 'D'.code.toByte() && b[3] == 'F'.code.toByte()
+
+        /** The picked file's bytes when it is a PDF no bigger than [MAX_PDF_BYTES]; null otherwise (a photo, or too big). */
+        fun readPdf(context: Context, uri: Uri): ByteArray? = runCatching {
+            context.contentResolver.openInputStream(uri)?.use { s ->
+                val head = ByteArray(4); val n = s.read(head)
+                if (n < 4 || !isPdf(head)) return@use null
+                val out = java.io.ByteArrayOutputStream().apply { write(head) }
+                val buf = ByteArray(16 * 1024)
+                while (true) { val r = s.read(buf); if (r < 0) break; out.write(buf, 0, r); if (out.size() > MAX_PDF_BYTES) return@use null }
+                out.toByteArray()
+            }
+        }.getOrNull()
+
+        /** Renders up to [maxPages] pages of a PDF (already decrypted) to bitmaps, using a short-lived private temp file. */
+        fun renderPdf(context: Context, pdf: ByteArray, maxPages: Int = 6): List<Bitmap> {
+            val tmp = File(context.cacheDir, "pdfview_" + UUID.randomUUID() + ".pdf")
+            return try {
+                tmp.writeBytes(pdf)
+                android.os.ParcelFileDescriptor.open(tmp, android.os.ParcelFileDescriptor.MODE_READ_ONLY).use { fd ->
+                    android.graphics.pdf.PdfRenderer(fd).use { r ->
+                        (0 until minOf(r.pageCount, maxPages)).map { i ->
+                            r.openPage(i).use { p ->
+                                val w = 1100; val h = (w.toFloat() * p.height / p.width).toInt()
+                                Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also { it.eraseColor(android.graphics.Color.WHITE); p.render(it, null, null, android.graphics.pdf.PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY) }
+                            }
+                        }
+                    }
+                }
+            } catch (e: Exception) { emptyList() } finally { tmp.delete() }
+        }
 
         /** Reads a picked photo, shrinks it so the longest side is at most 1600 px, and returns JPEG bytes. */
         fun compress(context: Context, uri: Uri): ByteArray? {

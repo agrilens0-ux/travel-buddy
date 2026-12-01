@@ -480,7 +480,7 @@ class MainActivity : FragmentActivity() {
                         "Expenses" -> ExpensesScreen(db.expenses(), approx, CurrencyLogic.currencyOf(country) ?: homeCur, rateMap, homeCur, groupDb = if (decoy) null else db, onOpen = ::open)
                         "Insights" -> com.travelmate.app.ui.InsightsScreen(db.expenses(), rateStore)
                         "Currency" -> CurrencyScreen(rateStore, country)
-                        "Docs" -> DocumentsScreen(db, docStore)
+                        "Docs" -> DocumentsScreen(db, docStore, decoy)
                         "Essentials" -> com.travelmate.app.ui.EssentialsScreen(country)
                         "Time" -> com.travelmate.app.ui.TimeScreen()
                         "Intel" -> com.travelmate.app.ui.IntelScreen(db, country)

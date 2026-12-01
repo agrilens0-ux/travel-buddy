@@ -10,7 +10,7 @@ object ExpiryLogic {
 
     enum class Status { NONE, OK, SOON, URGENT, EXPIRED }
 
-    val TYPES = listOf("Passport", "Visa", "Insurance", "Ticket", "ID card", "Loyalty card", "Other")
+    val TYPES: List<String> get() = DocFields.TYPES
 
     fun daysLeft(expiryDay: Long, today: LocalDate): Long = expiryDay - today.toEpochDay()
 
@@ -47,7 +47,10 @@ object ExpiryLogic {
         return if (lastNotified == null || smallest < lastNotified) smallest else null
     }
 
-    /** Many countries refuse entry if a passport has under about 6 months left. */
+    /**
+     * Kept only because the shared golden vectors (docs/ios) pin its output. The wallet no longer shows it: there is no universal
+     * six-month rule, so the wallet uses [DocFields.passportVsTrip] (dates against the trip, "check the destination's rule").
+     */
     fun passportWarning(type: String, expiryDay: Long?, today: LocalDate): String? {
         if (type != "Passport" || expiryDay == null) return null
         val d = daysLeft(expiryDay, today)
