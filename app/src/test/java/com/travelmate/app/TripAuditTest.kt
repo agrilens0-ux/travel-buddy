@@ -33,11 +33,13 @@ class TripAuditTest {
 
     @Test fun renewedDocumentGetsItsReminderStagesAgain() {
         // announced "expired" (-1), then the expiry date was edited to 20 days away: the 30-day stage must fire
-        assertEquals(30, ExpiryLogic.thresholdToNotify(20, -1))
-        assertEquals(180, ExpiryLogic.thresholdToNotify(170, 7))
+        fun next(d: Long, last: Int?) = ExpiryLogic.thresholdToNotify(d, ExpiryLogic.announcedStage(d, last))
+        assertEquals(30, next(20, -1))
+        assertEquals(180, next(170, 7))
         // normal progression unchanged
-        assertNull(ExpiryLogic.thresholdToNotify(-1, -1))
-        assertNull(ExpiryLogic.thresholdToNotify(6, 7))
+        assertNull(next(-1, -1))
+        assertNull(next(6, 7))
+        assertEquals(7, next(5, 30))
     }
 
     @Test fun oneDamagedTripEntryDoesNotHideTheOthers() {

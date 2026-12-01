@@ -45,7 +45,7 @@ object ExpiryNotifier {
             val expiry = d.expiryDay ?: continue
             val days = ExpiryLogic.daysLeft(expiry, today)
             val last = if (prefs.contains("doc_${d.id}")) prefs.getInt("doc_${d.id}", Int.MAX_VALUE) else null
-            val stage = ExpiryLogic.thresholdToNotify(days, last) ?: continue
+            val stage = ExpiryLogic.thresholdToNotify(days, ExpiryLogic.announcedStage(days, last)) ?: continue
             if (!nm.areNotificationsEnabled()) continue     // try again on the next run, once allowed
 
             ensureChannel(app)

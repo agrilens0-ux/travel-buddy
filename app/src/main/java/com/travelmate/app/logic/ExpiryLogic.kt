@@ -38,13 +38,17 @@ object ExpiryLogic {
     }
 
     /**
+     * The stage to treat as already announced. Time only moves forward, so days left can never be above the stage announced; if it is, the
+     * expiry date was edited (a renewed passport) and the new date starts again from the beginning. Kept apart from [thresholdToNotify],
+     * whose output the shared golden vectors pin.
+     */
+    fun announcedStage(daysLeft: Long, lastNotified: Int?): Int? = lastNotified?.takeIf { daysLeft <= it }
+
+    /**
      * Which reminder (if any) should be sent now. Returns the smallest threshold already reached that
      * has not been announced yet, so each stage is announced once and a long gap never floods the user.
      */
-    fun thresholdToNotify(daysLeft: Long, lastNotified0: Int?): Int? {
-        // time only moves forward, so days left can never be above the stage already announced: if it is, the expiry date was edited
-        // (a renewed passport), and the new date starts again from the beginning
-        val lastNotified = lastNotified0?.takeIf { daysLeft <= it }
+    fun thresholdToNotify(daysLeft: Long, lastNotified: Int?): Int? {
         val reached = THRESHOLDS.filter { daysLeft <= it }
         val smallest = reached.minOrNull() ?: return null
         return if (lastNotified == null || smallest < lastNotified) smallest else null
