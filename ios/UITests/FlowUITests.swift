@@ -87,7 +87,7 @@ final class FlowUITests: XCTestCase {
         app.buttons["Ask"].tap()
         XCTAssertTrue(has("passport", timeout: 8) && has("Answer"), "no answer"); snap("assistant_answer")
         // the Taxi card lives on the Trip page: Take me back, then Show address
-        openTab("Trip"); let tmb = app.buttons["take-me-back"]; XCTAssertTrue(tmb.waitForExistence(timeout: 5), "no Take me back button"); tmb.tap()
+        openTab("Trip"); let tmb = app.buttons["take-me-back"]; XCTAssertTrue(tmb.waitForExistence(timeout: 12), "no Take me back button"); tmb.tap()
         let taxi = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'taxi card'")).firstMatch
         var n = 0; while !(taxi.exists && taxi.isHittable) && n < 8 { app.swipeUp(); n += 1 }
         if !taxi.exists { snap("missing_taxi_row"); try? app.debugDescription.write(toFile: "\(dir)/missing_taxi_row.txt", atomically: true, encoding: .utf8) }

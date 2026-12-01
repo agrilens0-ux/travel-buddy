@@ -26,12 +26,12 @@ struct TripDashboardView: View {
     @Environment(MedicalStore.self) private var medical
     @Environment(CountryService.self) private var country
     @Environment(ExpenseStore.self) private var expenses
-    @State private var maps = OfflineMaps()
+    @MainActor private var maps: OfflineMaps { SharedMaps.instance }
     @State private var checks: [ReadyCheck]?
     @State private var selectedDay = 0
 
     private var files: TripFileStore { TripFileStore(directory: (model.stores?.root ?? FileManager.default.temporaryDirectory).appendingPathComponent("trips")) }
-    private var env: ReadyEnv { ReadyEnv(rates: rates, docs: docs, plan: plan, places: places, checkIn: checkIn, medical: medical, trips: trips, ready: model.stores?.readyKV.map { TripReadyStore($0) }, country: country, maps: maps) }
+    @MainActor private var env: ReadyEnv { ReadyEnv(rates: rates, docs: docs, plan: plan, places: places, checkIn: checkIn, medical: medical, trips: trips, ready: model.stores?.readyKV.map { TripReadyStore($0) }, country: country, maps: maps) }
 
     var body: some View {
         let today = tripToday()

@@ -11,7 +11,7 @@ struct HotelBackSections: View {
     @Environment(AppModel.self) private var model
     @Environment(TripsModel.self) private var trips
     @Environment(PlacesStore.self) private var places
-    @State private var maps = OfflineMaps()
+    @MainActor private var maps: OfflineMaps { SharedMaps.instance }
     @State private var local = ""
     @State private var showTaxi = false
     @State private var copied = false
