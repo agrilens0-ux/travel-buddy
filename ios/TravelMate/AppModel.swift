@@ -33,6 +33,8 @@ final class Stores {
         trips = TripsModel(directory: root, decoy: decoy)
         planKV = decoy ? nil : FileKeyValue(url: root.appendingPathComponent("tm_plan.json")); readyKV = decoy ? nil : FileKeyValue(url: root.appendingPathComponent("tm_tready.json"))
         plan.attach(planKV.map { PlanExtraStore($0) })
+        ActiveTripBridge.source = TripsModelSource(trips)      // Home, Money and Insights read the active trip through this
+        ReadinessCache.value = [:]
     }
 }
 

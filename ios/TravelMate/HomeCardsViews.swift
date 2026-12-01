@@ -13,7 +13,30 @@ private func tzTitle(_ id: String, now: Date) -> String {
 /// My trip: the hero for the active trip, or "NO TRIP YET / Where to next?" with one gold button.
 struct HomeTripCard: View {
     @Environment(AppNav.self) private var nav
+    @Environment(AppModel.self) private var model
+    @Environment(TripsModel.self) private var trips
+    @Environment(PlanStore.self) private var plan
+    @Environment(DocumentStore.self) private var docs
+    @Environment(PlacesStore.self) private var places
+    @Environment(RateStore.self) private var rates
+    @Environment(CheckInStore.self) private var checkIn
+    @Environment(MedicalStore.self) private var medical
+    @Environment(CountryService.self) private var country
+    @State private var maps = OfflineMaps()
+    @State private var tick = 0
+
     var body: some View {
+        let _ = tick
+        card.task(id: (trips.active(today: tripToday())?.id ?? "") + "|" + String(plan.events.count) + "|" + String(docs.live.count)) {
+            let today = tripToday()
+            guard let t = trips.active(today: today) else { return }
+            let env = ReadyEnv(rates: rates, docs: docs, plan: plan, places: places, checkIn: checkIn, medical: medical, trips: trips, ready: model.stores?.readyKV.map { TripReadyStore($0) }, country: country, maps: maps)
+            let checks = await ReadyGather.checks(t, today: today, env: env)       // off the first frame, the same checks as the Trip page
+            ReadinessCache.value[t.id] = TripReadiness.summary(checks); tick += 1
+        }
+    }
+
+    @ViewBuilder private var card: some View {
         let today = DocumentReminders.localToday()
         if let t = ActiveTripBridge.source.active(today: today) {
             Button { nav.open("Trip", "TripHub") } label: {
@@ -42,7 +65,7 @@ struct HomeTripCard: View {
                 Text("NO TRIP YET").font(.caption.weight(.semibold)).foregroundStyle(Brand.gold)
                 Text("Where to next?").font(Brand.display(26, weight: .bold)).foregroundStyle(Brand.ivory)
                 Text("Start a trip and Home shows your day, your money and what is left to do.").font(.footnote).foregroundStyle(Brand.muted)
-                Button("Start a trip") { nav.open("Trip", "Trips") }.buttonStyle(GoldButtonStyle()).accessibilityIdentifier("start-trip")
+                Button("Start a trip") { TripUi.shared.startForm = true; nav.open("Trip", "Trips") }.buttonStyle(GoldButtonStyle()).accessibilityIdentifier("start-trip")
             }
             .padding(Space.l).frame(maxWidth: .infinity, alignment: .leading)
             .background(Brand.card, in: RoundedRectangle(cornerRadius: Space.corner))
@@ -54,6 +77,7 @@ struct HomeTripCard: View {
 
 /// Today: the saved weather line (cache only, never fetched here) and the next three Plan items.
 struct HomeTodayCard: View {
+    @Environment(TripsModel.self) private var trips
     @Environment(AppNav.self) private var nav
     @Environment(PlanStore.self) private var plan
     @Environment(FactsStore.self) private var facts
@@ -63,7 +87,11 @@ struct HomeTodayCard: View {
         let trip = ActiveTripBridge.source.active(today: today)
         let zone = trip.flatMap { TimeZone(identifier: $0.zoneId) } ?? TimeZone.current
         let h24 = !(DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: .current) ?? "").contains("a")
-        let upcoming = plan.sorted.filter { $0.timeMillis >= nowMs - 30 * 60_000 }.prefix(3)
+        // the active trip's own Plan items (all items without a trip); repeats expanded, finished and cancelled left out, today first, then the next days
+        let mine = (trips.active(today: tripToday())).map { TripMath.eventsFor($0, plan.sorted, trips.links) } ?? plan.sorted
+        let startOfToday = Int64(Calendar(identifier: .gregorian).startOfDay(for: now).timeIntervalSince1970 * 1000)
+        let occ = PlanLogic.expand(mine, extraOf: { plan.extra($0) }, from: min(startOfToday, nowMs), to: nowMs + 60 * 86_400_000).filter { PlanLogic.statusOf($0, now: nowMs) == .upcoming }
+        let upcoming = occ.prefix(3).map { (id: $0.key, title: $0.event.title, ms: $0.startMillis, place: $0.event.placeName) }
         let zToday = DocumentReminders.localToday(now, zone)
         let iso: String = { let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.timeZone = zone; f.dateFormat = "yyyy-MM-dd"; return f.string(from: now) }()
         let ageH = max(0, nowMs - facts.saved.forecastAt) / 3_600_000
@@ -75,7 +103,7 @@ struct HomeTodayCard: View {
                 if upcoming.isEmpty {
                     if trip == nil && plan.sorted.isEmpty {
                         Text("Start a trip and your day shows here").font(.subheadline).foregroundStyle(Brand.ivory)
-                        Button("Start a trip") { nav.open("Trip", "Trips") }.buttonStyle(SoftButtonStyle()).frame(minHeight: Space.minTouch)
+                        Button("Start a trip") { TripUi.shared.startForm = true; nav.open("Trip", "Trips") }.buttonStyle(SoftButtonStyle()).frame(minHeight: Space.minTouch)
                     } else {
                         Text("Nothing planned yet").font(.subheadline).foregroundStyle(Brand.ivory)
                         Button("Add to my plan") { nav.open("Trip", "Plan") }.buttonStyle(SoftButtonStyle()).frame(minHeight: Space.minTouch)
@@ -83,10 +111,10 @@ struct HomeTodayCard: View {
                 } else {
                     ForEach(Array(upcoming), id: \.id) { e in
                         HStack(alignment: .firstTextBaseline, spacing: Space.m) {
-                            Text(HomeCards.timeText(e.timeMillis, zone: zone, h24: h24)).font(.subheadline.weight(.semibold)).foregroundStyle(Brand.gold).frame(width: 74, alignment: .leading)
+                            Text(HomeCards.timeText(e.ms, zone: zone, h24: h24)).font(.subheadline.weight(.semibold)).foregroundStyle(Brand.gold).frame(width: 74, alignment: .leading)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(e.title).font(.subheadline.weight(.semibold)).foregroundStyle(Brand.ivory).lineLimit(2)
-                                Text(HomeCards.dayText(e.timeMillis, today: zToday, zone: zone) + ((e.placeName?.isEmpty == false) ? " · \(e.placeName!)" : "")).font(.footnote).foregroundStyle(Brand.muted).lineLimit(1)
+                                Text(HomeCards.dayText(e.ms, today: zToday, zone: zone) + ((e.place?.isEmpty == false) ? " · \(e.place!)" : "")).font(.footnote).foregroundStyle(Brand.muted).lineLimit(1)
                             }
                             Spacer(minLength: 0)
                         }.frame(minHeight: Space.minTouch)

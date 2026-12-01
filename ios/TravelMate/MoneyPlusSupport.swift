@@ -93,6 +93,21 @@ enum ActiveTripBridge {
     static var source: ActiveTripSource = NoTripSource()
 }
 
+/// The readiness summary of the active trip, filled by the Home hero (same checks as the Trip page) and read by `TripsModelSource`.
+enum ReadinessCache { static var value: [String: ReadySummary] = [:] }
+
+/// The real active trip (Core `TripStore` through `TripsModel`) for Home, Money and Insights. Installed when the stores open.
+final class TripsModelSource: ActiveTripSource {
+    let trips: TripsModel
+    init(_ t: TripsModel) { trips = t }
+    func active(today: Int64) -> ActiveTripInfo? {
+        guard let t = trips.active(today: today) else { return nil }
+        let r = ReadinessCache.value[t.id]
+        return ActiveTripInfo(name: t.name, countryIso: t.country, startDay: t.hasDates ? t.startDay : nil, endDay: t.hasDates ? t.endDay : nil, plannedDays: t.plannedDays,
+                              ledger: t.ledger, zoneId: t.tz, readyPercent: r?.percent ?? 0, readyTotal: r?.total ?? 0)
+    }
+}
+
 /// The Wi-Fi only choice of the Offline Center, read where a download starts (default on). Saved in `TripSettings.wifiOnly`.
 enum OfflinePrefs {
     static var wifiOnly: Bool { UserDefaults.standard.object(forKey: "tm_offline_wifi_only") as? Bool ?? true }
