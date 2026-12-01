@@ -21,8 +21,7 @@ class TranslateAuditTest {
     }
 
     @Test fun aKeyWithANewlineGivesAPlainMessageNotACrash() {
-        try { Http.call("POST", "http://127.0.0.1:9/x", mapOf("Authorization" to "Bearer abc
-def"), "{}"); fail("expected AiException") }
+        try { Http.call("POST", "http://127.0.0.1:9/x", mapOf("Authorization" to "Bearer abc\ndef"), "{}"); fail("expected AiException") }
         catch (e: AiException) { assertTrue(e.message!!.contains("not allowed")) }
     }
 
