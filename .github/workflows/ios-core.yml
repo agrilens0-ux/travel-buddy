@@ -3,6 +3,9 @@ on:
   push:
     paths: ["ios/**", "docs/ios/**", "docs/GROUP_FORMAT.md", ".github/workflows/ios-core.yml"]
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   core:
     runs-on: macos-15
