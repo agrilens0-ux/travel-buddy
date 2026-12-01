@@ -33,7 +33,9 @@ fun TranslateScreen(lang: LangManager) {
     var country by remember { mutableStateOf<String?>(null) }
     var have by remember { mutableStateOf(setOf<String>()) }
     var busy by remember { mutableStateOf(setOf<String>()) }
-    var mobileData by remember { mutableStateOf(false) }
+    val ctx0 = androidx.compose.ui.platform.LocalContext.current
+    var mobileDataState by remember { mutableStateOf(!OfflinePrefs.wifiOnly(ctx0)) }
+    val mobileData = mobileDataState
     var status by remember { mutableStateOf("") }
     var spaceUsed by remember { mutableStateOf<Map<com.travelmate.app.logic.StorageLogic.Bucket, Long>?>(null) }
     var input by remember { mutableStateOf("") }
@@ -102,7 +104,7 @@ fun TranslateScreen(lang: LangManager) {
         }
         item {
           com.travelmate.app.ui.theme.AppCard(title = "Downloads") {
-            LabeledCheck(mobileData, { mobileData = it }, "Allow mobile data for downloads")
+            LabeledCheck(mobileData, { mobileDataState = it; OfflinePrefs.setWifiOnly(ctx, !it) }, "Allow mobile data for downloads")
             spaceUsed?.let { u ->
                 val packBytes = u[com.travelmate.app.logic.StorageLogic.Bucket.TRANSLATION] ?: 0L
                 val speechBytes = u[com.travelmate.app.logic.StorageLogic.Bucket.SPEECH] ?: 0L

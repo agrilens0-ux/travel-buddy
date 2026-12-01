@@ -33,7 +33,7 @@ object WhisperModels {
 
     val catalog: List<Entry> = listOf(
         Entry(
-            "small", "Standard", "Best accuracy here. Recommended for Hindi and accents. Needs a fairly recent phone.",
+            "small", "Standard", "Best accuracy here, and better with accents. Needs a fairly recent phone.",
             "csukuangfj/sherpa-onnx-whisper-small", "8f3c18b358db4d1f2fc1eae49d75cd20989e4309",
             listOf(
                 FileSpec("small-encoder.int8.onnx", 112_442_483, "4cbe7b22fa9026b843b60a68640c747de05bafb1a11b57edc0e66c232d9f33a9"),

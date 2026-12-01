@@ -413,7 +413,7 @@ fun HomeScreen(
                                 if (first in have) say("✓ ${LangData.name(first)} pack already on the phone")
                                 else {
                                     say("Downloading ${LangData.name(first)} (waits for Wi-Fi)…")
-                                    runCatching { lang.download(first, allowMobileData = false) }
+                                    runCatching { lang.download(first, allowMobileData = !OfflinePrefs.wifiOnly(ctx)) }
                                         .onSuccess { say("✓ ${LangData.name(first)} pack ready") }
                                         .onFailure { say("Could not download ${LangData.name(first)}: ${it.message}") }
                                 }

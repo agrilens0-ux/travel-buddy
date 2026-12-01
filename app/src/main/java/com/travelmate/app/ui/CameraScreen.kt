@@ -324,7 +324,7 @@ fun CameraScreen(lang: LangManager, onNeedPack: () -> Unit = {}, rates: com.trav
     fun download(code: String) {
         downloading = code; message = "Downloading the ${LangData.name(code)} pack…"
         scope.launch {
-            runCatching { lang.download(code, allowMobileData = false) }.onFailure { message = it.message ?: "The download failed." }.onSuccess { message = "" }
+            runCatching { lang.download(code, allowMobileData = !OfflinePrefs.wifiOnly(ctx)) }.onFailure { message = it.message ?: "The download failed." }.onSuccess { message = "" }
             packs = runCatching { lang.downloaded() }.getOrDefault(packs); downloading = null; failedAt.clear()
         }
     }
@@ -408,7 +408,7 @@ fun CameraScreen(lang: LangManager, onNeedPack: () -> Unit = {}, rates: com.trav
                         Text("The ${p.missing.joinToString(" and ") { LangData.name(it) }} pack${if (p.missing.size > 1) "s are" else " is"} not on this phone yet.", style = MaterialTheme.typography.bodyMedium)
                         val first = p.missing.first()
                         Button(enabled = downloading == null, onClick = { download(first) }) { Text(if (downloading == first) "Downloading…" else "Download ${LangData.name(first)} pack") }
-                        Text("Then everything works with no internet. More languages: Menu > Languages.", style = MaterialTheme.typography.bodySmall)
+                        Text("Then everything works with no internet. More languages: Menu > Language packs.", style = MaterialTheme.typography.bodySmall)
                     }
                     is LangPlan.Unsupported -> Text("This phone cannot translate ${LangData.name(p.code)}.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                     is LangPlan.SameAsTarget -> Text("This text is already in ${LangData.name(p.code)}. Choose another language to translate into.", style = MaterialTheme.typography.bodySmall)
