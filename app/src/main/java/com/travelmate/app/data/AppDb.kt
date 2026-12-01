@@ -231,9 +231,14 @@ abstract class AppDb : RoomDatabase() {
             DbKey.forget(app, DocStore.REAL_KEY)
             com.travelmate.app.ai.AiSettings(app).wipe()      // the API key and AI settings go too
             // trip details (country, mode, budget, hotel-related prefs) and saved holiday lists go too
-            listOf("tm_trip", "tm_intel", "tm_backup", "tm_nearby", "tm_weather", "tm_route", "tm_checkin", "tm_lostphone", "tm_ledgers", "tm_trips", "tm_tready", "tm_plan", "tm_offline").forEach { app.getSharedPreferences(it, Context.MODE_PRIVATE).edit().clear().apply() }
+            WipeList.prefs.forEach { app.getSharedPreferences(it, Context.MODE_PRIVATE).edit().clear().commit() }
             TripReadyStore.deleteLogos(app)      // pickup card logos go too
             runCatching { java.io.File(app.filesDir, "trips").deleteRecursively() }      // imported trip files and the list of trips go too
+            // saved notes, saved conversations and trip-planner plans are plain files, not part of the database
+            WipeList.files.forEach { runCatching { java.io.File(app.filesDir, it).deleteRecursively() } }
+            // temporary copies: expense reports and trip sheets (PDF), camera photos, decrypted document previews, files prepared for nearby sync
+            runCatching { app.cacheDir.listFiles()?.forEach { it.deleteRecursively() } }
+            runCatching { androidx.core.app.NotificationManagerCompat.from(app).cancelAll() }      // reminders already showing name erased plans
         }
     }
 }

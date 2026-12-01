@@ -1,0 +1,31 @@
+package com.travelmate.app.data
+
+/**
+ * Everything "erase all data" (AppDb.wipeReal) clears besides the database itself. One list, so a test can prove that every
+ * settings file and private folder the app creates is either erased here or deliberately kept (see [keptPrefs] and [keptFiles]).
+ */
+internal object WipeList {
+    /** Settings files that can hold personal data (trip details, names, places, phrases, plans) and are emptied on wipe. */
+    val prefs = listOf(
+        "tm_trip", "tm_intel", "tm_backup", "tm_nearby", "tm_weather", "tm_route", "tm_checkin", "tm_lostphone", "tm_ledgers", "tm_trips",
+        "tm_tready", "tm_plan", "tm_offline",
+        "tm_people", "tm_gxlinks",          // saved names of travelling companions, links between personal and group expenses
+        "tm_place_notes",                   // your own notes on places
+        "tm_rates",                         // home currency, favourite pairs, cached rates
+        "tm_prefs",                         // saved and own phrases, conversation retention
+        "tm_expiry",                        // which document-expiry alerts were already shown (holds document ids)
+        "destination_wishlist", "destination_filter",   // saved destinations
+        "tm_shortcut_use",                  // which shortcuts you use most
+    )
+
+    /** Settings files that stay on purpose. tm_pin: the lock must survive a wipe. tm_keys: handled by DbKey.forget. tm_ai: AiSettings.wipe. The rest hold no personal data. */
+    val keptPrefs = setOf(
+        "tm_pin", "tm_keys", "tm_ai", "tm_doclock", "tm_welcome", "tm_diag", "tm_speech", "tm_translate", "tm_pairs", "camera_translate", "tm_back", "tm_debug",
+    )
+
+    /** Files and folders in the app's private files folder that are deleted on wipe. */
+    val files = listOf("conversations.json", "notes.json", "trip_plans.json", "last_crash.txt")
+
+    /** Folders in files/ erased by their own store (snapshots, receipts, docs, trips, pickup) or kept on purpose (downloaded language, speech and map data). */
+    val keptFiles = setOf("snapshots", "receipts", "docs", "docs_decoy", "trips", "pickup", "vosk", "whisper", "whisper-engine", "area_places")
+}
