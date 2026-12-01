@@ -132,7 +132,7 @@ fun InsightsScreen(dao: ExpenseDao, rates: RateStore) {
         if (expenses.isNotEmpty()) {
             item {
                 AppCard(title = "Total spent") {
-                    Text("${CurrencyLogic.format(s.total, home)} $home", style = MaterialTheme.typography.headlineMedium)
+                    Text("${CurrencyLogic.format(s.total, home)} $home", style = MaterialTheme.typography.headlineMedium.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.SansSerif))
                     Text("About ${CurrencyLogic.format(s.dailyAverage, home)} $home per day" +
                         (if (s.businessTotal > 0) " · ${CurrencyLogic.format(s.businessTotal, home)} business" else ""), style = MaterialTheme.typography.bodyMedium)
                     val daily = com.travelmate.app.logic.Allowance.decode(tripState.allowance).dailyHome
@@ -179,7 +179,7 @@ fun InsightsScreen(dao: ExpenseDao, rates: RateStore) {
                                 }
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                     Text(shares.first().label, style = MaterialTheme.typography.labelMedium)
-                                    Text("${shares.first().percent}%", style = MaterialTheme.typography.titleLarge)
+                                    Text("${shares.first().percent}%", style = MaterialTheme.typography.titleLarge.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.SansSerif))
                                 }
                             }
                         }
