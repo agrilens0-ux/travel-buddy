@@ -1,6 +1,7 @@
 package com.travelmate.app.money
 
 import android.content.Context
+import com.travelmate.app.logic.Budgets
 import com.travelmate.app.logic.Ledgers
 
 /** The expense headings you created (even while still empty) and the one you used last. Kept in the settings that travel inside the backup. */
@@ -10,6 +11,15 @@ class LedgerStore(context: Context) {
     var created: List<String>
         get() = decode(prefs.getString("names", ""))
         set(v) { prefs.edit().putString("names", encode(v)).apply() }
+
+    /** Budgets per heading (see [Budgets]); kept in the same settings file, so they travel in the backup and are erased with the data. */
+    var budgets: Map<String, Budgets.Budget>
+        get() = Budgets.decode(prefs.getString("budgets", ""))
+        set(v) { prefs.edit().putString("budgets", Budgets.encode(v)).apply() }
+
+    fun budgetFor(heading: String?): Budgets.Budget? = Budgets.get(budgets, heading)
+
+    fun setBudget(heading: String, currency: String, amount: Double?) { budgets = Budgets.with(budgets, heading, currency, amount) }
 
     var last: String
         get() = Ledgers.clean(prefs.getString("last", "") ?: "") ?: Ledgers.DEFAULT
@@ -25,12 +35,14 @@ class LedgerStore(context: Context) {
     /** Keeps the created list and the "last used" heading in step after a rename. The expenses themselves are moved by the caller. */
     fun renamed(from: String, to: String) {
         created = Ledgers.renameInList(created, from, to)
+        budgets = Budgets.renamed(budgets, from, to)
         if (last.equals(from, true)) last = to
     }
 
     /** Keeps the created list and the "last used" heading in step after a delete (the expenses moved to Personal). */
     fun removed(name: String) {
         created = Ledgers.removeFromList(created, name)
+        budgets = Budgets.removed(budgets, name)
         if (last.equals(name, true)) last = Ledgers.DEFAULT
     }
 

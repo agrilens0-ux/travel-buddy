@@ -49,7 +49,7 @@ import java.util.Locale
 
 fun catColor(c: Cat): Color = when (c) {
     Cat.FOOD -> Color(0xFF0B9A8F); Cat.TRANSPORT -> Color(0xFF2F6FDE); Cat.STAY -> Color(0xFF7E57C2)
-    Cat.SHOPPING -> Color(0xFFE0A030); Cat.FUN -> Color(0xFFD6477F); Cat.OTHER -> Color(0xFF8A9A98)
+    Cat.SHOPPING -> Color(0xFFE0A030); Cat.FUN -> Color(0xFFD6477F); Cat.OTHER -> Color(0xFF8A9A98); Cat.FEES -> Color(0xFFE5533D)
 }
 
 @Composable

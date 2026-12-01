@@ -6,7 +6,9 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 enum class Cat(val label: String) {
-    FOOD("Food"), TRANSPORT("Transport"), STAY("Stay"), SHOPPING("Shopping"), FUN("Activities"), OTHER("Other");
+    FOOD("Food"), TRANSPORT("Transport"), STAY("Stay"), SHOPPING("Shopping"), FUN("Activities"), OTHER("Other"),
+    /** ATM and exchange fees, so the true cost of the trip shows. Never guessed from a title (see [Insights.categorize]). */
+    FEES("Fees");
 
     companion object { fun fromLabel(s: String): Cat? = entries.firstOrNull { it.label.equals(s, ignoreCase = true) } }
 }
