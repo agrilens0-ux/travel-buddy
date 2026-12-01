@@ -108,6 +108,8 @@ final class ScreenTourUITests: XCTestCase {
                 if app.buttons["hq-close"].exists { app.buttons["hq-close"].tap() } else { app.swipeDown() }
             } else { log.append("Translate: no HQ microphone"); XCTFail("no HQ microphone on Translate") }
             if app.buttons["sub-Chat"].exists { app.buttons["sub-Chat"].tap(); if app.buttons["sub-Phrases"].waitForExistence(timeout: 3) { app.buttons["sub-Phrases"].tap(); sleep(1); snap("Translate_Chat_Phrases") } }
+            // the simulator shows a system "Translation is not supported on simulated devices" sheet here: close it so it does not cover the next tabs
+            if app.buttons["Done"].waitForExistence(timeout: 3) { app.buttons["Done"].tap(); sleep(1) }
         }
 
         // Explore (parity with Android): Maps tiles and panels, Nearby tiles and map, Places chips and Filters, Guide modes, Planner result; the Ask button sits next to the title
