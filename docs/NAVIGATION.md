@@ -67,7 +67,25 @@ Opens instantly: the shortcut tiles need no database and no network, and nothing
 
 The decoy Home is unchanged (its own plain cards).
 
-Edit on iPhone the same way: same blocks, same order, same defaults, same keys in the backup (`shortcuts`, `shortcuts_use`), same Nearby category names (`FOOD`, `ATM`, `PHARMACY`, `HOSPITAL`, `TRANSPORT`) so a tile opens the right list.
+### Home round 2 (active trip, Today, Edit home) - copy this on iPhone
+
+Pure logic: `logic/HomeCards.kt` (tests `HomeCardsTest`); UI: `ui/HomeCardsUi.kt`. New default order below the greeting:
+
+| Order | Card (key) | What it shows |
+|---|---|---|
+| 1 | **My trip** (`trip`) | Hero. Active trip (`TripStore.active`): flag, name, `tripLine` ("Day 3 of 7", "Starts in 9 days", "Starts tomorrow", "Ended 3 days ago", "5 days planned", "No dates yet"), readiness bar and "Ready N%" from `TripReadiness.summary` (same checks as the Trip page; shows "Checking..." until computed off the main thread). Tap opens the Trip dashboard (`TripHub`). No trip: "NO TRIP YET / Where to next?" with the one gold button "Start a trip" (opens the new-trip form). |
+| 2 | **Do it now** (`shortcuts`, always shown) | Unchanged, with "Edit shortcuts". |
+| 3 | **Today** (`today`) | Saved weather line from the cache only (`tm_weather`, never fetched on open; "(saved N days ago)" when 24 h or older), then the next 3 Plan items of the active trip (`TripMath.eventsFor`, repeats expanded with `PlanLogic.expand`, cancelled and finished left out): today's remaining items first, else the next days (day label "Tomorrow" / "Tue 3 Dec"). Times are in the trip's zone, with "Times are in Hanoi time (UTC+7)" when that differs from the phone. Without a trip all Plan items are used. Empty: "Nothing planned yet" + "Add to my plan"; no trip: "Start a trip and your day shows here" + "Start a trip". |
+| 4 | **Next up** (`next`) | Unchanged (Directions is now an outlined button so the page has one gold primary action). |
+| 5 | **Money today** (`money`) | Read only. Expenses under the active trip's heading (`Ledgers.of(e) == trip.ledger`, all expenses without a trip), settlements ignored, in the home currency: "Spent today 45.00 EUR" and, when a budget is set (`tm_trip` `budget`, the existing field), "... · 700.00 EUR left of 1,000.00 EUR" or "... over the ... budget", with a thin bar. No expenses: "Nothing spent yet" + "Add an expense". |
+| 6 | **Works without signal?** (`offline`) | Three chips: offline map, language pack, emergency contact. Tick or warning; tapping a warning opens the fix (Maps, Languages, Safety). |
+| 7-12 | Around you now (`around`), Ready to go (`ready`), Safety (`safety`, always shown), Kind of trip (`mode`), This month (`month`), Tips and battery saver (`tips`) | Unchanged. |
+
+**Edit home** (the sliders icon in the greeting, and a text button at the bottom): every card in a list with up and down arrows (48 dp) and an on/off switch; Shortcuts and Safety show "Always shown" and cannot be switched off. Buttons Save, Reset, Cancel. Saved as one text in `tm_trip` key `home_cards` (in the encrypted backup via `BackupSettings`; erased by `AppDb.wipeReal` because it clears all of `tm_trip`): card keys in order, a leading `-` means hidden, e.g. `trip,shortcuts,-today,next`. Reading: unknown keys are dropped, repeats ignored, cards the text does not mention are added visible at the end, locked cards are always visible. Empty text = default order, all shown.
+
+First frame: the hero reads the small trips settings file, Today, readiness and weather are computed on a background thread after the first frame, and cards below the first screen are only built when scrolled to.
+
+Edit on iPhone the same way: same blocks, same order, same defaults, same keys in the backup (`shortcuts`, `shortcuts_use`, `home_cards`), same Nearby category names (`FOOD`, `ATM`, `PHARMACY`, `HOSPITAL`, `TRANSPORT`) so a tile opens the right list.
 
 Not in the dashboard on purpose: a Toilets tile. The free places data used by Nearby has no toilets category (the query is shared with iPhone), so there is nothing honest to show yet.
 
