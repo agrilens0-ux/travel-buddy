@@ -141,7 +141,7 @@ struct ExpensesView: View {
         .background(Brand.obsidian.ignoresSafeArea())
         .navigationTitle("Expenses").navigationBarTitleDisplayMode(.inline)
         .sheet(item: $share) { MoneyShareSheet(url: $0.url) }
-        .sheet(isPresented: $showCamera) { CameraPicker { img in showCamera = false; if let img { Task { await readReceipt(img) } } }.ignoresSafeArea() }
+        .sheet(isPresented: $showCamera) { MoneyCameraPicker { img in showCamera = false; if let img { Task { await readReceipt(img) } } }.ignoresSafeArea() }
         .sheet(item: Binding(get: { viewReceipt.map { ReceiptRef(id: $0) } }, set: { viewReceipt = $0?.id })) { r in receiptSheet(r.id) }
         .onChange(of: pickerItem) { _, item in
             guard let item else { return }
@@ -214,7 +214,7 @@ struct ExpensesView: View {
         let local = CurrencyLogic.currencyOf(Locale.current.region?.identifier)
         BrandCard(title: "Add expense") {
             HStack(spacing: 8) {
-                Button { if CameraPicker.available { showCamera = true } else { scanMsg = "This phone has no camera here. Use From a photo." } } label: { Text("Scan receipt").font(.subheadline.weight(.semibold)).foregroundStyle(Brand.gold).frame(minHeight: Space.minTouch) }.buttonStyle(.plain).accessibilityIdentifier("scan-receipt")
+                Button { if MoneyCameraPicker.available { showCamera = true } else { scanMsg = "This phone has no camera here. Use From a photo." } } label: { Text("Scan receipt").font(.subheadline.weight(.semibold)).foregroundStyle(Brand.gold).frame(minHeight: Space.minTouch) }.buttonStyle(.plain).accessibilityIdentifier("scan-receipt")
                 PhotosPicker(selection: $pickerItem, matching: .images) { Text("From a photo").font(.subheadline.weight(.semibold)).foregroundStyle(Brand.gold).frame(minHeight: Space.minTouch) }.accessibilityIdentifier("receipt-from-photo")
             }
             if !decoy { Toggle("Keep a scanned receipt photo with the expense", isOn: $keepPhoto).tint(Brand.gold).foregroundStyle(Brand.ivory) }

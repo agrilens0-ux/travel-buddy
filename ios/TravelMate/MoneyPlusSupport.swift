@@ -129,18 +129,9 @@ enum PriceReader {
     }
 }
 
-extension CGImagePropertyOrientation {
-    init(_ o: UIImage.Orientation) {
-        switch o {
-        case .up: self = .up; case .upMirrored: self = .upMirrored; case .down: self = .down; case .downMirrored: self = .downMirrored
-        case .left: self = .left; case .leftMirrored: self = .leftMirrored; case .right: self = .right; case .rightMirrored: self = .rightMirrored
-        @unknown default: self = .up
-        }
-    }
-}
 
 /// The phone camera for one picture. The picture is only used to read text and is not saved unless the person chose to keep a receipt photo.
-struct CameraPicker: UIViewControllerRepresentable {
+struct MoneyCameraPicker: UIViewControllerRepresentable {
     let onImage: (UIImage?) -> Void
     static var available: Bool { UIImagePickerController.isSourceTypeAvailable(.camera) }
     func makeCoordinator() -> Coordinator { Coordinator(onImage) }

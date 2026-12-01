@@ -71,7 +71,7 @@ struct CurrencyView: View {
         .scrollDismissesKeyboard(.interactively)
         .background(Brand.obsidian.ignoresSafeArea())
         .navigationTitle("Currency").navigationBarTitleDisplayMode(.inline)
-        .sheet(isPresented: $showCamera) { CameraPicker { img in showCamera = false; if let img { Task { await readPrice(img) } } }.ignoresSafeArea() }
+        .sheet(isPresented: $showCamera) { MoneyCameraPicker { img in showCamera = false; if let img { Task { await readPrice(img) } } }.ignoresSafeArea() }
         .onChange(of: pickerItem) { _, item in
             guard let item else { return }
             Task { if let d = try? await item.loadTransferable(type: Data.self), let img = UIImage(data: d) { await readPrice(img) }; pickerItem = nil }
@@ -137,7 +137,7 @@ struct CurrencyView: View {
             Text(amount.isEmpty ? "0" : amount).font(Brand.display(44, weight: .bold)).foregroundStyle(amount.isEmpty ? Brand.muted : Brand.ivory).lineLimit(1).minimumScaleFactor(0.4).accessibilityIdentifier("convert-amount")
             NumberPad(text: $amount)
             HStack(spacing: Space.s) {
-                Button { if CameraPicker.available { showCamera = true } else { priceMsg = "This phone has no camera here. Use From a photo." } } label: { Text("Read a price with the camera").font(.subheadline.weight(.semibold)).foregroundStyle(Brand.gold).multilineTextAlignment(.center).frame(maxWidth: .infinity, minHeight: Space.minTouch) }
+                Button { if MoneyCameraPicker.available { showCamera = true } else { priceMsg = "This phone has no camera here. Use From a photo." } } label: { Text("Read a price with the camera").font(.subheadline.weight(.semibold)).foregroundStyle(Brand.gold).multilineTextAlignment(.center).frame(maxWidth: .infinity, minHeight: Space.minTouch) }
                     .buttonStyle(.plain).accessibilityIdentifier("price-camera")
                 PhotosPicker(selection: $pickerItem, matching: .images) { Text("From a photo").font(.subheadline.weight(.semibold)).foregroundStyle(Brand.gold).frame(maxWidth: .infinity, minHeight: Space.minTouch) }
             }
