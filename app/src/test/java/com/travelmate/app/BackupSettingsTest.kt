@@ -34,5 +34,14 @@ class BackupSettingsTest {
         assertEquals(setOf("enabled"), a["tm_checkin"]!!.keys); assertEquals(setOf("mode"), a["tm_trip"]!!.keys)
     }
 
+    @Test fun realListsAreNeverCutSilently() {
+        // a ledger/budget list or a companions list of ~50 KB is ordinary use and must restore; before the fix anything over 4000 characters vanished
+        val big = "n".repeat(50_000)
+        val raw = JSONObject().put("tm_ledgers", JSONObject().put("names", big).put("budgets", big)).put("tm_people", JSONObject().put("names", big)).put("tm_gxlinks", JSONObject().put("links", big))
+        val a = BackupSettings.accepted(raw)
+        assertEquals(big, a["tm_ledgers"]!!["names"]); assertEquals(big, a["tm_ledgers"]!!["budgets"]); assertEquals(big, a["tm_people"]!!["names"]); assertEquals(big, a["tm_gxlinks"]!!["links"])
+        assertTrue(BackupSettings.maxChars("tm_ledgers") >= 400_000)
+    }
+
     @Test fun anOldBackupWithNoSettingsChangesNothing() { assertTrue(BackupSettings.accepted(JSONObject("{}")).isEmpty()); assertTrue(BackupSettings.accepted(JSONObject("""{"tm_trip":{}}""")).isEmpty()) }
 }

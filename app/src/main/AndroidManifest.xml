@@ -96,7 +96,7 @@
         <!-- Re-creates plan reminders after a restart or an app update (see BootReceiver). -->
         <receiver
             android:name=".docs.BootReceiver"
-            android:exported="true">
+            android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />

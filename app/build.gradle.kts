@@ -115,7 +115,6 @@ dependencies {
     implementation("androidx.compose.ui:ui")
     implementation("androidx.activity:activity-compose:1.9.2")
     implementation("androidx.core:core-splashscreen:1.0.1")
-    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.6")
     implementation("androidx.fragment:fragment-ktx:1.8.3")
     implementation("androidx.profileinstaller:profileinstaller:1.3.1")      // installs the Baseline Profile (src/main/baseline-prof.txt) so the app starts faster
 

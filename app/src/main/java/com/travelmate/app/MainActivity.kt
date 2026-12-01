@@ -3,6 +3,7 @@ package com.travelmate.app
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.compose.setContent
+import androidx.activity.viewModels
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG
 import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
@@ -89,14 +90,18 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** LOCKED = nothing shown. REAL = your data. DECOY = harmless look-alike opened by the duress PIN. */
-private enum class Mode { LOCKED, REAL, DECOY }
+private typealias Mode = com.travelmate.app.security.LockMode
 
 /** One bottom-bar group and the sub-screens inside it. */
 private class Group(val name: String, val icon: ImageVector, val subs: List<String>)
 
 class MainActivity : FragmentActivity() {
 
-    private var mode by mutableStateOf(Mode.LOCKED)
+    // survives turning the phone and similar re-creations (no new PIN prompt), not a process restart
+    private val lockSession: com.travelmate.app.security.LockSession by viewModels()
+    private var mode: Mode
+        get() = lockSession.mode
+        set(v) { lockSession.mode = v }
     private var message by mutableStateOf("")
     private lateinit var pins: PinStore
 
@@ -130,23 +135,22 @@ class MainActivity : FragmentActivity() {
     }
 
     /** Lock again whenever the app leaves the screen, and forget what you said in the conversation. */
-    private var stoppedAt = 0L
-
     /** Remembers when the app left the screen. It locks when you come back after the grace period (see LockGrace), not before. */
     override fun onStop() {
         super.onStop()
-        stoppedAt = android.os.SystemClock.elapsedRealtime()
+        val now = android.os.SystemClock.elapsedRealtime()
+        lockSession.onStop(now, com.travelmate.app.security.LockGrace.externalActive(now))
     }
 
     override fun onStart() {
         super.onStart()
-        val now = android.os.SystemClock.elapsedRealtime()
-        if (mode != Mode.LOCKED && stoppedAt > 0 &&
-            com.travelmate.app.security.LockGrace.shouldLock(now - stoppedAt, com.travelmate.app.security.LockGrace.externalActive(stoppedAt))) {
-            mode = Mode.LOCKED
-            SessionChat.clear()
-        }
+        if (lockSession.onStart(android.os.SystemClock.elapsedRealtime())) SessionChat.clear()
         if (mode == Mode.LOCKED && !pins.hasMain()) authenticate()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        lockSession.onResume()
     }
 
     /** Device fingerprint / face / PIN. Used only when no app PIN is set. */
@@ -402,7 +406,7 @@ class MainActivity : FragmentActivity() {
                         keyboardOpen = androidx.core.view.ViewCompat.getRootWindowInsets(rootView)?.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime()) == true
                     }
                     rootView.viewTreeObserver.addOnGlobalLayoutListener(l)
-                    onDispose { rootView.viewTreeObserver.removeOnGlobalLayoutListener(l) }
+                    onDispose { runCatching { rootView.viewTreeObserver.removeOnGlobalLayoutListener(l) } }      // a dead observer (view already detached) must not crash
                 }
                 if (!keyboardOpen) com.travelmate.app.ui.CapFontScale(1.1f) { NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                     groups.forEachIndexed { i, gr ->

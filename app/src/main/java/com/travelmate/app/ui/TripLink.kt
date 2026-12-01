@@ -18,6 +18,9 @@ object TripLink {
     /** The plain-English result of an import, shown once in a dialog. */
     var note by mutableStateOf<String?>(null)
 
+    /** A shared trip file is read only when it was opened with VIEW and comes as a content:// address. */
+    internal fun acceptsFileSource(scheme: String?, action: String?): Boolean = scheme == "content" && action == "android.intent.action.VIEW"
+
     /** Picks trip text out of an intent, if there is any. Never throws. */
     fun take(ctx: Context, intent: Intent?) {
         runCatching {
@@ -28,8 +31,9 @@ object TripLink {
                     val code = uri.getQueryParameter("code")?.trim().orEmpty()
                     if (code.isNotEmpty() && code.length <= TripFile.MAX_PACKAGE_CHARS) pending = code
                 }
-                "content", "file" -> {
-                    if (intent.action != Intent.ACTION_VIEW) return
+                // only content:// (what the manifest accepts): a file:// address sent straight to this exported screen could point into the app's own private folder
+                "content" -> {
+                    if (!acceptsFileSource(uri.scheme, intent.action)) return
                     val t = readTextFrom(ctx, uri)
                     if (!t.isNullOrBlank()) pending = t
                 }
