@@ -101,25 +101,40 @@ public enum TripHubData {
 
 public enum MoreMenuData {
     public static let sections: [(String, [MoreItem])] = [
+        ("Me", [
+            MoreItem("MyDetails", "My details", "Your name and contact, used on cards and groups", "person.crop.circle.fill"),
+            MoreItem("Notes", "Notes", "Saved conversations, camera translations and your own notes", "note.text"),
+            MoreItem("Travels", "My travels", "Days abroad and Schengen days", "airplane"),
+        ]),
         ("Safety and backup", [
             MoreItem("SOS", "SOS", "Emergency numbers, medical card, tell someone", "phone.fill"),
             MoreItem("Safety", "Backup and security", "Backup, safety copies, PIN, emergency contacts", "lock.shield.fill"),
             MoreItem("Vault", "Passwords", "Saved passwords, encrypted", "key.fill"),
             MoreItem("Privacy", "Privacy and storage", "What is protected and what takes space", "hand.raised.fill"),
         ]),
-        ("Travel info", [
-            MoreItem("Notes", "Notes", "Saved conversations, camera translations and your own notes", "note.text"),
+        ("Offline Center", [
+            MoreItem("Offline", "Offline Center", "Everything downloaded, its size, and what to get for your trip", "icloud.and.arrow.down.fill"),
             MoreItem("Languages", "Language packs", "Download languages so translation works offline", "character.book.closed.fill"),
             MoreItem("Essentials", "Country essentials", "Plugs, driving side, tipping, dialling", "powerplug.fill"),
             MoreItem("Time", "Time and calls", "Home time, other cities, jet lag", "clock.fill"),
             MoreItem("Intel", "Destination facts", "Holidays and local facts, with their source", "info.circle.fill"),
-            MoreItem("Travels", "My travels", "Days abroad and Schengen days", "airplane"),
         ]),
-        ("Me and the app", [
-            MoreItem("MyDetails", "My details", "Your name and contact, used on cards and groups", "person.crop.circle.fill"),
+        ("Settings", [
+            MoreItem("AllSettings", "All settings", "Listening, translation, home, notifications, text size, lock", "slider.horizontal.3"),
             MoreItem("Settings", "AI settings", "Your own AI key, if you want the AI guide", "gearshape.fill"),
         ]),
+        ("Help and support", [
+            MoreItem("Help", "Help and support", "How-to steps, privacy, terms, about, report a problem", "lifepreserver.fill"),
+        ]),
     ]
-    public static var subs: Set<String> { Set(sections.flatMap { $0.1 }.map { $0.sub }) }
-    public static func title(_ sub: String) -> String { sections.flatMap { $0.1 }.first { $0.sub == sub }?.title ?? sub }
+
+    /// Pages that open from the Help page (not listed in the Menu itself).
+    public static let subPages: [(String, String)] = [
+        ("HelpHowTo", "How to use the app"), ("HelpPrivacy", "Privacy policy"), ("HelpTerms", "Terms of use"),
+        ("HelpAbout", "About"), ("HelpCredits", "Credits and licences"), ("HelpReport", "Report a problem"),
+    ]
+
+    /// Every page that lives in the Menu, including the pages opened from the Help page.
+    public static var subs: Set<String> { Set(sections.flatMap { $0.1 }.map { $0.sub } + subPages.map { $0.0 }) }
+    public static func title(_ sub: String) -> String { sections.flatMap { $0.1 }.first { $0.sub == sub }?.title ?? subPages.first { $0.0 == sub }?.1 ?? sub }
 }

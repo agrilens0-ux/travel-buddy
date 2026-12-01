@@ -16,7 +16,7 @@ struct InsightsView: View {
     static func color(_ c: Cat) -> Color {
         switch c {
         case .food: return Color(brandHex: 0x0B9A8F); case .transport: return Color(brandHex: 0x2F6FDE); case .stay: return Color(brandHex: 0x7E57C2)
-        case .shopping: return Color(brandHex: 0xE0A030); case .fun: return Color(brandHex: 0xD6477F); case .other: return Color(brandHex: 0x8A9A98)
+        case .shopping: return Color(brandHex: 0xE0A030); case .fun: return Color(brandHex: 0xD6477F); case .other: return Color(brandHex: 0x8A9A98); case .fees: return Color(brandHex: 0xC0504D)
         }
     }
 
