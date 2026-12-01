@@ -95,10 +95,10 @@ fun PackingScreen(db: AppDb) {
     val (done, total) = TripMath.packingProgress(mine)
     fun metaOf(p: PackingItem) = metas[PackPlan.metaKey(trip.id, p.kind, p.text)] ?: PackMeta()
 
-    suspend fun addItem(group: String, text: String, m: PackMeta) {
-        val id = dao.insert(PackingItem(kind = kind, category = group, text = text))
+    suspend fun addItem(group: String, text: String, m: PackMeta, k: String) {
+        val id = dao.insert(PackingItem(kind = k, category = group, text = text))
         if (active != null) store.link(LinkKind.PACKING, id, trip.id)
-        if (m != PackMeta()) ready.putMeta(PackPlan.metaKey(trip.id, kind, text), m)
+        if (m != PackMeta()) ready.putMeta(PackPlan.metaKey(trip.id, k, text), m)
     }
 
     editing?.let { p -> EditItemDialog(p, metaOf(p), isTask = kind == Packing.HOME, onDismiss = { editing = null }, onSave = { text, m ->
@@ -132,7 +132,7 @@ fun PackingScreen(db: AppDb) {
                         Button(onClick = {
                             scope.launch {
                                 val missing = PackPlan.missing(PackPlan.suggest(trip.country, days, trip.purpose, trip.adults, trip.children, cached), mine.map { it.text })
-                                missing.forEach { addItem(it.group, it.text, PackMeta(it.qty, it.weightG, it.bag)) }
+                                missing.forEach { addItem(it.group, it.text, PackMeta(it.qty, it.weightG, it.bag), Packing.PACK) }
                                 msg = if (missing.isEmpty()) "Everything suggested is already on your list." else "Added ${missing.size} suggested items. Quantities and weights are typical: edit them."
                                 tick++
                             }
@@ -150,9 +150,9 @@ fun PackingScreen(db: AppDb) {
                                 val now = System.currentTimeMillis()
                                 PackPlan.missing(std.map { com.travelmate.app.logic.PackSuggestion(it.group, it.text) }, have).forEach { s ->
                                     val d = std.first { it.text == s.text }.daysBefore
-                                    addItem(s.group, s.text, PackMeta(remindAt = null))
+                                    addItem(s.group, s.text, PackMeta(remindAt = null), Packing.HOME)
                                 }
-                                extra.forEach { (g, l) -> l.filter { it.trim().lowercase() !in have.map { h -> h.trim().lowercase() } }.forEach { addItem(g, it, PackMeta()) } }
+                                extra.forEach { (g, l) -> l.filter { it.trim().lowercase() !in have.map { h -> h.trim().lowercase() } }.forEach { addItem(g, it, PackMeta(), Packing.HOME) } }
                                 msg = "Added the standard tasks. Tap Remind me on a task to get a notification."
                                 tick++
                             }
@@ -162,7 +162,7 @@ fun PackingScreen(db: AppDb) {
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(newText, { newText = it.take(80) }, label = { Text(if (kind == Packing.PACK) "Add your own item" else "Add your own task") }, modifier = Modifier.weight(1f), singleLine = true)
-                    TextButton(enabled = newText.isNotBlank(), onClick = { scope.launch { addItem(PackPlan.G_MINE, newText.trim(), PackMeta()); newText = ""; tick++ } }, modifier = Modifier.touchTarget()) { Text("Add") }
+                    TextButton(enabled = newText.isNotBlank(), onClick = { val k0 = kind; scope.launch { addItem(PackPlan.G_MINE, newText.trim(), PackMeta(), k0); newText = ""; tick++ } }, modifier = Modifier.touchTarget()) { Text("Add") }
                 }
                 if (msg.isNotEmpty()) Text(msg, style = MaterialTheme.typography.bodySmall)
             }
@@ -200,7 +200,7 @@ fun PackingScreen(db: AppDb) {
                         FilterChip(selected = false, onClick = {
                             scope.launch {
                                 val adds = PackPlan.templateAdds(t, mine.map { it.text })
-                                adds.forEach { addItem(it.group, it.text, PackMeta(it.qty, it.weightG, it.bag)) }
+                                adds.forEach { addItem(it.group, it.text, PackMeta(it.qty, it.weightG, it.bag), Packing.PACK) }
                                 msg = "Loaded \"${t.name}\": ${adds.size} new items."; tick++
                             }
                         }, label = { Text("Load ${t.name}") }, modifier = Modifier.touchTarget())
