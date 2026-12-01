@@ -324,10 +324,10 @@ struct CameraTranslateView: View {
             ZStack {
                 LinearGradient(colors: [Color(red: 0.2, green: 0.4, blue: 0.25), Color(red: 0.5, green: 0.6, blue: 0.7)], startPoint: .top, endPoint: .bottom)
                 RoundedRectangle(cornerRadius: 6).fill(Color(red: 0.07, green: 0.33, blue: 0.7)).frame(width: w * 0.8, height: h * 0.32).position(x: w / 2, y: h * 0.42)
-                VStack(spacing: 6) { Text("मुंबई  \u{2191}").font(.system(size: 40, weight: .bold)); Text("Mumbai  \u{2191}").font(.system(size: 40, weight: .bold)) }.foregroundStyle(.white).position(x: w / 2, y: h * 0.42)
-                BlockOverlay(tracks: [Track(id: 1, text: "मुंबई", cx: Float(w) / 2, cy: Float(h) * 0.37, w: Float(w) * 0.5, h: 50, angle: 0, bg: 0xFF1250B3, translated: "Mumbai", lastSeen: 0, visible: true),
-                                      Track(id: 2, text: "Mumbai", cx: Float(w) / 2, cy: Float(h) * 0.47, w: Float(w) * 0.5, h: 50, angle: 0, bg: 0xFF1250B3, translated: "मुंबई", lastSeen: 0, visible: true)], picW: Float(w), picH: Float(h))
-                Text("Sample picture. This simulator has no camera.").font(.caption).foregroundStyle(.white).padding(4).background(.black.opacity(0.6), in: Capsule()).position(x: w / 2, y: h * 0.7)
+                VStack(spacing: 6) { Text("मुंबई  \u{2191}").font(.system(size: 34, weight: .bold)); Text("Mumbai  \u{2191}").font(.system(size: 34, weight: .bold)) }.foregroundStyle(.white).position(x: w / 2, y: h * 0.42)
+                BlockOverlay(tracks: [Track(id: 1, text: "मुंबई", cx: Float(w) / 2, cy: Float(h) * 0.355, w: Float(w) * 0.5, h: 38, angle: 0, bg: 0xFF1250B3, translated: "Mumbai", lastSeen: 0, visible: true),
+                                      Track(id: 2, text: "Mumbai", cx: Float(w) / 2, cy: Float(h) * 0.47, w: Float(w) * 0.5, h: 38, angle: 0, bg: 0xFF1250B3, translated: "मुंबई", lastSeen: 0, visible: true)], picW: Float(w), picH: Float(h))
+                Text("Sample picture. This simulator has no camera.").font(.caption).foregroundStyle(.white).padding(4).background(.black.opacity(0.6), in: Capsule()).position(x: w / 2, y: h * 0.6)
             }
         }
         #else
