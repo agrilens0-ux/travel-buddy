@@ -190,7 +190,7 @@ fun EditHomeDialog(start: List<HomeCards.Entry>, onSave: (List<HomeCards.Entry>)
                             }
                             IconButton(onClick = { entries = HomeCards.move(entries, i, -1) }, enabled = i > 0, modifier = Modifier.size(Space.MinTouch)) { Icon(Icons.Filled.ArrowUpward, "Move ${e.card.title} up") }
                             IconButton(onClick = { entries = HomeCards.move(entries, i, 1) }, enabled = i < entries.lastIndex, modifier = Modifier.size(Space.MinTouch)) { Icon(Icons.Filled.ArrowDownward, "Move ${e.card.title} down") }
-                            if (!e.card.locked) Switch(checked = e.visible, onCheckedChange = { entries = HomeCards.setVisible(entries, e.card, it) }, modifier = Modifier.padding(start = Space.Xs))
+                            if (e.card.locked) androidx.compose.foundation.layout.Spacer(Modifier.size(width = 60.dp, height = Space.MinTouch)) else Switch(checked = e.visible, onCheckedChange = { entries = HomeCards.setVisible(entries, e.card, it) }, modifier = Modifier.padding(start = Space.Xs))
                         }
                     }
                 }

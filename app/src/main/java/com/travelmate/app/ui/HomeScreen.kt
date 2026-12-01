@@ -497,7 +497,7 @@ fun HomeScreen(
                 HomeOfflineChips(listOf(
                     OfflineChip("Offline map", tc.offline.mapAreas > 0) { onOpen("Explore", "Maps") },
                     OfflineChip(if (missing != null) "${LangData.name(missing)} pack" else "Language pack", missing == null) { onOpen("More", "Languages") },
-                    OfflineChip("Emergency contact", (contactsN?.size ?: 1) > 0) { onOpen("More", "Safety") },
+                    OfflineChip("Contact",(contactsN?.size ?: 1) > 0) { onOpen("More", "Safety") },
                 ))
             }
         }
@@ -523,7 +523,7 @@ fun HomeScreen(
                 if (p == null) Text("Looking at the places saved on this phone…", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 else if (p.first.isEmpty()) {
                     Text(if (p.second) "No saved places here yet." else "Allow location or save your hotel, and saved places will show here.", style = MaterialTheme.typography.bodyMedium)
-                    Button(onClick = { NearbyBus.category = "FOOD"; onOpen("Explore", "Nearby") }, Modifier.fillMaxWidth().defaultMinSize(minHeight = com.travelmate.app.ui.theme.Space.MinTouch)) { Text("Find places near me") }
+                    OutlinedButton(onClick = { NearbyBus.category = "FOOD"; onOpen("Explore", "Nearby") }, Modifier.fillMaxWidth().defaultMinSize(minHeight = com.travelmate.app.ui.theme.Space.MinTouch)) { Text("Find places near me") }
                     com.travelmate.app.ui.theme.HintText("Opens Nearby. Nothing is looked up until you press Update there.")
                 } else {
                     p.first.forEach { n ->
