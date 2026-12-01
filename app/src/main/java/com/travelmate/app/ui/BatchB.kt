@@ -26,8 +26,15 @@ object TripPdf {
             canvas = page!!.canvas; y = margin
         }
         fun line(text: String, paint: android.graphics.Paint, gap: Float) {
-            if (page == null || y + gap > h - margin) newPage()
-            canvas!!.drawText(text, margin, y + paint.textSize, paint); y += gap
+            // wide letters (capitals, CJK) can make a 95-character line longer than the page: cut by measured width, not by count
+            var rest = text
+            while (true) {
+                val n = paint.breakText(rest, true, w - 2 * margin, null).coerceAtLeast(1)
+                if (page == null || y + gap > h - margin) newPage()
+                canvas!!.drawText(rest, 0, minOf(n, rest.length), margin, y + paint.textSize, paint); y += gap
+                if (n >= rest.length) break
+                rest = rest.substring(n)
+            }
         }
         try {
             newPage()
