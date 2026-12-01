@@ -47,9 +47,8 @@ object PlannerStore {
 class PlannerFile(private val file: java.io.File) {
     fun load(): List<SavedPlan> = runCatching { if (file.exists()) PlannerStore.decode(file.readText()) else emptyList() }.getOrDefault(emptyList())
     fun save(list: List<SavedPlan>) {
-        val tmp = java.io.File(file.path + ".tmp")
-        tmp.writeText(PlannerStore.encode(list))
-        if (!tmp.renameTo(file)) { file.writeText(PlannerStore.encode(list)); tmp.delete() }
+        // temporary file then rename: a full phone never damages the plans already saved (the caller shows the message)
+        if (!com.travelmate.app.data.SafeFile.writeTextAtomic(file, PlannerStore.encode(list))) throw java.io.IOException("not saved")
     }
 }
 

@@ -59,7 +59,7 @@ object ConvLogic {
  * Finished Speak and Talk conversations, in one private file inside the app. Like the live conversation text, they follow the
  * "delete saved text after N days" choice and "Clear all". Audio is never stored.
  */
-class ConversationStore(private val file: File) {
+class ConversationStore(private val file: File, private val writer: (File, String) -> Unit = { f, t -> f.writeText(t) }) {
     constructor(ctx: Context) : this(File(ctx.applicationContext.filesDir, "conversations.json"))
 
     private val lock = Any()
@@ -72,18 +72,18 @@ class ConversationStore(private val file: File) {
         c
     }
 
-    fun delete(id: Long) = synchronized(lock) { write(read().filter { it.id != id }) }
+    fun delete(id: Long): Boolean = synchronized(lock) { write(read().filter { it.id != id }) }
 
-    fun clear(kind: ConvKind) = synchronized(lock) { write(read().filter { it.kind != kind }) }
+    fun clear(kind: ConvKind): Boolean = synchronized(lock) { write(read().filter { it.kind != kind }) }
 
-    fun purgeOlderThan(before: Long) = synchronized(lock) { val l = read(); val kept = ConvLogic.purge(l, before); if (kept.size != l.size) write(kept) }
+    fun purgeOlderThan(before: Long): Boolean = synchronized(lock) { val l = read(); val kept = ConvLogic.purge(l, before); if (kept.size != l.size) write(kept) else true }
 
     private fun read(): List<PastConversation> =
         if (!file.exists()) emptyList() else runCatching { ConvLogic.fromJson(JSONArray(file.readText())) }.getOrDefault(emptyList())
 
-    private fun write(list: List<PastConversation>) {
-        val tmp = File(file.parentFile, file.name + ".tmp")
-        tmp.writeText(ConvLogic.toJson(list).toString())
-        if (!tmp.renameTo(file)) { file.delete(); tmp.renameTo(file) }
-    }
+    /** False when the last save did not work (phone full). The conversations already saved are then still intact. */
+    @Volatile var lastWriteOk = true
+        private set
+
+    private fun write(list: List<PastConversation>): Boolean = SafeFile.writeTextAtomic(file, ConvLogic.toJson(list).toString(), writer).also { lastWriteOk = it }
 }

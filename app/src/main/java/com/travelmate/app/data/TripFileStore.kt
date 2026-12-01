@@ -45,14 +45,12 @@ class TripFileStore(private val dir: File) {
     fun get(id: String): TripEntry? = fileFor(id).takeIf { it.exists() }?.let { read(it) }
 
     /** Saves the trip. A trip with the same id is replaced. */
-    fun put(e: TripEntry) {
+    fun put(e: TripEntry): Boolean {
         dir.mkdirs()
         val o = JSONObject().put("code", e.trip.packageText).put("events", JSONArray(e.eventIds)).put("at", e.importedAt)
         if (e.pinId != null) o.put("pin", e.pinId)
         val f = fileFor(e.trip.id)
-        val tmp = File(dir, f.name + ".tmp")
-        tmp.writeText(o.toString(), Charsets.UTF_8)
-        if (!tmp.renameTo(f)) { f.delete(); tmp.renameTo(f) }
+        return SafeFile.writeTextAtomic(f, o.toString())            // false when the phone is full; the saved trip is then untouched
     }
 
     /** Removes the trip's file. Returns what was saved so the caller can clean up its Plan items. */

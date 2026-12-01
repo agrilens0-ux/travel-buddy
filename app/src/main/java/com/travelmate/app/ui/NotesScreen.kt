@@ -91,7 +91,7 @@ fun NotesScreen() {
                     OutlinedTextField(body, { body = it.take(NotesLogic.MAX_BODY) }, label = { Text("Note") }, minLines = 4, modifier = Modifier.fillMaxWidth())
                 }
             },
-            confirmButton = { TextButton(enabled = body.isNotBlank(), onClick = { store.add(title, body, NoteKind.MANUAL); bump++; writing = false }) { Text("Save") } },
+            confirmButton = { TextButton(enabled = body.isNotBlank(), onClick = { store.add(title, body, NoteKind.MANUAL); if (!store.lastWriteOk) message = com.travelmate.app.data.SafeFile.NO_SPACE_MESSAGE; bump++; writing = false }) { Text("Save") } },
             dismissButton = { TextButton(onClick = { writing = false }) { Text("Cancel") } },
         )
     }

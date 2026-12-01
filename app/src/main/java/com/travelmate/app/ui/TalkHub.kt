@@ -190,7 +190,9 @@ fun LiveListenScreen(
         if (running) stop()
         val rows = saved.sortedBy { it.timeMillis }
         val lines = rows.map { com.travelmate.app.data.ConvLine(false, it.original, it.english, it.timeMillis) }
-        val c = com.travelmate.app.data.ConversationStore(ctx).add(com.travelmate.app.data.ConvKind.SPEAK, foreign, lines)
+        val cs = com.travelmate.app.data.ConversationStore(ctx)
+        val c = cs.add(com.travelmate.app.data.ConvKind.SPEAK, foreign, lines)
+        if (c != null && !cs.lastWriteOk) { message = com.travelmate.app.data.SafeFile.NO_SPACE_MESSAGE; return }       // keep the saved lines so nothing is lost
         if (c == null) { message = "Nothing was said yet, so there is nothing to save."; return }
         scope.launch { rows.forEach { dao.delete(it) } }
         pastRefresh++

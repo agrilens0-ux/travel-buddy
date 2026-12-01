@@ -200,7 +200,9 @@ fun TalkPage(
     }
     fun endTalk() {
         if (who != null) { ptt.cancel(); who = null; caption = "" }
-        val c = com.travelmate.app.data.ConversationStore(ctx).add(com.travelmate.app.data.ConvKind.TALK, foreign, talkLines)
+        val cs = com.travelmate.app.data.ConversationStore(ctx)
+        val c = cs.add(com.travelmate.app.data.ConvKind.TALK, foreign, talkLines)
+        if (c != null && !cs.lastWriteOk) { message = com.travelmate.app.data.SafeFile.NO_SPACE_MESSAGE; return }       // keep the live text so nothing is lost
         if (c == null) { message = "Nothing was said yet, so there is nothing to save."; return }
         TalkChat.clear(); pastRefresh++; ended = c
     }

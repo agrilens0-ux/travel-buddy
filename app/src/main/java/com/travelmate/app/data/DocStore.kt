@@ -30,7 +30,10 @@ class DocStore(context: Context, decoy: Boolean) {
         val iv = ByteArray(12).also { SecureRandom().nextBytes(it) }
         val c = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.ENCRYPT_MODE, key(), GCMParameterSpec(128, iv)) }
         val name = UUID.randomUUID().toString() + ".enc"
-        File(dir, name).writeBytes(iv + c.doFinal(jpeg))
+        val target = File(dir, name)
+        val tmp = File(dir, "$name.tmp")
+        try { tmp.writeBytes(iv + c.doFinal(jpeg)); if (!tmp.renameTo(target)) throw java.io.IOException("rename failed") }
+        catch (e: java.io.IOException) { runCatching { tmp.delete() }; throw e }          // a full phone leaves no half file behind
         return name
     }
 

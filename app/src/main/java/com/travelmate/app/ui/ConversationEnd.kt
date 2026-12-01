@@ -97,7 +97,9 @@ fun SummaryDialog(
 
     fun save(aiSummary: String?) {
         val kind = if (c.kind == ConvKind.SPEAK) NoteKind.SPEAK else NoteKind.TALK         // Chat notes are filed with Talk's (the title says Chat)
-        NotesStore(ctx).add(ConvSummary.title(c.kind, langName, c.endedAt, dateOf), ConvSummary.noteBody(c, langName, dateOf, aiSummary), kind)
+        val notes = NotesStore(ctx)
+        notes.add(ConvSummary.title(c.kind, langName, c.endedAt, dateOf), ConvSummary.noteBody(c, langName, dateOf, aiSummary), kind)
+        if (!notes.lastWriteOk) { status = com.travelmate.app.data.SafeFile.NO_SPACE_MESSAGE; return }       // stay open so nothing is lost
         onMessage("Saved to Notes (Menu > Notes).")
         onClose()
     }

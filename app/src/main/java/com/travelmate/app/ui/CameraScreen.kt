@@ -448,8 +448,10 @@ fun CameraScreen(lang: LangManager, onNeedPack: () -> Unit = {}, rates: com.trav
                 TextButton(enabled = !saved, onClick = {
                     val whenText = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT).format(java.util.Date())
                     val (title, body) = com.travelmate.app.logic.ConvSummary.cameraNote(sm.original, sm.translated, source?.let { LangData.name(it) } ?: "?", whenText, place)
-                    com.travelmate.app.data.NotesStore(ctx).add(title, body, com.travelmate.app.data.NoteKind.CAMERA)
-                    saved = true; historyTick++
+                    val ns = com.travelmate.app.data.NotesStore(ctx)
+                    ns.add(title, body, com.travelmate.app.data.NoteKind.CAMERA)
+                    if (!ns.lastWriteOk) android.widget.Toast.makeText(ctx, com.travelmate.app.data.SafeFile.NO_SPACE_MESSAGE, android.widget.Toast.LENGTH_LONG).show()
+                    else { saved = true; historyTick++ }
                 }) { Text(if (saved) "Saved to Notes (also in Translation History below)" else "Save to Notes") }
                 if (homeCur != null && to == "en") {
                     val conv = com.travelmate.app.logic.Prices.convertAll(sm.original, localCur, homeCur, rateMap).ifEmpty { com.travelmate.app.logic.Prices.convertAll(sm.translated, localCur, homeCur, rateMap) }

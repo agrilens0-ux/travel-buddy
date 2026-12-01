@@ -335,9 +335,13 @@ private fun WalletBody(db: AppDb, store: DocStore, decoy: Boolean, lock: DocLock
                     scope.launch {
                         var file = old?.photoFile ?: ""
                         if (picked != null) {
+                            var full = false
                             val made = withContext(Dispatchers.IO) {
-                                (DocStore.readPdf(ctx, picked) ?: DocStore.compress(ctx, picked))?.let { store.save(it) }
+                                (DocStore.readPdf(ctx, picked) ?: DocStore.compress(ctx, picked))?.let {
+                                    try { store.save(it) } catch (e: java.io.IOException) { full = true; null }
+                                }
                             }
+                            if (full) { errors = listOf(com.travelmate.app.data.SafeFile.NO_SPACE_MESSAGE); return@launch }
                             if (made == null) { errors = listOf("That file could not be read (photos, or PDFs up to 8 MB)."); return@launch }
                             old?.photoFile?.let { if (it.isNotEmpty()) store.delete(it) }
                             file = made

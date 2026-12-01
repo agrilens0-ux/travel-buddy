@@ -134,7 +134,7 @@ fun TripPlannerScreen(
         return usd(v) + if (conv != null) " (about ${CurrencyLogic.format(conv, home!!)} $home)" else ""
     }
     val budgetUnit = if (home != null && homeRate != null) home else "US dollars"
-    fun persist(l: List<SavedPlan>) { saved = l; runCatching { file.save(l) }.onFailure { status = "Could not save on this phone." } }
+    fun persist(l: List<SavedPlan>) { saved = l; runCatching { file.save(l) }.onFailure { status = com.travelmate.app.data.SafeFile.NO_SPACE_MESSAGE } }
     fun prefs(): PlanBuilder.Prefs {
         val amount = budgetText.toDoubleOrNull()?.takeIf { it > 0 }
         val inUsd = if (amount == null) null else if (home != null && homeRate != null && homeRate > 0) amount / homeRate else amount
