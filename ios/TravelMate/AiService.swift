@@ -184,7 +184,7 @@ final class AiGatewayService {
     private func systemFor(_ s: String) -> String { settings.economy ? s + "\nBe brief: use as few words as possible while staying accurate and useful." : s }
 
     func cachedAnswer(_ kind: AiKind, system: String, user: String, now: Int64 = Int64(Date().timeIntervalSince1970 * 1000)) -> AiCache.Entry? {
-        if kind == .test { return nil }
+        if kind == .test || kind == .translate { return nil }
         let p = settings.provider
         guard let e = cache.get(AiGateway.hash(p, settings.model(p), systemFor(system), user)) else { return nil }
         return now - e.time <= (kind == .plan ? day : 30 * day) ? e : nil
