@@ -93,6 +93,11 @@ enum ActiveTripBridge {
     static var source: ActiveTripSource = NoTripSource()
 }
 
+/// The Wi-Fi only choice of the Offline Center, read where a download starts (default on). Saved in `TripSettings.wifiOnly`.
+enum OfflinePrefs {
+    static var wifiOnly: Bool { UserDefaults.standard.object(forKey: "tm_offline_wifi_only") as? Bool ?? true }
+}
+
 /// Reads text from a picture on the phone with Apple's Vision text recogniser. Nothing leaves the phone.
 enum PriceReader {
     private final class Once: @unchecked Sendable {

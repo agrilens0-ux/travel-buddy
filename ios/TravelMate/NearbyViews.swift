@@ -63,6 +63,7 @@ final class NearbyStore {
     /// A small fast search first so something useful shows quickly, then the distance chosen (or a wider one if nothing was close). Same steps and texts as Android.
     func update(lat: Double, lon: Double, radius: Int, refName: String, force: Bool) async {
         if !force && isFresh(lat: lat, lon: lon, radius: radius) { message = "Your saved list already covers this spot and is under 6 hours old, so nothing was downloaded."; return }
+        if let why = NetworkGate.shared.blockedReason(wifiOnly: OfflinePrefs.wifiOnly) { message = why; return }      // Offline Center: Wi-Fi only
         busy = true; message = ""
         defer { busy = false }
         do {
@@ -85,6 +86,9 @@ final class NearbyStore {
         } catch let e as NearbyError { message = e.message + (saved.places.isEmpty ? "" : " Your saved list is still here.")
         } catch { message = "Could not update." }
     }
+
+    /// Offline Center: forgets the saved places and Wikipedia notes (they come back when Update is pressed).
+    func clearSaved() { saved = Saved(); file.save(saved) }
 
     /// "What is around here": short Wikipedia notes near the point.
     func fetchWiki(lat: Double, lon: Double) async -> Bool {

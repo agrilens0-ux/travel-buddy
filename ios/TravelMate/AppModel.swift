@@ -72,6 +72,7 @@ final class AppModel {
         stores = nil
         try? FileManager.default.removeItem(at: base.appendingPathComponent("real"))
         AiSettingsStore().wipe()                                      // the AI keys and settings go too
+        for k in ["tm_home_cards", "tm_offline_wifi_only"] { UserDefaults.standard.removeObject(forKey: k) }   // Home card order and Wi-Fi only (receipts, budgets live in the real folder)
         for s in ["com.travelbuddy.app.vault", "com.travelbuddy.app.medical"] {
             SecItemDelete([kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: s] as CFDictionary)
         }

@@ -86,6 +86,7 @@ final class OfflineMaps {
     }
 
     func save(name: String, west: Double, south: Double, east: Double, north: Double) {
+        if let why = NetworkGate.shared.blockedReason(wifiOnly: OfflinePrefs.wifiOnly) { message = why; return }      // Offline Center: Wi-Fi only
         let free = (try? URL(fileURLWithPath: NSHomeDirectory()).resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]).volumeAvailableCapacityForImportantUsage) ?? 0
         switch OfflinePlan.decide(west: west, south: south, east: east, north: north, name: name, freeBytes: free) {
         case .refuse(let m): message = m
