@@ -110,76 +110,7 @@ fun WeatherCard() {
     }
 }
 
-// ============================================================================================
-//  Packing lists and the "before you leave" checklist
-// ============================================================================================
-
-@Composable
-fun PackingScreen(db: AppDb) {
-    val ctx = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val dao = db.packing()
-    val all by dao.all().collectAsState(initial = emptyList())
-    val trip = remember { TripState(ctx) }
-    var kind by remember { mutableStateOf(Packing.PACK) }
-    var newText by remember { mutableStateOf("") }
-    var withWeather by remember { mutableStateOf(true) }
-    val list = all.filter { it.kind == kind }
-    val (done, total) = Packing.progress(list)
-    val mode = trip.mode
-    val cached = remember { WeatherStore.cached(ctx)?.first.orEmpty() }
-
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item {
-            com.travelmate.app.ui.theme.ScreenHeader("Packing", if (kind == Packing.PACK) "What to take, for a ${mode.name.lowercase()} trip" else "Things to do before you go", com.travelmate.app.ui.theme.PageIcons.Packing)
-        }
-        item {
-            AppCard {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(selected = kind == Packing.PACK, onClick = { kind = Packing.PACK }, label = { Text("Packing list") })
-                    FilterChip(selected = kind == Packing.HOME, onClick = { kind = Packing.HOME }, label = { Text("Before you leave") })
-                }
-                if (total > 0) {
-                    Text("$done of $total ticked", style = MaterialTheme.typography.titleSmall)
-                    LinearProgressIndicator(progress = { done / total.toFloat() }, modifier = Modifier.fillMaxWidth())
-                }
-                if (kind == Packing.PACK && cached.isNotEmpty()) LabeledCheck(withWeather, { withWeather = it }, "Add things the saved forecast suggests")
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = {
-                        scope.launch {
-                            val t = if (kind == Packing.PACK) Packing.packingTemplate(mode) else Packing.homeTemplate(mode)
-                            if (kind == Packing.PACK && withWeather) WeatherLogic.packingExtras(cached).takeIf { it.isNotEmpty() }?.let { t["Weather"] = it }
-                            dao.insertAll(Packing.items(kind, t, list.map { it.text }))
-                        }
-                    }) { Text(if (list.isEmpty()) "Make my list" else "Add missing items") }
-                    if (list.isNotEmpty()) OutlinedButton(onClick = { scope.launch { dao.uncheckAll(kind) } }) { Text("Untick all") }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    OutlinedTextField(newText, { newText = it.take(80) }, label = { Text("Add your own") }, modifier = Modifier.weight(1f), singleLine = true)
-                    TextButton(enabled = newText.isNotBlank(), onClick = {
-                        scope.launch { dao.insert(com.travelmate.app.data.PackingItem(kind = kind, category = "My items", text = newText.trim())); newText = "" }
-                    }) { Text("Add") }
-                }
-            }
-        }
-        list.groupBy { it.category }.forEach { (cat, rows) ->
-            item(key = "cat$cat$kind") {
-                AppCard(title = cat) {
-                    rows.forEach { p ->
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(p.done, { scope.launch { dao.setDone(p.id, it) } })
-                            Text(p.text, Modifier.weight(1f))
-                            TextButton(onClick = { scope.launch { dao.delete(p) } }) { Text("Remove") }
-                        }
-                    }
-                }
-            }
-        }
-        if (list.isNotEmpty()) item {
-            TextButton(onClick = { scope.launch { dao.deleteKind(kind) } }) { Text("Clear this list") }
-        }
-    }
-}
+// Packing and to-do moved to PackingTodoScreen.kt
 
 // ============================================================================================
 //  Taxi card: show the driver where to go, in the local language

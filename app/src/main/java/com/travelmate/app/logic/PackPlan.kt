@@ -18,7 +18,7 @@ data class PackMeta(val qty: Int = 1, val weightG: Int = 0, val bag: Bag = Bag.C
     val totalG: Long get() = qty.coerceAtLeast(1).toLong() * weightG.coerceAtLeast(0)
 }
 
-data class Suggestion(val group: String, val text: String, val qty: Int = 1, val weightG: Int = 0, val bag: Bag = Bag.CHECKED, val why: String = "")
+data class PackSuggestion(val group: String, val text: String, val qty: Int = 1, val weightG: Int = 0, val bag: Bag = Bag.CHECKED, val why: String = "")
 
 data class WeightTotals(val cabinG: Long, val checkedG: Long, val unweighed: Int) {
     val totalG: Long get() = cabinG + checkedG
@@ -49,11 +49,11 @@ object PackPlan {
      * The suggested list. [days] is the length of the trip (0 = unknown, treated as a week). Quantities of clothes grow with the trip but stop
      * at 7 because most people wash once; the forecast adds what the weather asks for. Weights are typical figures to edit, not facts.
      */
-    fun suggest(country: String, days: Int, purpose: TripPurpose, adults: Int, children: Int, forecast: List<WeatherDay>): List<Suggestion> {
+    fun suggest(country: String, days: Int, purpose: TripPurpose, adults: Int, children: Int, forecast: List<WeatherDay>): List<PackSuggestion> {
         val d = if (days <= 0) 7 else days
         val wear = d.coerceAtMost(7)
-        val out = ArrayList<Suggestion>()
-        fun add(g: String, t: String, q: Int = 1, w: Int = 0, b: Bag = Bag.CHECKED, why: String = "") { out += Suggestion(g, t, q, w, b, why) }
+        val out = ArrayList<PackSuggestion>()
+        fun add(g: String, t: String, q: Int = 1, w: Int = 0, b: Bag = Bag.CHECKED, why: String = "") { out += PackSuggestion(g, t, q, w, b, why) }
 
         add(G_DOCS, "Passport", 1, 40, Bag.CABIN)
         add(G_DOCS, "Tickets and booking confirmations", 1, 0, Bag.CABIN)
@@ -119,7 +119,7 @@ object PackPlan {
     }
 
     /** Suggestions that are not already on the list (same text, any case). */
-    fun missing(all: List<Suggestion>, haveTexts: Collection<String>): List<Suggestion> {
+    fun missing(all: List<PackSuggestion>, haveTexts: Collection<String>): List<PackSuggestion> {
         val have = haveTexts.map { it.trim().lowercase() }.toSet()
         return all.filter { it.text.trim().lowercase() !in have }
     }

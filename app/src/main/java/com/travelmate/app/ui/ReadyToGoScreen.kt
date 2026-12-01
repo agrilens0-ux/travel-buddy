@@ -125,6 +125,7 @@ fun ReadinessScreen(lang: LangManager, maps: MapOffline, rates: RateStore, count
                                 } else onOpen(fix.first, fix.second)
                             }
                         })
+                        }
                     }
                 }
             }
