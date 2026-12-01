@@ -170,3 +170,27 @@ public struct BackupFile {
                 ("Business contacts", clients.count), ("Checklist items", packing.count), ("Stays", stays.count), ("Groups", groups?.count ?? 0), ("Group expenses", groups?.reduce(0) { $0 + $1.state.expenses.count } ?? 0)]
     }
 }
+
+// MARK: trip settings files (tm_trips, tm_plan, tm_tready), same keys as Android's BackupSettings. Text values only; other settings are kept as they were.
+extension BackupFile {
+    public static let tripsSettingsFile = "tm_trips", planSettingsFile = "tm_plan", readySettingsFile = "tm_tready"
+    /// Android keeps these texts up to 400 000 characters (trips, plan) and 200 000 (ready); anything else must stay under 4000.
+    static func settingsLimit(_ file: String) -> Int { file == "tm_trips" || file == "tm_plan" ? 400_000 : file == "tm_tready" ? 200_000 : 4000 }
+
+    /// The text values of one settings file of this backup (empty when it has none). Values that are not text or are too long are ignored, like Android.
+    public func settingsPart(_ file: String, keys: [String]) -> [String: String] {
+        guard let part = (passthrough["settings"] as? [String: Any])?[file] as? [String: Any] else { return [:] }
+        var out: [String: String] = [:]
+        for k in keys { if let s = part[k] as? String, s.utf16.count <= Self.settingsLimit(file) { out[k] = s } }
+        return out
+    }
+
+    /// Puts the texts of one settings file into the settings section. An empty set leaves the file out.
+    public mutating func setSettingsPart(_ file: String, _ values: [String: String]) {
+        var settings = (passthrough["settings"] as? [String: Any]) ?? [:]
+        if values.isEmpty { settings.removeValue(forKey: file) } else { settings[file] = values }
+        if settings.isEmpty { passthrough.removeValue(forKey: "settings") } else { passthrough["settings"] = settings }
+    }
+
+    public static let tripKeys = ["trips", "active", "links"], planKeys = ["extras"], readyKeys = ["manual", "packmeta", "templates", "limits", "pickup", "hotellocal"]
+}
