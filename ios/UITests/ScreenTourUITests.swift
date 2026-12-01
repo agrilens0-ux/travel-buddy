@@ -107,7 +107,16 @@ final class ScreenTourUITests: XCTestCase {
                 if !said { log.append("HQ sheet text missing"); XCTFail("HQ sheet text missing") } else { log.append("ok Translate > HQ sheet") }
                 if app.buttons["hq-close"].exists { app.buttons["hq-close"].tap() } else { app.swipeDown() }
             } else { log.append("Translate: no HQ microphone"); XCTFail("no HQ microphone on Translate") }
-            if app.buttons["sub-Chat"].exists { app.buttons["sub-Chat"].tap(); if app.buttons["sub-Phrases"].waitForExistence(timeout: 3) { app.buttons["sub-Phrases"].tap(); sleep(1); snap("Translate_Chat_Phrases") } }
+            // Speak: the orb and the Auto Detect row; Talk: Start Conversation opens the full-screen mode; Camera: Scan makes the preview bigger
+            if app.buttons["sub-Speak"].exists {
+                app.buttons["sub-Speak"].tap()
+                if app.buttons["speak-orb"].waitForExistence(timeout: 5) { app.switches["auto-detect"].tap(); sleep(1); snap("Translate_Speak_autodetect"); log.append("ok Speak orb") } else { XCTFail("Speak orb missing"); log.append("Speak orb missing") }
+                app.buttons["sub-Talk"].tap()
+                if app.buttons["talk-start"].waitForExistence(timeout: 5) { app.buttons["talk-start"].tap(); sleep(1); snap("Translate_Talk_full"); if app.buttons["talk-close"].exists { app.buttons["talk-close"].tap() }; log.append("ok Talk start") } else { XCTFail("Talk start missing"); log.append("Talk start missing") }
+                app.buttons["sub-Camera"].tap()
+                if app.buttons["cam-capture"].waitForExistence(timeout: 5) { app.buttons["cam-scan"].tap(); sleep(1); snap("Translate_Camera_scan"); app.buttons["cam-scan"].tap(); log.append("ok Camera controls") } else { XCTFail("Camera controls missing"); log.append("Camera controls missing") }
+            }
+            if app.buttons["sub-Chat"].exists { app.buttons["sub-Chat"].tap(); if app.buttons["chat-phrases"].waitForExistence(timeout: 3) { app.buttons["chat-phrases"].tap(); sleep(1); snap("Translate_Chat_Phrases"); if app.buttons["chat-sheet-done"].exists { app.buttons["chat-sheet-done"].tap() } } }
         }
 
         // Explore: Places has a switch, "All places" and "This month"; the Ask button sits next to the title

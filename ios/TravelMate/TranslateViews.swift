@@ -71,52 +71,6 @@ struct TextTranslateView: View {
     }
 }
 
-@available(iOS 18.0, *)
-struct CameraTranslateView: View {
-    @Environment(NotesStore.self) private var notes
-    @State private var place = ""; @State private var savedKey = ""          // notes package: "Save to Notes" with an optional place
-    @State private var bridge = TranslateBridge()
-    @State private var from = "vi"; @State private var to = "en"
-    @State private var picked: PhotosPickerItem?
-    @State private var showCamera = false
-    @State private var read = ""; @State private var result = ""; @State private var problem = ""; @State private var busy = false
-
-    var body: some View {
-        Form {
-            Section { LanguagePicker(title: "Text is in", code: $from); LanguagePicker(title: "Translate to", code: $to) }
-            Section {
-                if UIImagePickerController.isSourceTypeAvailable(.camera) { Button("Take a photo") { showCamera = true } }
-                PhotosPicker("Choose a photo", selection: $picked, matching: .images)
-                Text("The photo is read on this phone and not saved.").font(.footnote).foregroundStyle(.secondary)
-            }
-            if busy { ProgressView() }
-            if !read.isEmpty { Section("Text found") { Text(read).font(.footnote) } }
-            if !result.isEmpty { Section("Translation") { Text(result).font(.title3.bold()).textSelection(.enabled)
-                TextField("Place for notes (optional), e.g. Hotel Sol restaurant", text: Binding(get: { place }, set: { place = String($0.prefix(80)) }))
-                Button(savedKey == read + "\u{0}" + result ? "Saved to Notes (More > Notes)" : "Save to Notes") { saveNote() }.disabled(savedKey == read + "\u{0}" + result) } }
-            if !problem.isEmpty { Text(problem).foregroundStyle(.red).font(.footnote) }
-        }
-        .navigationTitle("Camera").translationTask(bridge.configuration) { session in await bridge.run(session) }
-        .onChange(of: picked) { _, item in Task { if let d = try? await item?.loadTransferable(type: Data.self), let img = UIImage(data: d) { await process(img) } } }
-        .sheet(isPresented: $showCamera) { CameraPicker { img in showCamera = false; Task { await process(img) } } }
-    }
-
-    /// Saves this camera translation to Notes (original and English side by side, date, optional place), like Android.
-    /// Android always translates the photo to English; here the "Translate to" choice is used, and the text says English only when it is.
-    private func saveNote() {
-        let n = ConvSummary.cameraNote(original: read, english: result, langName: LangData.name(from), whenText: NotesFmt.dateTime(Int64(Date().timeIntervalSince1970 * 1000)), place: place)
-        notes.add(title: n.title, body: n.body, kind: .camera)
-        savedKey = read + "\u{0}" + result
-    }
-
-    private func process(_ img: UIImage) async {
-        busy = true; problem = ""; read = ""; result = ""
-        let t = await TextReader.read(img); read = t
-        if t.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { problem = "No text was found. Try again closer, with more light."; busy = false; return }
-        bridge.translate([t], from: from, to: to, done: { r in result = r.first ?? ""; busy = false }, failed: { problem = $0; busy = false })
-    }
-}
-
 struct CameraPicker: UIViewControllerRepresentable {
     let onImage: (UIImage) -> Void
     func makeUIViewController(context: Context) -> UIImagePickerController { let p = UIImagePickerController(); p.sourceType = .camera; p.delegate = context.coordinator; return p }

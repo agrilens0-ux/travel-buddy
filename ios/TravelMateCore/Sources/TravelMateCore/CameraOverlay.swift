@@ -13,6 +13,9 @@ public struct Det: Equatable {
 /// A text block followed from frame to frame. Box values are smoothed so the overlay does not jitter.
 public struct Track: Equatable {
     public var id: Int64, text: String, cx: Float, cy: Float, w: Float, h: Float, angle: Float, bg: Int?, translated: String?, lastSeen: Int64, visible: Bool
+    public init(id: Int64, text: String, cx: Float, cy: Float, w: Float, h: Float, angle: Float, bg: Int?, translated: String?, lastSeen: Int64, visible: Bool) {
+        self.id = id; self.text = text; self.cx = cx; self.cy = cy; self.w = w; self.h = h; self.angle = angle; self.bg = bg; self.translated = translated; self.lastSeen = lastSeen; self.visible = visible
+    }
 }
 
 public enum CameraOverlay {
