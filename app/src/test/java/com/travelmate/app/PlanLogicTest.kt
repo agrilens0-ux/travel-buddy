@@ -71,7 +71,7 @@ class PlanLogicTest {
         assertEquals(5, s.size)
         s.forEach { assertEquals(9, java.time.Instant.ofEpochMilli(it).atZone(paris).hour) }
         assertEquals(24 * 3_600_000L, s[1] - s[0])
-        assertEquals("the day with the change is 25 hours long", 25 * 3_600_000L, s[3] - s[2])
+        assertEquals("the day with the change is 25 hours long", 25 * 3_600_000L, s[2] - s[1])
     }
 
     @Test fun weeklyRepeatAndEndDate() {
