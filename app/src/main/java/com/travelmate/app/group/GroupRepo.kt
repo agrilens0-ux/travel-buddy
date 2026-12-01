@@ -199,6 +199,8 @@ class GroupRepo(private val db: AppDb, private val clock: () -> Long = { System.
             dao.putMembers(dao.membersNow(groupId).map { it.copy(groupId = fresh.groupId) })
             dao.putExpenses(dao.expensesNow(groupId).map { it.copy(groupId = fresh.groupId) })
             dao.putNotices(dao.noticesNow(groupId).map { it.copy(groupId = fresh.groupId) })
+            // the data moved: the old group (and its old key) must not stay behind as a second, duplicate group
+            dao.deleteMembers(groupId); dao.deleteExpenses(groupId); dao.deleteNotices(groupId); dao.deleteGroup(groupId)
         }
         return fresh
     }

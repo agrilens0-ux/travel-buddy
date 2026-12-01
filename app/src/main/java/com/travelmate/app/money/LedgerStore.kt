@@ -5,8 +5,9 @@ import com.travelmate.app.logic.Budgets
 import com.travelmate.app.logic.Ledgers
 
 /** The expense headings you created (even while still empty) and the one you used last. Kept in the settings that travel inside the backup. */
-class LedgerStore(context: Context) {
-    private val prefs = context.applicationContext.getSharedPreferences("tm_ledgers", Context.MODE_PRIVATE)
+class LedgerStore(context: Context, decoy: Boolean = false) {
+    /** The decoy keeps its own headings and budgets, so it never shows or changes the real ones. */
+    private val prefs = context.applicationContext.getSharedPreferences(if (decoy) "tm_ledgers_decoy" else "tm_ledgers", Context.MODE_PRIVATE)
 
     var created: List<String>
         get() = decode(prefs.getString("names", ""))

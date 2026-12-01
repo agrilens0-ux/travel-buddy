@@ -40,8 +40,8 @@ class LanSync(context: Context, private val repo: GroupRepo, private val scope: 
     private var timer: Job? = null
     private var hint: Job? = null
     private val pool = Executors.newCachedThreadPool()
-    private val results = ArrayList<String>()
-    private val recent = HashMap<String, Long>()                 // friend's ID -> when we last synced
+    private val results: MutableList<String> = java.util.Collections.synchronizedList(ArrayList<String>())
+    private val recent = java.util.concurrent.ConcurrentHashMap<String, Long>()                 // friend's ID -> when we last synced
     private val resolving = java.util.ArrayDeque<NsdServiceInfo>()
     private var resolveBusy = false
     private var ourName = ""

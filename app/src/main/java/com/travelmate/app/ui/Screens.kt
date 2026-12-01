@@ -57,7 +57,8 @@ fun ExpensesScreen(
     val allItems by dao.all().collectAsState(initial = emptyList())
     val groupList by (groupDb?.groups()?.groups() ?: kotlinx.coroutines.flow.flowOf(emptyList<com.travelmate.app.data.TravelGroup>())).collectAsState(initial = emptyList())
     val peopleCtx = androidx.compose.ui.platform.LocalContext.current
-    val peopleStore = remember { com.travelmate.app.money.PeopleStore(peopleCtx) }
+    val decoy = groupDb == null          // the decoy must never read or write the real names, headings, budgets, allowance or receipt photos
+    val peopleStore = remember { com.travelmate.app.money.PeopleStore(peopleCtx, decoy) }
     var savedNames by remember { mutableStateOf(peopleStore.names) }
     var links by remember { mutableStateOf(peopleStore.links) }
     var sendTarget by remember { mutableStateOf<Pair<Expense, String?>?>(null) }
@@ -67,10 +68,10 @@ fun ExpensesScreen(
     var renameText by remember { mutableStateOf("") }
     var renameError by remember { mutableStateOf("") }
     var deleting by remember { mutableStateOf(false) }
-    var payment by remember { mutableStateOf("") }
+    var payment by rememberSaveable { mutableStateOf("") }
     val tripCtx = androidx.compose.ui.platform.LocalContext.current
     // headings ("ledgers"): which one is shown (null = all), which one a new expense goes under, and the ones created but still empty
-    val ledgerStore = remember { com.travelmate.app.money.LedgerStore(tripCtx) }
+    val ledgerStore = remember { com.travelmate.app.money.LedgerStore(tripCtx, decoy) }
     var created by remember { mutableStateOf(ledgerStore.created) }
     val headings = remember(allItems, created) { com.travelmate.app.logic.Ledgers.names(allItems, created) }
     // the active trip's expense heading is what Money opens on, so it shows the same ledger as the Trip dashboard (the decoy has no trips)
@@ -79,7 +80,7 @@ fun ExpensesScreen(
     val tripHeading = activeTrip?.ledger?.takeIf { it.isNotBlank() }
     var selected by rememberSaveable { mutableStateOf<String?>(tripHeading) }
     var formLedger by remember { mutableStateOf(tripHeading ?: ledgerStore.last) }
-    var newHeading by remember { mutableStateOf("") }
+    var newHeading by rememberSaveable { mutableStateOf("") }
     var mode by rememberSaveable { mutableStateOf("Add") }
     // arriving from the Group tab ("see where it came from"): show that heading's history
     androidx.compose.runtime.LaunchedEffect(Unit) {
@@ -87,24 +88,28 @@ fun ExpensesScreen(
     }
     val items = remember(allItems, selected) { com.travelmate.app.logic.Ledgers.filter(allItems, selected) }
     val tripState = remember { TripState(tripCtx) }
-    var allowText by remember { mutableStateOf(tripState.allowance) }
+    // the "all headings" budget and the allowance live in the trip settings; the decoy keeps its own copy in its own headings file
+    fun allBudget(): Double = if (decoy) (ledgerStore.budgetFor("All headings")?.amount ?: 0.0) else tripState.budget
+    fun setAllBudget(v: Double) { if (decoy) ledgerStore.setBudget("All headings", home, v.takeIf { it > 0 }) else tripState.budget = v }
+    var allowText by remember { mutableStateOf(if (decoy) "" else tripState.allowance) }
     var showAllow by remember { mutableStateOf(false) }
     var dailyIn by remember { mutableStateOf(com.travelmate.app.logic.Allowance.decode(allowText).dailyHome.takeIf { it > 0 }?.let { Splitter.format(Math.round(it * 100)) } ?: "") }
     var foodIn by remember { mutableStateOf(com.travelmate.app.logic.Allowance.decode(allowText).caps[com.travelmate.app.logic.Cat.FOOD]?.let { Splitter.format(Math.round(it * 100)) } ?: "") }
     var transIn by remember { mutableStateOf(com.travelmate.app.logic.Allowance.decode(allowText).caps[com.travelmate.app.logic.Cat.TRANSPORT]?.let { Splitter.format(Math.round(it * 100)) } ?: "") }
     val scope = rememberCoroutineScope()
-    var title by remember { mutableStateOf("") }
-    var amount by remember { mutableStateOf("") }
-    var currency by remember { mutableStateOf(defaultCurrency) }
-    var paidBy by remember { mutableStateOf("Me") }
-    var people by remember { mutableStateOf("Me") }
-    var business by remember { mutableStateOf(false) }
+    // the form survives a rotation or the app being restarted by the phone
+    var title by rememberSaveable { mutableStateOf("") }
+    var amount by rememberSaveable { mutableStateOf("") }
+    var currency by rememberSaveable { mutableStateOf(defaultCurrency) }
+    var paidBy by rememberSaveable { mutableStateOf("Me") }
+    var people by rememberSaveable { mutableStateOf("Me") }
+    var business by rememberSaveable { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }
     var heard by remember { mutableStateOf("") }
     val ctx = androidx.compose.ui.platform.LocalContext.current
     var scanning by remember { mutableStateOf(false) }
     var category by remember { mutableStateOf<com.travelmate.app.logic.Cat?>(null) }
-    var fee by remember { mutableStateOf("") }
+    var fee by rememberSaveable { mutableStateOf("") }
     var hasReceipt by remember { mutableStateOf(false) }
     var keepPhoto by remember { mutableStateOf(true) }
     var viewReceipt by remember { mutableStateOf<Long?>(null) }
@@ -125,7 +130,7 @@ fun ExpensesScreen(
                     amount = r.total
                     if (title.isBlank()) r.merchant?.let { title = it }
                     r.currency?.let { currency = it }
-                    if (groupDb != null && keepPhoto) hasReceipt = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.travelmate.app.money.ReceiptStore.stashPending(ctx, uri) }
+                    if (!decoy && keepPhoto) hasReceipt = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.travelmate.app.money.ReceiptStore.stashPending(ctx, uri) }
                     heard = "Receipt read: total ${r.total}${r.currency?.let { " $it" } ?: ""}. Check it, then tap Save expense."
                 }
             } catch (e: Exception) { heard = "Could not read that photo (${e.javaClass.simpleName})." }
@@ -175,6 +180,7 @@ fun ExpensesScreen(
                         val target = com.travelmate.app.logic.Ledgers.canonical(renameText, headings.filterNot { it.equals(from, true) }) ?: from
                         scope.launch { dao.updateAll(changed) }
                         ledgerStore.renamed(from, target); created = ledgerStore.created
+                        if (!decoy) com.travelmate.app.logic.Ledgers.retargetTrips(tripStore.list(), from, target).forEach { tripStore.put(it) }      // a trip keeps pointing at its heading
                         if (formLedger.equals(from, true)) formLedger = target
                         selected = target; renaming = false
                     }
@@ -194,6 +200,7 @@ fun ExpensesScreen(
                     val moved = com.travelmate.app.logic.Ledgers.movedToPersonal(allItems, name)
                     scope.launch { dao.updateAll(moved) }
                     ledgerStore.removed(name); created = ledgerStore.created
+                    if (!decoy) com.travelmate.app.logic.Ledgers.retargetTrips(tripStore.list(), name, "").forEach { tripStore.put(it) }
                     if (formLedger.equals(name, true)) formLedger = com.travelmate.app.logic.Ledgers.DEFAULT
                     selected = null; deleting = false
                 }) { Text(if (n == 0) "Delete" else "Move to Personal and delete") }
@@ -203,9 +210,9 @@ fun ExpensesScreen(
     }
     if (budgetDialog) {
         val sc = selected
-        val cur = if (sc == null) tripState.budget.takeIf { it > 0 } else ledgerStore.budgetFor(sc)?.let { com.travelmate.app.logic.Budgets.inHome(it, home, rates) }
+        val cur = if (sc == null) allBudget().takeIf { it > 0 } else ledgerStore.budgetFor(sc)?.let { com.travelmate.app.logic.Budgets.inHome(it, home, rates) }
         com.travelmate.app.ui.BudgetDialog(sc ?: "all headings", home, cur, onSave = { v ->
-            if (sc == null) tripState.budget = v ?: 0.0 else ledgerStore.setBudget(sc, home, v)
+            if (sc == null) setAllBudget(v ?: 0.0) else ledgerStore.setBudget(sc, home, v)
             budgetTick++
         }, onClose = { budgetDialog = false })
     }
@@ -238,7 +245,7 @@ fun ExpensesScreen(
         item {
             val sc = selected
             val budgetHome = remember(sc, budgetTick, rates, home, created) {
-                if (sc == null) tripState.budget.takeIf { it > 0 } else ledgerStore.budgetFor(sc)?.let { com.travelmate.app.logic.Budgets.inHome(it, home, rates) }
+                if (sc == null) allBudget().takeIf { it > 0 } else ledgerStore.budgetFor(sc)?.let { com.travelmate.app.logic.Budgets.inHome(it, home, rates) }
             }
             val ov = remember(allItems, sc, home, rates, budgetHome) { com.travelmate.app.logic.MoneyOverview.build(allItems, sc, home, rates, budgetHome) }
             val age = rateStore.ageDays()
@@ -387,7 +394,7 @@ fun ExpensesScreen(
                 when {
                     title.isBlank() -> error = "Enter what it was for"
                     minor == null -> error = "Enter a valid amount, like 12.50"
-                    currency.length != 3 -> error = "Currency is 3 letters, like USD"
+                    !com.travelmate.app.logic.CurrencyLogic.isCode(currency) -> error = "Currency is 3 letters, like USD"
                     fee.isNotBlank() && feeMinor == null -> error = "The fee must be a number like 2.50, or leave it empty"
                     Splitter.names(people).isEmpty() -> error = "Add at least one person"
                     else -> {
@@ -451,7 +458,7 @@ fun ExpensesScreen(
                     d(foodIn).takeIf { it > 0 }?.let { caps[com.travelmate.app.logic.Cat.FOOD] = it }
                     d(transIn).takeIf { it > 0 }?.let { caps[com.travelmate.app.logic.Cat.TRANSPORT] = it }
                     allowText = com.travelmate.app.logic.Allowance.encode(com.travelmate.app.logic.AllowanceSettings(d(dailyIn), caps))
-                    tripState.allowance = allowText; showAllow = false
+                    if (!decoy) tripState.allowance = allowText; showAllow = false
                 }) { Text("Save allowance") }
             }
             if (days.isNotEmpty()) {
@@ -566,7 +573,7 @@ fun ExpensesScreen(
                             style = MaterialTheme.typography.bodySmall)
                         Text("Shared by ${e.participants}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         // which group(s) this expense was sent to, with a way to jump there
-                        if (com.travelmate.app.money.ReceiptStore.exists(ctx, e.id)) TextButton(onClick = { viewReceipt = e.id }, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) { Text("View receipt photo") }
+                        if (!decoy && com.travelmate.app.money.ReceiptStore.exists(ctx, e.id)) TextButton(onClick = { viewReceipt = e.id }, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) { Text("View receipt photo") }
                         com.travelmate.app.logic.GroupBridge.forExpense(links, e.id).forEach { l ->
                             val gname = groupList.firstOrNull { it.groupId == l.groupId }?.name
                             if (gname != null) TextButton(onClick = { CrossTab.group = l.groupId; onOpen("Money", "Group") }) { Text("Sent to group: $gname  (open)") }
@@ -575,7 +582,7 @@ fun ExpensesScreen(
                     Column(horizontalAlignment = Alignment.End) {
                         if (groupDb != null && groupList.isNotEmpty() && e.category != com.travelmate.app.logic.Insights.SETTLEMENT)
                             TextButton(onClick = { sendTarget = e to null }, modifier = Modifier.defaultMinSize(minHeight = 40.dp)) { Text("Send to group") }
-                        TextButton(onClick = { scope.launch { dao.delete(e) }; com.travelmate.app.money.ReceiptStore.delete(ctx, e.id); peopleStore.links = com.travelmate.app.logic.GroupBridge.forget(peopleStore.links, e.id); links = peopleStore.links }, modifier = Modifier.defaultMinSize(minHeight = 40.dp)) { Text("Delete") }
+                        TextButton(onClick = { scope.launch { dao.delete(e) }; if (!decoy) com.travelmate.app.money.ReceiptStore.delete(ctx, e.id); peopleStore.links = com.travelmate.app.logic.GroupBridge.forget(peopleStore.links, e.id); links = peopleStore.links }, modifier = Modifier.defaultMinSize(minHeight = 40.dp)) { Text("Delete") }
                     }
                 }
             }

@@ -104,6 +104,18 @@ class MoneyAuditTest {
         assertNull(GroupSanitize.notice(n))
     }
 
+    // ---- renaming or deleting a heading must keep the trip that points at it in step ----
+    @Test fun tripsFollowARenamedOrDeletedHeading() {
+        val a = com.travelmate.app.logic.Trip("t1", "Goa", ledger = "Goa trip")
+        val b = com.travelmate.app.logic.Trip("t2", "Other", ledger = "Vietnam")
+        val c = com.travelmate.app.logic.Trip("t3", "None")
+        val renamed = com.travelmate.app.logic.Ledgers.retargetTrips(listOf(a, b, c), "goa TRIP", "Goa 2026")
+        assertEquals(listOf("Goa 2026"), renamed.map { it.ledger })
+        val deleted = com.travelmate.app.logic.Ledgers.retargetTrips(listOf(a, b, c), "Vietnam", "")
+        assertEquals(listOf("t2"), deleted.map { it.id }); assertEquals("", deleted[0].ledger)
+        assertTrue(com.travelmate.app.logic.Ledgers.retargetTrips(listOf(c), "", "x").isEmpty())
+    }
+
     // ---- wipe-everything must cover every settings file that holds the traveller's data ----
     @Test fun wipeCoversEverySettingsFileThatTravelsInTheBackup() {
         val wiped = com.travelmate.app.data.AppDb.WIPED_PREFS.toSet()

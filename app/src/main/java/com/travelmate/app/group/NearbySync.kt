@@ -48,12 +48,12 @@ class NearbySync(context: Context, private val repo: GroupRepo, private val scop
     private var group: TravelGroup? = null
     private var me = ""
     private var timer: Job? = null
-    private val peers = HashMap<String, GroupNearby.Peer>()                // connection id -> who is on the other end
-    private val sent = HashSet<String>(); private val got = HashSet<String>()
-    private val outgoing = HashMap<Long, String>()                          // payload id -> connection id
-    private val incoming = HashMap<Long, Payload>()
-    private val recent = HashMap<String, Long>()                            // friend's ID -> when we last synced
-    private val results = ArrayList<String>()
+    private val peers = java.util.concurrent.ConcurrentHashMap<String, GroupNearby.Peer>()                // connection id -> who is on the other end
+    private val sent: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet(); private val got: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+    private val outgoing = java.util.concurrent.ConcurrentHashMap<Long, String>()                          // payload id -> connection id
+    private val incoming = java.util.concurrent.ConcurrentHashMap<Long, Payload>()
+    private val recent = java.util.concurrent.ConcurrentHashMap<String, Long>()                            // friend's ID -> when we last synced
+    private val results: MutableList<String> = java.util.Collections.synchronizedList(ArrayList<String>())
 
     private fun push(status: String, running: Boolean = _state.value.running) { _state.value = NearbyState(running, status, results.toList()) }
 

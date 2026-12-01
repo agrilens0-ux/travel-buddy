@@ -242,6 +242,7 @@ abstract class AppDb : RoomDatabase() {
             com.travelmate.app.ai.AiSettings(app).wipe()      // the API key and AI settings go too
             // trip details (country, mode, budget, hotel-related prefs) and saved holiday lists go too
             WIPED_PREFS.forEach { app.getSharedPreferences(it, Context.MODE_PRIVATE).edit().clear().apply() }
+            listOf("reports", "nearby", "camera", "guidecam").forEach { runCatching { java.io.File(app.cacheDir, it).deleteRecursively() } }      // shared report files, group sync copies and photos
             TripReadyStore.deleteLogos(app)      // pickup card logos go too
             runCatching { java.io.File(app.filesDir, "trips").deleteRecursively() }      // imported trip files and the list of trips go too
         }

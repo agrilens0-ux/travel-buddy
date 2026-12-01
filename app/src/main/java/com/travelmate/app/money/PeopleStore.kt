@@ -5,9 +5,9 @@ import com.travelmate.app.logic.GroupBridge
 import com.travelmate.app.logic.People
 
 /** The saved names for "Paid by" / "Shared by", and which personal expenses were sent to which group. Settings that travel inside the backup. */
-class PeopleStore(context: Context) {
-    private val prefs = context.applicationContext.getSharedPreferences("tm_people", Context.MODE_PRIVATE)
-    private val linkPrefs = context.applicationContext.getSharedPreferences("tm_gxlinks", Context.MODE_PRIVATE)
+class PeopleStore(context: Context, decoy: Boolean = false) {
+    private val prefs = context.applicationContext.getSharedPreferences(if (decoy) "tm_people_decoy" else "tm_people", Context.MODE_PRIVATE)
+    private val linkPrefs = context.applicationContext.getSharedPreferences(if (decoy) "tm_gxlinks_decoy" else "tm_gxlinks", Context.MODE_PRIVATE)
 
     var names: List<String>
         get() = People.decode(prefs.getString("names", ""))

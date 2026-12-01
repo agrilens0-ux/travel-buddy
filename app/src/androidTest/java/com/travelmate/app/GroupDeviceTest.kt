@@ -120,6 +120,7 @@ class GroupDeviceTest {
         a.addExpense(g.groupId, "Dinner", 50_000, "USD", "", a.profile()!!.userId, listOf(a.profile()!!.userId, b.profile()!!.userId), now)
         val g2 = a.newCode(g.groupId)
         assertNotEquals(g.groupId, g2.groupId); assertNotEquals(g.keyB64, g2.keyB64)
+        assertTrue("the old group is gone, not left as a duplicate", a.state(g.groupId).members.isEmpty() && a.state(g.groupId).expenses.isEmpty())
         assertEquals("people and expenses carry over", 1, a.state(g2.groupId).expenses.size); assertEquals(2, a.state(g2.groupId).members.size)
         expectRefused { b.import(a.export(g2.groupId)) }                                      // Raj has not joined the new code yet
         assertTrue(b.join(a.inviteFor(g2, "Asha")) is JoinOutcome.Joined)
