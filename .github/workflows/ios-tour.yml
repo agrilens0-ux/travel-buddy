@@ -3,6 +3,9 @@ on:
   push:
     paths: ["ios/**", ".github/workflows/ios-tour.yml"]
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   tour:
     runs-on: macos-15
