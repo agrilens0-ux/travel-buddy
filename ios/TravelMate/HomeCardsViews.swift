@@ -64,7 +64,7 @@ struct HomeTodayCard: View {
         let zone = trip.flatMap { TimeZone(identifier: $0.zoneId) } ?? TimeZone.current
         let h24 = !(DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: .current) ?? "").contains("a")
         let upcoming = plan.sorted.filter { $0.timeMillis >= nowMs - 30 * 60_000 }.prefix(3)
-        let zToday = Zones.day(zone, now)
+        let zToday = DocumentReminders.localToday(now, zone)
         let iso: String = { let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.timeZone = zone; f.dateFormat = "yyyy-MM-dd"; return f.string(from: now) }()
         let ageH = max(0, nowMs - facts.saved.forecastAt) / 3_600_000
         let weather = HomeCards.weatherLine(facts.forecast, todayIso: iso, ageHours: facts.saved.forecastAt > 0 ? ageH : 0)
