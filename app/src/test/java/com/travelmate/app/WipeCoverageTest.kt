@@ -8,13 +8,14 @@ import org.junit.Test
 /** "Erase all data" must cover every settings file and private file the app creates, or the file must be on the documented keep list. */
 class WipeCoverageTest {
     private val src = File("src/main/java").takeIf { it.isDirectory } ?: File("app/src/main/java")
+    private val intentExtras = setOf("tm_group", "tm_sub", "tm_skip_lock")      // names of intent extras, not settings files
     private val sources get() = src.walkTopDown().filter { it.isFile && it.extension == "kt" }.toList()
 
     @Test fun everySettingsFileIsWipedOrDeliberatelyKept() {
         val known = WipeList.prefs.toSet() + WipeList.keptPrefs
         val rx = Regex("\"(tm_[a-z_]+|destination_[a-z]+|camera_translate)\"")
         val missing = sources.flatMap { f -> rx.findAll(f.readText()).map { it.groupValues[1] to f.name }.toList() }
-            .filter { it.first !in known }
+            .filter { it.first !in known && it.first !in intentExtras }
         assertTrue("settings files neither wiped nor listed as kept: $missing", missing.isEmpty())
         assertTrue(WipeList.prefs.none { it in WipeList.keptPrefs })
     }
