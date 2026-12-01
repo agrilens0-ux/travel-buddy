@@ -78,7 +78,7 @@ class RateStore(context: Context, private val decoy: Boolean = false) {
             runCatching { com.travelmate.app.widget.CurrencyWidget.refreshAll(appContext) }
             "Updated ${parsed.size} currencies."
         } catch (e: Exception) {
-            "Could not download rates (${e.javaClass.simpleName}). Saved rates are kept."
+            failText(e)
         }
     }
 
@@ -91,6 +91,13 @@ class RateStore(context: Context, private val decoy: Boolean = false) {
     companion object {
         const val URL = "https://open.er-api.com/v6/latest/USD"
         const val CREDIT = "Rates By Exchange Rate API (exchangerate-api.com)"
+
+        /** Plain words for a failed download: no exception class names for the traveller. */
+        fun failText(e: Exception): String = when (e) {
+            is java.net.UnknownHostException, is java.net.ConnectException, is java.net.SocketTimeoutException, is java.net.NoRouteToHostException ->
+                "No internet right now, so the rates could not be updated. Your saved rates are kept."
+            else -> "The rates could not be updated. Your saved rates are kept."
+        }
 
         fun parseRates(json: JSONObject): Map<String, Double> {
             val r = json.getJSONObject("rates")
