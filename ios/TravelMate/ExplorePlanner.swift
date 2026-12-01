@@ -13,6 +13,8 @@ struct ExplorePlannerView: View {
     @Environment(CountryService.self) private var countryService
     @Environment(RateStore.self) private var rates
     @Environment(SavedPlansStore.self) private var saved
+    @Environment(TripsModel.self) private var tripsModel
+    @Environment(ExpenseStore.self) private var expenseStore
 
     @State private var prefs = PlanBuilder.Prefs(country: "")
     @State private var citiesText = ""
@@ -229,6 +231,7 @@ struct ExplorePlannerView: View {
         if !b.tips.isEmpty { BrandCard(title: "Tips") { ForEach(b.tips, id: \.self) { Text("\u{2022}  " + $0).font(.footnote).foregroundStyle(Brand.ivory) } } }
         VStack(spacing: Space.s) {
             Button("Save the plan offline") { saveOffline(b, name: name) }.buttonStyle(GoldButtonStyle()).accessibilityIdentifier("planner-save")
+            Button("Save as my trip") { saveTrip(b, name: name) }.buttonStyle(SoftButtonStyle()).accessibilityIdentifier("planner-save-trip")
             HStack(spacing: Space.s) {
                 Button("Make PDF") { pdfURL = makePdf(b, name: name); status = pdfURL == nil ? "The PDF could not be made." : "PDF ready. Use Share PDF." }.buttonStyle(SoftButtonStyle()).accessibilityIdentifier("planner-pdf")
                 if let u = pdfURL { ShareLink(item: u) { Text("Share PDF").font(.subheadline.weight(.semibold)).foregroundStyle(Brand.gold).padding(.horizontal, 16).frame(minHeight: 40).background(Brand.softCard, in: Capsule()) }.accessibilityIdentifier("planner-share-pdf") }
@@ -281,6 +284,21 @@ struct ExplorePlannerView: View {
         let text = PlanBuilder.text(b, days: days, countryName: name, planner: planner) { both($0) }
         saved.add(SavedPlan(id: 0, country: b.prefs.country, title: "\(name), \(days.count) days", days: days.count, travellers: b.prefs.travellers, ai: false, text: text, savedAt: nowMs()))
         status = saved.saveFailed ? "Could not save on this phone." : "Saved. It works offline. Find it under More > Saved plans."
+    }
+
+    /// Makes a Trip from the plan's country, cities, dates and travellers (it becomes the active trip when it is the first).
+    private func saveTrip(_ b: PlanBuilder.Built, name: String) {
+        func epoch(_ d: Date?) -> Int64? {
+            guard let d else { return nil }
+            let c = PlanBuilder.utc.dateComponents([.year, .month, .day], from: d)
+            guard let y = c.year, let m = c.month, let dd = c.day else { return nil }
+            return ExpiryLogic.epochDay(year: y, month: m, day: dd).map { Int64($0) }
+        }
+        let p = b.prefs
+        let t = Trip(id: tripsModel.store.newId(), name: p.cities.isEmpty ? name : "\(name): " + p.cities.joined(separator: ", "), country: p.country, cities: p.cities,
+                     startDay: epoch(p.start), endDay: epoch(p.end), plannedDays: days.count, adults: p.adults, children: p.children, purpose: TripPurpose.of(p.purpose))
+        tripsModel.save(t, plan: planStore, ledgers: expenseStore.ledgers, expenses: expenseStore.expenses)
+        status = "Saved as a trip. Find it under Trip."
     }
 
     private func makePdf(_ b: PlanBuilder.Built, name: String) -> URL? {
