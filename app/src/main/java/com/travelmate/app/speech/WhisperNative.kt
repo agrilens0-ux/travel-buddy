@@ -86,6 +86,8 @@ object WhisperNative {
         if (!isReady(ctx)) return false
         return try {
             val f = file(ctx, l)
+            // A native library cannot be caught if it is damaged (the app would just die), so check the pinned hash again right before loading
+            if (!sha256Matches(f, l.sha256)) { delete(ctx); return false }
             if (f.canWrite()) f.setReadOnly()
             System.load(f.absolutePath)
             loaded = true
@@ -146,6 +148,13 @@ object WhisperNative {
         } catch (ex: SpeechException) { throw ex
         } catch (ex: IOException) { throw SpeechException("The download was interrupted (${ex.javaClass.simpleName}). Try again and it will continue.") }
     }
+
+    /** True when [f] has exactly the SHA-256 [sha256]. */
+    fun sha256Matches(f: File, sha256: String): Boolean = try {
+        val md = MessageDigest.getInstance("SHA-256")
+        f.inputStream().use { input -> val buf = ByteArray(256 * 1024); while (true) { val n = input.read(buf); if (n < 0) break; md.update(buf, 0, n) } }
+        md.digest().joinToString("") { "%02x".format(it) }.equals(sha256, ignoreCase = true)
+    } catch (e: IOException) { false }
 
     /** Unpacks a raw-deflate file into [dst] and returns true only if it has exactly [size] bytes and the SHA-256 [sha256]. */
     fun inflateVerified(src: File, dst: File, size: Long, sha256: String): Boolean {

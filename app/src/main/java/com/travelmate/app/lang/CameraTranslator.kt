@@ -12,6 +12,11 @@ import kotlinx.coroutines.tasks.await
  * Create one per camera session and call [close] when leaving the page.
  */
 class CameraTranslator(private val ctx: android.content.Context? = null) {
+    companion object {
+        /** Live scanning (and a translator made without a context) never uses the online engine; only a captured or picked picture may. */
+        fun usesOnlineEngine(live: Boolean, hasContext: Boolean) = !live && hasContext
+    }
+
     private val clients = HashMap<String, Translator>()
     private val cache = object : LinkedHashMap<String, String>(64, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, String>?) = size > 300
@@ -39,7 +44,7 @@ class CameraTranslator(private val ctx: android.content.Context? = null) {
      */
     private suspend fun engine(text: String, from: String, to: String, live: Boolean): String {
         val c = ctx
-        if (live || c == null) return mlKit(text, from, to)
+        if (c == null || !usesOnlineEngine(live, true)) return mlKit(text, from, to)
         return com.travelmate.app.lang.Translations.translate(c, text, from, to, listOf()).text
     }
 

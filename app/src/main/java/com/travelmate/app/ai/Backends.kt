@@ -32,6 +32,7 @@ internal object Http {
         try {
             val c = URL(url).openConnection() as HttpURLConnection
             c.requestMethod = method
+            c.instanceFollowRedirects = false          // the key header must never follow a redirect to another address
             c.connectTimeout = connectTimeoutMs; c.readTimeout = readTimeoutMs
             headers.forEach { (k, v) -> c.setRequestProperty(k, v) }
             if (body != null) { c.doOutput = true; c.outputStream.use { it.write(body.toByteArray()) } }
@@ -40,6 +41,8 @@ internal object Http {
             return Response(code, text)
         } catch (e: IOException) {
             throw AiException("No internet connection, or the service could not be reached.")
+        } catch (e: IllegalArgumentException) {
+            throw AiException("The key or web address contains a character that is not allowed. Paste the key again in Settings.")
         }
     }
 

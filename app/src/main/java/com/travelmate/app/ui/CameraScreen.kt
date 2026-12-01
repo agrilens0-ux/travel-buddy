@@ -180,7 +180,7 @@ fun CameraScreen(lang: LangManager, onNeedPack: () -> Unit = {}, rates: com.trav
         val f = failedAt[key]; if (f != null && SystemClock.elapsedRealtime() - f < 5000) return
         inflight += key
         scope.launch {
-            val r = translator.translate(text, src, dst)
+            val r = translator.translate(text, src, dst, live = true)      // the blocks over the camera picture are always translated on the phone
             inflight -= key
             if (r == null) failedAt[key] = SystemClock.elapsedRealtime()
             else if (src == readySource || from != CameraLang.AUTO) { tracker.setTranslation(text, r); tracks = tracker.current() }

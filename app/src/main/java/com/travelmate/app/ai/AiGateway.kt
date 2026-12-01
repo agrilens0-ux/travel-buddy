@@ -55,14 +55,15 @@ class AiGateway(
         return if (System.currentTimeMillis() - e.timeMillis <= ttl) e else null
     }
 
-    suspend fun ask(kind: Kind, system: String, user: String, maxTokens: Long, effort: Effort): AiResult {
+    /** [keep] false: neither the question nor the answer is saved in the answer cache (private text such as a conversation). */
+    suspend fun ask(kind: Kind, system: String, user: String, maxTokens: Long, effort: Effort, keep: Boolean = true): AiResult {
         val p = settings.provider
         val model = settings.model(p)
         val sys = systemFor(kind, system)
         val cache = AppDb.get(app).aiCache()
 
         // 1. a saved answer: free, instant, and works with no internet
-        cachedAnswer(kind, system, user)?.let {
+        (if (keep) cachedAnswer(kind, system, user) else null)?.let {
             settings.noteCacheHit()
             return AiResult(it.answer, 0, 0, refused = false, cached = true)
         }
@@ -82,7 +83,7 @@ class AiGateway(
 
         // 4. keep count, and keep the answer
         settings.record(p, r.inputTokens, r.outputTokens)
-        if (kind != Kind.TEST && kind != Kind.TRANSLATE && !r.refused && r.text.isNotBlank()) {
+        if (keep && kind != Kind.TEST && kind != Kind.TRANSLATE && !r.refused && r.text.isNotBlank()) {
             cache.put(AiCacheEntry(hash(p, model, sys, user), kind.name, user, r.text.trim(), System.currentTimeMillis()))
             cache.trim(MAX_SAVED)
         }

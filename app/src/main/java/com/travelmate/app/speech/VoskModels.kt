@@ -8,6 +8,8 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.util.zip.ZipInputStream
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
 
@@ -81,6 +83,7 @@ object VoskModels {
                 zip.outputStream().use { out ->
                     val buf = ByteArray(64 * 1024); var done = 0L; var last = -1
                     while (true) {
+                        currentCoroutineContext().ensureActive()           // leaving the screen or pressing Cancel really stops the download
                         val n = input.read(buf); if (n < 0) break
                         out.write(buf, 0, n); done += n
                         val pct = if (total > 0) (done * 100 / total).toInt() else 0

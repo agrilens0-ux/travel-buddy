@@ -133,7 +133,7 @@ object StillScan {
             }
         } ?: 0
         bmp?.let { scaleDown(rotated(it, deg)) }
-    } catch (e: Exception) { null }
+    } catch (e: Exception) { null } catch (e: OutOfMemoryError) { null }
 
     fun scaleDown(b: Bitmap): Bitmap {
         val long = maxOf(b.width, b.height)

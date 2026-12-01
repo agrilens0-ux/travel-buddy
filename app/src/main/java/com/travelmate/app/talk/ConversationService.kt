@@ -88,6 +88,8 @@ class ConversationService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) { shutdown("Stopped."); return START_NOT_STICKY }
+        // startForeground throws when the microphone permission is missing or Android refuses a background start: say so instead of crashing.
+        if (!enterForeground()) { ConvState.running.value = false; stopSelf(); return START_NOT_STICKY }
         val code = intent?.getStringExtra(EXTRA_LANG)
         if (code.isNullOrBlank()) { stopSelf(); return START_NOT_STICKY }
         if (active) return START_NOT_STICKY
@@ -96,8 +98,6 @@ class ConversationService : Service() {
         auto = intent.getBooleanExtra(EXTRA_AUTO, false)
         ConvState.partial.value = ""; ConvState.detected.value = ""
         langManager = LangManager(this)
-
-        ServiceCompat.startForeground(this, NOTIF_ID, notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
 
         val facts = ListenPlan.facts(this, code)
         steps = ListenChoice.steps(facts)
@@ -108,6 +108,13 @@ class ConversationService : Service() {
         beginIdleWatch()
         startStep(ListenChoice.offlineNote(facts))
         return START_NOT_STICKY
+    }
+
+    private fun enterForeground(): Boolean = try {
+        ServiceCompat.startForeground(this, NOTIF_ID, notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE); true
+    } catch (e: Exception) {
+        ConvState.status.value = "Could not start the microphone. Allow the microphone for Travel Buddy in the phone's settings and open the app, then try again."
+        false
     }
 
     private var steps: List<Step> = emptyList()

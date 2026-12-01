@@ -134,7 +134,7 @@ fun SummaryDialog(
                     sending = true; status = "Asking ${ai!!.provider.label}…"
                     scope.launch {
                         try {
-                            val r = gateway!!.ask(Kind.INSIGHT, ConvSummary.AI_SYSTEM, sent.text, ConvSummary.AI_MAX_TOKENS, Effort.LOW)
+                            val r = gateway!!.ask(Kind.INSIGHT, ConvSummary.AI_SYSTEM, sent.text, ConvSummary.AI_MAX_TOKENS, Effort.LOW, keep = false)
                             if (r.refused || r.text.isBlank()) status = "The service declined to answer. You can still save the plain summary."
                             else { result = r.text.trim(); status = ""; stage = 2 }
                         } catch (e: AiException) { status = e.message ?: "Something went wrong." }
