@@ -20,6 +20,9 @@ enum BackupService {
         f.setLedgerSettings(names: s.expenses.ledgers.saved.names, last: s.expenses.ledgers.saved.last)
         f.setLedgerBudgets(s.expenses.ledgers.budgetsText)                  // Money: budgets per heading (tm_ledgers key budgets)
         f.notes = s.notes.notes                                            // notes package: same "notes" key as Android
+        if let k = s.trips.settings { f.setSettingsPart(BackupFile.tripsSettingsFile, k.all()) }      // trip package: tm_trips
+        if let k = s.planKV { f.setSettingsPart(BackupFile.planSettingsFile, k.all()) }               // tm_plan
+        if let k = s.readyKV { f.setSettingsPart(BackupFile.readySettingsFile, k.all()) }             // tm_tready
         if let t = trip { f.setTripShortcuts(keys: t.shortcuts.isEmpty ? nil : t.shortcuts, mostUsed: t.shortcuts.isEmpty && !t.shortcutsUse ? nil : t.shortcutsUse) }   // Home shortcuts: tm_trip shortcuts, shortcuts_use (same keys as Android)
         if let t = trip { f.setHomeCards(t.homeCards); f.setOfflineWifiOnly(t.wifiOnly) }   // Home round 2 and Offline Center settings
         return f
@@ -49,6 +52,9 @@ enum BackupService {
         }
         if let n = f.notes { s.notes.replaceAll(n) }                      // notes package: only a backup that has notes replaces the notes (like Android)
         s.extras.set(f.passthrough)
+        s.trips.restore(f.settingsPart(BackupFile.tripsSettingsFile, keys: BackupFile.tripKeys))      // trip package: a restore replaces trips, plan extras and Ready facts
+        s.planKV?.replaceAll(f.settingsPart(BackupFile.planSettingsFile, keys: BackupFile.planKeys)); s.readyKV?.replaceAll(f.settingsPart(BackupFile.readySettingsFile, keys: BackupFile.readyKeys))
+        s.plan.reloadExtras()
         if let t = trip { let sc = f.tripShortcuts(); if let k = sc.keys { t.shortcuts = k }; if let u = sc.mostUsed { t.shortcutsUse = u } }      // Home shortcuts
         if let t = trip { if let h = f.homeCards() { t.homeCards = h }; if let w = f.offlineWifiOnly() { t.wifiOnly = w } }
         let led = f.ledgerSettings(); s.expenses.ledgers.restore(names: led.names, last: led.last, budgets: f.ledgerBudgets())   // money package: headings created by hand

@@ -136,7 +136,7 @@ struct SearchView: View {
 
 // MARK: ready check
 
-struct ReadinessView: View {
+struct LegacyReadinessView: View {
     @Environment(RateStore.self) private var rates
     @Environment(DocumentStore.self) private var docs
     @Environment(CheckInStore.self) private var checkIn
