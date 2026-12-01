@@ -5,7 +5,8 @@ import com.travelmate.app.data.AiCacheEntry
 import com.travelmate.app.data.AppDb
 import java.security.MessageDigest
 
-enum class Kind { GUIDE, INSIGHT, PLAN, TEST, TRANSLATE }
+/** [saved] false: the request and its answer are never kept in the answer cache (private text, or nothing worth keeping). */
+enum class Kind(val saved: Boolean = true) { GUIDE, INSIGHT, PLAN, TEST(false), TRANSLATE(false), CONVERSATION(false) }
 
 /**
  * The one place every AI request goes through. It picks the service the user chose, keeps answers short in
@@ -32,7 +33,7 @@ class AiGateway(
         }
 
         /** Short answers cost fewer tokens. Hidden "thinking" also counts, so the limits leave a little room for it. */
-        fun economyCap(kind: Kind): Long = when (kind) { Kind.GUIDE -> 1500L; Kind.INSIGHT -> 1200L; Kind.PLAN -> 3500L; Kind.TEST -> 64L; Kind.TRANSLATE -> 2000L }
+        fun economyCap(kind: Kind): Long = when (kind) { Kind.GUIDE -> 1500L; Kind.INSIGHT -> 1200L; Kind.PLAN -> 3500L; Kind.TEST -> 64L; Kind.TRANSLATE -> 2000L; Kind.CONVERSATION -> 1200L }
 
         fun hash(provider: Provider, model: String, system: String, user: String): String =
             MessageDigest.getInstance("SHA-256").digest("${provider.id}|$model|$system|$user".toByteArray())
@@ -48,7 +49,7 @@ class AiGateway(
 
     /** Whether the saved answer for this exact request exists, so the UI can say "no tokens needed". */
     suspend fun cachedAnswer(kind: Kind, system: String, user: String): AiCacheEntry? {
-        if (kind == Kind.TEST || kind == Kind.TRANSLATE) return null
+        if (!kind.saved) return null
         val p = settings.provider
         val e = AppDb.get(app).aiCache().get(hash(p, settings.model(p), systemFor(kind, system), user)) ?: return null
         val ttl = if (kind == Kind.PLAN) DAY else 30 * DAY
@@ -82,7 +83,7 @@ class AiGateway(
 
         // 4. keep count, and keep the answer
         settings.record(p, r.inputTokens, r.outputTokens)
-        if (kind != Kind.TEST && kind != Kind.TRANSLATE && !r.refused && r.text.isNotBlank()) {
+        if (kind.saved && !r.refused && r.text.isNotBlank()) {
             cache.put(AiCacheEntry(hash(p, model, sys, user), kind.name, user, r.text.trim(), System.currentTimeMillis()))
             cache.trim(MAX_SAVED)
         }
