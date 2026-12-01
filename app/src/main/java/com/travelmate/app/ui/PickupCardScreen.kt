@@ -155,7 +155,7 @@ fun PickupCardScreen(guestName: String?) {
         }
         val controls: @Composable (Modifier) -> Unit = { m ->
             Column(m, verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                if (editing) Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (editing) Column(Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(rememberScrollState()),verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(s.text.welcome, { change(s.copy(text = s.text.copy(welcome = it.take(60), welcomeT = ""))) }, label = { Text("Top line, e.g. WELCOME") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     OutlinedTextField(s.text.name, { change(s.copy(text = s.text.copy(name = it.take(120)))) }, label = { Text("Name on the card") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     val names = trip?.travellers.orEmpty().filter { it.isNotBlank() }

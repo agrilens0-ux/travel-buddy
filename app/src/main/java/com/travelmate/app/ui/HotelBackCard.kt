@@ -174,11 +174,11 @@ private fun TaxiFullScreen(l: HotelBack.TaxiLines, onClose: () -> Unit) {
             val big = PickupLayout.fitSp(l.local.ifBlank { l.english }, w, h * 0.34f, 54, 20)
             val mid = PickupLayout.fitSp(l.english, w, h * 0.16f, 30, 14)
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp), horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
-                if (l.request.isNotBlank()) Text(l.request, color = Color.Black, fontSize = PickupLayout.fitSp(l.request, w, h * 0.12f, 34, 16).sp, textAlign = TextAlign.Center)
-                if (l.name.isNotBlank()) Text(l.name, color = Color.Black, fontWeight = FontWeight.Bold, fontSize = PickupLayout.fitSp(l.name, w, h * 0.12f, 40, 16).sp, textAlign = TextAlign.Center)
+                if (l.request.isNotBlank()) Text(l.request, color = Color.Black, fontSize = PickupLayout.fitSp(l.request, w, h * 0.12f, 34, 16).sp, lineHeight = (PickupLayout.fitSp(l.request, w, h * 0.12f, 34, 16) * 1.2f).sp, textAlign = TextAlign.Center)
+                if (l.name.isNotBlank()) Text(l.name, color = Color.Black, fontWeight = FontWeight.Bold, fontSize = PickupLayout.fitSp(l.name, w, h * 0.12f, 40, 16).sp, lineHeight = (PickupLayout.fitSp(l.name, w, h * 0.12f, 40, 16) * 1.2f).sp, textAlign = TextAlign.Center)
                 if (l.local.isNotBlank()) Text(l.local, color = Color.Black, fontWeight = FontWeight.Bold, fontSize = big.sp, lineHeight = (big * 1.15f).sp, textAlign = TextAlign.Center)
-                if (l.english.isNotBlank()) Text(l.english, color = Color(0xFF333333), fontSize = (if (l.local.isBlank()) big else mid).sp, textAlign = TextAlign.Center)
-                if (l.phone.isNotBlank()) Text(l.phone, color = Color.Black, fontSize = 26.sp, textAlign = TextAlign.Center)
+                if (l.english.isNotBlank()) Text(l.english, color = Color(0xFF333333), fontSize = (if (l.local.isBlank()) big else mid).sp, lineHeight = ((if (l.local.isBlank()) big else mid) * 1.2f).sp, textAlign = TextAlign.Center)
+                if (l.phone.isNotBlank()) Text(l.phone, color = Color.Black, fontSize = 26.sp, lineHeight = 32.sp, textAlign = TextAlign.Center)
                 Button(onClick = onClose, modifier = Modifier.touchTarget()) { Text("Close") }
             }
         }
