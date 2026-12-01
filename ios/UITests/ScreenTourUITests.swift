@@ -122,7 +122,8 @@ final class ScreenTourUITests: XCTestCase {
                 if app.buttons["cam-capture"].waitForExistence(timeout: 5) { app.buttons["cam-scan"].tap(); sleep(1); snap("Translate_Camera_scan"); app.buttons["cam-scan"].tap(); log.append("ok Camera controls") } else { XCTFail("Camera controls missing"); log.append("Camera controls missing") }
             }
             if app.buttons["sub-Chat"].exists { app.buttons["sub-Chat"].tap(); if app.buttons["chat-phrases"].waitForExistence(timeout: 3) { app.buttons["chat-phrases"].tap(); sleep(1); snap("Translate_Chat_Phrases"); tapDone(); sleep(1)
-                if app.buttons["chat-sos"].waitForExistence(timeout: 3) { app.buttons["chat-sos"].tap(); sleep(2); snap("Translate_Chat_SOS"); tapDone(); sleep(1) } } }
+                let sosChip = app.buttons["chat-sos"]
+                if sosChip.waitForExistence(timeout: 3) { if !sosChip.isHittable { app.swipeDown(); sleep(1) }; sosChip.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(2); snap("Translate_Chat_SOS"); tapDone(); sleep(1) } } }
         }
 
         // Explore: Places has a switch, "All places" and "This month"; the Ask button sits next to the title
