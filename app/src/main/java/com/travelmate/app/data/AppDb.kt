@@ -218,6 +218,16 @@ abstract class AppDb : RoomDatabase() {
          * Erases all real data for good: the file is deleted and its key is forgotten, so even a
          * recovered copy of the file cannot be opened. The next open starts a fresh empty database.
          */
+        /**
+         * The settings files erased with the real data. Every settings file that travels in the backup (BackupSettings) must be listed here
+         * (or be public data such as the downloaded exchange-rate table), so a wipe leaves no names, budgets or links behind; a test checks it.
+         */
+        val WIPED_PREFS = listOf(
+            "tm_trip", "tm_intel", "tm_backup", "tm_nearby", "tm_weather", "tm_route", "tm_checkin", "tm_lostphone", "tm_ledgers", "tm_trips", "tm_tready", "tm_plan", "tm_offline",
+            "tm_people", "tm_gxlinks",          // saved names of friends, and which expense was sent to which group
+            "tm_rates",                          // home currency, saved pairs and rate history (the rates are downloaded again)
+        )
+
         fun wipeReal(context: Context) = synchronized(this) {
             val app = context.applicationContext
             real?.close()
@@ -231,7 +241,7 @@ abstract class AppDb : RoomDatabase() {
             DbKey.forget(app, DocStore.REAL_KEY)
             com.travelmate.app.ai.AiSettings(app).wipe()      // the API key and AI settings go too
             // trip details (country, mode, budget, hotel-related prefs) and saved holiday lists go too
-            listOf("tm_trip", "tm_intel", "tm_backup", "tm_nearby", "tm_weather", "tm_route", "tm_checkin", "tm_lostphone", "tm_ledgers", "tm_trips", "tm_tready", "tm_plan", "tm_offline").forEach { app.getSharedPreferences(it, Context.MODE_PRIVATE).edit().clear().apply() }
+            WIPED_PREFS.forEach { app.getSharedPreferences(it, Context.MODE_PRIVATE).edit().clear().apply() }
             TripReadyStore.deleteLogos(app)      // pickup card logos go too
             runCatching { java.io.File(app.filesDir, "trips").deleteRecursively() }      // imported trip files and the list of trips go too
         }
