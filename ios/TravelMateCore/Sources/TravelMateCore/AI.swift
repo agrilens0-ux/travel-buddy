@@ -229,7 +229,7 @@ public enum Budget {
     public static func monthKey(year: Int, month: Int) -> String { String(format: "%04d-%02d", year, month) }
 }
 
-public enum AiKind: String, CaseIterable { case guide = "GUIDE", insight = "INSIGHT", plan = "PLAN", test = "TEST" }
+public enum AiKind: String, CaseIterable { case guide = "GUIDE", insight = "INSIGHT", plan = "PLAN", test = "TEST", translate = "TRANSLATE" }
 public enum AiGateway {
     public static let maxSaved = 150
     /// Short answers cost fewer tokens. Hidden "thinking" also counts, so the limits leave a little room for it.
