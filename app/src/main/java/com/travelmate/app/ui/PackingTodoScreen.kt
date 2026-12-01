@@ -88,7 +88,7 @@ fun PackingScreen(db: AppDb) {
     val cached = remember { WeatherStore.cached(ctx)?.first.orEmpty() }
 
     // this trip's items: linked to it, or linked to none while it is the active trip (TripMath rules)
-    val mine = remember(all, links, trip.id) {
+    val mine = remember(all, links, trip.id, kind) {
         if (active == null) all.filter { it.kind == kind }
         else all.filter { it.kind == kind && links.tripOf(LinkKind.PACKING, it.id).let { o -> o == trip.id || (o == null) } }
     }
@@ -116,8 +116,8 @@ fun PackingScreen(db: AppDb) {
         item {
             AppCard {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(selected = kind == Packing.PACK, onClick = { kind = Packing.PACK }, label = { Text("Packing list") }, modifier = Modifier.touchTarget())
-                    FilterChip(selected = kind == Packing.HOME, onClick = { kind = Packing.HOME }, label = { Text("Before you leave") }, modifier = Modifier.touchTarget())
+                    FilterChip(selected = kind == Packing.PACK, onClick = { kind = Packing.PACK; msg = "" }, label = { Text("Packing list") }, modifier = Modifier.touchTarget())
+                    FilterChip(selected = kind == Packing.HOME, onClick = { kind = Packing.HOME; msg = "" }, label = { Text("Before you leave") }, modifier = Modifier.touchTarget())
                 }
                 Text(if (total == 0) (if (kind == Packing.PACK) "No list yet" else "No tasks yet") else "$done of $total ticked", style = MaterialTheme.typography.titleSmall)
                 if (total > 0) LinearProgressIndicator(progress = { done / total.toFloat() }, modifier = Modifier.fillMaxWidth(), color = Brand.Gold)

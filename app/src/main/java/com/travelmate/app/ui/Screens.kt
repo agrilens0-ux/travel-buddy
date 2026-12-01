@@ -249,7 +249,7 @@ fun ExpensesScreen(
             }
             val ov = remember(allItems, sc, home, rates, budgetHome) { com.travelmate.app.logic.MoneyOverview.build(allItems, sc, home, rates, budgetHome) }
             val age = rateStore.ageDays()
-            val scopeLabel = when { sc == null -> "All headings"; activeTrip != null && sc.equals(tripHeading, true) -> "$sc (your trip: ${activeTrip.name})"; else -> sc }
+            val scopeLabel = when { sc == null -> "All headings"; activeTrip != null && sc.equals(tripHeading, true) -> (if (sc.equals(activeTrip.name, true)) "$sc (your trip)" else "$sc (your trip: ${activeTrip.name})"); else -> sc }
             val ratesNote = if (rates.isEmpty()) "No exchange rates saved yet, so amounts in other currencies are listed separately."
                 else com.travelmate.app.logic.RateAge.text(age) + " (rates of ${com.travelmate.app.logic.RateAge.dateLabel(rateStore.fetchedAtMillis())}). Each expense keeps the rate saved when it was added."
             com.travelmate.app.ui.MoneyOverviewCard(ov, home, scopeLabel, ratesNote, onBudget = { budgetDialog = true })
