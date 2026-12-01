@@ -11,6 +11,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -455,7 +456,10 @@ private fun androidx.compose.foundation.lazy.LazyListScope.expensesTab(
             AppCard(title = "Who pays whom") {
                 if (transfers.isEmpty()) Text("Everyone is even.", style = MaterialTheme.typography.bodyMedium)
                 transfers.forEach { t -> Text("${t.fromLabel} pays ${t.toLabel}  ${Splitter.format(t.amountMinor)} ${t.currency}", style = MaterialTheme.typography.bodyMedium) }
-                HintText("People who gave the same family or room name settle up as one. Every phone shows the same answer once it has the same updates.")
+                if (transfers.isNotEmpty()) FilledTonalButton(modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp), onClick = {
+                    say(shareMessage(ctx, com.travelmate.app.logic.SettleMessage.build(g.name, transfers.map { com.travelmate.app.logic.SettleMessage.Line(it.fromLabel, it.toLabel, it.amountMinor, it.currency) }), "Settling up: ${g.name}") ?: "")
+                }) { Text("Send a reminder message") }
+                HintText("These are the fewest payments that settle the group. People who gave the same family or room name settle up as one. Every phone shows the same answer once it has the same updates.")
                 val cur = live.map { it.currency }.distinct().sorted()
                 cur.forEach { c ->
                     val total = live.filter { it.currency == c }.sumOf { it.amountMinor }; val (paid, share) = GroupSplit.totals(state, me, c)

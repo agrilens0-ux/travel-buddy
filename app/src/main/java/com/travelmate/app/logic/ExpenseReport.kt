@@ -9,8 +9,8 @@ import java.util.Locale
 
 /**
  * An expense report you can hand to whoever reimburses you: the chosen period, each expense with its amount in the home currency (at the
- * rate of the day it was entered), and totals by category. Paying a friend back is not spending and is left out. TravelMate does not keep
- * receipt photos (it deletes them after reading), so the report says to keep the paper or original receipts.
+ * rate of the day it was entered), and totals by category. Paying a friend back is not spending and is left out. Receipt photos kept in the
+ * app are private to the phone and not part of the report, so it says to keep the paper or original receipts.
  */
 object ExpenseReport {
     enum class Period(val label: String) { WEEK("Last 7 days"), MONTH("Last 30 days"), THIS_MONTH("This month"), ALL("Everything") }
@@ -99,7 +99,7 @@ object ExpenseReport {
             "${day(e, zone)}  ${e.title}  [${Insights.categoryOf(e).label}${if (e.payment.isNotBlank()) ", ${e.payment}" else ""}]  ${money(e.amountMinor)} ${e.currency.uppercase()}" +
                 (l.homeMinor?.takeIf { !e.currency.equals(r.homeCurrency, true) }?.let { " = ${money(it)} ${r.homeCurrency}" } ?: "")
         })
-        out += TripSheet.Section("Note", listOf("Amounts in ${r.homeCurrency} use the exchange rate of the day each expense was entered.", "Travel Buddy does not keep receipt photos. Keep the paper or original receipts for your records."))
+        out += TripSheet.Section("Note", listOf("Amounts in ${r.homeCurrency} use the exchange rate of the day each expense was entered.", "Receipt photos are not included in this report (any photo you kept stays private on the phone). Keep the paper or original receipts for your records."))
         return out
     }
 }

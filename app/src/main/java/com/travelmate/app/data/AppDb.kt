@@ -226,6 +226,7 @@ abstract class AppDb : RoomDatabase() {
             runCatching { androidx.work.WorkManager.getInstance(app).cancelAllWork() }          // no reminder for erased plans may fire later
             DbKey.forget(app, DbKey.REAL)
             com.travelmate.app.backup.Snapshots.deleteAll(app)      // safety copies hold the same data, so they go too
+            com.travelmate.app.money.ReceiptStore.deleteAll(app)      // receipt photos kept with expenses go too
             DocStore(app, decoy = false).deleteAll()      // document photos go too, and their key is forgotten
             DbKey.forget(app, DocStore.REAL_KEY)
             com.travelmate.app.ai.AiSettings(app).wipe()      // the API key and AI settings go too
