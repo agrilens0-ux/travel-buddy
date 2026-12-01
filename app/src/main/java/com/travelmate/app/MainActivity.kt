@@ -62,6 +62,7 @@ import com.travelmate.app.lang.LangManager
 import com.travelmate.app.logic.CurrencyLogic
 import com.travelmate.app.maps.MapOffline
 import com.travelmate.app.money.RateStore
+import com.travelmate.app.security.PinDelay
 import com.travelmate.app.security.PinResult
 import com.travelmate.app.security.PinStore
 import com.travelmate.app.talk.SessionChat
@@ -178,6 +179,7 @@ class MainActivity : FragmentActivity() {
     }
 
     private fun submitPin(pin: String) {
+        if (pins.delayRemainingMs() > 0L) { message = "Too many wrong PINs. Wait ${PinDelay.describe(pins.delayRemainingMs())}."; return }
         when (pins.check(pin)) {
             PinResult.MAIN -> { pins.resetFailures(); message = ""; mode = Mode.REAL }
             PinResult.DURESS -> {
@@ -191,7 +193,10 @@ class MainActivity : FragmentActivity() {
                         pins.resetFailures()
                         message = "Too many wrong PINs. Data erased."
                     }
-                } else message = "Wrong PIN."
+                } else {
+                    val wait = pins.registerDelayFailure()
+                    message = if (wait > 0L) "Too many wrong PINs. Wait ${PinDelay.describe(wait)}." else "Wrong PIN."
+                }
             }
         }
     }
@@ -199,6 +204,16 @@ class MainActivity : FragmentActivity() {
     @Composable
     private fun LockScreen() {
         var pin by remember { mutableStateOf("") }
+        // the wait after too many wrong PINs, counted down on screen; it is saved, so closing the app does not skip it
+        var waitMs by remember { mutableStateOf(if (pins.hasMain()) pins.delayRemainingMs() else 0L) }
+        LaunchedEffect(message) {
+            waitMs = if (pins.hasMain()) pins.delayRemainingMs() else 0L
+            while (waitMs > 0L) {
+                kotlinx.coroutines.delay(1000)
+                waitMs = pins.delayRemainingMs()
+                if (waitMs <= 0L) message = ""
+            }
+        }
         Column(
             Modifier.fillMaxSize().padding(32.dp),
             verticalArrangement = Arrangement.Center,
@@ -211,9 +226,10 @@ class MainActivity : FragmentActivity() {
                 OutlinedTextField(
                     pin, { pin = it.filter(Char::isDigit).take(12) }, label = { Text("PIN") },
                     visualTransformation = PasswordVisualTransformation(), singleLine = true,
-                    modifier = Modifier.padding(top = 20.dp),
+                    modifier = Modifier.padding(top = 20.dp), enabled = waitMs <= 0L,
                 )
-                Button(onClick = { val p = pin; pin = ""; submitPin(p) }, Modifier.padding(top = 12.dp)) { Text("Unlock") }
+                Button(onClick = { val p = pin; pin = ""; submitPin(p) }, Modifier.padding(top = 12.dp), enabled = waitMs <= 0L) { Text("Unlock") }
+                if (waitMs > 0L) Text("Try again in ${PinDelay.describe(waitMs)}", Modifier.padding(top = 12.dp), color = MaterialTheme.colorScheme.error)
             } else {
                 Button(onClick = { authenticate() }, Modifier.padding(top = 20.dp)) { Text("Unlock") }
             }

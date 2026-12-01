@@ -84,5 +84,26 @@ class PinStore(context: Context) {
         return wipeLimit > 0 && failures >= wipeLimit
     }
 
-    fun resetFailures() { failures = 0 }
+    fun resetFailures() { failures = 0; clearDelay() }
+
+    // Brute-force delay (see PinDelay). Kept apart from the erase counter above.
+    private fun delayState() = PinDelay.State(
+        prefs.getInt("delay_attempts", 0), prefs.getLong("delay_ms", 0L), prefs.getLong("delay_wall", 0L), prefs.getLong("delay_elapsed", 0L),
+    )
+
+    /** Milliseconds PIN input stays locked (0 = open). */
+    fun delayRemainingMs(): Long =
+        PinDelay.remainingMs(delayState(), System.currentTimeMillis(), android.os.SystemClock.elapsedRealtime())
+
+    /** Call after every wrong PIN. Returns the wait that now starts (0 = none). */
+    fun registerDelayFailure(): Long {
+        val s = PinDelay.afterWrong(delayState(), System.currentTimeMillis(), android.os.SystemClock.elapsedRealtime())
+        prefs.edit().putInt("delay_attempts", s.attempts).putLong("delay_ms", s.durationMs)
+            .putLong("delay_wall", s.wallAt).putLong("delay_elapsed", s.elapsedAt).commit()
+        return s.durationMs
+    }
+
+    fun clearDelay() {
+        prefs.edit().remove("delay_attempts").remove("delay_ms").remove("delay_wall").remove("delay_elapsed").commit()
+    }
 }
