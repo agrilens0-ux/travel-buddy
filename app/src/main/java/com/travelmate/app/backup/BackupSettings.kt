@@ -27,6 +27,16 @@ object BackupSettings {
         "tm_offline" to mapOf("wifi_only" to T.BOOL),
     )
 
+    /**
+     * The longest text accepted for a key of [file]. Files that hold the traveller's own lists (trips, plans, ledgers and budgets, people,
+     * links) get a generous limit: a limit below what a real user can save would silently lose that list on restore.
+     */
+    internal fun maxChars(file: String): Int = when (file) {
+        "tm_trips", "tm_plan", "tm_ledgers", "tm_people", "tm_gxlinks" -> 400_000
+        "tm_tready" -> 200_000
+        else -> 4000
+    }
+
     /** The current values of the listed settings, for the backup file. Settings that were never changed are simply left out. */
     fun snapshot(ctx: Context): JSONObject {
         val out = JSONObject()
@@ -49,7 +59,7 @@ object BackupSettings {
                 if (!part.has(k) || part.isNull(k)) continue
                 val v = part.get(k)
                 when (t) {
-                    T.STRING -> if (v is String && v.length <= (if (file == "tm_trips" || file == "tm_plan") 400_000 else if (file == "tm_tready") 200_000 else 4000)) ok[k] = v
+                    T.STRING -> if (v is String && v.length <= maxChars(file)) ok[k] = v
                     T.BOOL -> if (v is Boolean) ok[k] = v
                     T.INT -> if (v is Int && v in 1..100_000) ok[k] = v
                 }
