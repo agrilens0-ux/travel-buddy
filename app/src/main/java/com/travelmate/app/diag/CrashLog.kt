@@ -28,8 +28,31 @@ object CrashLog {
     internal fun format(version: String, thread: String, error: Throwable, nowMillis: Long = System.currentTimeMillis()): String {
         val whenText = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date(nowMillis))
         val head = "Travel Buddy crash report\nTime: $whenText\nApp: $version\nPhone: ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})\nThread: $thread\n\n"
-        val trace = java.io.StringWriter().also { error.printStackTrace(java.io.PrintWriter(it)) }.toString()
-        return (head + trace).take(MAX_CHARS)
+        return (head + trace(error)).take(MAX_CHARS)
+    }
+
+    /** Error messages can quote what the traveller typed or saved (a bad number, a JSON or SQL snippet), so only structural ones are kept. */
+    private val safeMessageTypes = setOf(
+        "java.lang.NullPointerException", "java.lang.IndexOutOfBoundsException", "java.lang.ArrayIndexOutOfBoundsException",
+        "java.lang.StringIndexOutOfBoundsException", "java.lang.ClassCastException", "java.lang.OutOfMemoryError", "java.lang.UnsatisfiedLinkError",
+        "java.lang.NoSuchMethodError", "java.lang.NoClassDefFoundError", "java.lang.ClassNotFoundException", "java.util.ConcurrentModificationException",
+        "java.lang.StackOverflowError", "java.lang.ArithmeticException",
+    )
+
+    /** The stack trace with every cause, class names and code lines only; messages of other errors are replaced by a note. */
+    internal fun trace(error: Throwable): String = buildString {
+        var t: Throwable? = error
+        var depth = 0
+        val seen = HashSet<Throwable>()
+        while (t != null && seen.add(t) && depth < 6) {
+            if (depth > 0) append("Caused by: ")
+            append(t.javaClass.name)
+            val m = t.message
+            if (!m.isNullOrEmpty()) append(if (t.javaClass.name in safeMessageTypes) ": $m" else ": (message withheld)")
+            append('\n')
+            t.stackTrace.take(40).forEach { append("\tat ").append(it).append('\n') }
+            t = t.cause; depth++
+        }
     }
 
     private fun version(ctx: Context): String = runCatching {
