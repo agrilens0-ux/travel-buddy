@@ -178,7 +178,7 @@ object MoneyOverview {
     }
 
     /** One line of text: what the Trip dashboard's expense tile shows. The tile and the overview card call the same [build]. */
-    fun tripLine(all: List<Expense>, ledger: String, home: String, rates: Map<String, Double>): String {
+    fun tripLine(all: List<Expense>, ledger: String?, home: String, rates: Map<String, Double>): String {
         val o = build(all, ledger, home, rates, null)
         return if (o.count == 0) "Nothing spent yet" else "${CurrencyLogic.format(o.spent, home)} $home spent" + if (o.unconverted.isNotEmpty()) " (plus other currencies)" else ""
     }

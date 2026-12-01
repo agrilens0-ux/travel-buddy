@@ -232,12 +232,12 @@ fun CurrencyScreen(store: RateStore, country: String?) {
             com.travelmate.app.ui.theme.AppCard(title = "Card, ATM or exchange desk?") {
                 Text("Enter the amount above, then your own fees. The numbers below are examples; check your bank's.", style = MaterialTheme.typography.bodySmall)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(cardFx, { cardFx = it.filter { c -> c.isDigit() || c == '.' } }, label = { Text("Card fee %") }, singleLine = true, modifier = Modifier.weight(1f))
-                    OutlinedTextField(atmFx, { atmFx = it.filter { c -> c.isDigit() || c == '.' } }, label = { Text("ATM bank fee %") }, singleLine = true, modifier = Modifier.weight(1f))
+                    OutlinedTextField(cardFx, { cardFx = it.filter { c -> c.isDigit() || c == '.' } }, label = { Text("Card fee %") }, singleLine = true, keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal), modifier = Modifier.weight(1f))
+                    OutlinedTextField(atmFx, { atmFx = it.filter { c -> c.isDigit() || c == '.' } }, label = { Text("ATM bank fee %") }, singleLine = true, keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal), modifier = Modifier.weight(1f))
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(atmFlat, { atmFlat = it.filter { c -> c.isDigit() || c == '.' } }, label = { Text("ATM flat fee ($local)") }, singleLine = true, modifier = Modifier.weight(1f))
-                    OutlinedTextField(desk, { desk = it.filter { c -> c.isDigit() || c == '.' } }, label = { Text("Desk margin %") }, singleLine = true, modifier = Modifier.weight(1f))
+                    OutlinedTextField(atmFlat, { atmFlat = it.filter { c -> c.isDigit() || c == '.' } }, label = { Text("ATM flat fee ($local)") }, singleLine = true, keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal), modifier = Modifier.weight(1f))
+                    OutlinedTextField(desk, { desk = it.filter { c -> c.isDigit() || c == '.' } }, label = { Text("Desk margin %") }, singleLine = true, keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal), modifier = Modifier.weight(1f))
                 }
                 val opts = value?.let {
                     com.travelmate.app.logic.PaymentCompare.compare(it, local, home, rates, cardFx.toDoubleOrNull() ?: 0.0, atmFlat.toDoubleOrNull() ?: 0.0, atmFx.toDoubleOrNull() ?: 0.0, desk.toDoubleOrNull() ?: 0.0)

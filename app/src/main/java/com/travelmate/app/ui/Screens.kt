@@ -358,7 +358,7 @@ fun ExpensesScreen(
                     androidx.compose.material3.FilterChip(selected = payment == p, onClick = { payment = if (payment == p) "" else p }, label = { Text(p) })
                 }
             }
-            OutlinedTextField(fee, { fee = it.filter { c -> c.isDigit() || c == '.' || c == ',' }.take(12) }, label = { Text("ATM or exchange fee, in $currency (optional)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(fee, { fee = it.filter { c -> c.isDigit() || c == '.' || c == ',' }.take(12) }, label = { Text("ATM or exchange fee, in $currency (optional)") }, singleLine = true, keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
             if (fee.isNotBlank()) com.travelmate.app.ui.theme.HintText("Saved as a separate \"Fees\" expense, so your true trip cost shows.")
             val nameOptions = remember(savedNames, allItems, paidBy, people) { com.travelmate.app.logic.People.known(savedNames, allItems, listOf(paidBy) + com.travelmate.app.logic.People.parse(people)) }
             fun saveName(raw: String): String? = peopleStore.add(raw)?.also { savedNames = peopleStore.names }
@@ -449,8 +449,8 @@ fun ExpensesScreen(
                 Text("In $home. Leave a box empty for no limit.", style = MaterialTheme.typography.bodySmall)
                 OutlinedTextField(dailyIn, { dailyIn = it }, label = { Text("Per day") }, modifier = Modifier.fillMaxWidth())
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(foodIn, { foodIn = it }, label = { Text("Food per day") }, modifier = Modifier.weight(1f))
-                    OutlinedTextField(transIn, { transIn = it }, label = { Text("Transport per day") }, modifier = Modifier.weight(1f))
+                    OutlinedTextField(foodIn, { foodIn = it }, label = { Text("Food per day") }, keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal), modifier = Modifier.weight(1f))
+                    OutlinedTextField(transIn, { transIn = it }, label = { Text("Transport per day") }, keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal), modifier = Modifier.weight(1f))
                 }
                 Button(onClick = {
                     fun d(s: String) = Splitter.parseMinor(s)?.let { it / 100.0 } ?: 0.0

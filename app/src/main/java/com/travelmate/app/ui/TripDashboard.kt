@@ -122,9 +122,13 @@ fun TripDashboardScreen(
     val trips = remember(tick) { store.list() }
     val links = remember(tick) { store.links() }
     val active = remember(tick) { TripMath.effectiveActive(trips, store.activeId, today) }
-    val events by db.events().all().collectAsState(initial = emptyList())
-    val docs by db.documents().all().collectAsState(initial = emptyList())
-    val packing by db.packing().all().collectAsState(initial = emptyList())
+    // null = the first read from the database is still on its way; the tiles then say "Checking..." instead of a wrong "Nothing yet"
+    val eventsN by db.events().all().collectAsState(initial = null)
+    val docsN by db.documents().all().collectAsState(initial = null)
+    val packingN by db.packing().all().collectAsState(initial = null)
+    val expensesN by db.expenses().all().collectAsState(initial = null)
+    val events = eventsN ?: emptyList(); val docs = docsN ?: emptyList(); val packing = packingN ?: emptyList()
+    val rateMap = remember(rates) { runCatching { rates.rates() }.getOrDefault(emptyMap()) }
     val planExtras = remember(events) { runCatching { com.travelmate.app.data.PlanExtraStore(ctx).all() }.getOrDefault(emptyMap()) }
 
     // readiness: the existing checks (language pack, offline map, passport, backup...) plus any registered by other tools
@@ -174,10 +178,14 @@ fun TripDashboardScreen(
             item { GoldButton("Take me back to my hotel", Icons.Filled.Navigation) { scope.launch { runCatching { TripActions.applyHotel(db, active) }; onTakeMeBack() } } }
             item {
                 val tiles = listOf(
-                    Tile(Icons.Filled.CalendarMonth, "My plan", count(myEvents.size, "activity", "activities", "Nothing yet")) { onOpen("Plan") },
-                    Tile(com.travelmate.app.ui.theme.PageIcons.Docs, "Documents", if (myDocs.isEmpty()) "None saved" else "${myDocs.size} saved") { onOpen("Docs") },
+                    Tile(Icons.Filled.CalendarMonth, "My plan", if (eventsN == null) "Checking..." else count(myEvents.size, "activity", "activities", "Nothing yet")) { onOpen("Plan") },
+                    Tile(com.travelmate.app.ui.theme.PageIcons.Docs, "Documents", if (docsN == null) "Checking..." else if (myDocs.isEmpty()) "None saved" else "${myDocs.size} saved") { onOpen("Docs") },
                     Tile(com.travelmate.app.ui.theme.PageIcons.Ready, "Ready to go?", summary?.let { "${it.done} of ${it.total} ready" } ?: "Checking...") { onOpen("Ready") },
-                    Tile(Icons.Filled.Luggage, "Packing", if (packP.second == 0) "No list yet" else "${packP.first} of ${packP.second} items") { onOpen("Packing") },
+                    Tile(Icons.Filled.Luggage, "Packing", if (packingN == null) "Checking..." else if (packP.second == 0) "No list yet" else "${packP.first} of ${packP.second} items") { onOpen("Packing") },
+                    Tile(com.travelmate.app.ui.theme.PageIcons.Currency, "Expenses",
+                        expensesN?.let { com.travelmate.app.logic.MoneyOverview.tripLine(it, active.ledger.takeIf { l -> l.isNotBlank() }, rates.homeCurrency, rateMap) } ?: "Checking...") {
+                        CrossTab.heading = active.ledger.takeIf { it.isNotBlank() }; onOpen("Expenses")
+                    },
                     Tile(Icons.Filled.Place, "My trips", count(live.size, "trip", "trips", "None")) { onOpen("Trips") },
                     Tile(Icons.Filled.Badge, "Pickup card", active.travellers.firstOrNull()?.let { "For $it" } ?: "Show your name") { onPickup(active.travellers.firstOrNull()) },
                 )

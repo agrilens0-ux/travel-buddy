@@ -134,6 +134,10 @@ object HomeCards {
         return a + " · " + if (left >= 0) "${m(left)} left of ${m(budget)}" else "${m(-left)} over the ${m(budget)} budget"
     }
 
+    /** The budget for the Money line: the heading's budget in home money when there is one, else the old trip-wide budget (0 = none). */
+    fun effectiveBudget(headingBudgetHome: Double?, legacy: Double): Double =
+        headingBudgetHome?.takeIf { it > 0.0 && it.isFinite() } ?: legacy.takeIf { it > 0.0 && it.isFinite() } ?: 0.0
+
     /** Share of the budget used, 0..1 (more than 1 is capped); null without a budget. */
     fun budgetFraction(spentTrip: Double, budget: Double): Float? = if (budget <= 0.0) null else (spentTrip / budget).toFloat().coerceIn(0f, 1f)
 }

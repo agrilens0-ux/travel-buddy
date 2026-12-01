@@ -273,7 +273,7 @@ fun GuideScreen(settings: AiSettings, gateway: AiGateway, country: String?, even
                         OutlinedTextField(end, { end = it }, label = { Text("End") }, modifier = Modifier.weight(1f))
                     }
                     OutlinedTextField(interests, { interests = it }, label = { Text("Interests, e.g. food, old buildings") }, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(budget, { budget = it }, label = { Text("Budget for the day (optional)") }, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(budget, { budget = it }, label = { Text("Budget for the day (optional)") }, keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
                     Row { listOf("Relaxed", "Balanced", "Packed").forEach { p -> TextButton(onClick = { pace = p }) { Text(if (pace == p) "● $p" else p) } } }
                     OutlinedTextField(group, { group = it }, label = { Text("Who is with you (optional)") }, modifier = Modifier.fillMaxWidth())
                     OutlinedTextField(busy, { busy = it }, label = { Text("Busy times, e.g. meeting 15:00-17:00") }, modifier = Modifier.fillMaxWidth())

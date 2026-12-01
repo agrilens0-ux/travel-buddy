@@ -245,6 +245,14 @@ fun HomeScreen(
         doubleArrayOf(total, todaySum, tripTotal, tripToday, tripCount.toDouble())
     }
     val spentTotal = spend[0]; val spentToday = spend[1]
+    // the SAME budget the Money overview shows: the heading's own budget (Money > Set a budget), else the old trip-wide one
+    val ledgerStore = remember { com.travelmate.app.money.LedgerStore(ctx) }
+    val tripBudget = remember(tripTick, activeTrip?.ledger, rateMap, home) {
+        com.travelmate.app.logic.HomeCards.effectiveBudget(
+            activeTrip?.ledger?.takeIf { it.isNotBlank() }?.let { h -> ledgerStore.budgetFor(h)?.let { com.travelmate.app.logic.Budgets.inHome(it, home, rateMap) } },
+            trip.budget,
+        )
+    }
 
     var homeTick by remember { mutableStateOf(0) }
     var showHomeSetup by remember { mutableStateOf(false) }
@@ -481,7 +489,7 @@ fun HomeScreen(
 
         // ---- money today against the budget (read only, from the trip's expense heading) ----
         com.travelmate.app.logic.HomeCards.Card.MONEY -> item {
-            val budget = remember(tripTick) { trip.budget }
+            val budget = tripBudget
             HomeMoneyCard(
                 line = com.travelmate.app.logic.HomeCards.moneyLine(spend[3], spend[2], budget, home), fraction = com.travelmate.app.logic.HomeCards.budgetFraction(spend[2], budget),
                 hasExpenses = loaded && spend[4] > 0.0, onOpenMoney = { onOpen("Money", "Expenses") }, onAdd = { ExpenseBus.focusAdd = true; onOpen("Money", "Expenses") },
@@ -545,7 +553,7 @@ fun HomeScreen(
                 mapAreas = tc?.offline?.mapAreas ?: 1, hotelSaved = hotel != null,
                 missingLanguageName = tc?.missingLanguage?.let { LangData.name(it) },
                 contacts = contacts?.size ?: 1, soonestDocTitle = soonest?.title, soonestDocDaysLeft = daysLeft,
-                spentToday = spentToday, dailyLimit = com.travelmate.app.logic.Allowance.decode(trip.allowance).dailyHome, budget = trip.budget, spentTotal = spentTotal, home = home,
+                spentToday = spentToday, dailyLimit = com.travelmate.app.logic.Allowance.decode(trip.allowance).dailyHome, budget = tripBudget, spentTotal = spentTotal, home = home,
             )))
             HomeSection("Ready to go")
             AppCard {

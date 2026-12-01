@@ -168,7 +168,7 @@ internal fun PlanForm(
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(Space.S), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                OutlinedTextField(customAmount, { customAmount = it.filter { c -> c.isDigit() }.take(4) }, label = { Text("Custom") }, singleLine = true, modifier = Modifier.weight(1f))
+                OutlinedTextField(customAmount, { customAmount = it.filter { c -> c.isDigit() }.take(4) }, label = { Text("Custom") }, singleLine = true, keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number), modifier = Modifier.weight(1f))
                 listOf("min", "hours", "days").forEach { u -> FilterChip(selected = customUnit == u, onClick = { customUnit = u }, modifier = Modifier.touchTarget(), label = { Text(u) }) }
             }
             OutlinedButton(onClick = {

@@ -184,9 +184,9 @@ fun SettingsScreen(settings: AiSettings, gateway: AiGateway) {
                     Text("Optional: enter the service's prices (US dollars per million tokens) so spending can be estimated.", style = MaterialTheme.typography.bodySmall)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedTextField(priceIn, { priceIn = it.filter { c -> c.isDigit() || c == '.' }; settings.setPrices(provider, priceIn.toDoubleOrNull() ?: 0.0, priceOut.toDoubleOrNull() ?: 0.0) },
-                            label = { Text("Input price") }, singleLine = true, modifier = Modifier.weight(1f))
+                            label = { Text("Input price") }, singleLine = true, keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal), modifier = Modifier.weight(1f))
                         OutlinedTextField(priceOut, { priceOut = it.filter { c -> c.isDigit() || c == '.' }; settings.setPrices(provider, priceIn.toDoubleOrNull() ?: 0.0, priceOut.toDoubleOrNull() ?: 0.0) },
-                            label = { Text("Output price") }, singleLine = true, modifier = Modifier.weight(1f))
+                            label = { Text("Output price") }, singleLine = true, keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal), modifier = Modifier.weight(1f))
                     }
                 }
                 if (msg.isNotEmpty()) Text(msg, style = MaterialTheme.typography.bodySmall)
