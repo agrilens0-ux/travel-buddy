@@ -526,7 +526,7 @@ private fun ExpenseForm(ctx: Context, repo: GroupRepo, g: TravelGroup, active: L
         OutlinedTextField(title, { title = it }, label = { Text("What for") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(amount, { amount = it }, label = { Text("Amount") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.weight(1f))
-            OutlinedTextField(currency, { currency = it.uppercase().take(3) }, label = { Text("Cur") }, singleLine = true, modifier = Modifier.weight(0.6f))
+            OutlinedTextField(currency, { currency = it.uppercase().take(3) }, label = { Text("Currency") }, singleLine = true, modifier = Modifier.weight(0.6f))
         }
         // the group's people as drop-downs (two people with the same name get the end of their ID added)
         fun label(m: com.travelmate.app.logic.GMember): String =
