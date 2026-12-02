@@ -22,7 +22,7 @@ enum class CompareKind { FLIGHTS, HOTELS }
 data class Airport(val iata: String, val name: String, val city: String, val country: String, val cc: String, val rank: Int, val aliases: String = "") {
     val isIndia: Boolean get() = cc == "IN"
     /** "Mumbai (BOM)" */
-    val label: String get() = "$city ($iata)"
+    val label: String get() = if (city.contains('(')) "$city, $iata" else "$city ($iata)"
 }
 
 /** One hotel destination of assets/compare/cities.json (a city, town or one of the Places). [popK] is the population in thousands. */

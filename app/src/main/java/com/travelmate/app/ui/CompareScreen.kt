@@ -108,8 +108,8 @@ fun CompareScreen(db: AppDb, decoy: Boolean) {
                     val city = r.cities.firstOrNull { it.isNotBlank() }
                     val start = r.start?.takeIf { !it.isBefore(today) }
                     val end = if (start != null && r.end != null && r.end.isAfter(start)) r.end else null
-                    val base = city?.let { ComparePrefill.flightsToCity(it, r.cc.uppercase(), d, last(CompareKind.FLIGHTS)) } ?: CompareQuery(CompareKind.FLIGHTS)
-                    val fq = (if (base.to.isBlank()) CompareSearch.airports(com.travelmate.app.lang.LangData.countryName(r.cc.uppercase()), d.airports, 1).firstOrNull()?.let { base.copy(to = it.iata, toCc = it.cc) } ?: base else base)
+                    val base = ComparePrefill.flightsToCity(city ?: "", r.cc.uppercase(), d, last(CompareKind.FLIGHTS))
+                    val fq = (if (base.to.isBlank()) d.airports.filter { it.cc.equals(r.cc, true) }.maxByOrNull { it.rank }?.let { base.copy(to = it.iata, toCc = it.cc) } ?: base else base)
                         .copy(depart = start, ret = end, adults = r.adults.coerceIn(1, 9))
                     val name = city ?: com.travelmate.app.lang.LangData.countryName(r.cc.uppercase())
                     val c = CompareSearch.cities(name, d.cities, 3).firstOrNull { it.cc.equals(r.cc, true) }
@@ -159,8 +159,8 @@ fun CompareScreen(db: AppDb, decoy: Boolean) {
         item {
             AppCard(title = if (q.kind == CompareKind.FLIGHTS) "Your flight" else "Your stay") {
                 if (q.kind == CompareKind.FLIGHTS) {
-                    FieldRow("From", data?.airport(q.from)?.let { "${it.city} (${it.iata})" } ?: q.from.takeIf { it.isNotBlank() }, "Choose an airport or city") { picker = "from" }
-                    FieldRow("To", data?.airport(q.to)?.let { "${it.city} (${it.iata})" } ?: q.to.takeIf { it.isNotBlank() }, "Choose an airport or city") { picker = "to" }
+                    FieldRow("From", data?.airport(q.from)?.label ?: q.from.takeIf { it.isNotBlank() }, "Choose an airport or city") { picker = "from" }
+                    FieldRow("To", data?.airport(q.to)?.label ?: q.to.takeIf { it.isNotBlank() }, "Choose an airport or city") { picker = "to" }
                     TextButton(onClick = { update(q.copy(from = q.to, to = q.from, fromCc = q.toCc, toCc = q.fromCc)) }, modifier = Modifier.touchTarget()) {
                         androidx.compose.material3.Icon(Icons.Filled.SwapVert, null); Text("  Swap From and To")
                     }
@@ -295,7 +295,7 @@ private fun AirportPicker(data: CompareData, title: String, onClose: () -> Unit,
             LazyColumn(Modifier.heightIn(max = 320.dp)) {
                 items(hits, key = { it.iata }) { a ->
                     Column(Modifier.fillMaxWidth().touchTarget().clickable(role = Role.Button) { onPick(a) }.padding(vertical = Space.S)) {
-                        Text("${a.city} (${a.iata})", style = MaterialTheme.typography.titleSmall)
+                        Text(a.label, style = MaterialTheme.typography.titleSmall)
                         Text("${a.name}, ${a.country}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
