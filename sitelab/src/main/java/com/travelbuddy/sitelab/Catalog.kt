@@ -58,7 +58,7 @@ object Catalog {
     }
 
     fun fill(template: String, vars: Map<String, String>): String =
-        Regex("\\{([A-Z_]+)}").replace(template) { vars[it.groupValues[1]] ?: it.value }
+        Regex("\\{([A-Z_]+)\\}").replace(template) { vars[it.groupValues[1]] ?: it.value }
 
     // ---- sites -----------------------------------------------------------------------------------------------------
     private const val TIME = """\d{1,2}:\d{2}"""
@@ -153,7 +153,7 @@ object Catalog {
         val jobs = ArrayList<Job>()
         for (kind in listOf(Kind.FLIGHTS, Kind.HOTELS)) {
             if (kind !in cfg.kinds) continue
-            val sites = (if (kind == Kind.FLIGHTS) flights else hotels).filter { cfg.onlySites.isEmpty() || it.name in cfg.onlySites }
+            val sites = (if (kind == Kind.FLIGHTS) flights else hotels).filter { cfg.onlySites.isEmpty() || it.name in cfg.onlySites || it.name.replace(' ', '_') in cfg.onlySites }
             val targets = if (kind == Kind.FLIGHTS) flightTargets(today) else hotelTargets(today)
             val perSite = when (cfg.setName) { "all" -> targets.size; "quick" -> 1; else -> 2 }
             for (pass in 0 until perSite) for (site in sites) {
