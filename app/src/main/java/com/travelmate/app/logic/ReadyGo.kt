@@ -121,7 +121,7 @@ object ReadyGo {
             if (CONNECT in f.manual) "You ticked this as sorted." else "The app cannot see this. Tick it once your roaming plan or eSIM is ready.")
 
         out += ReadyCheck(CONTACTS, "Emergency contacts", f.contacts > 0, G_SAFETY,
-            if (f.contacts > 0) "${f.contacts} saved." else "Add at least one person to call, in More > Backup and security.")
+            if (f.contacts > 0) "${f.contacts} saved." else "Add at least one person to call, in Menu > Backup and security.")
         out += ReadyCheck(MEDICAL, "Medical information", f.medicalFilled, G_SAFETY,
             if (f.medicalFilled) "Your medical card is filled in." else "Fill in blood group, allergies and medicines on your medical card.")
         out += ReadyCheck(BACKUP, "Encrypted backup", f.backupDaysAgo != null && f.backupDaysAgo <= 30, G_SAFETY,

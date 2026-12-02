@@ -359,14 +359,14 @@
         {
           "fixGroup": "Trip",
           "fixSub": "Docs",
-          "detail": "No passport saved. Add it in More > Documents, with its expiry date.",
+          "detail": "No passport saved. Add it in Trip > Documents, with its expiry date.",
           "ok": false,
           "title": "Passport valid for 6+ months"
         },
         {
           "fixGroup": "More",
           "fixSub": "Safety",
-          "detail": "Add a contact, blood group and allergies in More > Backup and security.",
+          "detail": "Add a contact, blood group and allergies in Menu > Backup and security.",
           "ok": false,
           "title": "Emergency contact and medical note"
         },
@@ -488,7 +488,7 @@
         {
           "fixGroup": "More",
           "fixSub": "Safety",
-          "detail": "Add a contact, blood group and allergies in More > Backup and security.",
+          "detail": "Add a contact, blood group and allergies in Menu > Backup and security.",
           "ok": false,
           "title": "Emergency contact and medical note"
         },

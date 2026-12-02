@@ -127,7 +127,7 @@ struct SummarySheet: View {
         let d: (Int64) -> String = { NotesFmt.dateTime($0) }
         notes.add(title: ConvSummary.title(kind: conv.kind, langName: langName, endedAt: conv.endedAt, fmt: d),
                   body: ConvSummary.noteBody(conv, langName: langName, fmt: d, aiSummary: aiSummary), kind: conv.kind == .speak ? .speak : .talk)
-        onMessage("Saved to Notes (More > Notes).")
+        onMessage("Saved to Notes (Menu > Notes).")
         onClose()
     }
 

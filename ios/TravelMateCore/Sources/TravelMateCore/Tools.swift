@@ -193,14 +193,14 @@ public enum Readiness {
         let rd = i.ratesAgeDays, pd = i.passportDaysLeft, bd = i.backupDaysAgo
         func plural(_ n: Int64) -> String { n == 1 ? "" : "s" }
         let passportDetail: String
-        if let p = pd { passportDetail = p <= 0 ? "Your passport has expired." : p <= 183 ? "Only \(p) days left. Many countries refuse entry under 6 months." : "Valid for \(p / 30) more months." } else { passportDetail = "No passport saved. Add it in More > Documents, with its expiry date." }
+        if let p = pd { passportDetail = p <= 0 ? "Your passport has expired." : p <= 183 ? "Only \(p) days left. Many countries refuse entry under 6 months." : "Valid for \(p / 30) more months." } else { passportDetail = "No passport saved. Add it in Trip > Documents, with its expiry date." }
         return [
             item(!i.needsLanguage || i.languageReady, "Language pack", !i.needsLanguage ? "English is widely used here, no pack needed." : i.languageReady ? "Downloaded. Translation works offline." : "Download the language so translation works with no signal.", "Translate", "Languages"),
             item(!i.speechApplicable || i.speechReady, "Offline speech", !i.speechApplicable ? "Not needed, or no offline model exists for this language (the phone's speech service is used)." : i.speechReady ? "Installed. Speak and Talk can listen with no internet." : "Download it so Speak and Talk work with no internet.", "Translate", "Languages"),
             item(i.mapSaved, "Offline map", i.mapSaved ? "An area is saved for this country." : "Save the city or the area around your hotel so you can navigate with no signal.", "Trip", "Maps"),
             item(!i.currencyNeeded || (rd != nil && rd! <= 3), "Exchange rates", !i.currencyNeeded ? "Same currency as home." : rd == nil ? "No rates saved yet. Update once while online." : rd! <= 3 ? "Fresh (\(rd!) day\(plural(rd!)) old)." : "Saved \(rd!) days ago. Update while online.", "Money", "Currency"),
             item(pd != nil && pd! > 183, "Passport valid for 6+ months", passportDetail, "Trip", "Docs"),
-            item(i.contacts > 0, "Emergency contact and medical note", i.contacts > 0 ? "\(i.contacts) saved." : "Add a contact, blood group and allergies in More > Backup and security.", "More", "Safety"),
+            item(i.contacts > 0, "Emergency contact and medical note", i.contacts > 0 ? "\(i.contacts) saved." : "Add a contact, blood group and allergies in Menu > Backup and security.", "More", "Safety"),
             item(bd != nil && bd! <= 30, "Encrypted backup", bd == nil ? "No backup yet. If the phone is lost, you would lose everything." : bd! <= 30 ? "Last backup \(bd!) days ago." : "Last backup was \(bd!) days ago.", "More", "Safety"),
             item(i.notificationsOn, "Notifications allowed", i.notificationsOn ? "Plan and document reminders will reach you." : "Turn notifications on in phone Settings so reminders can reach you.", "System", "Notifications"),
         ]

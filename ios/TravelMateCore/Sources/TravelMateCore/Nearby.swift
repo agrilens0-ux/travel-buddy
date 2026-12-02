@@ -79,10 +79,10 @@ public enum PrivacyScore {
     public struct Item: Equatable { public let ok: Bool; public let title, detail: String; public let points: Int }
     public static func items(appPin: Bool, duressPin: Bool, backupDaysAgo: Int64?, aiOn: Bool) -> [Item] {
         let backupDetail: String
-        if let d = backupDaysAgo { backupDetail = d > 30 ? "Last backup was \(d) days ago." : "Last backup \(d) days ago." } else { backupDetail = "No backup yet. Create one in More > Backup and security in case the phone is lost." }
+        if let d = backupDaysAgo { backupDetail = d > 30 ? "Last backup was \(d) days ago." : "Last backup \(d) days ago." } else { backupDetail = "No backup yet. Create one in Menu > Backup and security in case the phone is lost." }
         return [
             Item(ok: true, title: "Data is encrypted on this phone", detail: "Expenses, passwords, documents and notes are stored with AES-256 encryption.", points: 30),
-            Item(ok: appPin, title: "App PIN set", detail: appPin ? "Only your PIN opens the app." : "Set an app PIN in More > Backup and security so a forced fingerprint cannot open it.", points: 20),
+            Item(ok: appPin, title: "App PIN set", detail: appPin ? "Only your PIN opens the app." : "Set an app PIN in Menu > Backup and security so a forced fingerprint cannot open it.", points: 20),
             Item(ok: duressPin, title: "Duress PIN set", detail: duressPin ? "A second PIN opens a harmless decoy." : "Optional: a second PIN that opens a decoy if you are pressured.", points: 10),
             Item(ok: backupDaysAgo != nil && backupDaysAgo! <= 30, title: "Recent encrypted backup", detail: backupDetail, points: 25),
             Item(ok: true, title: "Screenshots and recents are blocked", detail: "The app hides its content from screenshots and the recent-apps view.", points: 10),

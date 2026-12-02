@@ -99,10 +99,10 @@ object PrivacyScore {
 
     fun items(appPin: Boolean, duressPin: Boolean, backupDaysAgo: Long?, aiOn: Boolean): List<Item> = listOf(
         Item(true, "Data is encrypted on this phone", "Expenses, passwords, documents and notes are stored with AES-256 encryption.", 30),
-        Item(appPin, "App PIN set", if (appPin) "Only your PIN opens the app." else "Set an app PIN in More > Backup and security so a forced fingerprint cannot open it.", 20),
+        Item(appPin, "App PIN set", if (appPin) "Only your PIN opens the app." else "Set an app PIN in Menu > Backup and security so a forced fingerprint cannot open it.", 20),
         Item(duressPin, "Duress PIN set", if (duressPin) "A second PIN opens a harmless decoy." else "Optional: a second PIN that opens a decoy if you are pressured.", 10),
         Item(backupDaysAgo != null && backupDaysAgo <= 30, "Recent encrypted backup",
-            when { backupDaysAgo == null -> "No backup yet. Create one in More > Backup and security in case the phone is lost."; backupDaysAgo > 30 -> "Last backup was $backupDaysAgo days ago."; else -> "Last backup $backupDaysAgo days ago." }, 25),
+            when { backupDaysAgo == null -> "No backup yet. Create one in Menu > Backup and security in case the phone is lost."; backupDaysAgo > 30 -> "Last backup was $backupDaysAgo days ago."; else -> "Last backup $backupDaysAgo days ago." }, 25),
         Item(true, "Screenshots and recents are blocked", "The app hides its content from screenshots and the recent-apps view.", 10),
         Item(!aiOn, if (aiOn) "AI assistant is on" else "AI assistant is off",
             if (aiOn) "Only text you approve is sent, with personal details removed. Turn it off any time in Settings." else "Nothing is sent to any AI service.", 5),

@@ -93,7 +93,7 @@ struct CameraTranslateView: View {
             if !read.isEmpty { Section("Text found") { Text(read).font(.footnote) } }
             if !result.isEmpty { Section("Translation") { Text(result).font(.title3.bold()).textSelection(.enabled)
                 TextField("Place for notes (optional), e.g. Hotel Sol restaurant", text: Binding(get: { place }, set: { place = String($0.prefix(80)) }))
-                Button(savedKey == read + "\u{0}" + result ? "Saved to Notes (More > Notes)" : "Save to Notes") { saveNote() }.disabled(savedKey == read + "\u{0}" + result) } }
+                Button(savedKey == read + "\u{0}" + result ? "Saved to Notes (Menu > Notes)" : "Save to Notes") { saveNote() }.disabled(savedKey == read + "\u{0}" + result) } }
             if !problem.isEmpty { Text(problem).foregroundStyle(.red).font(.footnote) }
         }
         .navigationTitle("Camera").translationTask(bridge.configuration) { session in await bridge.run(session) }

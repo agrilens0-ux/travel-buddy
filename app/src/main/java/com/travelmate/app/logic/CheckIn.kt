@@ -61,7 +61,7 @@ object CheckInLogic {
         "Call your bank or card company to freeze the cards that were on the phone or in its wallet app.",
         "Report it to the local police and keep the written report. Your insurance will ask for it.",
         "Tell your hotel and your trusted contact, and tell your employer if it holds work data.",
-        "On a new phone, install Travel Buddy and restore your encrypted backup (More > Backup and security). The data on the lost phone is encrypted and your PIN protects it.",
+        "On a new phone, install Travel Buddy and restore your encrypted backup (Menu > Backup and security). The data on the lost phone is encrypted and your PIN protects it.",
     )
 
     /** Things to do BEFORE the trip, so a lost phone is an inconvenience and not a disaster. */

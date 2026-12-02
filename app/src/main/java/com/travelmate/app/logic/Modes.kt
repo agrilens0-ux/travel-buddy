@@ -38,7 +38,7 @@ enum class TravelMode(val label: String, val blurb: String, val tiles: List<Tile
             Tile("back", "Take me back", "Trip", "Back"), Tile("sos", "SOS", "More", "SOS"), Tile("nearby", "Nearby", "Trip", "Nearby"),
             Tile("maps", "Maps", "Trip", "Maps"), Tile("chat", "Translate", "Translate", "Speak"), Tile("expenses", "Expenses", "More", "Expenses"),
         ),
-        listOf("Add a trusted contact in More > Backup and security, then SOS can text your location in one tap.", "Share your location from Take me back when you meet someone new.", "Back up your data before you travel."),
+        listOf("Add a trusted contact in Menu > Backup and security, then SOS can text your location in one tap.", "Share your location from Take me back when you meet someone new.", "Back up your data before you travel."),
     ),
     SENIOR(
         "Senior and accessible", "Larger text and the simplest shortcuts.",
