@@ -30,6 +30,13 @@ final class FlowUITests: XCTestCase {
     }
     private func openTab(_ name: String, file: StaticString = #filePath, line: UInt = #line) {
         let tab = app.tabBars.buttons[name]; XCTAssertTrue(tab.waitForExistence(timeout: 10), "no tab \(name)", file: file, line: line); 
+        // a page or sheet left open (for example the Ask page) covers the tab bar: close it first
+        var tries = 0
+        while !tab.isHittable && tries < 5 {
+            let close = app.buttons["Close"].firstMatch, done = app.buttons["Done"].firstMatch
+            if close.exists { close.tap() } else if done.exists { done.tap() } else if app.navigationBars.buttons.count > 0 { app.navigationBars.buttons.element(boundBy: 0).tap() } else { app.swipeDown() }
+            sleep(1); tries += 1
+        }
         dismissKeyboard(); tab.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
     }
     private func openSub(_ name: String, file: StaticString = #filePath, line: UInt = #line) {

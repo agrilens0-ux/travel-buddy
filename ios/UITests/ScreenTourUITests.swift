@@ -45,7 +45,14 @@ final class ScreenTourUITests: XCTestCase {
     private func openTab(_ tab: String) -> Bool {
         let t = app.tabBars.buttons[tab]
         guard t.waitForExistence(timeout: 10) else { log.append("MISSING TAB \(tab)"); XCTFail("tab \(tab) missing"); return false }
-        dismissKeyboard(); t.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); return true
+        // a sheet (Phrasebook, SOS, a system sheet) left open covers the tab bar: close it first
+        var tries = 0
+        while !t.isHittable && tries < 5 {
+            let done = app.buttons["Done"].firstMatch
+            if done.exists { done.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() } else { app.swipeDown() }
+            sleep(1); tries += 1
+        }
+        dismissKeyboard(); t.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(1); return true
     }
 
     private func crashed(_ what: String) -> Bool {
