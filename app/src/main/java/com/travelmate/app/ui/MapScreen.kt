@@ -138,6 +138,9 @@ private val Green = Color(0xFF4CAF50)
 
 private enum class Panel { NONE, OFFLINE, PLACES }
 
+/** Position of the four-tiles row in the Maps list (header, search, map, route preview, then the tiles). */
+private const val TILES_ITEM = 4
+
 /** Adds the route line, the saved pins and the marks (tapped point, my position) on top of whichever map look is loaded. */
 private fun installLayers(style: Style) {
     style.addSource(GeoJsonSource(ROUTE_SOURCE, FeatureCollection.fromFeatures(emptyList<Feature>())))
@@ -428,7 +431,12 @@ fun MapScreen(maps: MapOffline, country: String?, pinDao: PinDao) {
         scope.launch { pinDao.rename(p.id, newName, kind) }
     } }
 
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(Space.Between)) {
+    // The panels (Offline Map, My Places) and messages open BELOW the four tiles. On a normal phone the tiles sit at the bottom edge, so
+    // the tap seemed to do nothing: bring the tile row to the top so the panel is on screen.
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    LaunchedEffect(panel) { if (panel != Panel.NONE) listState.animateScrollToItem(TILES_ITEM) }
+    LaunchedEffect(message) { if (message.isNotEmpty() && listState.firstVisibleItemIndex < TILES_ITEM - 1) listState.animateScrollToItem(TILES_ITEM - 1) }
+    LazyColumn(state = listState, verticalArrangement = Arrangement.spacedBy(Space.Between)) {
         item { ScreenHeader("Maps & Navigation", "Search, navigate, save & use offline", PageIcons.Maps) }
 
         // ---------------- search ----------------
