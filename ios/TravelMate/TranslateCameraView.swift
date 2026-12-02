@@ -401,7 +401,7 @@ struct CameraTranslateView: View {
                 if !problem.isEmpty { Text(problem).font(.footnote).foregroundStyle(Brand.danger) }
                 if still != nil && !t.isEmpty {
                     TextField("Place for notes (optional), e.g. Hotel Sol restaurant", text: Binding(get: { place }, set: { place = String($0.prefix(80)) })).textFieldStyle(.roundedBorder)
-                    Button(savedKey == o + "\u{0}" + t ? "Saved to Notes (More > Notes)" : "Save to Notes") { saveNote(o, t, oLang) }.buttonStyle(NotesLinkStyle()).disabled(savedKey == o + "\u{0}" + t)
+                    Button(savedKey == o + "\u{0}" + t ? "Saved to Notes (Menu > Notes)" : "Save to Notes") { saveNote(o, t, oLang) }.buttonStyle(NotesLinkStyle()).disabled(savedKey == o + "\u{0}" + t)
                 }
             }
             .padding(Space.l).background(Brand.card, in: RoundedRectangle(cornerRadius: 24)).overlay(RoundedRectangle(cornerRadius: 24).stroke(Brand.gold.opacity(0.3), lineWidth: 1))

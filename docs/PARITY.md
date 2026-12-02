@@ -71,6 +71,15 @@ Android no longer says 'the fewest payments' because the greedy algorithm is not
 - Home "Today" uses the Plan items in time order (no repeat expansion or finished state yet), and the My trip hero reads the active trip through `ActiveTripBridge` (filled by the Trip area). Until a source is plugged in, Home shows "NO TRIP YET".
 - Language pack chip on Home only opens the Languages page (iOS does not tell the app which languages are downloaded).
 - Help texts are the Android `assets/help` files, shown from the app bundle. Report a problem has no saved crash report on iPhone (iOS does not hand the app a stop reason); the note holds version, build, model, iOS version and storage sizes only.
+## Explore differences the platforms force (iPhone, branch ios/parity-explore)
+- **Maps search by voice**: the Android search box has a microphone (phone speech dialog). The iPhone search box is typing only.
+- **Follow me with voice**: Android can follow your live position with spoken steps, off-route and battery guards. The iPhone Maps page shows the route, the first step and all steps, and "Open in Apple Maps" for turn-by-turn. In-app following with voice is not built on iPhone.
+- **Allow mobile data for downloads**: Android has a switch. iOS decides this itself for the map library, so the iPhone page only says so.
+- **"From other countries" cleanup card** in Saved Maps is Android-only for now.
+- **Directions from a Nearby row** open Apple Maps (walking), not the in-app route preview.
+- **Map tools**: Google Maps opens through its web link, Organic Maps through its om:// link (the page says so when it is not installed), and Apple Maps replaces "any maps app".
+- **Camera guide** (Guide > Ask AI) does not exist on iPhone. Camera translation is under Translate > Camera.
+- **Photos in Places**: the iPhone keeps the JPEG photos of Places (Android ships WebP copies of the same pictures).
 ## Trip area differences the platforms force
 - The trip model, storage keys (`tm_trips`, `tm_plan`, `tm_tready`), JSON, exports (text, PDF, .ics, trip file) and the 16 Ready-to-go checks are the same shared logic as Android, so a backup restores on either phone.
 - Ready to go: on iPhone speech uses the phone's own service, so "Offline speech" is always "not needed"; an offline map counts when any finished area is saved (the iPhone map library does not say which country an area is in); the language pack check uses Apple's translator (iOS 18 or later).

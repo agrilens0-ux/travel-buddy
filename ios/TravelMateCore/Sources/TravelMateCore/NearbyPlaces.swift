@@ -22,56 +22,12 @@ public enum Nearby {
     /// The Overpass question for everything useful within radiusM metres. Places drawn as a building outline ("way") are included for food, clubs and bars.
     public static func query(lat: Double, lon: Double, radiusM: Int = 1000) -> String {
         let a = "(around:\(radiusM),\(JFormat.fixed(lat, 5)),\(JFormat.fixed(lon, 5)))"
-        return "[out:json][timeout:\(queryTimeoutSec(radiusM))]\(radiusM > smallRadiusM ? "[maxsize:268435456]" : "");(" +
+        let big = radiusM > SMALL_RADIUS_M ? "[maxsize:268435456]" : ""
+        return "[out:json][timeout:\(queryTimeoutSec(radiusM))]\(big);(" +
             "node\(a)[amenity~\"^(restaurant|cafe|fast_food|nightclub|bar|pub|hospital|clinic|pharmacy|atm|bank|police|taxi)$\"];" +
             "way\(a)[amenity~\"^(restaurant|cafe|fast_food|nightclub|bar|pub)$\"];" +
             "node\(a)[highway=bus_stop];node\(a)[railway~\"^(station|subway_entrance|tram_stop)$\"];" +
             ");out center body \(outLimit(radiusM));"
-    }
-
-    /// Radii up to this use the original small query (kept identical to Android). Bigger ones get more time, more room and more rows.
-    public static let smallRadiusM = 2000
-    /// How long the server may work on the question. A 5 km circle in a big city is a lot of data.
-    public static func queryTimeoutSec(_ radiusM: Int) -> Int { radiusM <= smallRadiusM ? 25 : 60 }
-    /// The most rows asked for. Overpass cuts the list at this number in no particular order, so it is set high for big circles.
-    public static func outLimit(_ radiusM: Int) -> Int { radiusM <= smallRadiusM ? 300 : 1500 }
-    /// How long to wait for one server before trying the next, in milliseconds. Bigger circles take the server longer.
-    public static func readTimeoutMs(_ radiusM: Int) -> Int { radiusM <= 1000 ? 15_000 : radiusM <= smallRadiusM ? 25_000 : 45_000 }
-
-    /// The most places kept per kind, nearest first, so one busy kind (food) cannot crowd out the others and the saved list stays small.
-    public static let caps: [String: Int] = [FOOD: 250, BAR: 120, CLUB: 80, HOSPITAL: 100, PHARMACY: 100, ATM: 120, TRANSPORT: 150, POLICE: 60]
-
-    /// Keeps the nearest `caps` places of each kind, and returns everything sorted by distance from the point (ties keep their earlier order).
-    public static func capNearest(_ places: [Place], lat: Double, lon: Double) -> [Place] {
-        var seen = Set<Int64>()
-        let unique = places.filter { seen.insert($0.id).inserted }
-        func dist(_ p: Place) -> Double { Geo.distanceKm(lat, lon, p.lat, p.lon) }
-        let sorted = JText.stableSorted(unique) { dist($0) < dist($1) }
-        var kinds: [String] = []; var by: [String: [Place]] = [:]
-        for p in sorted { if by[p.category] == nil { kinds.append(p.category) }; by[p.category, default: []].append(p) }
-        let kept = kinds.flatMap { Array(by[$0]!.prefix(caps[$0] ?? 100)) }
-        return JText.stableSorted(kept) { dist($0) < dist($1) }
-    }
-
-    /// Joins two lists of the same area (for example the quick small search and the wide one). A place in both counts once; `newer` wins.
-    public static func merge(_ older: [Place], _ newer: [Place]) -> [Place] { var seen = Set<Int64>(); return (newer + older).filter { seen.insert($0.id).inserted } }
-
-    /// "250 m", "1 km", "2.5 km".
-    public static func radiusText(_ m: Int) -> String { m < 1000 ? "\(m) m" : m % 1000 == 0 ? "\(m / 1000) km" : "\(JFormat.fixed(Double(m) / 1000.0, 1)) km" }
-
-    /// "Food 40, Bars and pubs 12 ..." for the kinds that have places.
-    public static func countsText(_ places: [Place]) -> String {
-        var n: [String: Int] = [:]; for p in places { n[p.category, default: 0] += 1 }
-        return labels.filter { $0.0 != VEG && (n[$0.0] ?? 0) > 0 }.map { "\($0.1) \(n[$0.0]!)" }.joined(separator: ", ")
-    }
-
-    /// Overpass sometimes answers 200 but says in a "remark" that it ran out of time or memory, with nothing or a cut-off list. Then the next server should be asked.
-    public static func isBusyReply(_ json: String) -> Bool {
-        guard let o = (try? JSONSerialization.jsonObject(with: Data(json.utf8))) as? [String: Any] else { return false }
-        let remark = ((o["remark"] as? String) ?? "").lowercased()
-        if remark.isEmpty { return false }
-        let failed = remark.contains("timed out") || remark.contains("out of memory") || remark.contains("too busy") || remark.contains("runtime error")
-        return failed && ((o["elements"] as? [Any])?.count ?? 0) == 0
     }
 
     /// What the map says about vegetarian food at a place. Only what is written on the map; UNKNOWN means nobody has written anything.
@@ -117,10 +73,21 @@ public enum Nearby {
         if amenity == "taxi" { return (TRANSPORT, "taxi") }
         if s(tags, "highway") == "bus_stop" { return (TRANSPORT, "bus") }
         if ["station", "subway_entrance", "tram_stop"].contains(s(tags, "railway")) { return (TRANSPORT, "rail") }
+        if amenity == "fire_station" { return (FIRE, "") }
+        if amenity == "bureau_de_change" { return (EXCHANGE, "") }
+        let tourism = s(tags, "tourism"), shop = s(tags, "shop")
+        if ["hotel", "hostel", "guest_house", "motel", "apartment"].contains(tourism) { return (HOTEL, tourism) }
+        if ["attraction", "museum", "viewpoint", "gallery", "zoo", "theme_park"].contains(tourism) { return (ATTRACTION, tourism) }
+        if shop == "supermarket" { return (SUPERMARKET, "") }
+        if ["mall", "department_store", "clothes", "shoes", "jewelry", "gift", "electronics", "bag", "books", "variety_store"].contains(shop) { return (SHOPPING, shop) }
+        if amenity == "marketplace" { return (SHOPPING, "market") }
+        if s(tags, "aeroway") == "aerodrome" { return (AIRPORT, "airport") }
         return nil
     }
 
     static func fallbackName(_ category: String, _ kind: String) -> String {
+        if category == HOTEL { return "Hotel" }; if category == SUPERMARKET { return "Supermarket" }; if category == EXCHANGE { return "Currency exchange" }
+        if category == FIRE { return "Fire station" }; if category == AIRPORT { return "Airport" }; if category == SHOPPING { return "Shop" }; if category == ATTRACTION { return "Attraction" }
         if category == TRANSPORT && kind == "bus" { return "Bus stop" }
         if category == TRANSPORT && kind == "rail" { return "Station" }
         if category == TRANSPORT { return "Taxi stand" }
@@ -211,6 +178,13 @@ public enum Nearby {
         case ATM: noun = i.kind == "bank" ? "bank" : "cash machine"
         case POLICE: noun = "police station"
         case TRANSPORT: noun = i.kind == "bus" ? "bus stop" : (i.kind == "rail" ? "train or metro stop" : "taxi stand")
+        case HOTEL: switch i.kind { case "hostel": noun = "hostel"; case "guest_house": noun = "guest house"; case "motel": noun = "motel"; case "apartment": noun = "apartment stay"; default: noun = "hotel" }
+        case ATTRACTION: switch i.kind { case "museum": noun = "museum"; case "viewpoint": noun = "viewpoint"; case "gallery": noun = "gallery"; case "zoo": noun = "zoo"; case "theme_park": noun = "theme park"; default: noun = "attraction" }
+        case SUPERMARKET: noun = "supermarket"
+        case EXCHANGE: noun = "currency exchange"
+        case SHOPPING: noun = i.kind == "market" ? "market" : (i.kind == "mall" ? "shopping mall" : "shop")
+        case FIRE: noun = "fire station"
+        case AIRPORT: noun = "airport"
         default: noun = "place"
         }
         let cuisine: String? = (!blank(i.cuisine) && category == FOOD) ? i.cuisine : nil
@@ -313,7 +287,9 @@ public enum Nearby {
             guard let e = x as? [String: Any], let tags = e["tags"] as? [String: Any] else { continue }
             let c = (e["center"] as? [String: Any]) ?? e
             guard let la = (c["lat"] as? NSNumber)?.doubleValue, let lo = (c["lon"] as? NSNumber)?.doubleValue, let rawId = (e["id"] as? NSNumber)?.int64Value, let (cat, kind) = classify(tags) else { continue }
-            var name = s(tags, "name:en"); if blank(name) { name = s(tags, "name") }; if blank(name) { name = fallbackName(cat, kind) }
+            var name = s(tags, "name:en"); if blank(name) { name = s(tags, "name") }
+            if blank(name) && (cat == ATTRACTION || cat == SHOPPING) { continue }      // an unnamed viewpoint or shop is no use in a list
+if blank(name) { name = fallbackName(cat, kind) }
             out.append(Place(id: s(e, "type") == "way" ? -rawId : rawId, name: take(name, 80), category: cat, lat: la, lon: lo, extra: packExtra(kind, tags), savedAt: now))
         }
         return out

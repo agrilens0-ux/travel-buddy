@@ -33,6 +33,12 @@ final class PlacesStore {
     }
     func setPrimary(_ id: Int64) { for i in pins.indices { pins[i].home = pins[i].id == id }; savePins() }
     func delete(_ id: Int64) { pins.removeAll { $0.id == id }; savePins() }
+    /// Renames a place and/or changes its type (My Places > Rename or change type).
+    func update(_ id: Int64, name: String, kind: String) {
+        let n = GroupSanitize.text(name, 60)
+        guard !n.isEmpty, SafePlaces.kinds.contains(kind), let i = pins.firstIndex(where: { $0.id == id }) else { return }
+        pins[i].name = n; pins[i].kind = kind; savePins()
+    }
     func replaceAll(_ list: [Pin]) { pins = list; nextPin = (list.map { $0.id }.max() ?? 0) + 1; savePins() }
 
     /// Adds a breadcrumb if it is far enough from the last one and the fix is good enough to trust. The trail never grows past its limit.

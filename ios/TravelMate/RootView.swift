@@ -172,9 +172,9 @@ struct ExploreContent: View {
         switch sub {
         case "Nearby": NearbyHost(category: nav.nearbyCategory, openId: nav.nearbyOpenId)
         case "Places": PlacesTab()
-        case "Guide": AskGuideView(kind: .guide)
+        case "Guide": GuideTab()
         case "Planner": PlannerTab()
-        default: MapScreen()
+        default: ExploreMapsView()
         }
     }
 }
@@ -193,13 +193,8 @@ struct NearbyHost: View {
 struct PlacesTab: View {
     @Environment(AppNav.self) private var nav
     var body: some View {
-        VStack(spacing: Space.s) {
-            SegmentedTabs(labels: ["All places", "This month"], selected: nav.placesThisMonth ? "This month" : "All places") { nav.placesThisMonth = $0 == "This month" }
-                .padding(.horizontal, Space.screen)
-            Group {
-                if nav.placesThisMonth { MonthGuideView(onOpenPlanner: openPlanner) } else { DestinationsView(onOpenPlanner: openPlanner) }
-            }.frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
+        // the chips inside the list (All, India, International, This month, Wishlist, Filters) replace the old switch
+        DestinationsView(onOpenPlanner: openPlanner, thisMonth: nav.placesThisMonth).frame(maxWidth: .infinity, maxHeight: .infinity)
     }
     /// "See a sample itinerary" and "Add to my trip planner" open the Planner on that country.
     private func openPlanner(_ iso: String) { nav.plannerCountry = iso; nav.open("Explore", "Planner") }
@@ -209,13 +204,8 @@ struct PlacesTab: View {
 struct PlannerTab: View {
     @Environment(AppNav.self) private var nav
     var body: some View {
-        VStack(spacing: Space.s) {
-            HStack(spacing: Space.s) {
-                NavigationLink { PlanDayView() } label: { Text("Plan my day").frame(maxWidth: .infinity) }.buttonStyle(SoftButtonStyle()).accessibilityIdentifier("planner-day")
-                NavigationLink { InsightView() } label: { Text("What might they mean?").lineLimit(1).minimumScaleFactor(0.8).frame(maxWidth: .infinity) }.buttonStyle(SoftButtonStyle())
-            }.padding(.horizontal, Space.screen)
-            TripPlannerView(initialCountry: nav.plannerCountry).frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
+        // Plan my day and What might they mean? moved to Guide > Ask AI, like Android; the older AI plan and Saved plans sit under "More" on this page
+        ExplorePlannerView(initialCountry: nav.plannerCountry).frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
@@ -273,6 +263,9 @@ struct PageScreen: View {
         case "HelpCredits": HelpDocView(file: "credits")
         case "HelpAbout": AboutView()
         case "HelpReport": ReportProblemView()
+        case "GuideAsk": AskGuideView(kind: .guide)          // Explore > Guide > Ask AI
+        case "GuidePlanDay": PlanDayView()
+        case "GuideInsight": InsightView()
         case IosPages.savedPlaces: PlacesView()
         case IosPages.directions: DirectionsView()
         case IosPages.medical: MedicalCardView()
@@ -289,6 +282,9 @@ enum IosPages {
     static let savedPlaces = "SavedPlaces", directions = "Directions", medical = "Medical", tripSheet = "TripSheet", allowance = "Allowance", payCompare = "PayCompare"
     static func title(_ page: String) -> String {
         switch page {
+        case "GuideAsk": return "Ask the guide"
+        case "GuidePlanDay": return "Plan my day"
+        case "GuideInsight": return "What might they mean?"
         case savedPlaces: return "Saved places"
         case directions: return "Directions"
         case medical: return "Medical card"

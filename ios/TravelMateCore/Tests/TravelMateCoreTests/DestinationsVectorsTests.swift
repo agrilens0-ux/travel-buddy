@@ -65,6 +65,25 @@ final class DestinationsVectorsTests: XCTestCase {
         for m in 1...12 { XCTAssertFalse(Destinations.monthNote(m).isEmpty) }
     }
 
+    func testFilterTagsAndCombos() throws {
+        let j = try vectors(), tagged = Destinations.withTags(try all(), Destinations.parseTags(try assetText("destination-tags.json")))
+        for v in j["filterTags"] as! [[String: Any]] {
+            let id = v["id"] as! String, d = try XCTUnwrap(Destinations.byId(tagged, id), id)
+            XCTAssertEqual(Destinations.travelTypes(d).map { $0.rawValue }.sorted(), v["travel"] as! [String], id)
+            XCTAssertEqual(Destinations.experiences(d).map { $0.rawValue }.sorted(), v["experience"] as! [String], id)
+            XCTAssertEqual(Destinations.budgetBands(d.guide.budget).map { $0.rawValue }.sorted(), v["budget"] as! [String], id)
+            XCTAssertEqual(Destinations.stays(d.guide.bestDays).map { $0.rawValue }.sorted(), v["stay"] as! [String], id)
+            XCTAssertEqual(Destinations.stayLabel(d.guide.bestDays), v["stayLabel"] as! String, id)
+        }
+        for v in j["filterCombos"] as! [[String: Any]] {
+            let f = Destinations.PlaceFilter.fromJson(String(decoding: try JSONSerialization.data(withJSONObject: v["filter"]!), as: UTF8.self))
+            let now = (v["nowMonth"] as? NSNumber)?.intValue ?? 1
+            XCTAssertEqual(ids(Destinations.browse(tagged, f, nowMonth: now)), v["ids"] as! [String], v["note"] as! String)
+            XCTAssertEqual(Destinations.PlaceFilter.fromJson(f.toJson()), f)
+        }
+        XCTAssertEqual(Destinations.PlaceFilter.fromJson("junk"), Destinations.PlaceFilter())
+    }
+
     func testBrowseCombinesAndSurvivesGarbage() throws {
         let all = try all()
         XCTAssertEqual(ids(Destinations.browse(all, filter: .all, month: 1)), ids(all))

@@ -1,141 +1,42 @@
 import SwiftUI
-import Observation
+import MapLibre
 import TravelMateCore
 
-// The Nearby screen, the same as Android's NearbyScreen.kt: places around you from OpenStreetMap, saved for offline use, with details, own stars and notes.
-
-/// Places near the traveller (restaurants, clubs, hospitals...) and Wikipedia sights, saved for offline use. Also the private stars and notes.
-@Observable
-final class NearbyStore {
-    struct Saved: Codable { var places: [Place] = []; var lat = 0.0; var lon = 0.0; var at: Int64 = 0; var radius = 0; var wiki: [WikiPlace] = []; var wikiAt: Int64 = 0 }
-    private(set) var saved = Saved()
-    private(set) var notes: [Int64: PlaceNote] = [:]
-    private let file: JSONFile<Saved>
-    private let notesURL: URL
-    private var lastFetch: Date = .distantPast
-    var message = ""
-    var wikiMessage = ""
-    var busy = false
-    var wikiBusy = false
-
-    init(directory: URL) {
-        file = JSONFile(directory, "nearby.json"); saved = file.load() ?? Saved()
-        notesURL = directory.appendingPathComponent("placenotes.json")
-        notes = PlaceNotes.decode(try? String(contentsOf: notesURL, encoding: .utf8))
-    }
-
-    private static func nowMillis() -> Int64 { Int64(Date().timeIntervalSince1970 * 1000) }
-    func isFresh(lat: Double, lon: Double, radius: Int) -> Bool { Nearby.isFresh(savedLat: saved.lat, savedLon: saved.lon, savedAtMillis: saved.at, savedRadiusM: saved.radius, lat: lat, lon: lon, radiusM: radius, now: Self.nowMillis()) }
-
-    /// Saves the user's own stars and note for a place (private, only on this phone). No stars and no text removes it.
-    func saveNote(id: Int64, name: String, stars: Int, text: String) {
-        notes = PlaceNotes.put(notes, placeId: id, name: name, stars: stars, note: text, now: Self.nowMillis())
-        try? PlaceNotes.encode(notes).write(to: notesURL, atomically: true, encoding: .utf8)
-    }
-
-    private func store(_ found: [Place], lat: Double, lon: Double, radius: Int) {
-        saved.places = found; saved.lat = lat; saved.lon = lon; saved.at = Self.nowMillis(); saved.radius = radius; file.save(saved)
-    }
-
-    /// Downloads places near a point. At most one request a minute, to be fair to the free service.
-    private func fetchPlaces(lat: Double, lon: Double, radius: Int) async throws -> [Place] {
-        let wait = 60 - Date().timeIntervalSince(lastFetch); if wait > 0 { throw NearbyError("Please wait \(Int(wait) + 1) seconds before updating again.") }
-        let body = "data=" + Nearby.formEncode(Nearby.query(lat: lat, lon: lon, radiusM: radius))
-        var last: NearbyError?
-        for server in Nearby.servers {
-            guard let url = URL(string: server) else { continue }
-            var r = URLRequest(url: url, timeoutInterval: 15); r.httpMethod = "POST"; r.httpBody = Data(body.utf8)
-            r.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type"); r.setValue(Nearby.userAgent, forHTTPHeaderField: "User-Agent")
-            do {
-                let (d, resp) = try await URLSession.shared.data(for: r); let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
-                if (200...299).contains(code) {
-                    do { let places = try Nearby.parse(String(decoding: d, as: UTF8.self), now: Self.nowMillis()); lastFetch = Date(); return places }
-                    catch let e as NearbyError { last = e; continue }                    // a damaged reply: try the next server
-                }
-                last = NearbyError([429, 502, 503, 504].contains(code) ? "The places service is busy. Try again in a minute." : "The places service answered \(code).")
-            } catch let e as URLError where e.code == .cancelled { throw CancellationError()
-            } catch is CancellationError { throw CancellationError()
-            } catch { last = NearbyError("The places service did not answer: there is no internet, or the free service is busy. Try again in a minute.") }
-        }
-        throw last ?? NearbyError("The places service is not available.")
-    }
-
-    /// A small fast search first so something useful shows quickly, then the distance chosen (or a wider one if nothing was close). Same steps and texts as Android.
-    func update(lat: Double, lon: Double, radius: Int, refName: String, force: Bool) async {
-        if !force && isFresh(lat: lat, lon: lon, radius: radius) { message = "Your saved list already covers this spot and is under 6 hours old, so nothing was downloaded."; return }
-        if let why = NetworkGate.shared.blockedReason(wifiOnly: OfflinePrefs.wifiOnly) { message = why; return }      // Offline Center: Wi-Fi only
-        busy = true; message = ""
-        defer { busy = false }
-        do {
-            let quick = min(500, radius); var used = quick; var wideError: String?
-            var found = try await fetchPlaces(lat: lat, lon: lon, radius: quick)
-            if !found.isEmpty { store(found, lat: lat, lon: lon, radius: used); message = "Saved \(found.count) places within \(quick) m. Looking wider…" }
-            let wide = radius > quick ? radius : (found.isEmpty && quick < 2000 ? 2000 : 0)
-            if wide > 0 {
-                lastFetch = .distantPast
-                do {
-                    let more = try await fetchPlaces(lat: lat, lon: lon, radius: wide)
-                    if !more.isEmpty { found = more; used = wide; store(more, lat: lat, lon: lon, radius: used) }      // replaced only after a good answer, never wiped by an empty one
-                } catch let e as NearbyError { if found.isEmpty { throw e } else { wideError = e.message } }
-            }
-            let dist = used >= 1000 ? "\(used / 1000) km" : "\(used) m"
-            if found.isEmpty { message = "No places were found here. Your saved list was kept." }
-            else if let w = wideError { message = "Saved \(found.count) places within \(dist) of \(refName). The wider search did not finish: \(w)" }
-            else { message = "Saved \(found.count) places within \(dist) of \(refName)." }
-        } catch is CancellationError { message = "Cancelled. Your saved list was kept."
-        } catch let e as NearbyError { message = e.message + (saved.places.isEmpty ? "" : " Your saved list is still here.")
-        } catch { message = "Could not update." }
-    }
-
-    /// Offline Center: forgets the saved places and Wikipedia notes (they come back when Update is pressed).
-    func clearSaved() { saved = Saved(); file.save(saved) }
-
-    /// "What is around here": short Wikipedia notes near the point.
-    func fetchWiki(lat: Double, lon: Double) async -> Bool {
-        wikiBusy = true; wikiMessage = ""; defer { wikiBusy = false }
-        do {
-            let found = try await wikiGet(Wiki.url(lat: lat, lon: lon)) { try Wiki.parse($0) }
-            if found.isEmpty { wikiMessage = "Nothing on Wikipedia within 1.5 km of here."; return false }
-            saved.wiki = found; saved.wikiAt = Self.nowMillis(); file.save(saved); wikiMessage = "Saved \(found.count) notes."; return true
-        } catch let e as NearbyError { wikiMessage = e.message } catch { wikiMessage = "No internet connection, or Wikipedia could not be reached." }
-        return false
-    }
-
-    /// The first sentences of a place's own Wikipedia article. Called only when the user taps; only the article title is sent.
-    func fetchWikiSummary(lang: String, title: String) async throws -> String? {
-        do { return try await wikiGet(Wiki.summaryUrl(lang: lang, title: title)) { try Wiki.parseSummary($0) } }
-        catch let e as NearbyError { throw e } catch { throw NearbyError("No internet connection, or Wikipedia could not be reached.") }
-    }
-
-    private func wikiGet<T>(_ u: String, _ parse: (String) throws -> T) async throws -> T {
-        guard let url = URL(string: u) else { throw NearbyError("No internet connection, or Wikipedia could not be reached.") }
-        var r = URLRequest(url: url, timeoutInterval: 15); r.setValue(Wiki.userAgent, forHTTPHeaderField: "User-Agent"); r.setValue("application/json", forHTTPHeaderField: "Accept")
-        let (d, resp) = try await URLSession.shared.data(for: r)
-        let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
-        if !(200...299).contains(code) { throw NearbyError("Wikipedia answered \(code). Try again later.") }
-        return try parse(String(decoding: d, as: UTF8.self))
-    }
-}
-
-// MARK: screen
+// The Nearby page, the same as Android's NearbyScreen.kt (docs/NAVIGATION.md "Explore > Nearby"): a grid of tiles, distance chips, list or map,
+// real data only (hours, phone, website, cuisine, vegetarian mark, wheelchair; never ratings), directions / call / save / share.
 
 private func distanceText(_ d: Double) -> String { d < 1000 ? "\(Int(d)) m" : Geo.format(d / 1000) }
 
-private func categoryIcon(_ key: String) -> String {
+private func tileIcon(_ key: String) -> String {
     switch key {
     case Nearby.FOOD: return "fork.knife"
     case Nearby.VEG: return "leaf"
-    case Nearby.CLUB: return "party.popper"
-    case Nearby.BAR: return "wineglass"
+    case Nearby.INDIAN: return "flame"
+    case Nearby.SUPERMARKET: return "cart"
+    case Nearby.HOTEL: return "bed.double"
+    case Nearby.ATTRACTION: return "camera"
+    case Nearby.ATM: return "banknote"
+    case Nearby.EXCHANGE: return "dollarsign.arrow.circlepath"
+    case Nearby.BANK: return "building.columns"
     case Nearby.HOSPITAL: return "cross.case"
     case Nearby.PHARMACY: return "pills"
-    case Nearby.ATM: return "banknote"
+    case Nearby.POLICE: return "shield"
+    case Nearby.EMERGENCY: return "light.beacon.max"
     case Nearby.TRANSPORT: return "bus"
-    default: return "shield"
+    case Nearby.SHOPPING: return "bag"
+    case Nearby.NIGHTLIFE: return "moon.stars"
+    case Nearby.MORE: return "ellipsis"
+    case Nearby.CLUB: return "party.popper"
+    case Nearby.BAR: return "wineglass"
+    case Nearby.FIRE: return "flame.fill"
+    default: return "mappin"
     }
 }
 
-/// Useful places near you or near your hotel. The list is saved on the phone, so it still works with no internet.
+/// Where the list is measured from: the phone, the hotel, or a saved offline area.
+private enum NearChoice: Hashable { case here, hotel, area(String) }
+
+/// Useful places near you, near your hotel or inside a saved area. The list is saved on the phone, so it still works with no internet.
 struct NearbyView: View {
     var initial: String? = nil
     /// A saved place to open at once (from Around you now on Home).
@@ -143,8 +44,12 @@ struct NearbyView: View {
     @Environment(NearbyStore.self) private var store
     @Environment(PlacesStore.self) private var pinsStore
     @State private var loc = LocationService()
-    @State private var category = Nearby.FOOD
+    @State private var key = Nearby.FOOD
+    @State private var transportKind = ""
+    @State private var moreOpen = false
     @State private var radius = 1000
+    @State private var near = NearChoice.here
+    @State private var mapView = false
     @State private var job: Task<Void, Never>?
     @State private var selected: Place?
     @State private var wikiOpen = false
@@ -157,89 +62,173 @@ struct NearbyView: View {
             items.append((i, p, m))
         }
         items.sort { a, b in a.metres != b.metres ? a.metres < b.metres : a.index < b.index }      // closest first, ties keep the saved order
-        return items.prefix(30).map { ($0.place, $0.metres) }
+        return items.prefix(60).map { ($0.place, $0.metres) }
+    }
+
+    /// The spot the list is measured from and its name.
+    private func reference() -> (LatLon?, String) {
+        let hotel = pinsStore.pins.first { $0.home }
+        switch near {
+        case .hotel: if let h = hotel { return (LatLon(h.lat, h.lon), h.name) }
+        case .area(let n): if let a = store.areaSets.first(where: { $0.name == n }) { return (LatLon((a.south + a.north) / 2, (a.west + a.east) / 2), n) }
+        case .here: break
+        }
+        if let h = loc.here { return (h, "you") }
+        if let h = hotel { return (LatLon(h.lat, h.lon), h.name) }
+        return (nil, "")
+    }
+
+    private var nearLabel: String {
+        switch near { case .here: return "My location"; case .hotel: return pinsStore.pins.first { $0.home }?.name ?? "Hotel"; case .area(let n): return n }
     }
 
     var body: some View {
-        let hotel = pinsStore.pins.first { $0.home }
-        let here = loc.here
-        // measure from where you are; if the phone has no position, from the hotel
-        let ref: LatLon? = here ?? hotel.map { LatLon($0.lat, $0.lon) }
-        let refName = here != nil ? "you" : (hotel?.name ?? "")
-        let places = store.saved.places
-        let vegView = category == Nearby.VEG ? Nearby.vegetarianView(places) : nil
-        let shown = vegView != nil ? byDistance(vegView!.marked, ref) : byDistance(places.filter { $0.category == category }, ref)
+        let (ref, refName) = reference()
+        // saved list plus the places saved with offline areas that cover this spot (they work with no signal)
+        let fromAreas: [Place] = ref.map { AreaPlaces.placesAt(store.areaSets, lat: $0.lat, lon: $0.lon) } ?? []
+        var seen = Set<Int64>(); let places = (store.saved.places + fromAreas).filter { seen.insert($0.id).inserted }
+        let vegView = key == Nearby.VEG ? Nearby.vegetarianView(places) : nil
+        let shown = vegView != nil ? byDistance(vegView!.marked, ref) : byDistance(Nearby.select(key, places, transportKind: transportKind), ref)
         let unknownVeg = vegView != nil ? byDistance(vegView!.unknown, ref) : []
         ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Nearby").font(Brand.display(34)).foregroundStyle(Brand.ivory)
-                    Text("Food, clubs, bars, hospitals, ATMs, transport and police").font(.subheadline).foregroundStyle(Brand.muted)
-                    Text("From OpenStreetMap. Only your coordinates are sent when you press update; the list is then saved for offline use.").font(.footnote).foregroundStyle(Brand.muted)
+            VStack(alignment: .leading, spacing: Space.between) {
+                BrandHeader(title: "Nearby Places", subtitle: "Find food, transport, services & more", icon: "mappin.and.ellipse")
+                nearLine()
+                tileGrid()
+                if key == Nearby.TRANSPORT {
+                    ChipRow(items: Nearby.transportKinds.map { (key: $0.0.isEmpty ? "all" : $0.0, label: $0.1) }, selected: transportKind.isEmpty ? "all" : transportKind, idPrefix: "nearby-transport-") { transportKind = $0 == "all" ? "" : $0 }
                 }
-                updateBlock(ref: ref, refName: refName)
-                wikiCard(ref: ref)
-                chips(Nearby.labels.map { (k: String, l: String) -> (String, String, String?) in (k, l, categoryIcon(k)) }, selection: category) { category = $0 }
-                if category == Nearby.VEG {
+                ChipRow(items: Nearby.radii.map { (key: String($0), label: Nearby.radiusText($0)) }, selected: String(radius), idPrefix: "nearby-radius-") { radius = Int($0) ?? 1000 }
+                SegmentedTabs(labels: ["List view", "Map view"], selected: mapView ? "Map view" : "List view") { mapView = $0 == "Map view" }
+                updateBlock(ref: ref, refName: refName, hasAreaPlaces: !fromAreas.isEmpty, count: places.count)
+                moreBlock(ref: ref)
+                if key == Nearby.VEG {
                     Text("This shows only what people have written on the OpenStreetMap map (diet tags or a vegetarian/vegan cuisine). A place with nothing written may still serve vegetarian food: it is listed lower down as not marked. Always check with the staff.").font(.footnote).foregroundStyle(Brand.muted)
                 }
+                if mapView {
+                    NearbyMap(places: (shown + unknownVeg).map { $0.0 }, center: ref) { selected = $0 }.frame(height: 340).clipShape(RoundedRectangle(cornerRadius: Space.corner)).accessibilityIdentifier("nearby-map")
+                }
                 if shown.isEmpty && unknownVeg.isEmpty {
-                    BrandCard(title: "Nothing saved") { Text(places.isEmpty ? "Press update while online to save places in this category." : category == Nearby.VEG ? "No food place nearby is marked vegetarian or vegan on the map, and no other food places are saved. Try a wider distance." : "No place of this kind in the saved list. Try a wider distance.").foregroundStyle(Brand.ivory) }
-                } else if shown.isEmpty && category == Nearby.VEG {
+                    BrandCard(title: "Nothing saved") { Text(emptyText(places.isEmpty)).foregroundStyle(Brand.ivory) }
+                } else if shown.isEmpty && key == Nearby.VEG {
                     BrandCard(title: "None marked vegetarian") { Text("No food place nearby is marked vegetarian or vegan on the map. The places below have nothing marked; ask the staff.").foregroundStyle(Brand.ivory) }
                 }
-                ForEach(shown, id: \.0.id) { p, d in row(p, d, ref != nil ? refName : nil) }
-                if !unknownVeg.isEmpty {
-                    Text("Food places with nothing marked about vegetarian food").font(.subheadline.weight(.semibold)).foregroundStyle(Brand.gold)
-                    ForEach(unknownVeg, id: \.0.id) { p, d in row(p, d, ref != nil ? refName : nil) }
+                if !mapView {
+                    ForEach(shown, id: \.0.id) { p, d in row(p, d, ref != nil ? refName : nil) }
+                    if !unknownVeg.isEmpty {
+                        Text("Food places with nothing marked about vegetarian food").font(.subheadline.weight(.semibold)).foregroundStyle(Brand.gold)
+                        ForEach(unknownVeg, id: \.0.id) { p, d in row(p, d, ref != nil ? refName : nil) }
+                    }
                 }
-            }.padding(16)
+                wikiCard(ref: ref)
+            }.padding(Space.screen)
         }
         .background(Brand.obsidian.ignoresSafeArea())
         .navigationTitle("Nearby").navigationBarTitleDisplayMode(.inline)
-        .onAppear { loc.start(); if let i = initial, Nearby.labels.contains(where: { $0.0 == i }) { category = i }; if let id = openId, let p = store.saved.places.first(where: { $0.id == id }) { category = p.category; selected = p } }.onDisappear { loc.stop() }
+        .onAppear {
+            loc.start()
+            if let i = initial, Nearby.allKeys.contains(i) { openKey(i) }
+            if let id = openId, let p = store.saved.places.first(where: { $0.id == id }) { key = Nearby.tiles.first { Nearby.select($0.0, [p]).count == 1 }?.0 ?? Nearby.FOOD; selected = p }
+        }.onDisappear { loc.stop() }
         .sheet(item: $selected) { p in
             let d = ref.map { Nav.distanceM($0, LatLon(p.lat, p.lon)) }
             PlaceSheet(place: p, distance: d, refName: refName)
         }
     }
 
+    private func openKey(_ k: String) {
+        if Nearby.moreTiles.contains(where: { $0.0 == k }) { moreOpen = true }
+        key = k; transportKind = ""
+    }
+
+    private func emptyText(_ none: Bool) -> String {
+        if !Nearby.moreNeeded(key).isEmpty && !none && !store.saved.places.contains(where: { Nearby.moreNeeded(key).contains($0.category) }) { return "Not downloaded yet. Use the button above to download this kind of place near you." }
+        if none { return "Press update while online to save places in this category." }
+        if key == Nearby.VEG { return "No food place nearby is marked vegetarian or vegan on the map, and no other food places are saved. Try a wider distance." }
+        return "No place of this kind in the saved list. Try a wider distance."
+    }
+
     // MARK: pieces
 
-    private func chips(_ items: [(String, String, String?)], selection: String, pick: @escaping (String) -> Void) -> some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(items, id: \.0) { k, label, icon in
-                    Button { pick(k) } label: {
-                        HStack(spacing: 6) { if let icon { Image(systemName: icon).font(.caption) }; Text(label).font(.subheadline) }
-                            .padding(.horizontal, 14).padding(.vertical, 8)
-                            .foregroundStyle(k == selection ? Brand.ink : Brand.ivory)
-                            .background(k == selection ? AnyShapeStyle(Brand.goldGradient) : AnyShapeStyle(Brand.cardRaised), in: Capsule())
-                    }.buttonStyle(.plain)
-                }
+    private func nearLine() -> some View {
+        HStack(spacing: Space.s) {
+            Text("Near:").font(.subheadline).foregroundStyle(Brand.muted)
+            Menu {
+                Button("My location") { near = .here }
+                if let h = pinsStore.pins.first(where: { $0.home }) { Button("Hotel: \(h.name)") { near = .hotel } }
+                ForEach(store.areaSets, id: \.name) { a in Button("Saved area: \(a.name)") { near = .area(a.name) } }
+            } label: {
+                HStack(spacing: 4) { Text(nearLabel).font(.subheadline.weight(.semibold)).foregroundStyle(Brand.ivory).lineLimit(1); Text("Change").font(.subheadline.weight(.semibold)).foregroundStyle(Brand.gold) }
+                    .frame(minHeight: Space.minTouch)
+            }.accessibilityIdentifier("nearby-near")
+            Spacer(minLength: 0)
+        }
+    }
+
+    private func tileGrid() -> some View {
+        let all = Nearby.tiles.map { (key: $0.0, label: $0.1) } + (moreOpen ? Nearby.moreTiles.map { (key: $0.0, label: $0.1) } : [])
+        return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Space.s), count: 3), spacing: Space.s) {
+            ForEach(all, id: \.key) { t in
+                let on = t.key == key || (t.key == Nearby.MORE && moreOpen)
+                Button {
+                    if t.key == Nearby.MORE { moreOpen.toggle() } else { key = t.key; transportKind = "" }
+                } label: {
+                    VStack(spacing: 4) {
+                        Image(systemName: tileIcon(t.key)).font(.title3)
+                        Text(t.label).font(.caption.weight(.semibold)).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.8)
+                    }
+                    .foregroundStyle(on ? Brand.ink : Brand.ivory).frame(maxWidth: .infinity, minHeight: 72).padding(.horizontal, 4)
+                    .background(on ? AnyShapeStyle(Brand.goldGradient) : AnyShapeStyle(Brand.card), in: RoundedRectangle(cornerRadius: 16))
+                    .overlay(RoundedRectangle(cornerRadius: 16).stroke(Brand.gold.opacity(on ? 0 : 0.18), lineWidth: 1))
+                }.buttonStyle(.plain).accessibilityIdentifier("nearby-tile-" + t.key).accessibilityAddTraits(on ? .isSelected : [])
             }
         }
     }
 
-    private func updateBlock(ref: LatLon?, refName: String) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            chips([(500.description, "500 m", nil), (1000.description, "1 km", nil), (2000.description, "2 km", nil)], selection: radius.description) { radius = Int($0) ?? 1000 }
-            Button(store.busy ? "Updating… tap to cancel" : "Update places around \(refName)") {
+    private func updateBlock(ref: LatLon?, refName: String, hasAreaPlaces: Bool, count: Int) -> some View {
+        VStack(alignment: .leading, spacing: Space.s) {
+            Button(store.busy ? "Updating… tap to cancel" : "Update places around \(refName.isEmpty ? "me" : refName)") {
                 if store.busy { job?.cancel() } else if let r = ref { job = Task { await store.update(lat: r.lat, lon: r.lon, radius: radius, refName: refName, force: false) } }
-            }.buttonStyle(GoldButtonStyle()).disabled(ref == nil).opacity(ref == nil ? 0.5 : 1)
-            if store.saved.at > 0 {
+            }.buttonStyle(GoldButtonStyle()).disabled(ref == nil).opacity(ref == nil ? 0.5 : 1).accessibilityIdentifier("nearby-update")
+            if store.saved.at > 0 || hasAreaPlaces {
+                let line = statusLine(hasAreaPlaces: hasAreaPlaces, count: count)
                 HStack {
-                    Text("Saved list: \(store.saved.places.count) places, \(ageText(store.saved.at)) old").font(.footnote).foregroundStyle(Brand.muted)
-                    Spacer()
+                    Text(line).font(.footnote).foregroundStyle(Brand.muted)
+                    Spacer(minLength: 0)
                     Button("Refresh anyway") { if let r = ref { job = Task { await store.update(lat: r.lat, lon: r.lon, radius: radius, refName: refName, force: true) } } }
                         .font(.footnote.weight(.semibold)).foregroundStyle(Brand.gold).disabled(store.busy || ref == nil)
                 }
             }
             if ref == nil {
-                Button("Allow location") { loc.start() }.font(.subheadline.weight(.semibold)).foregroundStyle(Brand.gold)
+                Button("Allow location") { loc.start() }.font(.subheadline.weight(.semibold)).foregroundStyle(Brand.gold).frame(minHeight: Space.minTouch)
                 Text("Waiting for your position, or pin your hotel on the map.").font(.footnote).foregroundStyle(Brand.muted)
             }
-            if !store.message.isEmpty { Text(store.message).font(.footnote).foregroundStyle(Brand.ivory) }
+            if !store.message.isEmpty {
+                Text(store.message).font(.footnote).foregroundStyle(store.failedBusy ? Brand.danger : Brand.ivory).accessibilityIdentifier("nearby-message")
+            }
+            if store.failedBusy, let r = ref {
+                Button("Retry") { job = Task { await store.update(lat: r.lat, lon: r.lon, radius: radius, refName: refName, force: true) } }.buttonStyle(SoftButtonStyle()).accessibilityIdentifier("nearby-retry")
+            }
+        }
+    }
+
+    private func statusLine(hasAreaPlaces: Bool, count: Int) -> String {
+        var s = store.saved.at > 0 ? "Last updated (stampText(store.saved.at))" : "Not updated yet"
+        var offline: [String] = []
+        if store.saved.at > 0 { offline.append("saved list") }
+        if hasAreaPlaces { offline.append("saved area ((count) places)") }
+        if !offline.isEmpty { s += "  ·  Works offline: " + offline.joined(separator: " / ") }
+        return s
+    }
+
+    /// "Download hotels within 2 km": the extra kinds are never fetched by themselves.
+    @ViewBuilder private func moreBlock(ref: LatLon?) -> some View {
+        let needed = Nearby.moreNeeded(key)
+        if let r = ref, let kind = needed.first(where: { !store.isMoreFresh($0, lat: r.lat, lon: r.lon, radius: radius) }) {
+            let label = (Nearby.moreLabels.first { $0.0 == kind }?.1 ?? kind).lowercased()
+            Button(store.busy ? "Working… tap to cancel" : "Download \(label) within \(Nearby.radiusText(radius))") {
+                if store.busy { job?.cancel() } else { job = Task { await store.downloadMore(kind, lat: r.lat, lon: r.lon, radius: radius) } }
+            }.buttonStyle(SoftButtonStyle()).accessibilityIdentifier("nearby-download-more")
         }
     }
 
@@ -248,11 +237,6 @@ struct NearbyView: View {
         if n.stars > 0 { parts.append("My rating " + PlaceNotes.stars(n.stars)) }
         if !Nearby.blank(n.note) { let cut = n.note.count > 60 ? "…" : ""; parts.append("“" + Nearby.take(n.note, 60) + cut + "”") }
         return parts.joined(separator: "  ")
-    }
-
-    private func ageText(_ at: Int64) -> String {
-        let h = (Int64(Date().timeIntervalSince1970 * 1000) - at) / 3_600_000
-        return h < 1 ? "under an hour" : (h < 48 ? "\(h) h" : "\(h / 24) days")
     }
 
     private func wikiCard(ref: LatLon?) -> some View {
@@ -264,7 +248,7 @@ struct NearbyView: View {
                 Button(store.wikiBusy ? "Loading…" : "Learn about this area") {
                     if let r = ref { Task { if await store.fetchWiki(lat: r.lat, lon: r.lon) { wikiOpen = true } } }
                 }.buttonStyle(GoldButtonStyle()).disabled(ref == nil || store.wikiBusy).opacity(ref == nil ? 0.5 : 1)
-                if !wiki.isEmpty { Button(wikiOpen ? "Hide" : "Show \(wiki.count)") { wikiOpen.toggle() }.foregroundStyle(Brand.gold) }
+                if !wiki.isEmpty { Button(wikiOpen ? "Hide" : "Show \(wiki.count)") { wikiOpen.toggle() }.foregroundStyle(Brand.gold).frame(minHeight: Space.minTouch) }
             }
             if !store.wikiMessage.isEmpty { Text(store.wikiMessage).font(.footnote).foregroundStyle(Brand.ivory) }
             if wikiOpen {
@@ -273,38 +257,95 @@ struct NearbyView: View {
                         Text(w.title + (ref != nil ? "  ·  \(distanceText(d))" : "")).font(.subheadline.weight(.semibold)).foregroundStyle(Brand.ivory)
                         Text(w.summary).font(.footnote).foregroundStyle(Brand.muted)
                     }.padding(.vertical, 4).frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
-                    .onTapGesture { if let u = URL(string: Wiki.pageUrl(w)) { UIApplication.shared.open(u) } }
+                    .onTapGesture { openURLString(Wiki.pageUrl(w)) }
                 }
             }
             if !wiki.isEmpty { Text("Source: Wikipedia (CC BY-SA). Tap a note to read the full article.").font(.caption2).foregroundStyle(Brand.muted) }
         }
     }
 
-    /// One short card: name, distance, what the map says about diet, open now, and the user's own stars. Tap for details.
+    /// One card: name, distance and walking time, then ONLY what the map has (open now, cuisine, vegetarian mark, wheelchair, emergency, kind), and icon buttons.
     private func row(_ p: Place, _ d: Double, _ from: String?) -> some View {
         let info = Nearby.info(p.extra)
         let open = Nearby.openNow(info.openingHours, at: Date())
         var bits: [String] = []
         if from != nil { bits.append("\(distanceText(d)) · \(Nearby.walkMinutes(d)) min walk") }
+        if let o = open { bits.append(o ? "Open now" : "Closed now") }
         if !info.cuisine.isEmpty && p.category == Nearby.FOOD { bits.append(info.cuisine) }
         if p.category == Nearby.FOOD && info.veg.marked { bits.append(info.veg.label) }
-        if let o = open { bits.append(o ? "Open now (by phone clock)" : "Closed now (by phone clock)") }
+        if info.wheelchair == "yes" { bits.append("Wheelchair: yes") } else if info.wheelchair == "limited" { bits.append("Wheelchair: limited") }
         if p.category == Nearby.ATM { bits.append(info.kind == "bank" ? "bank" : "cash machine") }
         if p.category == Nearby.HOSPITAL && info.kind == "emergency" { bits.append("emergency") }
+        if p.category == Nearby.TRANSPORT || p.category == Nearby.AIRPORT, !info.kind.isEmpty { bits.append(info.kind == "rail" ? "railway" : info.kind == "bus" ? "bus stop" : info.kind) }
         let note = store.notes[p.id]
-        return Button { selected = p } label: {
-            BrandCard {
-                Text(p.name).font(Brand.display(21)).foregroundStyle(Brand.ivory)
-                let line = bits.joined(separator: " · ")
-                if !line.isEmpty { Text(line).font(.footnote).foregroundStyle(Brand.ivory) }
-                if p.category == Nearby.FOOD && info.veg == .UNKNOWN { Text(Nearby.Veg.UNKNOWN.label).font(.caption2).foregroundStyle(Brand.muted) }
-                if info.veg == .NO { Text(Nearby.Veg.NO.label).font(.caption2).foregroundStyle(Brand.muted) }
-                if let n = note {
-                    Text(noteLine(n)).font(.footnote).foregroundStyle(Brand.gold)
+        let phone = info.phone.filter { $0.isNumber || $0 == "+" }
+        return BrandCard {
+            Button { selected = p } label: {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(p.name).font(Brand.display(21)).foregroundStyle(Brand.ivory).multilineTextAlignment(.leading)
+                    let line = bits.joined(separator: " · ")
+                    if !line.isEmpty { Text(line).font(.footnote).foregroundStyle(Brand.ivory).multilineTextAlignment(.leading) }
+                    if let n = note { Text(noteLine(n)).font(.footnote).foregroundStyle(Brand.gold) }
+                }.frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+            }.buttonStyle(.plain)
+            HStack(spacing: Space.s) {
+                iconButton("arrow.triangle.turn.up.right.diamond", "Directions") { openURLString("http://maps.apple.com/?daddr=\(JFormat.fixed(p.lat, 6)),\(JFormat.fixed(p.lon, 6))&q=\(Geo.urlEncode(p.name))&dirflg=w") }
+                if !phone.isEmpty { iconButton("phone", "Call") { openURLString("tel://" + phone) } }
+                if info.website.hasPrefix("http") { iconButton("globe", "Website") { openURLString(info.website) } }
+                iconButton(pinsStore.pins.contains { $0.name == p.name && Nav.distanceM(LatLon($0.lat, $0.lon), LatLon(p.lat, p.lon)) < 30 } ? "bookmark.fill" : "bookmark", "Save") {
+                    pinsStore.add(name: p.name, at: LatLon(p.lat, p.lon), kind: "other", note: Nearby.describe(p.name, p.category, info))
                 }
-                Text("Details, call, website, reviews").font(.subheadline.weight(.semibold)).foregroundStyle(Brand.gold)
+                ShareLink(item: Nearby.shareText(p.name, lat: p.lat, lon: p.lon)) {
+                    Image(systemName: "square.and.arrow.up").font(.headline).foregroundStyle(Brand.gold).frame(width: Space.minTouch, height: Space.minTouch).contentShape(Rectangle())
+                }.accessibilityLabel("Share")
+                Spacer(minLength: 0)
             }
-        }.buttonStyle(.plain)
+        }
+    }
+
+    private func iconButton(_ icon: String, _ label: String, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) { Image(systemName: icon).font(.headline).foregroundStyle(Brand.gold).frame(width: Space.minTouch, height: Space.minTouch).contentShape(Rectangle()) }
+            .buttonStyle(.plain).accessibilityLabel(label)
+    }
+}
+
+/// The same free MapLibre map as the Maps page, with gold pins for the places (nearest 60) and a blue dot for the "Near" spot. Tap a pin to open the details.
+struct NearbyMap: UIViewRepresentable {
+    let places: [Place]
+    let center: LatLon?
+    let onSelect: (Place) -> Void
+
+    final class PlacePin: MLNPointAnnotation { var place: Place? }
+    final class CenterPin: MLNPointAnnotation {}
+
+    func makeUIView(context: Context) -> MLNMapView {
+        let m = MLNMapView(frame: .zero, styleURL: MapStyleChoice.standard.url)
+        m.delegate = context.coordinator; m.logoView.isHidden = false
+        m.setCenter(CLLocationCoordinate2D(latitude: center?.lat ?? 21.0285, longitude: center?.lon ?? 105.8542), zoomLevel: center == nil ? 2 : 14, animated: false)
+        return m
+    }
+
+    func updateUIView(_ m: MLNMapView, context: Context) {
+        context.coordinator.onSelect = onSelect
+        if let old = m.annotations { m.removeAnnotations(old) }
+        for p in places.prefix(60) { let a = PlacePin(); a.coordinate = CLLocationCoordinate2D(latitude: p.lat, longitude: p.lon); a.title = p.name; a.place = p; m.addAnnotation(a) }
+        if let c = center { let a = CenterPin(); a.coordinate = CLLocationCoordinate2D(latitude: c.lat, longitude: c.lon); a.title = "Near here"; m.addAnnotation(a) }
+        let key = "\(center?.lat ?? 0),\(center?.lon ?? 0)"
+        if context.coordinator.lastCenter != key, let c = center { context.coordinator.lastCenter = key; m.setCenter(CLLocationCoordinate2D(latitude: c.lat, longitude: c.lon), zoomLevel: 14, animated: false) }
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator(onSelect) }
+
+    final class Coordinator: NSObject, MLNMapViewDelegate {
+        var onSelect: (Place) -> Void; var lastCenter = ""
+        init(_ f: @escaping (Place) -> Void) { onSelect = f }
+        func mapView(_ mapView: MLNMapView, imageFor annotation: MLNAnnotation) -> MLNAnnotationImage? {
+            let isCenter = annotation is CenterPin, id = isCenter ? "center" : "place"
+            if let img = mapView.dequeueReusableAnnotationImage(withIdentifier: id) { return img }
+            return MLNAnnotationImage(image: dotImage(isCenter ? UIColor.systemBlue : UIColor(red: 0.85, green: 0.72, blue: 0.41, alpha: 1), size: isCenter ? 22 : 20), reuseIdentifier: id)
+        }
+        func mapView(_ mapView: MLNMapView, annotationCanShowCallout annotation: MLNAnnotation) -> Bool { true }
+        func mapView(_ mapView: MLNMapView, didSelect annotation: MLNAnnotation) { if let p = (annotation as? PlacePin)?.place { mapView.deselectAnnotation(annotation, animated: false); onSelect(p) } }
     }
 }
 

@@ -115,7 +115,7 @@ public enum ReadyGo {
         add(forex, "Forex card or cash", f.manual.contains(forex), gMoney, f.manual.contains(forex) ? "You ticked this as sorted." : "The app cannot see this. Tick it once you have a card that works abroad or some cash.")
         add(connect, "Roaming or eSIM", f.manual.contains(connect), gMoney, f.manual.contains(connect) ? "You ticked this as sorted." : "The app cannot see this. Tick it once your roaming plan or eSIM is ready.")
 
-        add(contacts, "Emergency contacts", f.contacts > 0, gSafety, f.contacts > 0 ? "\(f.contacts) saved." : "Add at least one person to call, in More > Backup and security.")
+        add(contacts, "Emergency contacts", f.contacts > 0, gSafety, f.contacts > 0 ? "\(f.contacts) saved." : "Add at least one person to call, in Menu > Backup and security.")
         add(medical, "Medical information", f.medicalFilled, gSafety, f.medicalFilled ? "Your medical card is filled in." : "Fill in blood group, allergies and medicines on your medical card.")
         add(backup, "Encrypted backup", f.backupDaysAgo != nil && f.backupDaysAgo! <= 30, gSafety,
             f.backupDaysAgo == nil ? "No backup yet. If the phone is lost, you would lose everything." : f.backupDaysAgo! <= 30 ? "Last backup \(f.backupDaysAgo!) \(days(f.backupDaysAgo!)) ago." : "Last backup was \(f.backupDaysAgo!) days ago.")
