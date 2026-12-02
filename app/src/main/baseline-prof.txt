@@ -16,5 +16,24 @@ HSPLcom/travelmate/app/data/**;->**(**)**
 HSPLcom/travelmate/app/logic/Helpers**;->**(**)**
 HSPLcom/travelmate/app/logic/Modes**;->**(**)**
 HSPLcom/travelmate/app/logic/Destinations**;->**(**)**
+# Second round: the shell (top and bottom bars), Home and its cards, the Trip dashboard and the Money tabs, which every start walks through
+HSPLcom/travelmate/app/ui/ShellBars**;->**(**)**
+HSPLcom/travelmate/app/ui/HomeParts**;->**(**)**
+HSPLcom/travelmate/app/ui/HomeCardsUi**;->**(**)**
+HSPLcom/travelmate/app/ui/HomeSetup**;->**(**)**
+HSPLcom/travelmate/app/ui/Today**;->**(**)**
+HSPLcom/travelmate/app/ui/TripDashboard**;->**(**)**
+HSPLcom/travelmate/app/ui/TripTools**;->**(**)**
+HSPLcom/travelmate/app/ui/MyTripsScreens**;->**(**)**
+HSPLcom/travelmate/app/ui/MoneyParts**;->**(**)**
+HSPLcom/travelmate/app/ui/PageIcons**;->**(**)**
+HSPLcom/travelmate/app/logic/HomeCards**;->**(**)**
+HSPLcom/travelmate/app/logic/HomePlan**;->**(**)**
+HSPLcom/travelmate/app/logic/HomeClock**;->**(**)**
+HSPLcom/travelmate/app/logic/Trips**;->**(**)**
+HSPLcom/travelmate/app/logic/Ledgers**;->**(**)**
+HSPLcom/travelmate/app/logic/CurrencyLogic**;->**(**)**
+HSPLcom/travelmate/app/money/**;->**(**)**
+HSPLcom/travelmate/app/security/**;->**(**)**
 Lcom/travelmate/app/MainActivity;
 Lcom/travelmate/app/diag/TravelMateApp;

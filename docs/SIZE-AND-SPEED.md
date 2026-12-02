@@ -130,3 +130,19 @@ Done, and tested on an Android 16 emulator.
 
 Real phones of any kind (the emulator is x86_64; the arm64 placeholder library and the arm64 engine download were never run on arm64),
 Android 10 to 13, the 32-bit universal build, and speed on slow phones.
+
+## Second round (final polish pass)
+
+arm64 release APK, unsigned/debug-signed build for measuring: 71,405,232 bytes (71.4 MB, 68.1 MiB) before this round's change, 71,302,857 bytes after.
+The first-round table says 69.4 MB: the app grew about 2 MB since (CameraX + ML Kit language-id native library 1.0 MB, new screens in dex, about 0.7 MB).
+
+| Part (MiB, in the APK) | Size |
+|---|---|
+| Native libraries (translate 15.6, maplibre 12.5, ML Kit OCR 10.5, vosk 9.6, sqlcipher 5.5, language-id 1.0, other 0.2) | 54.9 |
+| Assets (WebP photos, OCR models) | 6.3 |
+| Dex | 5.8 |
+| Resources (res + arsc) | 0.7 |
+| META-INF and other | 0.2 |
+
+Done: dropped META-INF/native-image/** (Anthropic SDK GraalVM config, -0.1 MB); baseline profile now also covers the shell bars, Home and its cards, Trip dashboard, My trips, Money, money stores and the PIN code.
+Checked and kept: every dependency in build.gradle.kts is imported by the code; the app's own resources are only 1.2 MB (the font and the widgets); ML Kit Chinese/Japanese/Korean/Devanagari are Play-services downloads (no APK cost). Not removed: the bundled Latin OCR pipeline (10.5 MB). Switching it to the Play-services version would save about 11 MB but the first scan would then need internet, which is a behaviour change: owner's decision.

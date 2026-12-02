@@ -79,7 +79,8 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true; buildConfig = true }
-    packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
+    // native-image config of the Anthropic SDK is for GraalVM desktop builds, never read on Android (3.9 MB unpacked, about 0.1 MB in the APK)
+    packaging { resources.excludes += listOf("/META-INF/{AL2.0,LGPL2.1}", "/META-INF/native-image/**") }
 
     // Destination photos: the shared folder app/src/main/assets/destinations/img holds the JPEGs (the iOS app reads them from there).
     // Android packages the smaller WebP copies of src/androidAssets instead and leaves the JPEGs out of the APK.

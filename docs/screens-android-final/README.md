@@ -14,3 +14,12 @@ Taken on the headless emulator (Pixel-like, 1080x2400), debug build, shrunk to 5
 - `10-listening-quality.png`: HQ dialog: listening quality, translation quality, clearer listening
 - `11-group-expense.png`: Group expense form after Create the group
 - `12-explore-font-1.3.png`: Explore at font scale 1.3: sub-tabs wrap onto two rows, nothing clipped
+
+## Polish pass (polish-*.png)
+
+- polish-nearby-debug: Nearby, 49 places found in under 10 s (debug build)
+- polish-mic-denied-2: Speak after the microphone was refused for good: message under the orb and Open phone settings
+- polish-maps-location-denied: Maps, My location refused: message on the map with Open phone settings
+- polish-maps-offline-panel: Offline Map panel now scrolls into view when the tile is tapped
+- polish-receipt-view, polish-pickup-card, polish-plan-week, polish-taxi-card, polish-pin-delay: receipt photo, pickup card, My Plan week with a repeating item, taxi card, app PIN wrong-PIN countdown
+(The minified, non-debuggable build blocks screenshots on purpose, so its Nearby test was read from the screen text instead.)
