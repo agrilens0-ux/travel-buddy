@@ -11,6 +11,8 @@ final class Stores {
     let plan: PlanStore, checkIn: CheckInStore, packing: PackingStore, medical: MedicalStore, extras: BackupExtras, places: PlacesStore, chat: ChatStore, phrases: PhraseCacheBox, ai: AiSettingsStore, aiBox: AiGatewayBox, clients: ClientStore, stays: StayStore, facts: FactsStore, rateWatch: RateWatch, nearby: NearbyStore, country: CountryService
 
     let savedPlans: SavedPlansStore     // planner package: saved Trip Planner plans
+    let trips: TripsModel                 // trip package: tm_trips (trips, active, links)
+    let planKV: FileKeyValue?, readyKV: FileKeyValue?   // trip package: tm_plan (extras) and tm_tready (Ready, Packing, Pickup, hotel facts); nil in decoy mode
 
     init(root: URL, decoy: Bool, keyService: String? = nil) {
         self.root = root; self.decoy = decoy
@@ -28,6 +30,9 @@ final class Stores {
         chat.onPurge = { [convs] before in convs.purgeOlderThan(before) }; chat.purge()      // notes package: finished conversations follow the same "keep for N days" rule
         clients = ClientStore(directory: root); stays = StayStore(directory: root); facts = FactsStore(directory: root); rateWatch = RateWatch(directory: root); nearby = NearbyStore(directory: root); country = CountryService()
         savedPlans = SavedPlansStore(directory: root)      // planner package
+        trips = TripsModel(directory: root, decoy: decoy)
+        planKV = decoy ? nil : FileKeyValue(url: root.appendingPathComponent("tm_plan.json")); readyKV = decoy ? nil : FileKeyValue(url: root.appendingPathComponent("tm_tready.json"))
+        plan.attach(planKV.map { PlanExtraStore($0) })
     }
 }
 
@@ -72,6 +77,7 @@ final class AppModel {
         stores = nil
         try? FileManager.default.removeItem(at: base.appendingPathComponent("real"))
         AiSettingsStore().wipe()                                      // the AI keys and settings go too
+        for k in ["tm_hotel_phone", "tm_doclock_wallet", "tm_doclock_reveal"] { UserDefaults.standard.removeObject(forKey: k) }      // trip package: hotel phone and wallet lock switches
         for s in ["com.travelbuddy.app.vault", "com.travelbuddy.app.medical"] {
             SecItemDelete([kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: s] as CFDictionary)
         }

@@ -124,9 +124,12 @@ final class ScreenTourUITests: XCTestCase {
         // Trip: one page that lists everything; open every row
         if openTab("Trip") {
             sleep(1); snap("tab_Trip")
+            // with no trip the page lists rows (nav-<title>); with an active trip the same pages are tiles (tile-<title>)
             let rows = ["My plan", "Documents", "Ready to go?", "Packing and to-do", "My trips", "Pickup name card", "Saved places", "Directions", "Medical card", "Trip sheet (PDF)"]
+            let tileName = ["Packing and to-do": "Packing", "Pickup name card": "Pickup card"]
             for r in rows {
-                let row = app.buttons["nav-\(r)"]
+                var row = app.buttons["nav-\(r)"]
+                if !row.waitForExistence(timeout: 3), let t = tileName[r] ?? (["My plan", "Documents", "Ready to go?", "My trips"].contains(r) ? r : nil) { row = app.buttons["tile-\(t)"] }
                 scrollTo(row)
                 guard row.exists, row.isHittable else { log.append("Trip > \(r): could not tap"); XCTFail("Trip > \(r) not found"); for _ in 0..<6 { app.swipeDown() }; continue }
                 row.tap(); sleep(1); snap("Trip_\(r)")

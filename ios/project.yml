@@ -40,6 +40,7 @@ targets:
         INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: "TravelMate turns what you or the other person says into text so it can be translated. It stays on the phone when the phone can do it."
         INFOPLIST_KEY_NSCameraUsageDescription: "TravelMate uses the camera only to scan a group invitation QR code. Nothing is saved or sent."
         INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: "TravelMate uses your position only when you ask: SOS, a check-in message, directions and nearby places. It stays on your phone."
+        INFOPLIST_KEY_NSFaceIDUsageDescription: "TravelMate uses Face ID only to open your document wallet and to show a document number. Nothing is sent anywhere."
         CODE_SIGNING_ALLOWED: YES
         CODE_SIGNING_REQUIRED: NO
         CODE_SIGN_IDENTITY: "-"

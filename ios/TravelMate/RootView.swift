@@ -142,7 +142,7 @@ struct MainTab: View {
         case NavData.HOME: HomeView()
         case NavData.TRANSLATE: TranslateContent(sub: sub)
         case NavData.EXPLORE: ExploreContent(sub: sub)
-        case NavData.TRIP: TripHubView()
+        case NavData.TRIP: TripDashboardView()
         default: MoneyContent(sub: sub)
         }
     }
