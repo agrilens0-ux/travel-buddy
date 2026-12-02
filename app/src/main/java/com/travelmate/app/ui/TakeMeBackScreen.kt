@@ -131,7 +131,8 @@ fun TakeMeBackScreen(db: AppDb, lang: com.travelmate.app.lang.LangManager, count
             AppCard(title = "Location needed") {
                 Text("To point you the right way, the phone needs to know where you are. This stays on the phone.", style = MaterialTheme.typography.bodyMedium)
                 Button(onClick = loc.request) { Text("Allow location") }
-                TextButton(onClick = { message = Launch.start(ctx, Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:${ctx.packageName}")), "Open Settings > Apps > Travel Buddy > Permissions.") ?: "" }) { Text("If nothing happens, open app settings") }
+                LocationDeniedNote(loc, "Take me back needs it to point you the way")
+                if (!loc.blocked.value) TextButton(onClick = { message = PermHelp.openAppSettings(ctx) ?: "" }) { Text("If nothing happens, open app settings") }
             }
         }
         if (granted && st.enabled && pins.isEmpty()) item {

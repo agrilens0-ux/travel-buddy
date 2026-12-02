@@ -186,9 +186,12 @@ fun TalkPage(
             LangData.name(code),
         )
     }
+    var micBlocked by remember { mutableStateOf(false) }
     val askMic = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         val w = pendingWho; pendingWho = null
-        if (ok && w != null) begin(w) else if (!ok) message = "Microphone permission is needed to listen."
+        micBlocked = !ok && PermHelp.blocked(ctx, Manifest.permission.RECORD_AUDIO)
+        if (ok && w != null) begin(w)
+        else if (!ok) message = "The microphone is off for Travel Buddy, so Talk cannot listen. " + if (micBlocked) "Turn it on in the phone's settings." else "Tap the mic again to allow it."
     }
     fun tap(w: Who) {
         if (who != null) { ptt.stopNow(); return }                               // a second tap finishes the turn now
@@ -218,7 +221,7 @@ fun TalkPage(
         text = { Text(notice!!, fontSize = 28.sp, lineHeight = 36.sp) },
     )
     if (fullScreen) ConversationMode(
-        pair = pair, lines = talkLines, who = who, working = working, caption = caption, liveTr = liveTr, level = level, message = message,
+        pair = pair, lines = talkLines, who = who, working = working, caption = caption, liveTr = liveTr, level = level, message = message, micBlocked = micBlocked,
         onTap = ::tap, onSpeak = { t, code -> speak(t, code)?.let { message = it } },
         onEnd = { fullScreen = false; endTalk() }, onClose = { fullScreen = false },
     )
@@ -299,6 +302,7 @@ fun TalkPage(
         }
         com.travelmate.app.ui.theme.HintText(engineLine)
         if (message.isNotEmpty()) Text(message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+        if (micBlocked && message.isNotEmpty()) OpenPhoneSettingsButton()
         if (speechFix && message.isNotEmpty()) FilledTonalButton(onClick = { com.travelmate.app.speech.SpeechHelp.openSettings(ctx)?.let { message = it; speechFix = false } }) { Text("Open speech settings") }
         Row(verticalAlignment = Alignment.CenterVertically) {
             TranslationBadge(lastTrans)
@@ -362,7 +366,7 @@ private fun CheckRow(ok: Boolean, title: String, detail: String) {
  */
 @Composable
 private fun ConversationMode(
-    pair: LangPair, lines: List<ConvLine>, who: Who?, working: Boolean, caption: String, liveTr: String, level: Float, message: String,
+    pair: LangPair, lines: List<ConvLine>, who: Who?, working: Boolean, caption: String, liveTr: String, level: Float, message: String, micBlocked: Boolean,
     onTap: (Who) -> Unit, onSpeak: (String, String) -> Unit, onEnd: () -> Unit, onClose: () -> Unit,
 ) {
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -395,7 +399,8 @@ private fun ConversationMode(
                         Text("Tap your mic and speak. The translation appears here in big letters. Tap the other mic when they speak.", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
-                if (message.isNotEmpty()) Text(message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                if (message.isNotEmpty()) Text(message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                if (micBlocked && message.isNotEmpty()) OpenPhoneSettingsButton()
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.Top) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         TalkMic("Talk as You", true, who == Who.YOU, who == null || who == Who.YOU, level, { onTap(Who.YOU) }, size = 84.dp)

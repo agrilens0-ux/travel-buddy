@@ -88,7 +88,7 @@ fun SosScreen(db: AppDb, country: String?, onOpen: (String, String) -> Unit) {
         item {
             AppCard(title = "Tell someone where I am") {
                 val f = fix
-                if (!loc.granted.value) { Text("Allow location so I can write your position in the message. It stays on the phone until you send it.", style = MaterialTheme.typography.bodyMedium); Button(onClick = loc.request) { Text("Allow location") } }
+                if (!loc.granted.value) { Text("Allow location so I can write your position in the message. It stays on the phone until you send it.", style = MaterialTheme.typography.bodyMedium); Button(onClick = loc.request) { Text("Allow location") }; LocationDeniedNote(loc, "I can only add your position with it") }
                 else if (f == null) Text("Looking for your position…", style = MaterialTheme.typography.bodyMedium)
                 else if (contacts.isEmpty()) {
                     Text("Add a trusted contact first, in Menu > Backup and security. Then one tap here opens a text message to them with your location.", style = MaterialTheme.typography.bodyMedium)

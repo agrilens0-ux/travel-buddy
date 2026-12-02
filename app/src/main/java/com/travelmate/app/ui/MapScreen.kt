@@ -304,10 +304,15 @@ fun MapScreen(maps: MapOffline, country: String?, pinDao: PinDao) {
         if (p == null) message = "Your position is not known yet. Turn on location and wait a moment outdoors, or pan the map to where you are."
         else map?.animateCamera(CameraUpdateFactory.newLatLngZoom(p, 14.0))
     }
+    var locNote by remember { mutableStateOf("") }          // shown on the map itself, right where My location was tapped
+    var locBlocked by remember { mutableStateOf(false) }
     val askLocation = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
-        if (r.values.any { it }) centerOnMe() else message = "Location is optional. You can pan the map to your area instead."
+        if (r.values.any { it }) { locNote = ""; centerOnMe() } else {
+            locBlocked = PermHelp.blocked(ctx, Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+            locNote = "Location is off for Travel Buddy, so My location cannot work. " + if (locBlocked) "Turn it on in the phone's settings, or pan the map to your area." else "Tap My location to try again, or pan the map to your area."
+        }
     }
-    fun gps() { if (Where.hasPermission(ctx)) centerOnMe() else askLocation.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) }
+    fun gps() { if (Where.hasPermission(ctx)) { locNote = ""; centerOnMe() } else askLocation.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) }
 
     // import places from a GPX or KML file (for example exported from Organic Maps)
     val importFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -493,6 +498,19 @@ fun MapScreen(maps: MapOffline, country: String?, pinDao: PinDao) {
                     MapFab(Icons.Filled.MyLocation, "My location") { gps() }
                     MapFab(Icons.Filled.Add, "Zoom in") { map?.animateCamera(CameraUpdateFactory.zoomIn()) }
                     MapFab(Icons.Filled.Remove, "Zoom out") { map?.animateCamera(CameraUpdateFactory.zoomOut()) }
+                }
+
+                if (locNote.isNotEmpty()) Surface(
+                    Modifier.align(Alignment.BottomCenter).padding(Space.S).fillMaxWidth(), shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f), border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
+                ) {
+                    Column(Modifier.padding(Space.M), verticalArrangement = Arrangement.spacedBy(Space.S)) {
+                        Text(locNote, style = MaterialTheme.typography.bodyMedium)
+                        Row(horizontalArrangement = Arrangement.spacedBy(Space.S)) {
+                            if (locBlocked) OpenPhoneSettingsButton()
+                            TextButton(onClick = { locNote = "" }) { Text("OK") }
+                        }
+                    }
                 }
 
                 // scale bar

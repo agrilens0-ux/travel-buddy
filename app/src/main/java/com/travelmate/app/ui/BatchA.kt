@@ -107,6 +107,7 @@ fun WeatherCard() {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilledTonalButton(enabled = !busy, onClick = { if (loc.granted.value) load() else loc.request() }) { Text(if (busy) "Getting…" else if (loc.granted.value) "Update forecast" else "Allow location") }
         }
+        LocationDeniedNote(loc, "The forecast needs your position")
     }
 }
 

@@ -295,7 +295,12 @@ fun CameraScreen(lang: LangManager, onNeedPack: () -> Unit = {}, rates: com.trav
 
     fun closeStill() { still?.let { if (!it.isRecycled) it.recycle() }; still = null; summary = null; tracks = emptyList(); tracker.clear(); message = ""; saved = false; lastStillPlanKey = "" }
 
-    val askPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> hasPermission = ok; if (!ok) message = "The camera is off. You can still choose a photo from the gallery." }
+    var camBlocked by remember { mutableStateOf(false) }
+    val askPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        hasPermission = ok
+        camBlocked = !ok && PermHelp.blocked(ctx, Manifest.permission.CAMERA)
+        if (!ok) message = "The camera is off. You can still choose a photo from the gallery."
+    }
     LaunchedEffect(Unit) { if (!hasPermission) askPermission.launch(Manifest.permission.CAMERA) }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) { working = true; message = "Opening the photo…"; scope.launch {
@@ -359,6 +364,10 @@ fun CameraScreen(lang: LangManager, onNeedPack: () -> Unit = {}, rates: com.trav
                     Text("Allow the camera to translate what you see", color = Color.White, style = MaterialTheme.typography.titleMedium)
                     Text("Pictures stay on this phone.", color = Color(0xCCFFFFFF), style = MaterialTheme.typography.bodySmall)
                     Button(onClick = { askPermission.launch(Manifest.permission.CAMERA) }, modifier = Modifier.padding(top = Space.M)) { Text("Allow camera") }
+                    if (camBlocked) {
+                        Text("The camera is off for Travel Buddy. Turn it on in the phone's settings.", color = Color.White, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = Space.S))
+                        OpenPhoneSettingsButton(Modifier.padding(top = Space.S))
+                    }
                 }
                 if (frameW > 0 && (live || still != null)) TranslationOverlay(tracks, frameW, frameH, Modifier.fillMaxSize(), contain = still != null)
 

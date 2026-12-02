@@ -26,6 +26,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
+import androidx.compose.ui.unit.dp
 import com.travelmate.app.logic.Geo
 import com.travelmate.app.logic.LatLon
 import kotlin.math.abs
@@ -56,7 +57,21 @@ object Where {
     internal fun toFixPublic(l: Location) = toFix(l)
 }
 
-class LocationState(val fix: State<Fix?>, val granted: State<Boolean>, val request: () -> Unit)
+/** [denied]: the user said no to the question; [blocked]: Android will not ask again, so only the phone's settings can grant it. */
+class LocationState(val fix: State<Fix?>, val granted: State<Boolean>, val request: () -> Unit, val denied: State<Boolean> = mutableStateOf(false), val blocked: State<Boolean> = mutableStateOf(false))
+
+/** The words shown right under the "Allow location" button after a no, with the way forward when Android will not ask again. */
+@Composable
+fun LocationDeniedNote(loc: LocationState, what: String = "This needs your position") {
+    if (!loc.denied.value || loc.granted.value) return
+    androidx.compose.foundation.layout.Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)) {
+        androidx.compose.material3.Text(
+            "Location is off for Travel Buddy. $what.${if (loc.blocked.value) " Turn it on in the phone's settings." else " Tap Allow location to try again."}",
+            style = androidx.compose.material3.MaterialTheme.typography.bodySmall, color = androidx.compose.material3.MaterialTheme.colorScheme.error,
+        )
+        if (loc.blocked.value) OpenPhoneSettingsButton()
+    }
+}
 
 /** Live position while [active]. Asks for permission when the user actually needs it. Starts from the last known position. */
 @Composable
@@ -64,8 +79,12 @@ fun rememberFix(active: Boolean): LocationState {
     val ctx = LocalContext.current
     val granted = remember { mutableStateOf(Where.hasPermission(ctx)) }
     val fix = remember { mutableStateOf(Where.lastKnown(ctx)) }
+    val denied = remember { mutableStateOf(false) }
+    val blocked = remember { mutableStateOf(false) }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
         granted.value = r[Manifest.permission.ACCESS_FINE_LOCATION] == true || r[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+        denied.value = !granted.value
+        blocked.value = !granted.value && PermHelp.blocked(ctx, Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
     }
     DisposableEffect(active, granted.value) {
         val lm = ctx.getSystemService(Context.LOCATION_SERVICE) as LocationManager
@@ -84,7 +103,7 @@ fun rememberFix(active: Boolean): LocationState {
         }
         onDispose { if (started) runCatching { lm.removeUpdates(l) } }
     }
-    return remember { LocationState(fix, granted) { launcher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) } }
+    return remember { LocationState(fix, granted, { launcher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) }, denied, blocked) }
 }
 
 /** The direction the phone is facing, in degrees from true north, or null if the phone has no compass. */
@@ -153,5 +172,27 @@ object Directions {
     } catch (e: ActivityNotFoundException) {
         try { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://organicmaps.app")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); null }
         catch (e2: ActivityNotFoundException) { "Open organicmaps.app in a browser to get it." }
+    }
+}
+
+/** After a permission was denied: true when Android will not show the question again, so only the phone's settings can grant it. */
+object PermHelp {
+    fun blocked(ctx: Context, vararg permissions: String): Boolean {
+        var c = ctx
+        while (c is android.content.ContextWrapper && c !is android.app.Activity) c = c.baseContext
+        val a = c as? android.app.Activity ?: return false
+        return permissions.none { androidx.core.app.ActivityCompat.shouldShowRequestPermissionRationale(a, it) }
+    }
+
+    fun openAppSettings(ctx: Context): String? =
+        Launch.start(ctx, Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${ctx.packageName}")), "Open Settings > Apps > Travel Buddy > Permissions.")
+}
+
+/** "Open phone settings" for a permission that was denied for good. Shown right under the message, inside the visible card. */
+@Composable
+fun OpenPhoneSettingsButton(modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier) {
+    val ctx = LocalContext.current
+    androidx.compose.material3.FilledTonalButton(onClick = { PermHelp.openAppSettings(ctx) }, modifier = modifier) {
+        androidx.compose.material3.Text("Open phone settings")
     }
 }

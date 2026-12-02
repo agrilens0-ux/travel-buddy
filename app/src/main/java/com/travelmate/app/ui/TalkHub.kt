@@ -149,13 +149,16 @@ fun LiveListenScreen(
                 .putExtra(ConversationService.EXTRA_TO, pair.to).putExtra(ConversationService.EXTRA_AUTO, autoOn),
         )
     }
+    var micDenied by remember { mutableStateOf(false) }
+    var micBlocked by remember { mutableStateOf(false) }
     val askPermissions = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
-        if (r[Manifest.permission.RECORD_AUDIO] == true) startListening() else message = "Microphone permission is needed to listen."
+        if (r[Manifest.permission.RECORD_AUDIO] == true) { micDenied = false; startListening() }
+        else { micDenied = true; micBlocked = PermHelp.blocked(ctx, Manifest.permission.RECORD_AUDIO) }
     }
     fun start() {
         message = ""
         val need = buildList { add(Manifest.permission.RECORD_AUDIO); if (Build.VERSION.SDK_INT >= 33) add(Manifest.permission.POST_NOTIFICATIONS) }
-        if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) startListening()
+        if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) { micDenied = false; startListening() }
         else askPermissions.launch(need.toTypedArray())
     }
     fun stop() { ctx.startService(Intent(ctx, ConversationService::class.java).setAction(ConversationService.ACTION_STOP)) }
@@ -243,6 +246,13 @@ fun LiveListenScreen(
                     if (running) "Keeps listening, turn after turn, until you pause" else "Speak in ${LangData.name(pair.from)}, hear it in ${LangData.name(pair.to)}",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                if (micDenied) {       // right under the orb that was tapped, not at the bottom of the page
+                    Text(
+                        if (micBlocked) "The microphone is off for Travel Buddy, so Speak cannot listen. Turn it on in the phone's settings." else "The microphone is off for Travel Buddy, so Speak cannot listen. Tap the orb to allow it.",
+                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    )
+                    if (micBlocked) OpenPhoneSettingsButton()
+                }
                 val engineLine = remember(pair.from, running, engine, prefsTick) {
                     ListenChoice.fromKey(engine)?.takeIf { running }?.let { ListenChoice.label(it, LangData.name(pair.from)) }
                         ?: ListenPlan.idleLabel(ctx, pair.from, LangData.name(pair.from))

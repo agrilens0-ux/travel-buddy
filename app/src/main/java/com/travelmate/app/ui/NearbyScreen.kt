@@ -341,6 +341,7 @@ fun NearbyScreen(db: AppDb, onOpen: (String, String) -> Unit = { _, _ -> }) {
                 if (status.isNotEmpty()) Text(status, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (ref == null) {
                     if (!loc.granted.value) Button(onClick = loc.request) { Text("Allow location") }
+                    LocationDeniedNote(loc, "Nearby needs your position, or pin your hotel on the map instead")
                     Text("Waiting for your position, or pin your hotel on the map.", style = MaterialTheme.typography.bodySmall)
                 } else if (!online) Text("You are offline. The saved list below is still available.", style = MaterialTheme.typography.bodySmall)
                 if (message.isNotEmpty()) Text(message, style = MaterialTheme.typography.bodySmall)

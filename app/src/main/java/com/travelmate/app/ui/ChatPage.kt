@@ -169,8 +169,11 @@ fun ChatPage(
             LangData.name(pair.from),
         )
     }
+    var micBlocked by remember { mutableStateOf(false) }
     val askMic = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
-        if (ok) startDictation() else message = "Microphone permission is needed to listen."
+        micBlocked = !ok && PermHelp.blocked(ctx, Manifest.permission.RECORD_AUDIO)
+        if (ok) startDictation()
+        else message = "The microphone is off for Travel Buddy, so dictation cannot listen. " + if (micBlocked) "Turn it on in the phone's settings. You can still type." else "Tap the mic again to allow it, or type."
     }
     fun dictate() {
         if (dictating) { ptt.stopNow(); return }
@@ -245,6 +248,7 @@ fun ChatPage(
             FilledTonalButton(onClick = onNeedPack) { Text("Download") }
         }
         if (message.isNotEmpty()) Text(message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+        if (micBlocked && message.isNotEmpty()) OpenPhoneSettingsButton()
         if (speechFix && message.isNotEmpty()) FilledTonalButton(onClick = { com.travelmate.app.speech.SpeechHelp.openSettings(ctx)?.let { message = it; speechFix = false } }) { Text("Open speech settings") }
 
         // ----- shortcuts: phrases, SOS, history, end and save, and the voice choices -----

@@ -47,7 +47,7 @@ fun CurrencyScreen(store: RateStore, country: String?) {
     // the choices survive turning the phone
     var home by rememberSaveable { mutableStateOf(store.homeCurrency) }
     var local by rememberSaveable { mutableStateOf(CurrencyLogic.currencyOf(country) ?: "USD") }
-    var amount by rememberSaveable { mutableStateOf("1000") }
+    var amount by rememberSaveable { mutableStateOf("") }          // empty: a prefilled number looks like dummy data
     var status by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var favs by remember { mutableStateOf(store.favourites) }
