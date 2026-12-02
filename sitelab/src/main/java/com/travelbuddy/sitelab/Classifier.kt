@@ -5,6 +5,7 @@ object Classifier {
     data class Found(val count: Int, val min: Long, val currency: String, val rows: List<String>)
 
     private val amount = Regex("""(₹|Rs\.?|INR|US\$|\$|€|£|AED)\s?(\d{1,3}(?:,\d{2,3})+|\d{2,7})(?:\.\d{1,2})?""")
+    private val filterLine = Regex("""^(Under|Above|Over|Below)\b|(₹|Rs\.?|\$|€|£)\s?\d[\d,]*\s*(–|-|to)\s*(₹|Rs\.?|\$|€|£)?\s?\d|&\s?above|\band above\b|^\d[\d,]*\+$""", RegexOption.IGNORE_CASE)
     private fun plausible(cur: String, v: Long) = when (cur) {
         "₹", "Rs", "Rs.", "INR" -> v in 300..3_000_000
         "AED" -> v in 100..100_000
@@ -18,6 +19,7 @@ object Classifier {
         val lines = text.split('\n').map { it.trim() }
         for ((i, line) in lines.withIndex()) {
             var any = false
+            if (filterLine.containsMatchIn(line)) continue      // price-bucket filters ("Under ₹1,500", "₹1,501 - ₹2,000") are not prices
             for (m in amount.findAll(line)) {
                 val v = m.groupValues[2].replace(",", "").toLongOrNull() ?: continue
                 if (!plausible(m.groupValues[1], v)) continue

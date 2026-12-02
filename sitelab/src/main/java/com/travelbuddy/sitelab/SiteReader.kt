@@ -200,7 +200,12 @@ class SiteReader(private val app: Context) {
             else if (!probe.started && finalText.length < 40) { state = PageState.NO_LOAD; note = "no page loaded in ${site.timeoutMs / 1000} s" }
             else if (state == PageState.BLANK && probe.finished.not()) { state = PageState.NO_LOAD; note = "page never finished loading, text empty" }
             if (state == PageState.PRICES && !marker && site.waitRegex != null) { state = PageState.FORM_ONLY }
-            val timedOut = !finishedEarly && matchedAt < 0 && !staticPage
+            if (state == PageState.PRICES && !site.prefilled && site.waitRegex == null) { state = PageState.FORM_ONLY; note = "home page: prices shown are promotions, not this search" }
+            if (state == PageState.PRICES && site.kind == Kind.HOTELS && site.prefilled && job.target.id != "home") {
+                val hits = Regex(Regex.escape(job.target.label), RegexOption.IGNORE_CASE).findAll(finalText).count()
+                if (hits < 2) { state = PageState.FORM_ONLY; note = "destination not honoured by the link (page does not mention ${job.target.label}); final url ${probe.finalUrl.take(60)}" }
+            }
+            val timedOut =!finishedEarly && matchedAt < 0 && !staticPage
             res.state = state
             res.note = listOf(res.note, note, if (timedOut && state == PageState.PRICES) "timed out waiting, prices found anyway" else if (timedOut && state != PageState.BLOCKED) "timed out" else "").filter { it.isNotEmpty() }.joinToString("; ")
             res.waitMatched = marker
