@@ -79,8 +79,9 @@ object CompareSearch {
         val folded = fold(text)
         val seen = found.map { it.second.iata }.toMutableSet()
         // city names: longest first so "new delhi" wins over "delhi"
-        val cityNames = all.filter { it.rank >= 2 }.map { it to fold(it.city).substringBefore(" (").trim() }.filter { it.second.length >= 4 }
-            .sortedByDescending { it.second.length }
+        val cityNames = all.filter { it.rank >= 2 }.flatMap { a ->
+            (listOf(fold(a.city).substringBefore(" (").trim()) + words(fold(a.aliases)).filter { it.length >= 5 }).map { a to it }
+        }.filter { it.second.length >= 4 }.sortedByDescending { it.second.length }
         for ((a, c) in cityNames) {
             if (a.iata in seen) continue
             val i = Regex("(^|[^a-z])" + Regex.escape(c) + "($|[^a-z])").find(folded)?.range?.first ?: continue

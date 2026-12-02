@@ -21,6 +21,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Badge
+import androidx.compose.material.icons.filled.Flight
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Edit
@@ -188,6 +189,7 @@ fun TripDashboardScreen(
                     },
                     Tile(Icons.Filled.Place, "My trips", count(live.size, "trip", "trips", "None")) { onOpen("Trips") },
                     Tile(Icons.Filled.Badge, "Pickup card", active.travellers.firstOrNull()?.let { "For $it" } ?: "Show your name") { onPickup(active.travellers.firstOrNull()) },
+                    Tile(Icons.Filled.Flight, "Flights and hotels", "Open sites with your trip filled in") { onOpen("Compare") },
                 )
                 val perRow = if (big) 2 else 3
                 Column(verticalArrangement = Arrangement.spacedBy(Space.S)) {

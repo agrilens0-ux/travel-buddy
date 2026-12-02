@@ -64,3 +64,9 @@ These photos are bundled in the app (assets/destinations/img/, resized to 800 px
 - Map data: (c) OpenStreetMap contributors, ODbL, https://www.openstreetmap.org/copyright. Nearby places saved with offline areas come from OpenStreetMap through the Overpass service.
 - Organic Maps: code Apache-2.0; its map data files have a separate licence that needs credit "Map data (c) OpenStreetMap and Organic Maps". Not used in the app. We only link to it (geo: link, store page).
 - Candidates not yet used: Protomaps/PMTiles (ODbL Produced Work), BRouter (MIT), GraphHopper (Apache-2.0).
+
+## Flights and hotels page (airport and city lists)
+
+- Airports (names, codes, cities): OurAirports, public domain, https://ourairports.com/data/. A short list of about 740 airports is bundled; nothing is downloaded.
+- City names for hotel searches: GeoNames, https://www.geonames.org, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). A short list of about 1,100 cities was extracted and shortened.
+- The page only opens other companies' websites with your search typed in. Their names belong to their owners. This app shows no prices from them.

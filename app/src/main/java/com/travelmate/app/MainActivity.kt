@@ -386,6 +386,12 @@ class MainActivity : FragmentActivity() {
             if (requested != null) { if (!decoy) open(requested.first, requested.second); com.travelmate.app.ui.OpenRequest.pending = null }
         }
 
+        // "Hotels in ..." / "Flights to ..." on a Place or the Planner ask for the Flights and hotels page (never in the decoy)
+        val compareAsk = com.travelmate.app.ui.CompareBus.pending
+        LaunchedEffect(compareAsk) {
+            if (compareAsk != null) { if (decoy) com.travelmate.app.ui.CompareBus.pending = null else if (stack.lastOrNull() != "Compare") open("Trip", "Compare") }
+        }
+
         val group = groups[g]
         val shownSubs = group.subs
         val tab = shownSubs[s.coerceIn(0, shownSubs.lastIndex)]
@@ -505,6 +511,7 @@ class MainActivity : FragmentActivity() {
                             // with an active trip the guide opens on the trip's country, otherwise on where the phone is
                             activeTripCountry(decoy) ?: country, db.events(), onOpenSettings = { open("More", "Settings") }, onOpenPhrases = { open("Translate", "Phrases") })
                         "Planner" -> com.travelmate.app.ui.TripPlannerScreen(db, aiSettings, gateway, plannerIso ?: activeTripCountry(decoy) ?: country, rateStore.homeCurrency, { rateStore.rates() }, { open("More", "Settings") })
+                        "Compare" -> com.travelmate.app.ui.CompareScreen(db, decoy)
                         "Notes" -> com.travelmate.app.ui.NotesScreen()
                         "Maps" -> MapScreen(maps, country, db.pins())
                         "Nearby" -> com.travelmate.app.ui.NearbyScreen(db, ::open)

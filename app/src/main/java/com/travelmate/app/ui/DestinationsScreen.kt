@@ -461,6 +461,14 @@ private fun DestinationDetail(s: Destination, wish: WishState, onBack: () -> Uni
                 GoldButton(if (s.guide.itinerary.isEmpty()) "See a sample itinerary" else "Open the Trip planner for ${s.country}", onClick = { onOpenPlanner(iso) })
                 QuietButton("+ Add to my trip planner", onClick = { onOpenPlanner(iso) })
             }
+            // Flights and hotels page, opened with this place filled in (links only, nothing is looked up here)
+            val cmp by produceState<com.travelmate.app.logic.compare.PlaceLink?>(null) {
+                value = withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { com.travelmate.app.data.CompareStore.data(ctx).place(s.id) }.getOrNull() }
+            }
+            cmp?.let { p ->
+                QuietButton("Hotels in ${p.hotelText}", onClick = { CompareBus.pending = CompareRequest.HotelsInPlace(s.id, s.name) })
+                if (p.iata.isNotBlank()) QuietButton("Flights to ${p.hotelText}", onClick = { CompareBus.pending = CompareRequest.FlightsToPlace(s.id, s.name) })
+            }
             Row(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(50)).clickable {
                     val send = Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, Destinations.shareText(s)) }

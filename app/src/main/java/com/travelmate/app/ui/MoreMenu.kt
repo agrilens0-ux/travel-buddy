@@ -8,6 +8,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Badge
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CloudDownload
+import androidx.compose.material.icons.filled.Flight
 import androidx.compose.material.icons.filled.SupportAgent
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Luggage
@@ -51,7 +52,7 @@ object NavData {
     const val TRIP_HUB = "TripHub"
     val tripSubs = listOf(TRIP_HUB)
     /** Pages that open from the Trip page (Meetings and Clients are listed there only in Business mode, but always open). */
-    val tripPages = listOf("Plan", "Docs", "Ready", "Packing", "Trips", "Back", "PickupCard", "Meetings", "Clients")
+    val tripPages = listOf("Plan", "Docs", "Ready", "Packing", "Trips", "Back", "PickupCard", "Compare", "Meetings", "Clients")
 
     fun subsOf(group: String): List<String> = when (group) {
         HOME -> listOf(HOME); TRANSLATE -> translateSubs; EXPLORE -> exploreSubs; TRIP -> tripSubs; MONEY -> moneySubs; else -> emptyList()
@@ -70,7 +71,7 @@ object NavData {
     fun pageTitle(page: String): String = when (page) {
         "Menu" -> "Menu"; "Search" -> "Search"; "Assistant" -> "Ask"; "TripHub" -> "Trip"
         "Plan" -> "My plan"; "Docs" -> "Documents"; "Ready" -> "Ready to go?"; "Packing" -> "Packing"; "Trips" -> "My trips"
-        "Back" -> "Take me back"; "PickupCard" -> "Pickup card"; "Meetings" -> "Meetings"; "Clients" -> "Clients"
+        "Back" -> "Take me back"; "PickupCard" -> "Pickup card"; "Compare" -> "Flights and hotels"; "Meetings" -> "Meetings"; "Clients" -> "Clients"
         else -> MoreMenuData.title(page)
     }
 
@@ -101,6 +102,7 @@ object TripHubData {
         MoreItem("Packing", "Packing and to-do", "What to take, and things to do before you go", PageIcons.Packing),
         MoreItem("Trips", "My trips", "Trips saved or shared with you", Icons.Filled.Luggage),
         MoreItem("PickupCard", "Pickup name card", "A big card to hold up at the airport", Icons.Filled.Badge),
+        MoreItem("Compare", "Flights and hotels", "Open travel sites with your search filled in", Icons.Filled.Flight),
     )
     val business: List<MoreItem> get() = listOf(
         MoreItem("Meetings", "Meetings", "Who you meet, notes and follow-ups", PageIcons.Meetings),

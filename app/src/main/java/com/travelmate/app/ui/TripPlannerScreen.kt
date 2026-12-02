@@ -323,6 +323,9 @@ fun TripPlannerScreen(
                         OutlinedButton(modifier = Modifier.weight(1f), onClick = { exportPdf(true) }) { Text("Share PDF") }
                     }
                     OutlinedButton(modifier = Modifier.fillMaxWidth(), onClick = { saveAsTrip(b) }) { Text("Save as my trip") }
+                    OutlinedButton(modifier = Modifier.fillMaxWidth(), onClick = {
+                        CompareBus.pending = CompareRequest.FromPlanner(com.travelmate.app.logic.compare.CompareKind.FLIGHTS, country, b.prefs.cities, b.prefs.start, b.prefs.end, b.prefs.adults)
+                    }) { Text("Compare flights and hotels") }
                 }
             }
         }
