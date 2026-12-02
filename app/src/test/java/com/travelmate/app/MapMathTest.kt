@@ -66,7 +66,7 @@ class MapMathTest {
     }
 
     @Test fun sizeEstimateNeverAboveTheRule() {
-        assertEquals(20L * 1024 * 100, MapMath.estimateBytes(100))
+        assertEquals(MapMath.EST_BASE_BYTES + MapMath.EST_TILE_BYTES * 100, MapMath.estimateBytes(100))
         assertEquals(MapMath.MAX_BYTES, MapMath.estimateBytes(1_000_000))
     }
 

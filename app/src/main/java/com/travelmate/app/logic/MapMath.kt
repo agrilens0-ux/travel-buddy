@@ -74,11 +74,16 @@ object MapMath {
     /** Keep the most recent minZoom in range for the value the map camera is showing. */
     fun clampZoom(z: Double): Int = min(MAX_ZOOM, max(MIN_ZOOM, floor(z).toInt()))
 
-    /** Rough size of one saved vector tile. An estimate only: real size is shown after the download. */
-    const val EST_TILE_BYTES = 20L * 1024
+    /**
+     * Rough size of one saved tile in a dense city, plus the fixed part of every saved area (map style, symbols and fonts).
+     * Measured once: a city-centre area of about 76 estimated tiles really took 22.7 MB, so 20 KB per tile was far too low.
+     * An estimate only: the real size is shown after the download.
+     */
+    const val EST_TILE_BYTES = 200L * 1024
+    const val EST_BASE_BYTES = 3L * 1024 * 1024
 
     /** Estimated download size for [tiles] map tiles, never above the 50 MB rule. */
-    fun estimateBytes(tiles: Long): Long = min(MAX_BYTES, tiles * EST_TILE_BYTES)
+    fun estimateBytes(tiles: Long): Long = min(MAX_BYTES, EST_BASE_BYTES + tiles * EST_TILE_BYTES)
 
     /** Metres on the ground for one screen pixel at [zoom] and [lat] (512 px map tiles, as MapLibre uses). */
     fun metersPerPixel(lat: Double, zoom: Double): Double =
