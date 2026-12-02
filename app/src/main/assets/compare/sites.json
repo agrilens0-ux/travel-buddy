@@ -1,0 +1,469 @@
+{
+ "_help": "Sites the app cannot read (they block automated browsers, or show no prices to a program). They are opened by hand in a private browser window. url = link for a one-way trip / the stay; urlRet = link when a return date is given (if missing, the one-way link is used). prefilled = the link already carries the search; false = only the home page opens and you type the search. Placeholders: {FROM} {TO} {FROM_L} {TO_L} {FROM_CC} {TO_CC} {INTL} {DEP} {RET} {DEP_YYMMDD} {RET_YYMMDD} {DEP_DDMM} {RET_DDMM} {DEP_DMY} {RET_DMY} {DEP_DMY_DASH} {DEP_YYYYMMDD} {DEP_MDY} {ADULTS}  |  hotels: {DEST} {DEST_SHORT} {DEST_KAYAK} {IN} {OUT} {ADULTS}",
+ "flights": [
+  {
+   "name": "Skyscanner",
+   "group": "agency",
+   "prefilled": true,
+   "url": "https://www.skyscanner.co.in/transport/flights/{FROM_L}/{TO_L}/{DEP_YYMMDD}/?adultsv2={ADULTS}&cabinclass=economy",
+   "urlRet": "https://www.skyscanner.co.in/transport/flights/{FROM_L}/{TO_L}/{DEP_YYMMDD}/{RET_YYMMDD}/?adultsv2={ADULTS}&cabinclass=economy"
+  },
+  {
+   "name": "MakeMyTrip",
+   "group": "agency",
+   "prefilled": true,
+   "url": "https://www.makemytrip.com/flight/search?itinerary={FROM}-{TO}-{DEP_DMY}&tripType=O&paxType=A-{ADULTS}_C-0_I-0&intl={INTL}&cabinClass=E",
+   "urlRet": "https://www.makemytrip.com/flight/search?itinerary={FROM}-{TO}-{DEP_DMY}_{TO}-{FROM}-{RET_DMY}&tripType=R&paxType=A-{ADULTS}_C-0_I-0&intl={INTL}&cabinClass=E"
+  },
+  {
+   "name": "Goibibo",
+   "group": "agency",
+   "prefilled": true,
+   "url": "https://www.goibibo.com/flights/air-{FROM}-{TO}-{DEP_YYYYMMDD}--{ADULTS}-0-0-E-D/"
+  },
+  {
+   "name": "Yatra",
+   "group": "agency",
+   "prefilled": true,
+   "url": "https://flight.yatra.com/air-search-ui/dom2/trigger?type=O&viewName=normal&flexi=0&noOfSegments=1&origin={FROM}&originCountry={FROM_CC}&destination={TO}&destinationCountry={TO_CC}&flight_depart_date={DEP_DMY}&ADT={ADULTS}&CHD=0&INF=0&class=Economy&source=fresco-home"
+  },
+  {
+   "name": "EaseMyTrip",
+   "group": "agency",
+   "prefilled": true,
+   "url": "https://flight.easemytrip.com/FlightList/Index?srcCode={FROM}&destCode={TO}&depDate={DEP_DMY}&adult={ADULTS}&child=0&infant=0&cabin=0&tripType=O"
+  },
+  {
+   "name": "Wego",
+   "group": "agency",
+   "prefilled": true,
+   "url": "https://www.wego.co.in/flights/{FROM}/{TO}/{DEP}?adults={ADULTS}&cabin=economy"
+  },
+  {
+   "name": "Agoda Flights",
+   "group": "agency",
+   "prefilled": true,
+   "url": "https://www.agoda.com/flights/results?departureFrom={FROM}&arrivalTo={TO}&departDate={DEP}&adults={ADULTS}&cabinType=Economy&tripType=OneWay"
+  },
+  {
+   "name": "Booking.com Flights",
+   "group": "agency",
+   "prefilled": true,
+   "url": "https://flights.booking.com/flights/{FROM}.AIRPORT-{TO}.AIRPORT/?type=ONEWAY&adults={ADULTS}&cabinClass=ECONOMY&from={FROM}.AIRPORT&to={TO}.AIRPORT&depart={DEP}&currency=INR"
+  },
+  {
+   "name": "Aviasales",
+   "group": "agency",
+   "prefilled": true,
+   "url": "https://www.aviasales.in/search/{FROM}{DEP_DDMM}{TO}{ADULTS}?currency=inr",
+   "urlRet": "https://www.aviasales.in/search/{FROM}{DEP_DDMM}{TO}{RET_DDMM}{ADULTS}?currency=inr"
+  },
+  {
+   "name": "Jetcost",
+   "group": "agency",
+   "prefilled": true,
+   "url": "https://www.jetcost.co.in/flights/{FROM}-{TO}/{DEP}"
+  },
+  {
+   "name": "Cheapflights",
+   "group": "agency",
+   "prefilled": true,
+   "url": "https://www.cheapflights.com/flight-search/{FROM}-{TO}/{DEP}?sort=price_a",
+   "urlRet": "https://www.cheapflights.com/flight-search/{FROM}-{TO}/{DEP}/{RET}?sort=price_a"
+  },
+  {
+   "name": "CheapOair",
+   "group": "agency",
+   "prefilled": true,
+   "url": "https://www.cheapoair.com/air/listing?d1={FROM}&r1={TO}&dt1={DEP}&tripType=ONEWAYTRIP&cl=ECONOMY&ad={ADULTS}"
+  },
+  {
+   "name": "Via.com",
+   "group": "agency",
+   "prefilled": true,
+   "url": "https://in.via.com/flight-booking/search/{FROM}-{TO}/{DEP_DMY_DASH}"
+  },
+  {
+   "name": "Opodo",
+   "group": "agency",
+   "prefilled": true,
+   "url": "https://www.opodo.in/travel/#results/type=O;dep={DEP};from={FROM};to={TO};internal=false;adults={ADULTS};children=0;infants=0;cabin=ECONOMY"
+  },
+  {
+   "name": "Almosafer",
+   "group": "agency",
+   "prefilled": true,
+   "url": "https://www.almosafer.com/en/flights/{FROM}-{TO}/{DEP}/Economy/{ADULTS}Adult"
+  },
+  {
+   "name": "Priceline",
+   "group": "agency",
+   "prefilled": true,
+   "url": "https://www.priceline.com/m/fly/search/{FROM}-{TO}-{DEP_YYYYMMDD}/?cabin-class=ECO&num-adults={ADULTS}"
+  },
+  {
+   "name": "Orbitz",
+   "group": "agency",
+   "prefilled": true,
+   "url": "https://www.orbitz.com/Flights-Search?trip=oneway&leg1=from:{FROM},to:{TO},departure:{DEP_MDY}TANYT&passengers=adults:{ADULTS}&mode=search"
+  },
+  {
+   "name": "Gotogate India",
+   "group": "agency",
+   "prefilled": false,
+   "url": "https://in.gotogate.com/"
+  },
+  {
+   "name": "IndiGo",
+   "group": "airline",
+   "prefilled": false,
+   "url": "https://www.goindigo.in/"
+  },
+  {
+   "name": "Air India",
+   "group": "airline",
+   "prefilled": false,
+   "url": "https://www.airindia.com/"
+  },
+  {
+   "name": "SpiceJet",
+   "group": "airline",
+   "prefilled": false,
+   "url": "https://www.spicejet.com/"
+  },
+  {
+   "name": "Air India Express",
+   "group": "airline",
+   "prefilled": false,
+   "url": "https://www.airindiaexpress.com/"
+  },
+  {
+   "name": "Emirates",
+   "group": "airline",
+   "prefilled": false,
+   "url": "https://www.emirates.com/in/english/"
+  },
+  {
+   "name": "Qatar Airways",
+   "group": "airline",
+   "prefilled": false,
+   "url": "https://www.qatarairways.com/en-in/homepage.html"
+  },
+  {
+   "name": "Singapore Airlines",
+   "group": "airline",
+   "prefilled": false,
+   "url": "https://www.singaporeair.com/en_UK/in/home"
+  }
+ ],
+ "hotels": [
+  {
+   "name": "Kayak Hotels",
+   "group": "agency",
+   "prefilled": true,
+   "url": "https://www.kayak.co.in/hotels/{DEST_KAYAK}/{IN}/{OUT}/{ADULTS}adults"
+  },
+  {
+   "name": "Momondo Hotels",
+   "group": "agency",
+   "prefilled": true,
+   "url": "https://www.momondo.in/hotels/{DEST_KAYAK}/{IN}/{OUT}/{ADULTS}adults"
+  },
+  {
+   "name": "ixigo Hotels",
+   "group": "agency",
+   "prefilled": true,
+   "url": "https://www.ixigo.com/hotels/search?city={DEST_SHORT}&checkIn={IN}&checkOut={OUT}&rooms=1&adults={ADULTS}"
+  },
+  {
+   "name": "Vrbo",
+   "group": "agency",
+   "prefilled": true,
+   "url": "https://www.vrbo.com/search?destination={DEST}&startDate={IN}&endDate={OUT}&adults={ADULTS}"
+  },
+  {
+   "name": "Tripadvisor",
+   "group": "agency",
+   "prefilled": false,
+   "note": "place only, set the dates on the site",
+   "url": "https://www.tripadvisor.in/Search?q={DEST_SHORT}"
+  },
+  {
+   "name": "MakeMyTrip Hotels",
+   "group": "agency",
+   "prefilled": false,
+   "url": "https://www.makemytrip.com/hotels/"
+  },
+  {
+   "name": "Goibibo Hotels",
+   "group": "agency",
+   "prefilled": false,
+   "url": "https://www.goibibo.com/hotels/"
+  },
+  {
+   "name": "Cleartrip Hotels",
+   "group": "agency",
+   "prefilled": false,
+   "url": "https://www.cleartrip.com/hotels/"
+  },
+  {
+   "name": "Yatra Hotels",
+   "group": "agency",
+   "prefilled": false,
+   "url": "https://hotel.yatra.com/"
+  },
+  {
+   "name": "EaseMyTrip Hotels",
+   "group": "agency",
+   "prefilled": false,
+   "url": "https://hotel.easemytrip.com/"
+  },
+  {
+   "name": "Skyscanner Hotels",
+   "group": "agency",
+   "prefilled": false,
+   "url": "https://www.skyscanner.co.in/hotels"
+  },
+  {
+   "name": "Wego Hotels",
+   "group": "agency",
+   "prefilled": false,
+   "url": "https://www.wego.co.in/hotels"
+  },
+  {
+   "name": "Trivago",
+   "group": "agency",
+   "prefilled": false,
+   "url": "https://www.trivago.in/"
+  },
+  {
+   "name": "Klook Hotels",
+   "group": "agency",
+   "prefilled": false,
+   "url": "https://www.klook.com/en-IN/hotels/"
+  },
+  {
+   "name": "Zostel",
+   "group": "chain",
+   "prefilled": false,
+   "url": "https://www.zostel.com/"
+  },
+  {
+   "name": "goSTOPS",
+   "group": "chain",
+   "prefilled": false,
+   "url": "https://www.gostops.com/"
+  },
+  {
+   "name": "Taj Hotels",
+   "group": "chain",
+   "prefilled": false,
+   "url": "https://www.tajhotels.com/en-in/"
+  },
+  {
+   "name": "Lemon Tree Hotels",
+   "group": "chain",
+   "prefilled": false,
+   "url": "https://www.lemontreehotels.com/"
+  },
+  {
+   "name": "Marriott",
+   "group": "chain",
+   "prefilled": false,
+   "url": "https://www.marriott.com/default.mi"
+  },
+  {
+   "name": "Hilton",
+   "group": "chain",
+   "prefilled": false,
+   "url": "https://www.hilton.com/en/"
+  },
+  {
+   "name": "Accor",
+   "group": "chain",
+   "prefilled": false,
+   "url": "https://all.accor.com/"
+  },
+  {
+   "name": "IHG",
+   "group": "chain",
+   "prefilled": false,
+   "url": "https://www.ihg.com/hotels/us/en/reservation"
+  },
+  {
+   "name": "Hyatt",
+   "group": "chain",
+   "prefilled": false,
+   "url": "https://www.hyatt.com/"
+  },
+  {
+   "name": "Rehlat Hotels",
+   "group": "agency",
+   "prefilled": false,
+   "url": "https://www.rehlat.com/en/hotels"
+  },
+  {
+   "name": "Almosafer Hotels",
+   "group": "agency",
+   "prefilled": false,
+   "url": "https://www.almosafer.com/en/hotels"
+  }
+ ],
+ "flightsBackup": [
+  {
+   "name": "Google Flights",
+   "group": "backup",
+   "prefilled": true,
+   "url": "https://www.google.com/travel/flights?hl=en&curr=INR&q=One%20way%20flights%20from%20{FROM}%20to%20{TO}%20on%20{DEP}%20for%20{ADULTS}%20adults",
+   "urlRet": "https://www.google.com/travel/flights?hl=en&curr=INR&q=Flights%20from%20{FROM}%20to%20{TO}%20on%20{DEP}%20through%20{RET}%20for%20{ADULTS}%20adults"
+  },
+  {
+   "name": "HappyFares",
+   "group": "backup",
+   "prefilled": true,
+   "url": "https://www.happyfares.in/flights/origin={FROM}&destination={TO}&onward={DEP_DMY_DASH}&return=&type=DOMESTIC&class=ECONOMY&adult={ADULTS}&child=0&infant=0&direct=&discount=&nocache=&defence=&originName=&destinationName=&BType=&student=&senior=&doctor=&ccode=IN"
+  },
+  {
+   "name": "Kiwi.com",
+   "group": "backup",
+   "prefilled": true,
+   "url": "https://www.kiwi.com/en/search/results/{FROM_L}/{TO_L}/{DEP}/no-return?currency=INR&sortBy=price"
+  },
+  {
+   "name": "Skiplagged",
+   "group": "backup",
+   "prefilled": true,
+   "url": "https://skiplagged.com/flights/{FROM}/{TO}/{DEP}"
+  },
+  {
+   "name": "eDreams",
+   "group": "backup",
+   "prefilled": true,
+   "url": "https://www.edreams.in/travel/#results/type=O;dep={DEP};from={FROM};to={TO};internal=false;adults={ADULTS};children=0;infants=0;cabin=ECONOMY"
+  },
+  {
+   "name": "ixigo",
+   "group": "backup",
+   "prefilled": true,
+   "url": "https://www.ixigo.com/search/result/flight?from={FROM}&to={TO}&date={DEP_DDMMYYYY}&adults={ADULTS}&children=0&infants=0&class=e&source=Search+Form"
+  },
+  {
+   "name": "Cleartrip",
+   "group": "backup",
+   "prefilled": true,
+   "url": "https://www.cleartrip.com/flights/results?adults={ADULTS}&childs=0&infants=0&class=Economy&depart_date={DEP_DMY}&from={FROM}&to={TO}&intl={INTL_YN}"
+  },
+  {
+   "name": "Trip.com",
+   "group": "backup",
+   "prefilled": true,
+   "url": "https://in.trip.com/flights/showfarefirst?dcity={FROM_L}&acity={TO_L}&ddate={DEP}&triptype=ow&class=y&quantity={ADULTS}"
+  },
+  {
+   "name": "Expedia",
+   "group": "backup",
+   "prefilled": true,
+   "url": "https://www.expedia.co.in/Flights-Search?trip=oneway&leg1=from:{FROM},to:{TO},departure:{DEP_DMY}TANYT&passengers=adults:{ADULTS}&mode=search"
+  },
+  {
+   "name": "Momondo",
+   "group": "backup",
+   "prefilled": true,
+   "url": "https://www.momondo.in/flight-search/{FROM}-{TO}/{DEP}/{ADULTS}adults?sort=price_a",
+   "urlRet": "https://www.momondo.in/flight-search/{FROM}-{TO}/{DEP}/{RET}/{ADULTS}adults?sort=price_a"
+  },
+  {
+   "name": "Kayak",
+   "group": "backup",
+   "prefilled": true,
+   "url": "https://www.kayak.co.in/flights/{FROM}-{TO}/{DEP}/{ADULTS}adults?sort=price_a",
+   "urlRet": "https://www.kayak.co.in/flights/{FROM}-{TO}/{DEP}/{RET}/{ADULTS}adults?sort=price_a"
+  },
+  {
+   "name": "VietJet website",
+   "group": "backup",
+   "prefilled": false,
+   "url": "https://www.vietjetair.com/en"
+  },
+  {
+   "name": "Akasa Air website",
+   "group": "backup",
+   "prefilled": false,
+   "url": "https://www.akasaair.com/"
+  }
+ ],
+ "hotelsBackup": [
+  {
+   "name": "Google Hotels",
+   "group": "backup",
+   "prefilled": true,
+   "url": "https://www.google.com/travel/search?hl=en&curr=INR&q=hotels%20in%20{DEST}%20from%20{IN_LONG}%20to%20{OUT_LONG}%20for%20{ADULTS}%20adults"
+  },
+  {
+   "name": "Booking.com",
+   "group": "backup",
+   "prefilled": true,
+   "url": "https://www.booking.com/searchresults.html?ss={DEST}&checkin={IN}&checkout={OUT}&group_adults={ADULTS}&no_rooms=1&selected_currency=INR&order=price"
+  },
+  {
+   "name": "Agoda",
+   "group": "backup",
+   "prefilled": true,
+   "url": "https://www.agoda.com/search?textToSearch={DEST_SHORT}&checkIn={IN}&los={NIGHTS}&rooms=1&adults={ADULTS}&currency=INR"
+  },
+  {
+   "name": "Vio",
+   "group": "backup",
+   "prefilled": false,
+   "url": "https://www.vio.com/"
+  },
+  {
+   "name": "Trip.com Hotels",
+   "group": "backup",
+   "prefilled": false,
+   "url": "https://in.trip.com/hotels/"
+  },
+  {
+   "name": "Expedia Hotels",
+   "group": "backup",
+   "prefilled": true,
+   "url": "https://www.expedia.co.in/Hotel-Search?destination={DEST}&startDate={IN}&endDate={OUT}&adults={ADULTS}&rooms=1"
+  },
+  {
+   "name": "Hotels.com",
+   "group": "backup",
+   "prefilled": true,
+   "url": "https://in.hotels.com/Hotel-Search?destination={DEST}&startDate={IN}&endDate={OUT}&adults={ADULTS}&rooms=1"
+  },
+  {
+   "name": "OYO",
+   "group": "backup",
+   "prefilled": false,
+   "url": "https://www.oyorooms.com/hotels-in-{DEST_SLUG}/"
+  },
+  {
+   "name": "FabHotels",
+   "group": "backup",
+   "prefilled": false,
+   "url": "https://www.fabhotels.com/hotels-in-{DEST_SLUG}"
+  },
+  {
+   "name": "Treebo",
+   "group": "backup",
+   "prefilled": false,
+   "url": "https://www.treebo.com/hotels-in-{DEST_SLUG}/"
+  },
+  {
+   "name": "Airbnb",
+   "group": "backup",
+   "prefilled": true,
+   "url": "https://www.airbnb.co.in/s/{DEST}/homes?checkin={IN}&checkout={OUT}&adults={ADULTS}"
+  },
+  {
+   "name": "Hostelworld",
+   "group": "backup",
+   "prefilled": false,
+   "url": "https://www.hostelworld.com/hostels/{DEST_SHORT}"
+  }
+ ]
+}

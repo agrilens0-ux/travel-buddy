@@ -182,6 +182,12 @@ def main(compare_dir, assets_dir):
         key = (fold(a[2].split(" (")[0]), a[4])
         if key not in cities:
             cities[key] = (0, a[2].split(" (")[0], "", a[3], a[4])
+    for d in dests:
+        # every Place is also a hotel destination (its own search text, e.g. "Ubud")
+        text = PLACE_MAP.get(d["id"], (d["city"].split(" & ")[0].split(",")[0], ""))[0]
+        key = (fold(text), d["countryCode"])
+        if key not in cities:
+            cities[key] = (0, text, d["region"], d["country"], d["countryCode"])
     crow = []
     for t in sorted(cities.values(), key=lambda t: (t[4] != "IN", -t[0], t[1])):
         crow.append([t[1], t[2], t[3], t[4], ALIASES.get(fold(t[1]), ""), int(t[0] / 1000)])

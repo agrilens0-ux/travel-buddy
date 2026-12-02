@@ -16,6 +16,7 @@ internal object WipeList {
         "tm_expiry",                        // which document-expiry alerts were already shown (holds document ids)
         "destination_wishlist", "destination_filter",   // saved destinations
         "tm_shortcut_use",                  // which shortcuts you use most
+        "tm_compare",                       // the last 5 flight and hotel searches
         "tm_ledgers_decoy", "tm_people_decoy", "tm_gxlinks_decoy",   // the decoy mode's own headings, names and links (fake data, erased too)
     )
 
