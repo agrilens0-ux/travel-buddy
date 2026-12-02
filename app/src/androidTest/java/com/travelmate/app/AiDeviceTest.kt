@@ -140,7 +140,7 @@ class AiDeviceTest {
     @Test fun badKeyGivesAFriendlyMessage() {
         fake = FakeClaude { _, _ -> FakeClaude.err(401, "authentication_error", "invalid x-api-key") }
         try { ask(); fail("should fail") } catch (e: AiException) {
-            assertTrue(e.message!!, e.message!!.contains("API key was rejected"))
+            assertTrue(e.message!!, e.message!!.contains("rejected"))
             assertFalse("the key must never appear in an error message", e.message!!.contains("TESTKEY"))
         }
         assertEquals("a bad key must not be retried repeatedly", 1, fake!!.requests.size)

@@ -21,7 +21,7 @@ class LangPackTest {
 
         // The system download manager retries mid-transfer SSL errors by itself, so on a flaky link this takes 170 s to over 4 minutes.
         // The app stops waiting after 5 minutes per attempt (3 attempts), so allow 7 minutes here before calling it a failure.
-        withTimeout(420_000) { l.download("es", allowMobileData = false) }
+        withTimeout(420_000) { l.download("es", allowMobileData = true) }   // the emulator reports a metered link
         assertTrue("es should be present after download", "es" in l.downloaded())
 
         val english = l.translate("¿Dónde está el baño?", "es", "en").lowercase()

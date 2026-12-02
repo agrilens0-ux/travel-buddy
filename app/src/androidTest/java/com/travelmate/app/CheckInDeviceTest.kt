@@ -43,7 +43,7 @@ class CheckInDeviceTest {
             assertTrue("not showing", waitUntil { nm.activeNotifications.any { it.id == CheckIn.NOTIF_FIRST } }); val n = nm.activeNotifications.first { it.id == CheckIn.NOTIF_FIRST }.notification
             assertEquals("Safety check-in: time is up", n.extras.getString("android.title"))
             assertNotNull("lock-screen version missing", n.publicVersion)
-            assertEquals("Safety check-in", n.publicVersion.extras.getString("android.title"))
+            assertEquals(com.travelmate.app.docs.PrivateNotif.PUBLIC_TITLE, n.publicVersion.extras.getString("android.title")); assertEquals(com.travelmate.app.docs.PrivateNotif.TEXT_SAFETY, n.publicVersion.extras.getString("android.text"))
             assertNotNull("tapping must open the app", n.contentIntent)
 
             // a stale job (from before the deadline was changed) must stay silent
