@@ -78,6 +78,7 @@ class MainActivity : Activity() {
         val token = i?.getStringExtra("token") ?: return
         if (token == autoToken) return
         autoToken = token
+        i.getStringExtra("soak")?.let { SearchManager.startSoak(it.toInt(), i.getStringExtra("keepalive") == "1"); return }
         val kinds = when (i.getStringExtra("kinds")) { "flights" -> setOf(Kind.FLIGHTS); "hotels" -> setOf(Kind.HOTELS); else -> setOf(Kind.FLIGHTS, Kind.HOTELS) }
         val only = i.getStringExtra("only")?.split(",")?.filter { it.isNotBlank() }?.toSet() ?: emptySet()
         SearchManager.config = SurveyConfig(kinds, i.getStringExtra("set") ?: "standard", i.getStringExtra("cycles")?.toInt() ?: 1,

@@ -125,6 +125,31 @@ class SiteReader(private val app: Context) {
 
     private suspend fun scroll(wv: WebView, px: Int) { eval(wv, "(function(){window.scrollBy(0,$px);document.querySelectorAll('*').forEach(function(e){if(e.scrollHeight>e.clientHeight+200&&e.clientHeight>300){var s=getComputedStyle(e).overflowY;if(s==='auto'||s==='scroll')e.scrollTop+=$px;}});return 'ok';})()") }
 
+    /**
+     * Background-behaviour probe, not a site test: loads example.com, runs a 1 s JS timer and a 5 s fetch of a tiny static file, and polls every
+     * 500 ms for [durationMs]. Logs every 10 s how many timer ticks / fetches happened and the longest gap between two polls.
+     */
+    suspend fun soak(durationMs: Long, log: (String) -> Unit) = withContext(Dispatchers.Main.immediate) {
+        val probe = Probe()
+        val wv = newWebView(probe, desktopUserAgent())
+        try {
+            wv.loadUrl("https://example.com/")
+            delay(3000)
+            eval(wv, "window.__t=0;window.__f=0;window.__e=0;setInterval(function(){window.__t++},1000);setInterval(function(){fetch('https://www.gstatic.com/generate_204',{cache:'no-store',mode:'no-cors'}).then(function(){window.__f++}).catch(function(){window.__e++})},5000);'ok'")
+            val t0 = SystemClock.elapsedRealtime(); var last = t0; var maxGap = 0L; var lastLog = t0; var polls = 0
+            while (SystemClock.elapsedRealtime() - t0 < durationMs) {
+                delay(500)
+                val now = SystemClock.elapsedRealtime(); maxGap = maxOf(maxGap, now - last); last = now; polls++
+                if (now - lastLog >= 10_000) {
+                    lastLog = now
+                    val s = eval(wv, "window.__t+','+window.__f+','+window.__e")
+                    log("SOAK t=${(now - t0) / 1000}s polls=$polls maxPollGapMs=$maxGap jsTicks,fetchOk,fetchErr=$s")
+                    maxGap = 0
+                }
+            }
+        } finally { withContext(NonCancellable) { try { wv.destroy() } catch (_: Throwable) {} } }
+    }
+
     /** Runs one job and fills the result. Safe to call from any coroutine; the WebView work happens on the main thread. */
     suspend fun read(job: Job, url: String, res: RunResult, onProgress: () -> Unit = {}) = withContext(Dispatchers.Main.immediate) {
         val site = job.site
@@ -196,7 +221,7 @@ class SiteReader(private val app: Context) {
             val marker = Classifier.resultsMarker(site, finalText, f)
             val (state0, note0) = Classifier.classify(site, lastTitle + "\n" + finalText, f, probe.httpStatus, probe.started, marker)
             var state = state0; var note = note0
-            if (probe.mainError != null && finalText.length < 40) { state = PageState.NO_LOAD; note = "load error: ${probe.mainError}" }
+            if (probe.mainError != null && (finalText.length < 40 || finalText.startsWith("Webpage not available"))) { state = PageState.NO_LOAD; note = "load error: ${probe.mainError}" }
             else if (!probe.started && finalText.length < 40) { state = PageState.NO_LOAD; note = "no page loaded in ${site.timeoutMs / 1000} s" }
             else if (state == PageState.BLANK && probe.finished.not()) { state = PageState.NO_LOAD; note = "page never finished loading, text empty" }
             if (state == PageState.PRICES && !marker && site.waitRegex != null) { state = PageState.FORM_ONLY }

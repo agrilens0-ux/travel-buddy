@@ -74,6 +74,16 @@ object SearchManager {
         runJob = scope.launch { runSurvey(cfg) }
     }
 
+    /** Test helper: a long, harmless probe (see SiteReader.soak). Optionally under the foreground service. */
+    fun startSoak(minutes: Int, keepAlive: Boolean) {
+        if (_state.value.running) return
+        _state.value = SurveyState(running = true, configText = "soak ${minutes} min keepAlive=$keepAlive", message = "Soak test running", startedAtMs = System.currentTimeMillis())
+        if (keepAlive) try { ContextCompat.startForegroundService(app, Intent(app, KeepAliveService::class.java)) } catch (e: Throwable) { log("fgs failed: ${e.message}") }
+        runJob = scope.launch {
+            try { reader.soak(minutes * 60_000L) { log(it) }; finish("Soak done") } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) { finish("Soak failed: $e") }
+        }
+    }
+
     fun cancel() { runJob?.cancel(); finish("Cancelled") }
 
     private fun finish(msg: String) {
