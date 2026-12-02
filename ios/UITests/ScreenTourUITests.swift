@@ -47,9 +47,11 @@ final class ScreenTourUITests: XCTestCase {
         guard t.waitForExistence(timeout: 10) else { log.append("MISSING TAB \(tab)"); XCTFail("tab \(tab) missing"); return false }
         // a sheet (Phrasebook, SOS, a system sheet) left open covers the tab bar: close it first
         var tries = 0
-        while !t.isHittable && tries < 5 {
+        // (isHittable can say yes for a tab bar behind a sheet, so an open "Done" button also counts as an open sheet)
+        while (!t.isHittable || app.buttons["Done"].exists) && tries < 6 {
             let done = app.buttons["Done"].firstMatch
-            if done.exists { done.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() } else { app.swipeDown() }
+            if done.exists && tries % 2 == 0 { done.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
+            else { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95))) }
             sleep(1); tries += 1
         }
         dismissKeyboard(); t.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(1); return true
