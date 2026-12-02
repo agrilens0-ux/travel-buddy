@@ -65,7 +65,7 @@ object Catalog {
 
     val flights: List<SiteDef> = listOf(
         SiteDef("Google Flights", Kind.FLIGHTS, "https://www.google.com/travel/flights?hl=en&curr=INR&q={GF_Q}",
-            waitRegex = """\d{1,2}:\d{2} ?[AP]M\s*[–-]\s*\d{1,2}:\d{2} ?[AP]M""", scrolls = 1),
+            scrolls = 1, timeoutMs = 45_000),
         SiteDef("ixigo", Kind.FLIGHTS, "https://www.ixigo.com/search/result/flight?from={FROM}&to={TO}&date={DEP_DDMMYYYY}&adults={ADULTS}&children=0&infants=0&class=e&source=Search+Form",
             clicks = listOf("\\+\\s?\\d+ More"), scrolls = 2, settleMs = 3000),
         SiteDef("Cleartrip", Kind.FLIGHTS, "https://www.cleartrip.com/flights/results?adults={ADULTS}&childs=0&infants=0&class=Economy&depart_date={DEP_DMY}&from={FROM}&to={TO}&intl={INTL_YN}",
