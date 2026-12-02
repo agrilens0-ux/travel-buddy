@@ -85,6 +85,12 @@ extension Nearby {
     /// "500 m", "1 km", "2.5 km".
     public static func radiusText(_ m: Int) -> String { m < 1000 ? "\(m) m" : (m % 1000 == 0 ? "\(m / 1000) km" : "\(JFormat.fixed(Double(m) / 1000.0, 1)) km") }
 
+    /// "Food 40, Bars and pubs 12 ..." for the kinds that have places.
+    public static func countsText(_ places: [Place]) -> String {
+        var n: [String: Int] = [:]; for p in places { n[p.category, default: 0] += 1 }
+        return labels.filter { $0.0 != VEG && (n[$0.0] ?? 0) > 0 }.map { "\($0.1) \(n[$0.0]!)" }.joined(separator: ", ")
+    }
+
     /// Overpass sometimes answers 200 but says in a "remark" that it ran out of time or memory, with no rows. Then the next server should be asked.
     public static func isBusyReply(_ json: String) -> Bool {
         guard let o = (try? JSONSerialization.jsonObject(with: Data(json.utf8))) as? [String: Any] else { return false }
