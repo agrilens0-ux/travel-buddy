@@ -78,7 +78,7 @@ class CompareLinksTest {
         assertTrue(round["MakeMyTrip"]!!.url.contains("BOM-DEL-20/12/2026_DEL-BOM-05/01/2027"))
         assertEquals("opens the outbound flight; add the return on the site", round["Goibibo"]!!.note)
         val hot = CompareLinks.buildLinks(CompareKind.HOTELS, hotel, sites[CompareKind.HOTELS]!!, today).associateBy { it.name }
-        assertEquals("https://www.kayak.co.in/hotels/Goa,India/2026-12-20/2026-12-24/2adults", hot["Kayak Hotels"]!!.url)
+        assertEquals("https://www.kayak.co.in/hotels", hot["Kayak Hotels"]!!.url); assertTrue(hot["Vrbo"]!!.url.contains("destination=Goa%2C%20India&startDate=2026-12-20"))
         assertTrue(hot["Booking.com"]!!.url.contains("ss=Goa%2C%20India&checkin=2026-12-20&checkout=2026-12-24&group_adults=2"))
         assertEquals("opens the home page: type your stay", hot["Taj Hotels"]!!.note)
         // no site may claim a price

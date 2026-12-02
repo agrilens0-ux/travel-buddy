@@ -160,14 +160,14 @@
   {
    "name": "Kayak Hotels",
    "group": "agency",
-   "prefilled": true,
-   "url": "https://www.kayak.co.in/hotels/{DEST_KAYAK}/{IN}/{OUT}/{ADULTS}adults"
+   "prefilled": false,
+   "url": "https://www.kayak.co.in/hotels"
   },
   {
    "name": "Momondo Hotels",
    "group": "agency",
-   "prefilled": true,
-   "url": "https://www.momondo.in/hotels/{DEST_KAYAK}/{IN}/{OUT}/{ADULTS}adults"
+   "prefilled": false,
+   "url": "https://www.momondo.in/hotels"
   },
   {
    "name": "ixigo Hotels",
