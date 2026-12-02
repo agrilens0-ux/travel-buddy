@@ -42,18 +42,29 @@ final class ScreenTourUITests: XCTestCase {
         if app.keyboards.count > 0 { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.06)).tap() }
         _ = app.keyboards.element.waitForNonExistence(timeout: 2)
     }
+    /// Closes every sheet or full-screen card that is still open (Phrasebook, SOS card, the simulator's "Translation is not supported" sheet, ...),
+    /// one at a time, until the tab bar can be tapped. Writes the screen description to the tour folder if something stays open.
+    private func closeSheets(until t: XCUIElement) {
+        var tries = 0
+        func hittable(_ q: XCUIElementQuery) -> XCUIElement? { q.allElementsBoundByIndex.first { $0.exists && $0.isHittable } }
+        while tries < 10 {
+            let close = hittable(app.buttons.matching(identifier: "Close"))
+            let done = hittable(app.buttons.matching(identifier: "Done")) ?? hittable(app.buttons.matching(identifier: "chat-sheet-done"))
+            if let c = close { c.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
+            else if let d = done { d.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
+            else if !t.isHittable { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95))) }
+            else { return }
+            sleep(1); tries += 1
+        }
+        log.append("a sheet stayed open before switching tabs")
+        try? app.debugDescription.write(toFile: "\(dir)/sheet_stuck.txt", atomically: true, encoding: .utf8)
+    }
+
     private func openTab(_ tab: String) -> Bool {
         let t = app.tabBars.buttons[tab]
         guard t.waitForExistence(timeout: 10) else { log.append("MISSING TAB \(tab)"); XCTFail("tab \(tab) missing"); return false }
         // a sheet (Phrasebook, SOS, a system sheet) left open covers the tab bar: close it first
-        var tries = 0
-        // (isHittable can say yes for a tab bar behind a sheet, so an open "Done" button also counts as an open sheet)
-        while (!t.isHittable || app.buttons["Done"].exists) && tries < 6 {
-            let done = app.buttons["Done"].firstMatch
-            if done.exists && tries % 2 == 0 { done.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
-            else { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95))) }
-            sleep(1); tries += 1
-        }
+        closeSheets(until: t)
         dismissKeyboard(); t.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); sleep(1); return true
     }
 
