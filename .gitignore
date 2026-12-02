@@ -31,3 +31,7 @@ keystore.properties
 
 # leftover screenshots from test runs
 tour-shots*/
+
+# stray screenshots from agent runs
+/flow_trip_*.png
+/tab_*.png

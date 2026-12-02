@@ -61,7 +61,7 @@ final class PinService {
         save("duress", pin); return true
     }
     /// Removing the main PIN also removes the duress PIN.
-    func removeMain() { for k in ["main.salt", "main.hash", "duress.salt", "duress.hash"] { store.remove(k) }; defaults.removeObject(forKey: "tm_wipe_limit"); defaults.removeObject(forKey: "tm_pin_failures") }
+    func removeMain() { for k in ["main.salt", "main.hash", "duress.salt", "duress.hash"] { store.remove(k) }; defaults.removeObject(forKey: "tm_wipe_limit"); defaults.removeObject(forKey: "tm_pin_failures"); defaults.removeObject(forKey: "tm_pin_delay") }
     func removeDuress() { store.remove("duress.salt"); store.remove("duress.hash") }
 
     func check(_ pin: String) -> PinResult {
@@ -74,5 +74,18 @@ final class PinService {
     var failures: Int { defaults.integer(forKey: "tm_pin_failures") }
     /// True when the limit was reached and real data must now be erased.
     func recordFailure() -> Bool { defaults.set(failures + 1, forKey: "tm_pin_failures"); return wipeLimit > 0 && failures >= wipeLimit }
-    func resetFailures() { defaults.set(0, forKey: "tm_pin_failures") }
+    func resetFailures() { defaults.set(0, forKey: "tm_pin_failures"); defaults.removeObject(forKey: "tm_pin_delay") }
+
+    // MARK: wrong-try delay (Android security/PinDelay.kt): after 5 wrong tries in a row, wait 30 s, 1, 5, 15, then 30 min; kept across restarts
+    static func wallNowMs() -> Int64 { Int64(Date().timeIntervalSince1970 * 1000) }
+    /// Milliseconds since boot, including the time the phone slept; goes back to a small number after a restart.
+    static func elapsedNowMs() -> Int64 { Int64(clock_gettime_nsec_np(CLOCK_MONOTONIC) / 1_000_000) }
+
+    var delayState: PinDelay.State {
+        get { (defaults.data(forKey: "tm_pin_delay").flatMap { try? JSONDecoder().decode(PinDelay.State.self, from: $0) }) ?? PinDelay.State() }
+        set { if let d = try? JSONEncoder().encode(newValue) { defaults.set(d, forKey: "tm_pin_delay") } }
+    }
+    /// Milliseconds the lock screen must still wait before it takes another try (0 = open).
+    func delayRemainingMs(wall: Int64 = PinService.wallNowMs(), elapsed: Int64 = PinService.elapsedNowMs()) -> Int64 { PinDelay.remainingMs(delayState, wallNow: wall, elapsedNow: elapsed) }
+    func noteWrongForDelay(wall: Int64 = PinService.wallNowMs(), elapsed: Int64 = PinService.elapsedNowMs()) { delayState = PinDelay.afterWrong(delayState, wallNow: wall, elapsedNow: elapsed) }
 }

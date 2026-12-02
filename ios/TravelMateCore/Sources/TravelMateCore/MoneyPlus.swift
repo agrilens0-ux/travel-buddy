@@ -317,7 +317,7 @@ public enum SettleMessage {
 
     public static func build(heading: String, lines: [Line]) -> String {
         if lines.isEmpty { return "Settling up, \(heading): everyone is even. Nothing to pay." }
-        var s = "Settling up, \(heading) (fewest payments)\n"
+        var s = "Settling up, \(heading) \(SettleText.messageSuffix)\n"
         for l in lines { s += "- \(l.from) pays \(l.to) \(Splitter.format(l.amountMinor)) \(l.currency)\n" }
         return s + "Sent from Travel Buddy."
     }

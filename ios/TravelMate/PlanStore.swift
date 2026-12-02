@@ -114,16 +114,12 @@ enum PlanReminders {
     /// Removes the old reminders and sets the new ones.
     static func reschedule(_ events: [PlanEvent], extras: [Int64: PlanExtra] = [:], now: Int64 = Int64(Date().timeIntervalSince1970 * 1000)) async {
         let c = UNUserNotificationCenter.current()
-        c.setNotificationCategories([UNNotificationCategory(identifier: "plan", actions: [], intentIdentifiers: [], hiddenPreviewsBodyPlaceholder: "Open Travel Buddy to see it", options: [])])
         let old = await c.pendingNotificationRequests().map { $0.identifier }.filter { $0.hasPrefix(prefix) }
         c.removePendingNotificationRequests(withIdentifiers: old)
         let list = requests(events, extras: extras, now: now)
-        guard !list.isEmpty, (try? await c.requestAuthorization(options: [.alert, .sound])) == true else { return }
+        guard !list.isEmpty, await LocalNotify.authorized(c) else { return }
         for r in list {
-            let content = UNMutableNotificationContent()
-            content.title = r.title; content.body = r.body; content.categoryIdentifier = "plan"
-            let delay = max(Double(r.at - now) / 1000, 1)
-            try? await c.add(UNNotificationRequest(identifier: r.id, content: content, trigger: UNTimeIntervalNotificationTrigger(timeInterval: delay, repeats: false)))
+            await LocalNotify.add(id: r.id, kind: .reminder, realText: r.title + ": " + r.body, trigger: LocalNotify.after(seconds: Double(r.at - now) / 1000), center: c)
         }
     }
 }

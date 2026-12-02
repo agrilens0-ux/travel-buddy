@@ -65,7 +65,7 @@ public enum Splitter {
         return order.map { ($0, net[$0]!) }
     }
 
-    /// Fewest-payments settlement: biggest debtor pays biggest creditor until all are even.
+    /// Short-list settlement: biggest debtor pays biggest creditor until all are even.
     public static func settle(_ expenses: [Expense]) -> [Transfer] {
         var out: [Transfer] = []
         var currencies: [String] = []; for e in expenses where !currencies.contains(e.currency) { currencies.append(e.currency) }

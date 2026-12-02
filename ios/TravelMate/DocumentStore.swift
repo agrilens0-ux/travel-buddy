@@ -130,19 +130,15 @@ enum DocumentReminders {
 
     static func reschedule(_ docs: [DocumentItem], today: Int64 = Int64(Date().timeIntervalSince1970 / 86_400)) async {
         let c = UNUserNotificationCenter.current()
-        let cat = UNNotificationCategory(identifier: "docs", actions: [], intentIdentifiers: [], hiddenPreviewsBodyPlaceholder: "Open Travel Buddy to see it", options: [])
-        c.setNotificationCategories([cat])
         let old = await c.pendingNotificationRequests().map { $0.identifier }.filter { $0.hasPrefix(prefix) }
         c.removePendingNotificationRequests(withIdentifiers: old)
         let plan = ExpiryReminders.plan(docs, today: localToday())
         guard !plan.isEmpty else { return }
-        guard (try? await c.requestAuthorization(options: [.alert, .sound])) == true else { return }
+        guard await LocalNotify.authorized(c) else { return }
         for it in plan {
-            let content = UNMutableNotificationContent()
-            content.title = "Document reminder"; content.body = it.text; content.categoryIdentifier = "docs"
             let ymd = ExpiryLogic.civil(fromEpochDay: it.day)
             var comps = DateComponents(); comps.year = ymd.year; comps.month = ymd.month; comps.day = ymd.day; comps.hour = 9
-            try? await c.add(UNNotificationRequest(identifier: "\(prefix)\(it.docId).\(it.threshold)", content: content, trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)))
+            await LocalNotify.add(id: "\(prefix)\(it.docId).\(it.threshold)", kind: .document, realText: it.text, trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: false), center: c)
         }
     }
 

@@ -55,7 +55,7 @@ final class MapsExtraTests: XCTestCase {
     }
 
     func testScaleBarAndEstimate() {
-        XCTAssertEqual(MapMath.estimateBytes(100), 20 * 1024 * 100); XCTAssertEqual(MapMath.estimateBytes(1_000_000), MapMath.maxBytes)
+        XCTAssertEqual(MapMath.estimateBytes(100), MapMath.estBaseBytes + MapMath.estTileBytes * 100); XCTAssertEqual(MapMath.estimateBytes(1_000_000), MapMath.maxBytes)
         XCTAssertEqual(MapMath.niceScale(730).meters, 500); XCTAssertEqual(MapMath.niceScale(730).label, "500 m")
         XCTAssertEqual(MapMath.niceScale(2400).meters, 2000); XCTAssertEqual(MapMath.niceScale(2400).label, "2 km")
         XCTAssertEqual(MapMath.niceScale(100).meters, 100); XCTAssertEqual(MapMath.niceScale(0).meters, 0)

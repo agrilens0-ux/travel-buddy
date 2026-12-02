@@ -176,11 +176,15 @@ final class MoneyPlusTests: XCTestCase {
         XCTAssertTrue(SettleMessage.reminder(heading: "Goa", line: lines[0]).hasPrefix("Hi Raj"))
     }
 
-    func testSettleUsesFewestPayments() {
+    func testSettleUsesShortList() {
         let ex = [Expense(title: "Villa", amountMinor: 9000, currency: "USD", category: "Stay", paidBy: "A", participants: "A, B, C", dateMillis: 0)]
         let t = Splitter.settle(ex)
         XCTAssertEqual(t.count, 2); XCTAssertTrue(t.allSatisfy { $0.to == "A" && $0.amountMinor == 3000 })
         XCTAssertEqual(SettleMessage.lines(t).count, 2)
+        XCTAssertEqual(SettleText.shortList, "A short list of payments that settles everything.")
+        XCTAssertEqual(SettleText.messageSuffix, "(a short list of payments)")
+        XCTAssertTrue(SettleMessage.build(heading: "Goa", lines: SettleMessage.lines(t)).contains("(a short list of payments)"))
+        XCTAssertFalse(SettleText.groupShortList.lowercased().contains("fewest"))
     }
 
     func testReportNoteMentionsReceiptPhotos() {

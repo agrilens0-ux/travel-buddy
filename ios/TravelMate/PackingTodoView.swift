@@ -9,11 +9,10 @@ enum TaskReminders {
 
     static func schedule(key: String, text: String, at millis: Int64) async -> Bool {
         let c = UNUserNotificationCenter.current()
-        guard (try? await c.requestAuthorization(options: [.alert, .sound])) == true else { return false }
+        guard await LocalNotify.authorized(c) else { return false }
         let delay = Double(millis - Int64(Date().timeIntervalSince1970 * 1000)) / 1000
         guard delay > 1 else { return false }
-        let content = UNMutableNotificationContent(); content.title = "Before you leave"; content.body = text
-        try? await c.add(UNNotificationRequest(identifier: id(key), content: content, trigger: UNTimeIntervalNotificationTrigger(timeInterval: delay, repeats: false)))
+        await LocalNotify.add(id: id(key), kind: .reminder, realText: text, trigger: LocalNotify.after(seconds: delay), center: c)
         return true
     }
     static func cancel(key: String) { UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [id(key)]) }

@@ -138,9 +138,11 @@ public enum OfflineStatus {
 
 extension MapMath {
     /// Rough size of one saved vector tile. An estimate only: real size is shown after the download.
-    public static let estTileBytes: Int64 = 20 * 1024
+    public static let estTileBytes: Int64 = 200 * 1024
+    /// Fixed part of the estimate (style, fonts, labels), same as Android EST_BASE_BYTES.
+    public static let estBaseBytes: Int64 = 3 * 1024 * 1024
     /// Estimated download size for `tiles` map tiles, never above the 50 MB rule.
-    public static func estimateBytes(_ tiles: Int64) -> Int64 { min(maxBytes, tiles * estTileBytes) }
+    public static func estimateBytes(_ tiles: Int64) -> Int64 { min(maxBytes, estBaseBytes + tiles * estTileBytes) }
     /// Metres on the ground for one screen pixel at `zoom` and `lat` (512 px map tiles, as MapLibre uses).
     public static func metersPerPixel(lat: Double, zoom: Double) -> Double { 78271.517 * cos(min(max(lat, -85.0), 85.0) * Double.pi / 180.0) / pow(2.0, zoom) }
     /// A round scale-bar length (1, 2, 5 x 10^n metres) that fits in `maxMeters`, and its label ("500 m", "2 km").

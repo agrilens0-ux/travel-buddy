@@ -348,7 +348,7 @@ struct ExpensesView: View {
     @ViewBuilder private func payCard(items: [Expense]) -> some View {
         let transfers = Splitter.settle(items)
         BrandCard(title: "Who pays whom") {
-            MoneyHint("These are the fewest payments that make everyone even.")
+            MoneyHint(SettleText.shortList)
             if transfers.isEmpty { Text("Everyone is even.").foregroundStyle(Brand.ivory) }
             ForEach(Array(transfers.enumerated()), id: \.offset) { _, t in
                 HStack {

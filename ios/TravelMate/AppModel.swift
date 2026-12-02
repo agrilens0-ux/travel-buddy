@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import UserNotifications
 import TravelMateCore
 
 /// Everything saved for one "side" of the app: the real data, or the empty decoy that the duress PIN opens.
@@ -63,12 +64,19 @@ final class AppModel {
     }
 
     func unlock(_ pin: String) {
+        let wait = pins.delayRemainingMs()
+        if wait > 0 { message = "Too many wrong tries. Wait \(PinDelay.describe(wait)) before trying again."; return }      // a delay never counts as a wrong try
         switch pins.check(pin) {
         case .main: pins.resetFailures(); open(.real)
         case .duress: pins.resetFailures(); open(.decoy)
         case .wrong:
+            pins.noteWrongForDelay()
             if pins.recordFailure() { wipeReal(); message = "Too many wrong PINs. The data on this phone was erased." }
-            else { message = "Wrong PIN." + (pins.wipeLimit > 0 ? " \(max(pins.wipeLimit - pins.failures, 0)) tries left before the data is erased." : "") }
+            else {
+                let w = pins.delayRemainingMs()
+                message = "Wrong PIN." + (pins.wipeLimit > 0 ? " \(max(pins.wipeLimit - pins.failures, 0)) tries left before the data is erased." : "")
+                    + (w > 0 ? " Wait \(PinDelay.describe(w)) before trying again." : "")
+            }
         }
     }
 
@@ -77,13 +85,16 @@ final class AppModel {
     /// Erases the real data and its keys. The decoy and the PINs stay.
     func wipeReal() {
         stores = nil
-        try? FileManager.default.removeItem(at: base.appendingPathComponent("real"))
+        for f in WipeList.folders { try? FileManager.default.removeItem(at: base.appendingPathComponent(f)) }      // notes, documents, receipts, places, plans, trips ... all live here
         AiSettingsStore().wipe()                                      // the AI keys and settings go too
-        for k in ["tm_home_cards", "tm_offline_wifi_only"] { UserDefaults.standard.removeObject(forKey: k) }   // Home card order and Wi-Fi only (receipts, budgets live in the real folder)
-        for k in ["tm_hotel_phone", "tm_doclock_wallet", "tm_doclock_reveal"] { UserDefaults.standard.removeObject(forKey: k) }      // trip package: hotel phone and wallet lock switches
-        for s in ["com.travelbuddy.app.vault", "com.travelbuddy.app.medical"] {
+        let d = UserDefaults.standard
+        for k in WipeList.defaultsKeys { d.removeObject(forKey: k) }                                           // every settings key that can hold personal data (see Core WipeList)
+        for k in d.dictionaryRepresentation().keys where WipeList.defaultsPrefixes.contains(where: { k.hasPrefix($0) }) { d.removeObject(forKey: k) }
+        for s in WipeList.keychainServices {
             SecItemDelete([kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: s] as CFDictionary)
         }
+        UNUserNotificationCenter.current().removeAllPendingNotificationRequests()                               // reminders, document alerts, check-in
+        UNUserNotificationCenter.current().removeAllDeliveredNotifications()
         pins.resetFailures()
     }
 

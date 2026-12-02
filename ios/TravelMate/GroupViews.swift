@@ -191,7 +191,7 @@ struct ExpensesTab: View {
             List {
                 let pays = GroupSplit.settle(g.state)
                 Section("Who pays whom") {
-                    Text("These are the fewest payments that make everyone even.").font(.footnote).foregroundStyle(.secondary)
+                    Text(SettleText.groupShortList).font(.footnote).foregroundStyle(.secondary)
                     if pays.isEmpty { Text("Everyone is even.").foregroundStyle(.secondary) }
                     ForEach(Array(pays.enumerated()), id: \.offset) { _, t in Text("\(t.fromLabel) pays \(t.toLabel)  \(money(t.amountMinor, t.currency))") }
                     if !pays.isEmpty {
