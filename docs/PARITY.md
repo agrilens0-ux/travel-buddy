@@ -63,6 +63,14 @@ Android limits offline downloads to 4 parallel requests and sends its own name i
 ## Settle-up wording (iPhone team, please match)
 Android no longer says 'the fewest payments' because the greedy algorithm is not proven minimal. Use the sentences in app/src/main/java/com/travelmate/app/logic/SettleText.kt: 'A short list of payments that settles everything.', the group sentence, and the message suffix '(a short list of payments)'. Also new on Android: lock-screen notifications hide details (title 'Travel Buddy' plus 'A reminder' / 'A document alert'), and a PIN delay after 5 wrong tries (see docs/KNOWN-LIMITS.md).
 
+
+## Money, Home and Menu differences the platforms force (iPhone)
+- Receipt and price reading uses Apple's Vision text recogniser on a picture from the camera or the photo picker (Android uses ML Kit). Results can differ slightly. There is no live camera preview that reads continuously; the person takes one picture. Receipt photos are kept in the app's private folder (excluded from backups and from Photos), deleted with the expense and by Erase all data, never in the backup file, never kept in the decoy.
+- "Speak it" (voice add of an expense) and "Also send to a group" in the add form are not on iPhone yet.
+- Wi-Fi only (`tm_offline.wifi_only`, default on) is checked with NWPathMonitor (a connection that is expensive or in Low Data Mode counts as not Wi-Fi). It guards the iPhone downloads that exist: offline map areas and Nearby place lists. Language models are downloaded by iOS itself (Apple Translation), so the app cannot size, delete or hold them back; the Offline Center says so and links to iOS Settings. Offline speech models and Whisper (clearer listening) do not exist on iPhone.
+- Home "Today" uses the Plan items in time order (no repeat expansion or finished state yet), and the My trip hero reads the active trip through `ActiveTripBridge` (filled by the Trip area). Until a source is plugged in, Home shows "NO TRIP YET".
+- Language pack chip on Home only opens the Languages page (iOS does not tell the app which languages are downloaded).
+- Help texts are the Android `assets/help` files, shown from the app bundle. Report a problem has no saved crash report on iPhone (iOS does not hand the app a stop reason); the note holds version, build, model, iOS version and storage sizes only.
 ## Trip area differences the platforms force
 - The trip model, storage keys (`tm_trips`, `tm_plan`, `tm_tready`), JSON, exports (text, PDF, .ics, trip file) and the 16 Ready-to-go checks are the same shared logic as Android, so a backup restores on either phone.
 - Ready to go: on iPhone speech uses the phone's own service, so "Offline speech" is always "not needed"; an offline map counts when any finished area is saved (the iPhone map library does not say which country an area is in); the language pack check uses Apple's translator (iOS 18 or later).

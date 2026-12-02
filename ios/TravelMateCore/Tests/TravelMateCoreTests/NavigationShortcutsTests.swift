@@ -13,9 +13,14 @@ final class NavigationShortcutsTests: XCTestCase {
     }
 
     func testMenuAndTripListHaveNoDuplicates() {
-        XCTAssertEqual(MoreMenuData.sections.map { $0.0 }, ["Safety and backup", "Travel info", "Me and the app"])
+        XCTAssertEqual(MoreMenuData.sections.map { $0.0 }, ["Me", "Safety and backup", "Offline Center", "Settings", "Help and support"])
         let subs = MoreMenuData.sections.flatMap { $0.1 }.map { $0.sub }
         XCTAssertEqual(subs.count, Set(subs).count)
+        for p in ["Offline", "AllSettings", "Help", "HelpHowTo", "HelpPrivacy", "HelpTerms", "HelpAbout", "HelpCredits", "HelpReport"] {
+            XCTAssertTrue(MoreMenuData.subs.contains(p), p); XCTAssertEqual(NavData.resolve("More", p), .page(p, nil))
+            XCTAssertNotEqual(NavData.pageTitle(p), p)
+        }
+        XCTAssertTrue(MoreMenuData.subPages.allSatisfy { sp in !subs.contains(sp.0) })
         let hub = (TripHubData.items + TripHubData.business).map { $0.sub }
         XCTAssertTrue(subs.allSatisfy { !hub.contains($0) })
         XCTAssertEqual(Set(NavData.tripPages.filter { $0 != "Back" }), Set(hub))

@@ -140,6 +140,8 @@ public enum CurrencyLogic {
 
 public enum Cat: String, CaseIterable {
     case food = "Food", transport = "Transport", stay = "Stay", shopping = "Shopping", fun = "Activities", other = "Other"
+    /// ATM and exchange fees, so the true cost of the trip shows. Never guessed from a title (see `Insights.categorize`).
+    case fees = "Fees"
     public static func fromLabel(_ s: String) -> Cat? { allCases.first { $0.rawValue.lowercased() == s.lowercased() } }
 }
 

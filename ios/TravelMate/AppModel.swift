@@ -33,6 +33,8 @@ final class Stores {
         trips = TripsModel(directory: root, decoy: decoy)
         planKV = decoy ? nil : FileKeyValue(url: root.appendingPathComponent("tm_plan.json")); readyKV = decoy ? nil : FileKeyValue(url: root.appendingPathComponent("tm_tready.json"))
         plan.attach(planKV.map { PlanExtraStore($0) })
+        ActiveTripBridge.source = TripsModelSource(trips)      // Home, Money and Insights read the active trip through this
+        ReadinessCache.value = [:]
     }
 }
 
@@ -77,6 +79,7 @@ final class AppModel {
         stores = nil
         try? FileManager.default.removeItem(at: base.appendingPathComponent("real"))
         AiSettingsStore().wipe()                                      // the AI keys and settings go too
+        for k in ["tm_home_cards", "tm_offline_wifi_only"] { UserDefaults.standard.removeObject(forKey: k) }   // Home card order and Wi-Fi only (receipts, budgets live in the real folder)
         for k in ["tm_hotel_phone", "tm_doclock_wallet", "tm_doclock_reveal"] { UserDefaults.standard.removeObject(forKey: k) }      // trip package: hotel phone and wallet lock switches
         for s in ["com.travelbuddy.app.vault", "com.travelbuddy.app.medical"] {
             SecItemDelete([kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: s] as CFDictionary)

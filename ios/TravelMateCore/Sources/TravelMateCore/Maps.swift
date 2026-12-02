@@ -402,6 +402,19 @@ public final class StillWatch {
     public func reset() { anchor = nil; since = 0 }
 }
 
+/// The on/off switch of "Take me back". When it is off nothing runs: no GPS, no compass, no breadcrumbs, no screen-awake lock.
+public struct BackState: Equatable {
+    public var enabled = true, recording = false, retrace = false
+    public init(enabled: Bool = true, recording: Bool = false, retrace: Bool = false) { self.enabled = enabled; self.recording = recording; self.retrace = retrace }
+    /// Whether the live position and compass should be listened to.
+    public var liveGps: Bool { enabled }
+    /// Whether a new breadcrumb may be saved. Needs the feature on AND the user's own breadcrumb switch on.
+    public var mayRecord: Bool { enabled && recording }
+    /// Everything stops: guidance, breadcrumbs and retracing.
+    public func turnedOff() -> BackState { BackState(enabled: false, recording: false, retrace: false) }
+    public func turnedOn() -> BackState { var s = self; s.enabled = true; return s }
+}
+
 public enum FollowGuard {
     public enum Battery: String { case ok = "OK", save = "SAVE", stop = "STOP" }
     public static let saveAt = 15, stopAt = 5

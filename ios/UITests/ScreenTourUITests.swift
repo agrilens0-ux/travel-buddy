@@ -33,7 +33,7 @@ final class ScreenTourUITests: XCTestCase {
 
     private func dismissKeyboard() {
         guard app.keyboards.count > 0 else { return }
-        for n in ["Return", "return", "Done", "done", "Go", "go", "Search", "search", "Next", "next"] where app.keyboards.buttons[n].exists { app.keyboards.buttons[n].tap(); break }
+        for n in ["Return", "return", "Done", "done", "Go", "go", "Search", "search", "Next", "next"] where app.keyboards.buttons[n].exists { app.keyboards.buttons[n].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); break }
         if app.keyboards.count > 0 { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.06)).tap() }
         _ = app.keyboards.element.waitForNonExistence(timeout: 2)
     }
@@ -65,8 +65,11 @@ final class ScreenTourUITests: XCTestCase {
                 edit.tap(); sleep(1); snap("Home_edit_shortcuts"); log.append("ok Home > Edit shortcuts"); back()
                 _ = app.tabBars.buttons["Home"].waitForExistence(timeout: 3)
             } else { log.append("Home: no Edit shortcuts button") }
-            app.swipeUp(); snap("tab_Home_scrolled"); app.swipeUp(); snap("tab_Home_scrolled2"); app.swipeUp(); snap("tab_Home_bottom")
-            for _ in 0..<6 { app.swipeDown() }
+            app.swipeUp(); snap("tab_Home_scrolled"); app.swipeUp(); snap("tab_Home_scrolled2"); app.swipeUp(); snap("tab_Home_scrolled3"); app.swipeUp(); snap("tab_Home_bottom")
+            for _ in 0..<8 { app.swipeDown() }
+            // Edit home: the card order and switches
+            let editHome = app.buttons["edit-home"]
+            if editHome.waitForExistence(timeout: 3) { editHome.tap(); sleep(1); snap("Home_edit_home"); log.append("ok Home > Edit home"); back(); _ = app.tabBars.buttons["Home"].waitForExistence(timeout: 3) } else { log.append("Home: no Edit home"); XCTFail("no Edit home button") }
             // the top bar and a few tiles
             for id in ["top-search", "top-sos", "top-menu", "tile-back", "tile-expense", "tile-food"] {
                 let b = app.buttons[id]
@@ -95,6 +98,24 @@ final class ScreenTourUITests: XCTestCase {
                 b.tap(); sleep(1); snap("\(tab)_\(sub)")
                 if crashed("\(tab) > \(sub)") { _ = openTab(tab); continue }
                 log.append("ok \(tab) > \(sub)")
+            }
+        }
+
+        // Money: the five modes of Expenses, the keypad form scrolled, Currency and Insights scrolled
+        if openTab("Money") {
+            if app.buttons["sub-Expenses"].waitForExistence(timeout: 5) { app.buttons["sub-Expenses"].tap() }
+            sleep(1); snap("Money_overview_top")
+            app.swipeUp(); snap("Money_add_form_1"); app.swipeUp(); snap("Money_add_form_2"); app.swipeUp(); snap("Money_add_form_3")
+            for _ in 0..<6 { app.swipeDown() }
+            for m in ["History", "Who pays", "Summary", "Report"] {
+                let b = app.buttons["sub-\(m)"]
+                _ = b.waitForExistence(timeout: 3)
+                if b.exists { scrollTo(b); b.tap(); sleep(1); snap("Money_mode_\(m)"); log.append("ok Money > \(m)") } else { log.append("Money: no mode \(m)"); XCTFail("no Money mode \(m)") }
+                for _ in 0..<6 { app.swipeDown() }
+            }
+            for sub in ["Currency", "Insights"] {
+                let b = app.buttons["sub-\(sub)"]
+                if b.waitForExistence(timeout: 3) { b.tap(); sleep(1); app.swipeUp(); snap("Money_\(sub)_scrolled"); app.swipeUp(); snap("Money_\(sub)_scrolled2"); app.swipeUp(); snap("Money_\(sub)_scrolled3"); for _ in 0..<8 { app.swipeDown() } }
             }
         }
 
@@ -147,7 +168,7 @@ final class ScreenTourUITests: XCTestCase {
             let menu = app.buttons["top-menu"]
             if menu.waitForExistence(timeout: 5) {
                 menu.tap(); sleep(1); snap("Menu")
-                let titles = ["SOS", "Backup and security", "Passwords", "Privacy and storage", "Notes", "Language packs", "Country essentials", "Time and calls", "Destination facts", "My travels", "My details", "AI settings"]
+                let titles = ["My details", "Notes", "My travels", "SOS", "Backup and security", "Passwords", "Privacy and storage", "Offline Center", "Language packs", "Country essentials", "Time and calls", "Destination facts", "All settings", "AI settings", "Help and support"]
                 for t in titles {
                     let row = app.buttons["nav-\(t)"]
                     scrollTo(row)
@@ -157,6 +178,20 @@ final class ScreenTourUITests: XCTestCase {
                     log.append("ok Menu > \(t)"); back()
                     if !app.buttons["nav-SOS"].waitForExistence(timeout: 3) && !app.buttons["nav-\(t)"].exists { log.append("stuck after \(t)"); app.terminate(); app.launch(); _ = openTab("Home"); app.buttons["top-menu"].tap() }
                     for _ in 0..<8 { app.swipeDown() }
+                }
+                // Help and support: every page one step deeper (Back returns to Help)
+                for _ in 0..<8 { app.swipeDown() }
+                let help = app.buttons["nav-Help and support"]; scrollTo(help)
+                if help.exists && help.isHittable {
+                    help.tap(); sleep(1); snap("Help_list")
+                    for r in ["How to use the app", "Report a problem", "About", "Privacy policy", "Terms of use", "Credits and licences"] {
+                        let row = app.buttons["nav-\(r)"]; scrollTo(row)
+                        guard row.exists, row.isHittable else { log.append("Help > \(r): could not tap"); XCTFail("Help > \(r) not found"); continue }
+                        row.tap(); sleep(1)
+                        if r == "Report a problem" { let b = app.buttons["build-diagnostics"]; if b.waitForExistence(timeout: 3) { b.tap(); sleep(1) } }
+                        snap("Help_\(r)"); log.append("ok Help > \(r)"); back()
+                        if !app.buttons["nav-About"].waitForExistence(timeout: 3) { log.append("stuck after Help > \(r)"); break }
+                    }
                 }
             } else { log.append("Home: no Menu button"); XCTFail("no Menu button") }
         }

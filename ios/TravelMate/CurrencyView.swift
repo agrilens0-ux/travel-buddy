@@ -1,4 +1,5 @@
 import SwiftUI
+import PhotosUI
 import TravelMateCore
 
 /// The Currency screen, built like the Android one: searchable From / To pickers, Save pair, saved pairs (rate, sparkline, change), quick prices.
@@ -13,6 +14,12 @@ struct CurrencyView: View {
     @State private var busy = false
     @State private var pairMsg = ""
     @State private var picking: Pick? = nil
+    @State private var showCamera = false
+    @State private var pickerItem: PhotosPickerItem? = nil
+    @State private var priceMsg = ""
+    @State private var tipPercent = 10.0
+    @State private var tipPeople = 1
+    @State private var tipRoundUp = false
 
     enum Pick: String, Identifiable { case from = "From", to = "To"; var id: String { rawValue } }
 
@@ -39,12 +46,14 @@ struct CurrencyView: View {
             VStack(spacing: 12) {
                 MoneyHeader(title: "Currency", subtitle: table.isEmpty ? "No rates saved yet" : RateTrend.badge(RateTrend.freshness(age, hasRates: true), age) + (age == 0 ? " (saved today)" : ""))
                 BrandCard(title: "Rates") {
-                    if table.isEmpty { Text("Tap Update rates once while online. After that it works offline.").foregroundStyle(Brand.ivory) }
+                    Text(RateAge.text(age) + (rates.fetchedAt.map { " (\(RateAge.dateLabel(Int64($0.timeIntervalSince1970 * 1000))))" } ?? "")).font(.subheadline.weight(.semibold)).foregroundStyle(Brand.ivory).accessibilityIdentifier("rate-age")
+                    if let w = RateAge.warning(age) { Text(w).font(.footnote).foregroundStyle(RateAge.level(age) == .stale ? Brand.danger : Brand.muted).accessibilityIdentifier("rate-warning") }
                     Button(busy ? "Updating…" : "Update rates") { Task { await update() } }.buttonStyle(GoldButtonStyle()).disabled(busy)
                     if !rates.message.isEmpty { Text(rates.message).font(.footnote).foregroundStyle(Brand.muted) }
                 }
                 convertCard(codes: codes, table: table, favs: favs, value: value, forward: forward, back: back)
                 savedPairsCard(table: table, favs: favs)
+                tipCard(value: value, forward: forward)
                 if local == home { MoneyHint("Both currencies are \(home), so nothing is converted. To see prices in your own money, save your home country on the Home screen (tap Set home), or change the To box above.") }
                 if !table.isEmpty && CurrencyLogic.isCode(local) && CurrencyLogic.isCode(home) {
                     BrandCard(title: "Quick prices (\(local) to \(home))") {
@@ -62,6 +71,11 @@ struct CurrencyView: View {
         .scrollDismissesKeyboard(.interactively)
         .background(Brand.obsidian.ignoresSafeArea())
         .navigationTitle("Currency").navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $showCamera) { MoneyCameraPicker { img in showCamera = false; if let img { Task { await readPrice(img) } } }.ignoresSafeArea() }
+        .onChange(of: pickerItem) { _, item in
+            guard let item else { return }
+            Task { if let d = try? await item.loadTransferable(type: Data.self), let img = UIImage(data: d) { await readPrice(img) }; pickerItem = nil }
+        }
         .sheet(item: $picking) { p in
             CurrencyPickerSheet(label: p.rawValue, codes: codes, prefer: [local, home]) { c in
                 if p == .from { local = c } else { home = c; rates.homeCurrency = c }
@@ -70,6 +84,29 @@ struct CurrencyView: View {
         .task {
             if !started { started = true; home = rates.homeCurrency; local = CurrencyLogic.currencyOf(country.current) ?? "USD" }
             await rates.refresh(); record()
+        }
+    }
+
+    /// Reads the first price in a picture on the phone (Vision). The picture is not saved; typing a price always works.
+    private func readPrice(_ img: UIImage) async {
+        priceMsg = "Reading the price on this phone…"
+        let text = await PriceReader.text(from: img)
+        if let p = PriceCheck.fromText(text) { amount = JFormat.fixed(p, 2).replacingOccurrences(of: "\\.00$", with: "", options: .regularExpression); priceMsg = "Read \(CurrencyLogic.format(p, code: local)) \(local). The picture was not saved." }
+        else { priceMsg = "No price found in the picture. Type it with the number pad." }
+    }
+
+    @ViewBuilder private func tipCard(value: Double?, forward: Double?) -> some View {
+        BrandCard(title: "Tip calculator") {
+            MoneyHint("Uses the amount above as the bill, in \(local).")
+            MoneyChipRow { ForEach([0.0, 5, 10, 15, 20], id: \.self) { p in MoneyChip(text: "\(Int(p))%", selected: tipPercent == p) { tipPercent = p } } }
+            Stepper("People: \(tipPeople)", value: $tipPeople, in: 1...50).foregroundStyle(Brand.ivory).frame(minHeight: Space.minTouch)
+            Toggle("Round the total up", isOn: $tipRoundUp).tint(Brand.gold).foregroundStyle(Brand.ivory)
+            if let bill = value, let r = TipMath.compute(bill: bill, percent: tipPercent, people: tipPeople, roundUpTotal: tipRoundUp) {
+                Text("Tip \(CurrencyLogic.format(r.tip, code: local)) \(local)").foregroundStyle(Brand.ivory)
+                Text("Total \(CurrencyLogic.format(r.total, code: local)) \(local)").font(.headline).foregroundStyle(Brand.ivory)
+                if tipPeople > 1 { Text("Each person \(CurrencyLogic.format(r.perPerson, code: local)) \(local)").foregroundStyle(Brand.ivory) }
+                if local != home, let t = CurrencyLogic.convert(r.total, from: local, to: home, rates: rates.rates) { Text("Total at home: \(CurrencyLogic.format(t, code: home)) \(home)").font(.footnote).foregroundStyle(Brand.muted) }
+            } else { Text("Enter the bill amount above.").font(.footnote).foregroundStyle(Brand.muted) }
         }
     }
 
@@ -96,13 +133,25 @@ struct CurrencyView: View {
                 }.buttonStyle(GoldButtonStyle()).frame(maxWidth: 160).disabled(already).opacity(already ? 0.5 : 1)
                 if !pairMsg.isEmpty { Text(pairMsg).font(.footnote).foregroundStyle(Brand.muted) }
             }
-            TextField("Amount in \(local)", text: $amount).keyboardType(.decimalPad).moneyField()
+            Text("Amount in \(local)").font(.footnote.weight(.semibold)).foregroundStyle(Brand.muted)
+            Text(amount.isEmpty ? "0" : amount).font(Brand.display(44, weight: .bold)).foregroundStyle(amount.isEmpty ? Brand.muted : Brand.ivory).lineLimit(1).minimumScaleFactor(0.4).accessibilityIdentifier("convert-amount")
+            NumberPad(text: $amount)
+            HStack(spacing: Space.s) {
+                Button { if MoneyCameraPicker.available { showCamera = true } else { priceMsg = "This phone has no camera here. Use From a photo." } } label: { Text("Read a price with the camera").font(.subheadline.weight(.semibold)).foregroundStyle(Brand.gold).multilineTextAlignment(.center).frame(maxWidth: .infinity, minHeight: Space.minTouch) }
+                    .buttonStyle(.plain).accessibilityIdentifier("price-camera")
+                PhotosPicker(selection: $pickerItem, matching: .images) { Text("From a photo").font(.subheadline.weight(.semibold)).foregroundStyle(Brand.gold).frame(maxWidth: .infinity, minHeight: Space.minTouch) }
+            }
+            if !priceMsg.isEmpty { Text(priceMsg).font(.footnote).foregroundStyle(Brand.muted) }
             if table.isEmpty {
             } else if value == nil { Text("Enter a number.").foregroundStyle(Brand.ivory) }
             else if forward == nil || back == nil { Text("Currency code not found. Use 3 letters like USD, INR, VND.").foregroundStyle(Brand.ivory) }
             else if let v = value, let f = forward, let b = back {
                 Text("\(CurrencyLogic.format(v, code: local)) \(local) = \(CurrencyLogic.format(f, code: home)) \(home)").font(.headline).foregroundStyle(Brand.ivory)
                 Text("\(CurrencyLogic.format(v, code: home)) \(home) = \(CurrencyLogic.format(b, code: local)) \(local)").font(.headline).foregroundStyle(Brand.ivory)
+                if let pc = PriceCheck.check(v, from: local, home: home, rates: table) {
+                    let age = ageDays()
+                    Text("Rate: 1 \(local) = \(CurrencyLogic.format(pc.rateOne, code: home)) \(home). \(RateAge.text(age))").font(.footnote).foregroundStyle(RateAge.level(age) == .stale || RateAge.level(age) == .old ? Brand.danger : Brand.muted)
+                }
             }
         }
     }

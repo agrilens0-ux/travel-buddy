@@ -46,7 +46,7 @@ final class RateStore {
 /// `tm_ledgers` settings (keys `names` and `last`), the same as on Android. Group expenses are never filed under these headings.
 @Observable
 final class LedgerStore {
-    struct Saved: Codable { var names: String?; var last: String? }
+    struct Saved: Codable { var names: String?; var last: String?; var budgets: String? }
     private(set) var saved = Saved()
     private let file: JSONFile<Saved>
 
@@ -56,6 +56,16 @@ final class LedgerStore {
     var created: [String] { Ledgers.decodeNames(saved.names) }
     /// The heading used last, or Personal.
     var last: String { Ledgers.clean(saved.last ?? "") ?? Ledgers.defaultName }
+
+    /// Budgets per heading (text lines `heading TAB currency TAB amount`, the same as Android's tm_ledgers key `budgets`).
+    var budgets: [Budgets.Budget] { Budgets.decode(saved.budgets) }
+    var budgetsText: String? { saved.budgets }
+    func budget(for heading: String?) -> Budgets.Budget? { Budgets.get(budgets, heading) }
+    private func store(_ list: [Budgets.Budget]) { let t = Budgets.encode(list); saved.budgets = t.isEmpty ? nil : t; file.save(saved) }
+    /// Sets (or, with a nil amount, removes) the budget of a heading.
+    func setBudget(heading: String, currency: String, amount: Double?) { store(Budgets.with(budgets, name: heading, currency: currency, amount: amount)) }
+    func renameBudget(from: String, to: String) { store(Budgets.renamed(budgets, from: from, to: to)) }
+    func removeBudget(_ heading: String) { store(Budgets.removed(budgets, heading)) }
 
     func setLast(_ v: String) { saved.last = Ledgers.clean(v) ?? Ledgers.defaultName; file.save(saved) }
 
@@ -68,7 +78,8 @@ final class LedgerStore {
     }
 
     /// Puts back the values that came from a backup (a missing one leaves the current value alone, like Android).
-    func restore(names: String?, last: String?) {
+    func restore(names: String?, last: String?, budgets: String? = nil) {
+        if let b = budgets { saved.budgets = b }
         if let n = names { saved.names = n }
         if let l = last { saved.last = l }
         file.save(saved)
@@ -83,11 +94,14 @@ final class ExpenseStore {
     private var nextId: Int64 = 1
     /// The headings created by hand and the last one used.
     let ledgers: LedgerStore
+    /// Receipt photos kept privately next to the expenses (not in the backup; removed with the expense and with Erase all data).
+    let receipts: ReceiptStore
 
     init(directory: URL? = nil) {
         let dir = directory ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         ledgers = LedgerStore(directory: dir)
+        receipts = ReceiptStore(directory: dir.appendingPathComponent("receipts"))
         url = dir.appendingPathComponent("expenses.json")
         if let d = try? Data(contentsOf: url), let e = try? JSONDecoder().decode([Expense].self, from: d) { expenses = e; nextId = (e.map { $0.id }.max() ?? 0) + 1 }
     }
@@ -115,7 +129,15 @@ final class ExpenseStore {
         nextId += 1; save()
     }
 
-    func delete(_ id: Int64) { expenses.removeAll { $0.id == id }; save() }
+    /// Adds an expense that is already built (a fee, for example) and returns its new id.
+    @discardableResult
+    func append(_ e: Expense) -> Int64 { var x = e; x.id = nextId; nextId += 1; expenses.append(x); save(); return x.id }
 
-    func replaceAll(_ list: [Expense]) { expenses = list; nextId = (list.map { $0.id }.max() ?? 0) + 1; save() }
+    /// The id the next saved expense will get, so a receipt photo can be filed right after saving.
+    var upcomingId: Int64 { nextId }
+
+    func delete(_ id: Int64) { expenses.removeAll { $0.id == id }; receipts.remove(id); save() }
+
+    /// A restore replaces every expense (ids change), and receipt photos are not part of a backup, so the old photos go.
+    func replaceAll(_ list: [Expense]) { receipts.removeAll(); expenses = list; nextId = (list.map { $0.id }.max() ?? 0) + 1; save() }
 }
