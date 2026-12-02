@@ -246,7 +246,9 @@ fun LiveListenScreen(
                     if (running) "Keeps listening, turn after turn, until you pause" else "Speak in ${LangData.name(pair.from)}, hear it in ${LangData.name(pair.to)}",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                if (micDenied) {       // right under the orb that was tapped, not at the bottom of the page
+                // every message about the orb (download a language first, no microphone, ...) shows right under it, not at the bottom of the page
+                if (message.isNotEmpty() && !micDenied) Text(message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                if (micDenied) {
                     Text(
                         if (micBlocked) "The microphone is off for Travel Buddy, so Speak cannot listen. Turn it on in the phone's settings." else "The microphone is off for Travel Buddy, so Speak cannot listen. Tap the orb to allow it.",
                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
@@ -344,7 +346,6 @@ fun LiveListenScreen(
             if (status.contains("speech service") || status.contains("speech recognition"))
                 FilledTonalButton(onClick = { com.travelmate.app.speech.SpeechHelp.openSettings(ctx)?.let { message = it } }) { Text("Open speech settings") }
         }
-        if (message.isNotEmpty()) Text(message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
 
         // ---------- the tools: history, saved phrases, SOS, end and save, the notice ----------
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.S), verticalArrangement = Arrangement.spacedBy(Space.S)) {
