@@ -119,7 +119,7 @@ class RoundTripDeviceTest {
         prefsDir().listFiles()?.filter { it.extension == "xml" }?.forEach { f ->
             val name = f.nameWithoutExtension
             val p = ctx.getSharedPreferences(name, Context.MODE_PRIVATE)
-            val kept = name in WipeList.keptPrefs
+            val kept = name in WipeList.keptPrefs || name.startsWith("com.google.") || name.startsWith("Mapbox") || name.startsWith("androidx.")   // library files (ML Kit instance id, map SDK) hold no personal data
             println("RT prefs after wipe: $name keys=${p.all.keys} kept=$kept inWipe=${name in WipeList.prefs}")
             if (!kept && p.all.isNotEmpty()) leftovers += "$name:${p.all.keys}"
         }

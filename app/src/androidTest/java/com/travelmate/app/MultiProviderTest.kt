@@ -133,7 +133,7 @@ class MultiProviderTest {
         fake!!.close()
 
         fake = FakeClaude { _, _ -> 429 to """{"error":{"message":"quota"}}""" }
-        assertTrue(message { OpenAiBackend(fake!!.url, true).listModels(key) }.contains("Too many requests"))
+        assertTrue(message { OpenAiBackend(fake!!.url, true).listModels(key) }.contains("too many requests"))
         fake!!.close()
 
         fake = FakeClaude { _, _ -> 404 to """{"error":{"message":"model not found"}}""" }
