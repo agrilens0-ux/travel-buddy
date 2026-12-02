@@ -10,10 +10,10 @@ object Catalog {
     // ---- targets ---------------------------------------------------------------------------------------------------
     private class Airport(val code: String, val cc: String, val kiwi: String)
     private val airports = mapOf(
-        "BOM" to Airport("BOM", "IN", "mumbai-maharashtra-india"),
+        "BOM" to Airport("BOM", "IN", "mumbai-india"),
         "DEL" to Airport("DEL", "IN", "delhi-india"),
         "GOI" to Airport("GOI", "IN", "goa-india"),
-        "BLR" to Airport("BLR", "IN", "bengaluru-karnataka-india"),
+        "BLR" to Airport("BLR", "IN", "bengaluru-india"),
         "HYD" to Airport("HYD", "IN", "hyderabad-india"),
         "DXB" to Airport("DXB", "AE", "dubai-united-arab-emirates"),
     )
@@ -65,13 +65,13 @@ object Catalog {
 
     val flights: List<SiteDef> = listOf(
         SiteDef("Google Flights", Kind.FLIGHTS, "https://www.google.com/travel/flights?hl=en&curr=INR&q={GF_Q}",
-            waitRegex = """\d{1,2}:\d{2}\s?[AP]M\s?[–-]\s?\d{1,2}:\d{2}\s?[AP]M""", scrolls = 1),
+            waitRegex = """\d{1,2}:\d{2} ?[AP]M\s*[–-]\s*\d{1,2}:\d{2} ?[AP]M""", scrolls = 1),
         SiteDef("ixigo", Kind.FLIGHTS, "https://www.ixigo.com/search/result/flight?from={FROM}&to={TO}&date={DEP_DDMMYYYY}&adults={ADULTS}&children=0&infants=0&class=e&source=Search+Form",
             clicks = listOf("\\+\\s?\\d+ More"), scrolls = 2, settleMs = 3000),
         SiteDef("Cleartrip", Kind.FLIGHTS, "https://www.cleartrip.com/flights/results?adults={ADULTS}&childs=0&infants=0&class=Economy&depart_date={DEP_DMY}&from={FROM}&to={TO}&intl={INTL_YN}",
             clicks = listOf("Show \\d+ more airlines"), scrolls = 2, settleMs = 3000),
         SiteDef("HappyFares", Kind.FLIGHTS, "https://www.happyfares.in/flights/origin={FROM}&destination={TO}&onward={DEP_DMY_DASH}&return=&type=DOMESTIC&class=ECONOMY&adult={ADULTS}&child=0&infant=0&direct=&discount=&nocache=&defence=&originName=&destinationName=&BType=&student=&senior=&doctor=&ccode=IN",
-            domesticOnly = true, waitRegex = "View \\d+ Fares", settleMs = 2500),
+            domesticOnly = true, settleMs = 2500),
         SiteDef("Kayak", Kind.FLIGHTS, "https://www.kayak.co.in/flights/{FROM}-{TO}/{DEP}/{ADULTS}adults?sort=price_a",
             "https://www.kayak.co.in/flights/{FROM}-{TO}/{DEP}/{RET}/{ADULTS}adults?sort=price_a", clicks = listOf("Show \\d+ more airlines")),
         SiteDef("Momondo", Kind.FLIGHTS, "https://www.momondo.in/flight-search/{FROM}-{TO}/{DEP}/{ADULTS}adults?sort=price_a",
@@ -79,7 +79,7 @@ object Catalog {
         SiteDef("Cheapflights", Kind.FLIGHTS, "https://www.cheapflights.com/flight-search/{FROM}-{TO}/{DEP}/{ADULTS}adults?sort=price_a",
             "https://www.cheapflights.com/flight-search/{FROM}-{TO}/{DEP}/{RET}/{ADULTS}adults?sort=price_a"),
         SiteDef("Skiplagged", Kind.FLIGHTS, "https://skiplagged.com/flights/{FROM}/{TO}/{DEP}", "https://skiplagged.com/flights/{FROM}/{TO}/{DEP}/{RET}",
-            waitRegex = "(?m)^Select$", scrolls = 4, scrollPx = 2500),
+            scrolls = 4, scrollPx = 2500),
         SiteDef("Trip.com", Kind.FLIGHTS, "https://in.trip.com/flights/showfarefirst?dcity={FROM_L}&acity={TO_L}&ddate={DEP}&triptype=ow&class=y&quantity={ADULTS}",
             clicks = listOf("^Show More$"), scrolls = 2),
         SiteDef("Akasa Air website", Kind.FLIGHTS, "https://www.akasaair.com/", prefilled = false, domesticOnly = true),

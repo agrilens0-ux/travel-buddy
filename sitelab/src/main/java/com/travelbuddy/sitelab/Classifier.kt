@@ -35,7 +35,8 @@ object Classifier {
     private val blocked = Regex(
         "access denied|are you a robot|not a robot|captcha|just a moment|bot or not|unusual traffic|verify you are (a )?human|" +
             "press (&|and) hold|pardon our interruption|request blocked|automated (access|queries)|too many requests|attention required|" +
-            "checking your browser|security check|you have been blocked|human verification|confirm you are a human|incident id|reference #",
+            "checking your browser|security check|you have been blocked|human verification|confirm you are a human|incident id|reference #|" +
+            "person or a robot|challenge validation|\\brobot\\b",
         RegexOption.IGNORE_CASE)
     private val blockedShort = Regex("\\b(403|429)\\b|forbidden", RegexOption.IGNORE_CASE)
     private val errorPage = Regex("oops|something went wrong|page not found|\\b404\\b|no longer available|couldn't find|error occurred|try again later|service unavailable|temporarily unavailable|not available in your", RegexOption.IGNORE_CASE)
@@ -51,7 +52,7 @@ object Classifier {
     }
 
     fun classify(site: SiteDef, text: String, f: Found, http: Int, pageStarted: Boolean, marker: Boolean): Pair<PageState, String> {
-        val len = text.length
+        val len = text.substringAfter('\n').length      // the first line is the page title, added by the reader
         if (f.count >= 5 && (site.waitRegex == null || marker)) {
             return PageState.PRICES to if (marker) "" else "prices present but no results marker (guess)"
         }

@@ -142,13 +142,16 @@ class SiteReader(private val app: Context) {
             var matchedAt = -1L; var preClicked = false
             val deadline = t0 + site.timeoutMs
             var finishedEarly = false
+            var lastTitle = ""
             var stableLen = -1; var stableSince = t0; var staticPage = false
 
             fun sec() = (SystemClock.elapsedRealtime() - t0) / 1000.0
             suspend fun pollOnce(): Triple<String, Classifier.Found, Boolean> {
                 val now = SystemClock.elapsedRealtime()
                 res.maxPollGapMs = maxOf(res.maxPollGapMs, now - lastPoll); lastPoll = now
-                val text = eval(wv, "document.body ? document.body.innerText : ''")
+                val raw = eval(wv, "(document.title||'')+'\\u0001'+(document.body ? document.body.innerText : '')")
+                lastTitle = raw.substringBefore('\u0001', "")
+                val text = raw.substringAfter('\u0001', "").replace(' ', ' ').replace(' ', ' ').replace(' ', ' ')
                 val f = Classifier.findPrices(text)
                 val marker = Classifier.resultsMarker(site, text, f)
                 if (f.count > bestFound.count || (marker && f.count >= bestFound.count)) { best = text; bestFound = f }
@@ -172,7 +175,7 @@ class SiteReader(private val app: Context) {
                     if (SystemClock.elapsedRealtime() - matchedAt >= site.settleMs) { finishedEarly = true; break }
                     continue
                 }
-                val (st, _) = Classifier.classify(site, text, f, probe.httpStatus, probe.started, marker = false)
+                val (st, _) = Classifier.classify(site, lastTitle + "\n" + text, f, probe.httpStatus, probe.started, marker = false)
                 val now = SystemClock.elapsedRealtime()
                 // a page that has finished and has not changed for 12 s is a static page (form, promo): stop waiting
                 if (text.length != stableLen) { stableLen = text.length; stableSince = now }
@@ -191,7 +194,7 @@ class SiteReader(private val app: Context) {
             val finalText = if (best.length > lastText.length || bestFound.count > 0) best else lastText
             val f = Classifier.findPrices(finalText)
             val marker = Classifier.resultsMarker(site, finalText, f)
-            val (state0, note0) = Classifier.classify(site, finalText, f, probe.httpStatus, probe.started, marker)
+            val (state0, note0) = Classifier.classify(site, lastTitle + "\n" + finalText, f, probe.httpStatus, probe.started, marker)
             var state = state0; var note = note0
             if (probe.mainError != null && finalText.length < 40) { state = PageState.NO_LOAD; note = "load error: ${probe.mainError}" }
             else if (!probe.started && finalText.length < 40) { state = PageState.NO_LOAD; note = "no page loaded in ${site.timeoutMs / 1000} s" }
