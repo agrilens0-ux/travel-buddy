@@ -41,8 +41,8 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: "Travel Buddy"
         INFOPLIST_KEY_NSMicrophoneUsageDescription: "TravelMate listens only between your two taps in Talk, so it can translate what is said."
         INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: "TravelMate turns what you or the other person says into text so it can be translated. It stays on the phone when the phone can do it."
-        INFOPLIST_KEY_NSCameraUsageDescription: "TravelMate uses the camera only when you ask: to scan a group invitation QR code, or to read a price or receipt. The picture is read on the phone and is not sent anywhere."
         INFOPLIST_KEY_NSPhotoLibraryUsageDescription: "TravelMate reads a picture you choose, to find the price or receipt amount in it. Nothing is sent anywhere."
+        INFOPLIST_KEY_NSCameraUsageDescription: "TravelMate uses the camera to scan a group invitation QR code and to read and translate signs and menus. The live camera picture is read on the phone and is never saved or sent."
         INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: "TravelMate uses your position only when you ask: SOS, a check-in message, directions and nearby places. It stays on your phone."
         INFOPLIST_KEY_NSFaceIDUsageDescription: "TravelMate uses Face ID only to open your document wallet and to show a document number. Nothing is sent anywhere."
         CODE_SIGNING_ALLOWED: YES

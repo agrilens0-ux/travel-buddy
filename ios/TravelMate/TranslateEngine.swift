@@ -7,6 +7,19 @@ import Vision
 import UIKit
 import TravelMateCore
 
+/// A loudness number the audio thread writes and the screen reads.
+final class LevelBox: @unchecked Sendable {
+    private var v: Float = 0; private let l = NSLock()
+    func set(_ x: Float) { l.lock(); v = x; l.unlock() }
+    var value: Float { l.lock(); defer { l.unlock() }; return v }
+    /// A 0...1 loudness from one audio buffer.
+    static func peak(_ buf: AVAudioPCMBuffer) -> Float {
+        guard let ch = buf.floatChannelData?[0] else { return 0 }
+        var m: Float = 0; for i in 0..<Int(buf.frameLength) { m = max(m, abs(ch[i])) }
+        return min(m * 3, 1)
+    }
+}
+
 /// Languages the iPhone's own translator can do (iOS 18). Android's offline translator covers more (for example Bengali, Tamil, Telugu): that is a platform difference, not a bug.
 enum AppleLang {
     static let codes = ["en", "ar", "zh", "nl", "fr", "de", "hi", "id", "it", "ja", "ko", "pl", "pt", "ru", "es", "th", "tr", "uk", "vi"]
@@ -85,15 +98,23 @@ final class SpeechService: NSObject {
     private var task: SFSpeechRecognitionTask?
     private let synth = AVSpeechSynthesizer()
 
-    func start(language: String) async {
+    /// How loud the last moment was (0...1), for the orb. Written from the audio thread.
+    nonisolated let level = LevelBox()
+
+    /// `onDevice`: true keeps the sound on the phone and fails if the phone cannot do that language; false allows Apple's online recognition;
+    /// nil (the old behaviour) uses the phone when it can.
+    func start(language: String, onDevice: Bool? = nil) async {
         problem = ""; heard = ""
         guard await Self.authorised() else { problem = "Allow the microphone and speech recognition for Travel Buddy in Settings."; return }
         guard let rec = SFSpeechRecognizer(locale: Locale(identifier: AppleLang.locale(language))), rec.isAvailable else { problem = "This phone has no speech recognition for that language yet."; return }
-        let req = SFSpeechAudioBufferRecognitionRequest(); req.shouldReportPartialResults = true; req.requiresOnDeviceRecognition = rec.supportsOnDeviceRecognition
+        let req = SFSpeechAudioBufferRecognitionRequest(); req.shouldReportPartialResults = true; 
+        if onDevice == true && !rec.supportsOnDeviceRecognition { problem = ListenChoice.noOffline; return }
+        req.requiresOnDeviceRecognition = onDevice ?? rec.supportsOnDeviceRecognition
         do {
             let s = AVAudioSession.sharedInstance(); try s.setCategory(.playAndRecord, mode: .measurement, options: [.duckOthers, .defaultToSpeaker]); try s.setActive(true, options: .notifyOthersOnDeactivation)
             let input = engine.inputNode; input.removeTap(onBus: 0)
-            input.installTap(onBus: 0, bufferSize: 1024, format: input.outputFormat(forBus: 0)) { buf, _ in req.append(buf) }
+            let lv = level
+            input.installTap(onBus: 0, bufferSize: 1024, format: input.outputFormat(forBus: 0)) { buf, _ in req.append(buf); lv.set(LevelBox.peak(buf)) }
             engine.prepare(); try engine.start()
         } catch { problem = "The microphone could not be used. Is another app using it?"; return }
         request = req; listening = true
@@ -108,12 +129,12 @@ final class SpeechService: NSObject {
 
     func stop() {
         guard listening else { return }
-        engine.stop(); engine.inputNode.removeTap(onBus: 0); request?.endAudio(); task?.finish(); request = nil; listening = false
+        engine.stop(); engine.inputNode.removeTap(onBus: 0); request?.endAudio(); task?.finish(); request = nil; listening = false; level.set(0)
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 
-    func speak(_ text: String, language: String) {
-        let u = AVSpeechUtterance(string: text); u.voice = AVSpeechSynthesisVoice(language: AppleLang.locale(language)); u.rate = AVSpeechUtteranceDefaultSpeechRate * 0.9
+    func speak(_ text: String, language: String, slow: Bool = false) {
+        let u = AVSpeechUtterance(string: text); u.voice = AVSpeechSynthesisVoice(language: AppleLang.locale(language)); u.rate = AVSpeechUtteranceDefaultSpeechRate * (slow ? 0.55 : 0.9)
         synth.stopSpeaking(at: .immediate); synth.speak(u)
     }
 

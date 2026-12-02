@@ -183,17 +183,17 @@ final class AiGatewayService {
         make = { p, base in AiBackend(provider: p, base: base, send: send) }
     }
 
-    private func systemFor(_ s: String) -> String { settings.economy ? s + "\nBe brief: use as few words as possible while staying accurate and useful." : s }
+    private func systemFor(_ s: String, _ kind: AiKind) -> String { settings.economy && kind != .translate ? s + "\nBe brief: use as few words as possible while staying accurate and useful." : s }
 
     func cachedAnswer(_ kind: AiKind, system: String, user: String, now: Int64 = Int64(Date().timeIntervalSince1970 * 1000)) -> AiCache.Entry? {
-        if kind == .test { return nil }
+        if kind == .test || kind == .translate { return nil }
         let p = settings.provider
-        guard let e = cache.get(AiGateway.hash(p, settings.model(p), systemFor(system), user)) else { return nil }
+        guard let e = cache.get(AiGateway.hash(p, settings.model(p), systemFor(system, kind), user)) else { return nil }
         return now - e.time <= (kind == .plan ? day : 30 * day) ? e : nil
     }
 
     func ask(_ kind: AiKind, system: String, user: String, maxTokens: Int64, effort: AiEffort, now: Int64 = Int64(Date().timeIntervalSince1970 * 1000)) async throws -> AiResult {
-        let p = settings.provider; let model = settings.model(p); let sys = systemFor(system)
+        let p = settings.provider; let model = settings.model(p); let sys = systemFor(system, kind)
         if let e = cachedAnswer(kind, system: system, user: user, now: now) { settings.noteCacheHit(); return AiResult(text: e.answer, inputTokens: 0, outputTokens: 0, refused: false, cached: true) }
         guard let key = settings.apiKey(p) else { throw AiError("No API key saved for \(p.label). Add it in AI settings.") }
         if model.isEmpty { throw AiError("Choose a model for \(p.label) in AI settings.") }
@@ -202,7 +202,7 @@ final class AiGatewayService {
         if settings.usedTokensTotal() + Pricing.estimateTokens(sys + user) + max > settings.tokenCap { throw AiError("This could pass your monthly limit of \(settings.tokenCap / 1000)K tokens. Raise it in AI settings, or turn on economy mode.") }
         let r = try await make(p, settings.baseUrl(p)).ask(key: key, model: model, system: sys, user: user, maxTokens: max, effort: settings.economy ? .low : effort, economy: settings.economy)
         settings.record(p, r.inputTokens, r.outputTokens)
-        if kind != .test && !r.refused && !r.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+        if kind != .test && kind != .translate && !r.refused && !r.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             cache.put(AiCache.Entry(hash: AiGateway.hash(p, model, sys, user), kind: kind.rawValue, question: user, answer: r.text.trimmingCharacters(in: .whitespacesAndNewlines), time: now))
         }
         return r

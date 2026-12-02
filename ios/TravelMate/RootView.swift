@@ -93,17 +93,7 @@ struct TopBar: View {
 
 /// What the "HQ" microphone says on iPhone. Honest: the clearer-listening model is Android-only for now.
 struct HqInfoSheet: View {
-    @Environment(\.dismiss) private var dismiss
-    var body: some View {
-        VStack(alignment: .leading, spacing: Space.m) {
-            Text("Clearer listening is Android-only for now").font(Brand.display(26, weight: .bold)).foregroundStyle(Brand.ivory)
-            Text("On Android this is an optional speech model you can download for clearer listening in Speak and Talk.").font(.body).foregroundStyle(Brand.ivory)
-            Text("On iPhone, Speak and Talk use Apple's own speech recognition, which is built in. It can work offline for many languages once the language is downloaded in iOS Settings. Nothing is switched on or downloaded here.").font(.body).foregroundStyle(Brand.muted)
-            Spacer(minLength: 0)
-            Button("Got it") { dismiss() }.buttonStyle(GoldButtonStyle()).accessibilityIdentifier("hq-close")
-        }
-        .padding(Space.xl).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).background(Brand.obsidian.ignoresSafeArea()).presentationDetents([.medium])
-    }
+    var body: some View { ListeningSettingsSheet() }
 }
 
 extension View {
@@ -154,7 +144,7 @@ struct TranslateContent: View {
         if #available(iOS 18.0, *) {
             switch sub {
             case "Talk": TalkView()
-            case "Chat": ChatTab()
+            case "Chat": ChatView()
             case "Camera": CameraTranslateView()
             default: SpeakView()
             }
