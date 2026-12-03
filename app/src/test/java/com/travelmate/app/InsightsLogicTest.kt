@@ -26,6 +26,9 @@ class InsightsLogicTest {
     @Test fun categoriesFromTitles() {
         assertEquals(Cat.FOOD, Insights.categorize("Lunch with Raj"))
         assertEquals(Cat.FOOD, Insights.categorize("pho bo"))
+        assertEquals(Cat.FOOD, Insights.categorize("Ramen"))
+        assertEquals(Cat.FOOD, Insights.categorize("Sushi set"))
+        assertEquals(Cat.TRANSPORT, Insights.categorize("Shinkansen to Kyoto"))
         assertEquals(Cat.TRANSPORT, Insights.categorize("Airport taxi"))
         assertEquals(Cat.STAY, Insights.categorize("Hotel for 2 nights"))
         assertEquals(Cat.FUN, Insights.categorize("Museum tickets"))

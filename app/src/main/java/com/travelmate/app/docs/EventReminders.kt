@@ -116,7 +116,7 @@ object EventReminders {
         val zone = x.zone
         val f = DateFormat.getTimeInstance(DateFormat.SHORT).also { it.timeZone = TimeZone.getTimeZone(zone) }
         val away = !PlanLogic.sameClock(zone, ZoneId.systemDefault(), Instant.ofEpochMilli(startMillis))
-        val time = f.format(Date(startMillis)) + if (away) " (${zone.id.substringAfter('/').replace('_', ' ')} time)" else ""
+        val time = f.format(Date(startMillis)) + if (away) " ${zone.id.substringAfter('/').replace('_', ' ')} time" else ""
         return "Starts at $time (${Reminders.describeLead(startMillis, now)})" + if (e.notes.isNotBlank()) " · ${e.notes}" else ""
     }
 

@@ -121,3 +121,14 @@ Differences the platforms force:
 - Downloaded megabytes are not measured on iPhone (iOS gives an app no traffic counter), so the "MB used" figure of a search is not shown.
 - Not in the iPhone backup: the recent searches of this page (Android keeps them in the backup file). Consent and unlocks are never in a backup on either side.
 - Not in the iPhone screen tour yet (the tour file is being fixed on another branch).
+
+## Android online QA fixes (2026-12-03), for iPhone to copy
+
+| Change on Android | What iPhone should do |
+|---|---|
+| Maps search box says "Search saved places" and, when nothing matches, "No saved place has that name. To find new places, open the Nearby tab or Places above." (it used to promise hotels and airports and say "not built in yet") | Same words |
+| My location asks the phone for a fresh position (up to 20 s) when none is remembered, with "Finding your position..." | Request one fix instead of failing |
+| Expense auto-category now knows ramen, sushi, udon, burger, pasta, curry, kebab, taco, dumpling, bread, dessert, ice cream, wine, cocktail, juice, izakaya, supper (Food) and cab, tram, shinkansen, ride (Transport) | Add the same words to the shared keyword list |
+| Reminder text: "Starts at 4:15 AM Tokyo time (in 14 min)" (no double brackets) | Same text |
+| Flight airport list adds NRT, NGO, OKA, ORY, EWR (`assets/compare/airports.json`) | Add the same rows to the iPhone copy |
+| Back button description is "Back" (not "Back to Back") | Same |

@@ -17,9 +17,10 @@ enum class Cat(val label: String) {
 object Insights {
     private val keywords = mapOf(
         Cat.FOOD to listOf("lunch", "dinner", "breakfast", "brunch", "coffee", "cafe", "café", "restaurant", "food", "pho", "meal", "snack",
-            "drink", "drinks", "beer", "bar", "tea", "street food", "bakery", "groceries", "supermarket", "pizza", "noodle", "rice", "bun cha"),
+            "drink", "drinks", "beer", "bar", "tea", "street food", "bakery", "groceries", "supermarket", "pizza", "noodle", "rice", "bun cha",
+            "ramen", "sushi", "udon", "burger", "sandwich", "pasta", "curry", "kebab", "taco", "dumpling", "bread", "dessert", "ice cream", "wine", "cocktail", "juice", "izakaya", "supper"),
         Cat.TRANSPORT to listOf("taxi", "grab", "uber", "bus", "train", "metro", "subway", "flight", "airfare", "fuel", "petrol", "gas", "parking",
-            "toll", "ferry", "rickshaw", "tuk", "scooter", "bike", "car rental", "transfer", "airport"),
+            "toll", "ferry", "rickshaw", "tuk", "scooter", "bike", "car rental", "transfer", "airport", "cab", "tram", "shinkansen", "ride"),
         Cat.STAY to listOf("hotel", "hostel", "airbnb", "rent", "room", "guesthouse", "resort", "lodging", "stay", "villa"),
         Cat.SHOPPING to listOf("shop", "shopping", "souvenir", "gift", "market", "clothes", "shirt", "mall", "bag", "sim", "charger"),
         Cat.FUN to listOf("museum", "tour", "ticket", "show", "entry", "temple", "park", "cruise", "spa", "massage", "concert", "movie", "excursion"),
