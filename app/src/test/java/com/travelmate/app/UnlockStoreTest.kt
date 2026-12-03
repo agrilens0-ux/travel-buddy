@@ -138,6 +138,31 @@ class UnlockStoreTest {
         assertFalse(s.hasPass("kayak"))
     }
 
+    @Test fun liftingTheBlockAfterAnUnlockKeepsTheThreePerHourLimit() {
+        var t = 0L
+        val p = com.travelmate.app.compare.Politeness(MemoryKeyValue()) { t }
+        p.noteRequest("Kayak"); p.noteRequest("Kayak"); p.noteRequest("Kayak")
+        p.noteBlocked("Kayak")
+        assertTrue(p.gate("Kayak") is com.travelmate.app.compare.Politeness.Gate.Blocked)
+        p.liftBlock("Kayak")                                                           // a person passed the check: only the pause is lifted
+        assertTrue(p.gate("Kayak") is com.travelmate.app.compare.Politeness.Gate.RateLimited)
+        t = 3_600_001L
+        assertTrue(p.gate("Kayak") is com.travelmate.app.compare.Politeness.Gate.Open)
+        p.noteBlocked("Kayak")                                                         // a new block starts a new pause
+        assertTrue(p.gate("Kayak") is com.travelmate.app.compare.Politeness.Gate.Blocked)
+    }
+
+    @Test fun everyUnlockSourceBelongsToAnUnlockSiteAndIsOffByDefault() {
+        for (s in com.travelmate.app.compare.UnlockSources.ALL) assertTrue(s.id, UnlockSites.byId(s.id) != null && !s.defaultOn)
+        assertEquals(UnlockSites.ALL.size, UnlockSites.ALL.map { it.id }.toSet().size)
+    }
+
+    @Test fun decoyIsRefusedBeforeAnythingElse() {
+        // the live card is not even shown in the decoy; the manager refuses too (source check: the first rule of refusal)
+        val src = java.io.File("src/main/java/com/travelmate/app/compare/SearchManager.kt").readText()
+        assertTrue(src.indexOf("if (decoy) return \"Not available here.\"") in 0 until src.indexOf("UnlockStore.sessionOpen"))
+    }
+
     @Test fun theUnlockFileIsWipedAndNotInTheBackup() {
         assertTrue(UnlockStore.PREFS in com.travelmate.app.data.AppDb.WIPED_PREFS)
         assertFalse(UnlockStore.PREFS in com.travelmate.app.data.WipeList.keptPrefs)
