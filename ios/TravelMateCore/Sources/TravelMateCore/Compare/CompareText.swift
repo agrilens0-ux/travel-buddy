@@ -52,7 +52,7 @@ final class CRx {
 extension String {
     func substringBefore(_ d: String) -> String { if let r = range(of: d) { return String(self[..<r.lowerBound]) }; return self }
     func substringAfter(_ d: String, missing: String) -> String { if let r = range(of: d) { return String(self[r.upperBound...]) }; return missing }
-    var trimmed: String { trimmingCharacters(in: .whitespacesAndNewlines) }
+    public var trimmed: String { trimmingCharacters(in: .whitespacesAndNewlines) }
     func take(_ n: Int) -> String { String(prefix(n)) }
 }
 
