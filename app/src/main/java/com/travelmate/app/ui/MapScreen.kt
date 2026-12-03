@@ -304,7 +304,13 @@ fun MapScreen(maps: MapOffline, country: String?, pinDao: PinDao) {
     fun centerOnMe() {
         me = lastKnown()
         val p = me
-        if (p == null) message = "Your position is not known yet. Turn on location and wait a moment outdoors, or pan the map to where you are."
+        if (p == null) {
+            message = "Finding your position… this can take a few seconds."
+            Where.fresh(ctx) { f ->
+                if (f == null) message = "Your position is not known yet. Turn on location and wait a moment outdoors, or pan the map to where you are."
+                else { message = ""; me = LatLng(f.lat, f.lon); map?.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(f.lat, f.lon), 14.0)) }
+            }
+        }
         else map?.animateCamera(CameraUpdateFactory.newLatLngZoom(p, 14.0))
     }
     var locNote by remember { mutableStateOf("") }          // shown on the map itself, right where My location was tapped
@@ -443,7 +449,7 @@ fun MapScreen(maps: MapOffline, country: String?, pinDao: PinDao) {
         item {
             OutlinedTextField(
                 query, { query = it }, singleLine = true, modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("Search place, hotel, airport…", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                placeholder = { Text("Search your saved places", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 leadingIcon = { Icon(Icons.Filled.Search, null) },
                 trailingIcon = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -454,7 +460,7 @@ fun MapScreen(maps: MapOffline, country: String?, pinDao: PinDao) {
             )
             if (query.isNotBlank()) {
                 if (hits.isEmpty()) HintText(
-                    "Nothing in your saved places" + if (online) ". Searching other places is not built in yet: use Nearby, or open the map spot in another maps app (Map Tools)." else ". Searching other places needs internet.",
+                    "No saved place has that name. To find new places, open the Nearby tab or Places above.",
                     Modifier.padding(top = Space.S),
                 )
                 else AppCard(Modifier.padding(top = Space.S)) {

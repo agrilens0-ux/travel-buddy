@@ -52,6 +52,25 @@ object Where {
             .mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }.maxByOrNull { it.time }?.let(::toFix)
     }
 
+    /** Asks the phone for one new position (up to ~20 s) when it has none remembered. Calls [onFix] on the main thread with the fix, or null if none came. */
+    @SuppressLint("MissingPermission")
+    fun fresh(ctx: Context, onFix: (Fix?) -> Unit) {
+        if (!hasPermission(ctx)) { onFix(null); return }
+        val lm = ctx.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+        val provider = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER).firstOrNull { runCatching { lm.isProviderEnabled(it) }.getOrDefault(false) }
+        if (provider == null) { onFix(null); return }
+        val handler = android.os.Handler(Looper.getMainLooper())
+        var done = false
+        val l = object : LocationListener {
+            override fun onLocationChanged(location: Location) { if (!done) { done = true; runCatching { lm.removeUpdates(this) }; onFix(toFix(location)) } }
+            @Deprecated("old callback") override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
+            override fun onProviderEnabled(provider: String) {}
+            override fun onProviderDisabled(provider: String) {}
+        }
+        runCatching { lm.requestLocationUpdates(provider, 0L, 0f, l, Looper.getMainLooper()) }.onFailure { onFix(null); return }
+        handler.postDelayed({ if (!done) { done = true; runCatching { lm.removeUpdates(l) }; onFix(null) } }, 20_000L)
+    }
+
     fun gpsEnabled(ctx: Context): Boolean = runCatching { (ctx.getSystemService(Context.LOCATION_SERVICE) as LocationManager).isProviderEnabled(LocationManager.GPS_PROVIDER) }.getOrDefault(false)
 
     internal fun toFixPublic(l: Location) = toFix(l)
