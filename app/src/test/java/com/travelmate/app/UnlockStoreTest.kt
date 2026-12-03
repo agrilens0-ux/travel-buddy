@@ -152,8 +152,8 @@ class UnlockStoreTest {
         assertTrue(p.gate("Kayak") is com.travelmate.app.compare.Politeness.Gate.Blocked)
     }
 
-    @Test fun everyUnlockSourceBelongsToAnUnlockSiteAndIsOffByDefault() {
-        for (s in com.travelmate.app.compare.UnlockSources.ALL) assertTrue(s.id, UnlockSites.byId(s.id) != null && !s.defaultOn)
+    @Test fun everyUnlockSourceBelongsToAnUnlockSiteAndReadsByDefault() {
+        for (s in com.travelmate.app.compare.UnlockSources.ALL) assertTrue(s.id, UnlockSites.byId(s.id) != null && s.defaultOn)
         assertEquals(UnlockSites.ALL.size, UnlockSites.ALL.map { it.id }.toSet().size)
     }
 

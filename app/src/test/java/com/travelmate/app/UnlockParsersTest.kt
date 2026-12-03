@@ -42,8 +42,8 @@ class UnlockParsersTest {
 
     @Test fun unknownSiteGivesNothing() { assertTrue(UnlockParsers.flights("nope", listOf("a")).isEmpty()) }
 
-    @Test fun unlockedSourcesAreOffUntilSwitchedOn() {
-        assertTrue(UnlockSources.ALL.all { !it.defaultOn })
+    @Test fun unlockedSourcesAreOnByDefaultAndListed() {
+        assertTrue(UnlockSources.ALL.all { it.defaultOn })
         assertTrue(LiveSources.ALL.containsAll(UnlockSources.ALL))
     }
 }
