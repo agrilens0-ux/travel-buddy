@@ -91,6 +91,7 @@ fun CompareScreen(db: AppDb, decoy: Boolean) {
     val sites by produceState<Map<CompareKind, List<com.travelmate.app.logic.compare.CompareSite>>?>(null) { value = withContext(Dispatchers.IO) { runCatching { CompareStore.sites(ctx) }.getOrNull() } }
     var recent by remember(decoy) { mutableStateOf(store.recent()) }
     var picker by rememberSaveable { mutableStateOf("") }
+    var moreSites by rememberSaveable { mutableStateOf(decoy) }
     val today = remember { LocalDate.now() }
 
     // starting values: a request from a Place or the Planner wins, else the active trip (only the first time the page opens)
@@ -152,7 +153,7 @@ fun CompareScreen(db: AppDb, decoy: Boolean) {
     }
 
     LazyColumn(verticalArrangement = Arrangement.spacedBy(Space.Between)) {
-        item { ScreenHeader("Flights and hotels", "Open travel sites with your search already typed in", Icons.Filled.Flight) }
+        item { ScreenHeader("Flights and hotels", "Prices from many sites, checked for you", Icons.Filled.Flight) }
         item {
             SegmentedTabs(listOf("Flights", "Hotels"), if (form.kind == CompareKind.FLIGHTS) 0 else 1) { form.kind = if (it == 0) CompareKind.FLIGHTS else CompareKind.HOTELS; form.opened = emptySet() }
         }
@@ -179,7 +180,18 @@ fun CompareScreen(db: AppDb, decoy: Boolean) {
                     Stepper("Guests", q.adults, 1..CompareLinks.MAX_ADULTS) { update(q.copy(adults = it)) }
                 }
                 if (problems.isNotEmpty()) problems.forEach { Text(it.message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
-                else HintText("Ready. The sites below open with this search.")
+                else HintText("Ready. The app is checking the sites for you.")
+            }
+        }
+        // never in the decoy: it does not even show the card, so no search can start there
+        if (CompareFlags.LIVE_PRICES && !decoy) item {
+            AppCard(title = if (q.kind == CompareKind.FLIGHTS) "Flight prices" else "Hotel prices") {
+                val slot = CompareLiveSlot.content
+                if (slot != null && problems.isEmpty()) slot(q)
+                else {
+                    Text("Live price comparison inside the app is being tested", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Button(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth().touchTarget()) { Text("Compare prices here") }
+                }
             }
         }
         if (recent.isNotEmpty()) item {
@@ -191,18 +203,10 @@ fun CompareScreen(db: AppDb, decoy: Boolean) {
                 }
             }
         }
-        // never in the decoy: it does not even show the card, so no search can start there
-        if (CompareFlags.LIVE_PRICES && !decoy) item {
-            AppCard(title = "Live prices") {
-                val slot = CompareLiveSlot.content
-                if (slot != null && problems.isEmpty()) slot(q)
-                else {
-                    Text("Live price comparison inside the app is being tested", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Button(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth().touchTarget()) { Text("Compare prices here") }
-                }
-            }
+        item {
+            OutlinedButton(onClick = { moreSites = !moreSites }, modifier = Modifier.fillMaxWidth().touchTarget()) { Text(if (moreSites) "Hide the websites list" else "Open websites yourself") }
         }
-        item { SectionTitle("Open on websites") }
+        if (!moreSites) { item { com.travelmate.app.ui.theme.BrandFooter() } } else {
         if (problems.isNotEmpty() || links.isEmpty()) {
             item { HintText(if (problems.isEmpty()) "Loading the list of sites..." else "Fill in the boxes above and the sites appear here.") }
         } else {
@@ -224,9 +228,10 @@ fun CompareScreen(db: AppDb, decoy: Boolean) {
                     items(l, key = { "${section}-${it.name}-${it.backup}" }) { link -> SiteRow(link, link.name in form.opened) { open(link) } }
                 }
             }
-            item { HintText("The sites are chosen for India first. A link that opens only the home page means that site cannot be filled in from outside: type your trip there.") }
+            item { HintText("A link that opens only the home page means that site cannot be filled in from outside: type your trip there.") }
         }
         item { com.travelmate.app.ui.theme.BrandFooter() }
+        }
     }
 
     val d = data

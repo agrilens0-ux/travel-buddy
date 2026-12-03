@@ -118,30 +118,31 @@ fun CompareLiveCard(q: CompareQuery) {
         } else startNow(force)
     }
 
-    HintText("The app opens a few travel websites inside the app on this phone and reads the prices you would see. Nothing is sent to us.")
+    // The app starts the check by itself as soon as the search is filled in (never disturbs a search that is already running).
+    var autoTried by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(q, data, planIds) {
+        if (data == null || state.running || sameSearch || autoTried) return@LaunchedEffect
+        kotlinx.coroutines.delay(900)
+        autoTried = true
+        if (!mgr.settings.consented()) consent = true else go(force = false)
+    }
     if (runningOther) {
         Text("A search for ${state.query?.summary().orEmpty()} is still running.", style = MaterialTheme.typography.bodyMedium)
-        GoldPill("Show it", onClick = { /* the chip on Home opens the page with the same state */ CompareHolder.get(false).set(state.query!!) })
+        GoldPill("Show it", onClick = { CompareHolder.get(false).set(state.query!!) })
     } else if (state.running) {
         RunningBlock(state, onCancel = { mgr.cancel() })
-    } else {
-        GoldPill(if (sameSearch && state.hasResults) "Compare prices again" else "Compare prices", onClick = {
-            if (!mgr.settings.consented()) consent = true else go(force = false)
-        })
-    }
-    if (sameSearch && !state.running && state.hasResults) {
-        OutlinedButton(onClick = { if (!mgr.settings.consented()) consent = true else go(force = true) }, modifier = Modifier.fillMaxWidth().touchTarget()) { Text("Search again (ignores the 30 minute results)") }
+    } else if (!sameSearch) {
+        if (state.query != null && state.hasResults) HintText("Your last results were for ${state.query!!.summary()}.")
+        GoldPill("Check prices now", onClick = { if (!mgr.settings.consented()) consent = true else go(force = false) })
     }
     refused?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error) }
-    TextButton(onClick = { sources = true }, modifier = Modifier.touchTarget()) { Text("Sources and Wi-Fi") }
+    if (!sameSearch || state.running) TextButton(onClick = { sources = true }, modifier = Modifier.touchTarget()) { Text("Sites and Wi-Fi") }
 
     if (sameSearch && !state.running) {
-        ResultBlock(state, q, siteLinks, onAgain = { if (!mgr.settings.consented()) consent = true else go(force = true) })
+        ResultBlock(state, q, siteLinks, onAgain = { if (!mgr.settings.consented()) consent = true else go(force = true) }, onSources = { sources = true })
     } else if (sameSearch && state.running) {
         SitesBlock(state, q, siteLinks)
-        if (state.hasResults) ResultList(state, q, siteLinks)
-    } else if (!state.running && state.query != null && state.hasResults) {
-        HintText("Your last results were for ${state.query!!.summary()}. Press Compare prices to read this search.")
+        if (state.hasResults) { BestLine(state); ResultList(state, q, siteLinks) }
     }
 
     if (consent) ConsentDialog(mgr.settings, onDismiss = { consent = false }) { consent = false; go(force = false) }
@@ -180,8 +181,16 @@ private fun RunningBlock(s: LiveState, onCancel: () -> Unit) {
     val now by produceState(System.currentTimeMillis()) { while (true) { value = System.currentTimeMillis(); kotlinx.coroutines.delay(1000) } }
     Text("Reading prices, ${s.finishedCount} of ${s.total} sites, ${((now - s.startedAtMs) / 1000).coerceAtLeast(0)} s", style = MaterialTheme.typography.titleSmall)
     LinearProgressIndicator(progress = { s.percent / 100f }, modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.primary)
-    HintText("You can change screens: the search keeps going. At most about a minute.")
+    HintText("You can leave this page: the search keeps going.")
     OutlinedButton(onClick = onCancel, modifier = Modifier.fillMaxWidth().touchTarget()) { Text("Cancel") }
+}
+
+@Composable
+private fun BestLine(s: LiveState) {
+    val f = s.flights.minByOrNull { it.priceNum }
+    val h = s.hotels.minByOrNull { it.priceNum }
+    val line = when { f != null -> "Cheapest found: ${inr(f.priceNum)} (${f.airline})"; h != null -> "Cheapest found: ${inr(h.priceNum)} per night (${h.name})"; else -> null }
+    if (line != null) AppCard(accent = MaterialTheme.colorScheme.primaryContainer) { Text(line, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
 }
 
 private fun linkFor(links: List<CompareLink>, site: String): CompareLink? =
@@ -193,8 +202,8 @@ private fun SitesBlock(s: LiveState, q: CompareQuery, links: List<CompareLink>) 
     Column(verticalArrangement = Arrangement.spacedBy(Space.Xs)) {
         s.sites.forEach { site ->
             Row(Modifier.fillMaxWidth().defaultMinSize(minHeight = 40.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S)) {
-                val dot = when (site.status) { SiteStatus.OK -> Color(0xFF4CAF50); SiteStatus.RUNNING -> Brand.Gold; SiteStatus.QUEUED -> Color(0xFF8A8A8A); SiteStatus.BLOCKED, SiteStatus.FAILED -> Color(0xFFE5484D); else -> Color(0xFFB0893A) }
-                Box(Modifier.padding(end = 2.dp).clip(RoundedCornerShape(50)).background(dot).defaultMinSize(10.dp, 10.dp))
+                val (glyph, col) = when (site.status) { SiteStatus.OK -> "✓" to Color(0xFF4CAF50); SiteStatus.RUNNING -> "…" to Brand.Gold; SiteStatus.QUEUED -> "·" to Color(0xFF8A8A8A); SiteStatus.BLOCKED, SiteStatus.FAILED -> "✗" to Color(0xFFE5484D); else -> "–" to Color(0xFFB0893A) }
+                Text(glyph, color = col, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, modifier = Modifier.defaultMinSize(minWidth = 20.dp))
                 Column(Modifier.weight(1f)) {
                     Text(site.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
                     Text(statusText(site), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -227,13 +236,12 @@ private fun ageText(ms: Long): String {
 }
 
 @Composable
-private fun ResultBlock(s: LiveState, q: CompareQuery, links: List<CompareLink>, onAgain: () -> Unit) {
+private fun ResultBlock(s: LiveState, q: CompareQuery, links: List<CompareLink>, onAgain: () -> Unit, onSources: () -> Unit) {
     if (s.hasResults || s.sites.isNotEmpty()) {
         val stamp = if (s.readAtMs > 0) "Prices read at ${timeText(s.readAtMs)} (${ageText(s.readAtMs)})${if (s.fromCache) ", saved from the last search" else ""}" else "No prices could be read."
         Text(stamp, style = MaterialTheme.typography.titleSmall)
-        HintText("Prices were read from the websites a moment before this time and may differ at checkout. They are not a guarantee.")
+        HintText("Prices may differ at checkout.")
         if (s.cancelled) HintText("The search was cancelled. What was read before is shown.")
-        if (s.megabytes > 0) HintText("About ${"%.0f".format(s.megabytes)} MB used and ${((s.finishedAtMs - s.startedAtMs) / 1000).coerceAtLeast(0)} s.")
     }
     if (s.incomplete) {
         AppCard(accent = MaterialTheme.colorScheme.primaryContainer) {
@@ -241,9 +249,13 @@ private fun ResultBlock(s: LiveState, q: CompareQuery, links: List<CompareLink>,
         }
     }
     SitesBlock(s, q, links)
+    if (s.hasResults) BestLine(s)
+    Row(horizontalArrangement = Arrangement.spacedBy(Space.S)) {
+        OutlinedButton(onClick = onAgain, modifier = Modifier.weight(1f).touchTarget()) { Text("Check again") }
+        TextButton(onClick = onSources, modifier = Modifier.touchTarget()) { Text("Sites and Wi-Fi") }
+    }
     if (!s.hasResults && s.phase == Phase.DONE) Text("No prices could be read this time. Open the sites below with your search filled in.", style = MaterialTheme.typography.bodyMedium)
     if (s.hasResults) ResultList(s, q, links)
-    HintText("A site is asked at most 3 times an hour, and one that refuses is left alone for 30 minutes.")
 }
 
 @OptIn(ExperimentalLayoutApi::class)
