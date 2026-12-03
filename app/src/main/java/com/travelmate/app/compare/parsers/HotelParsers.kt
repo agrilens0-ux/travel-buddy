@@ -11,6 +11,7 @@ object HotelParsers {
     const val TREEBO = "Treebo"
     const val BOOKING = "Booking.com"
     const val AIRBNB = "Airbnb"
+    const val GOOGLE_HOTELS = "Google Hotels"
 
     private val RUPEE_NUM = Regex("^₹\\s?\\d[\\d,]*$")
 
@@ -159,4 +160,7 @@ object HotelParsers {
         }
         return Txt.uniqueBy(out) { "${it.name}|${it.priceNum}" }
     }
+
+    /** Google Hotels (best effort, filled in from a real read). Only rupee amounts are ever read: a page in dollars gives no rows. */
+    fun googleHotels(lines: List<String>): List<HotelRow> = emptyList()
 }

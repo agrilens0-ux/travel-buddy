@@ -13,6 +13,8 @@ object FlightParsers {
     const val BOOKING = "Booking.com Flights"
     const val HAPPY = "HappyFares"
     const val TRIP = "Trip.com"
+    const val CLEARTRIP = "Cleartrip"
+    const val EDREAMS = "eDreams"
 
     private val G_TIME = Regex("^\\d{1,2}:\\d{2} ?[AP]M(\\+\\d)?$")
     private val G_IATA = Regex("^[A-Z]{3}$")
@@ -218,6 +220,66 @@ object FlightParsers {
             out += FlightRow(TRIP, airline, block[0], block[2], block[1], stops, Txt.rupees(low), low)
         }
         return Txt.uniqueBy(out) { "${it.airline}|${it.depart}|${it.arrive}|${it.priceNum}" }
+    }
+
+    private val ED_TIME = Regex("^\d{1,2}:\d{2}$")
+    private val ED_DUR = Regex("^(\d+h)?\s?(\d+')?$")
+    private val ED_PLACE = Regex("^.+\(([A-Z]{3})\)$")
+    private val ED_STOPS = Regex("^(Direct|\d+ stops?)$", RegexOption.IGNORE_CASE)
+
+    /**
+     * eDreams. A card: `DEPARTURE | · Akasa Air | 18:35 | 2h 25' | Direct | 21:00 | Mumbai (BOM) | Delhi (DEL) | Hand luggage | Only 3 tickets left! | ₹8,853 | Per passenger | Select`.
+     * The page also lists nearby airports (BOM to HDO) as cards: only the airport pair most cards have is kept, so the list is for the asked route.
+     */
+    fun eDreams(lines: List<String>): List<FlightRow> {
+        val starts = lines.indices.filter { lines[it].startsWith("· ") && it + 5 < lines.size && ED_TIME.matches(lines[it + 1]) }
+        class Card(val row: FlightRow, val route: String)
+        val cards = ArrayList<Card>()
+        for ((n, s) in starts.withIndex()) {
+            val e = if (n + 1 < starts.size) starts[n + 1] else lines.size
+            val b = lines.subList(s, e)
+            val dur = b.getOrNull(2) ?: ""; val stops = b.getOrNull(3) ?: ""
+            if (dur.isEmpty() || !ED_DUR.matches(dur) || !ED_STOPS.matches(stops) || !ED_TIME.matches(b.getOrNull(4) ?: "")) continue
+            val from = ED_PLACE.find(b.getOrNull(5) ?: "")?.groupValues?.get(1) ?: continue
+            val to = ED_PLACE.find(b.getOrNull(6) ?: "")?.groupValues?.get(1) ?: continue
+            val priceAt = b.indexOfFirst { isRupee(it) }
+            if (priceAt < 0) continue
+            val airline = b[0].removePrefix("· ").trim()
+            if (airline.isBlank()) continue
+            val price = b[priceAt]
+            cards += Card(FlightRow(EDREAMS, airline, b[1], b[4], dur.replace("'", "m").trim(), if (stops.equals("Direct", true)) "Non-stop" else stops, price.replace(" ", ""), num(price)), "$from-$to")
+        }
+        val main = cards.groupingBy { it.route }.eachCount().maxByOrNull { it.value }?.key ?: return emptyList()
+        return Txt.uniqueBy(cards.filter { it.route == main }.map { it.row }) { "${it.airline}|${it.depart}|${it.arrive}|${it.priceNum}" }
+    }
+
+    private val CT_CODE = Regex("^[A-Z0-9]{2} \d{1,4}$")
+    private val CT_TIME = Regex("^\d{2}:\d{2}$")
+    private val CT_DUR = Regex("^\d+h( \d+m)?$")
+    private val CT_STOPS = Regex("^(Non stop|\d+ Stops?)$", RegexOption.IGNORE_CASE)
+
+    /**
+     * Cleartrip. A card: `SpiceJet | SG 613 | 22:30 | Mumbai | 2h 20m | Non stop | 00:50 | 18 Dec | New Delhi | ₹6,911 | Book | ...`. The first price line after the
+     * arrival is the fare. Cards from another airport of the same city (`Navi Mumbai (NMI)`) are dropped: only the most common start/end pair is kept.
+     */
+    fun cleartrip(lines: List<String>): List<FlightRow> {
+        val starts = lines.indices.filter { it > 0 && CT_CODE.matches(lines[it]) && CT_TIME.matches(lines.getOrElse(it + 1) { "" }) }
+        class Card(val row: FlightRow, val route: String)
+        val cards = ArrayList<Card>()
+        for ((n, s) in starts.withIndex()) {
+            val e = if (n + 1 < starts.size) starts[n + 1] - 1 else lines.size
+            val b = lines.subList(s + 1, maxOf(s + 1, e))          // b[0] = departure time
+            val dur = b.getOrNull(2) ?: ""; val stops = b.getOrNull(3) ?: ""
+            if (!CT_DUR.matches(dur) || !CT_STOPS.matches(stops) || !CT_TIME.matches(b.getOrNull(4) ?: "")) continue
+            val priceAt = b.indexOfFirst { isRupee(it) }
+            if (priceAt < 5) continue
+            val from = b.getOrNull(1) ?: ""; val to = b[priceAt - 1]
+            val airline = lines[s - 1]
+            if (airline.isBlank() || CT_TIME.matches(airline) || airline == "Book") continue
+            cards += Card(FlightRow(CLEARTRIP, airline, b[0], b[4], dur, if (stops.startsWith("Non", true)) "Non-stop" else stops.replace("Stops", "stops").replace("Stop", "stop"), b[priceAt].replace(" ", ""), num(b[priceAt])), "$from>$to")
+        }
+        val main = cards.groupingBy { it.route }.eachCount().maxByOrNull { it.value }?.key ?: return emptyList()
+        return Txt.uniqueBy(cards.filter { it.route == main }.map { it.row }) { "${it.airline}|${it.depart}|${it.arrive}|${it.priceNum}" }
     }
 
     /** A card of the COMPARE reference layout (kind "trip"): the card ends at its `Select` line; used by the shared fixture and as a fallback. */
