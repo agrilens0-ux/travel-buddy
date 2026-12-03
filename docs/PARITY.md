@@ -99,3 +99,25 @@ Android no longer says 'the fewest payments' because the greedy algorithm is not
 - PIN wait after wrong tries: 5 wrong tries in a row, then 30 s, 1, 5, 15 and 30 min (cap), kept across restarts and shown on the lock screen (`PinDelay`, same tests as Android PinDelayTest). A wait never counts as a wrong try; the erase-after-N-tries counter works as before.
 - Erase all data: Core `WipeList` lists every settings key, Keychain service and folder; `WipeCoverageTests` fails when the app starts using a new key that is neither erased nor on the keep list. Kept on purpose: the PIN and its guard counters, the AI-free Translate choices, the welcome flag and the decoy folder. Offline map areas downloaded by MapLibre are not part of the app folder and are not erased (the same as Android's kept map data).
 - Offline map size estimate: 3 MB plus 200 KB per tile, never above 50 MB, as on Android.
+
+## Flights and hotels on iPhone (branch ios/compare)
+Same to same with the Android "Flights and hotels" page: the form (airports and cities from the shared `assets/compare` files, prefill from the active trip, a flight in Plan, a Place or the Trip planner), the folded "Open websites yourself" links (same link builders and site list), the automatic live price reading, and the one-time Unlock. The shared logic lives in `TravelMateCore/Compare/` and is proven by the same fixtures as Android: the real page texts in `app/src/test/resources/compare/pages` (read in place by the Swift tests, not copied) must give the same rows, counts and values as the Android tests (`CompareRealPagesTests`, `CompareLinksTests`, `CompareLiveRulesTests`), and the COMPARE reference fixtures `parsers.json` (10 apply) and `merge.json` (7) run on both sides.
+
+| Part | Android | iPhone | Proven by |
+|---|---|---|---|
+| Form, pickers, prefill, links page, recent searches | yes | yes + screen | link, search and prefill tests on both sides (same expectations) |
+| Parsers (Google Flights, Skiplagged, Booking.com Flights, HappyFares, Trip.com, Cleartrip, eDreams, Kayak, Momondo; OYO, FabHotels, Treebo, Booking.com, Airbnb, Google Hotels), guards, merge, sort and filters | yes | yes | real page text and shared fixtures, same counts and values |
+| Politeness (3 requests per site per hour, 30 minutes after a block, no retry, 1.5 s between starts), consent, Wi-Fi only default, source switches, 30 minute memory | yes | yes | rules tests on both sides |
+| Hidden reader (a web view per site, desktop page, images/fonts/media blocked, text read every 500 ms, scroll and "load more") | Android WebView | WKWebView | **UNVERIFIED on iPhone**: compiled in CI, never run against a live site (no simulator access, no device) |
+| One-time Unlock (visible browser, that site's own cookies only, Forget unlock, erased by Erase all, never in decoy) | yes | yes | store rules tested (own domains only, a foreign or look-alike domain is never kept or given back); the visible browser and its cookie capture are **UNVERIFIED on iPhone** |
+| Search survives tab changes | yes | yes | the manager is an app-wide singleton; not exercised on a device |
+| Chip "Comparing prices, 3 of 5" on Home and Trip | yes | yes | not exercised on a device |
+
+Differences the platforms force:
+- **Background**: Android keeps a foreground service ("Comparing prices") running, so a search finishes with the screen off. iOS suspends the app and its web views shortly after the person leaves. The iPhone search runs while the app is in front; when the app goes to the background it asks iOS for a short grace (`beginBackgroundTask`, about 30 seconds, decided by iOS) so a running site can finish, then iOS pauses everything. When the person comes back the search carries on; a site that ran out of its time says "took longer than the time limit". It is best effort and the page says so.
+- **Done note**: "Prices are ready" (generic, no route or price) only when the app is not in front and the person switched "Tell me when a search is done" on; iOS asks for notification permission at that moment.
+- **Engines**: Android reads with Chrome's WebView and a Chrome user agent; iPhone reads with WebKit and a Safari (Mac) user agent, because that is what the engine really is. Page text of the same site can differ between engines, so a parser that works on Android may need its own fixture for WebKit once someone can read live pages on an iPhone.
+- **Private reading**: a non-persistent WebKit data store per read (nothing kept, nothing shared between sites). Only an unlocked site gets its own kept cookies back.
+- Downloaded megabytes are not measured on iPhone (iOS gives an app no traffic counter), so the "MB used" figure of a search is not shown.
+- Not in the iPhone backup: the recent searches of this page (Android keeps them in the backup file). Consent and unlocks are never in a backup on either side.
+- Not in the iPhone screen tour yet (the tour file is being fixed on another branch).

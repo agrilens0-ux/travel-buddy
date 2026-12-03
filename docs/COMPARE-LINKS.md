@@ -33,3 +33,6 @@ The templates come from the COMPARE project's `sites.json`. On 2026-12-03 a web 
 
 ## Layer 2 is built
 See `docs/COMPARE-LIVE.md` (how it works, limits, how to fix a parser) and `docs/compare/LIVE-TEST-LOG.md` (real runs). `CompareFlags.LIVE_PRICES` is now true and `CompareLiveSlot.content` is set in `TravelMateApp`.
+
+## iPhone
+The same page exists on iPhone (Trip > Flights and hotels, also from Home and a Place, and from the Trip planner): `ios/TravelMate/CompareView.swift`, logic in `ios/TravelMateCore/Sources/TravelMateCore/Compare/` (`CompareLinks`, `CompareSearch`, `ComparePrefill`), data from the same `assets/compare` files. The link tests are the same as Android's (`CompareLinksTests.swift`). Links open in Safari only when tapped, one at a time.
