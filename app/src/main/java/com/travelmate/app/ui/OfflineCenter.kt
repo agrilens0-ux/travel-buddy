@@ -83,7 +83,7 @@ private suspend fun readSnapshot(ctx: Context, db: AppDb, lang: LangManager, map
     areas.forEachIndexed { i, a ->
         val key = "$i:${a.name}"; areaMap[key] = a
         val state = if (a.complete) "Saved" else "Not finished (${a.percent}%)"
-        items += OfflineLogic.Item(Kind.MAP, key, a.name, "$state${if (a.country.isNotBlank()) " · ${a.country}" else ""}", a.bytes)
+        items += OfflineLogic.Item(Kind.MAP, key, a.name, "$state${if (a.country.isNotBlank()) " · ${LangData.countryName(a.country)}" else ""}", a.bytes)
     }
     val langs = runCatching { lang.downloaded() }.getOrDefault(emptySet())
     return withContext(Dispatchers.IO) {

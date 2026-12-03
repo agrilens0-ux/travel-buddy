@@ -36,6 +36,7 @@ fun TranslateScreen(lang: LangManager) {
     val ctx0 = androidx.compose.ui.platform.LocalContext.current
     var mobileDataState by remember { mutableStateOf(!OfflinePrefs.wifiOnly(ctx0)) }
     val mobileData = mobileDataState
+    val onlineNow by rememberOnline()
     var status by remember { mutableStateOf("") }
     var spaceUsed by remember { mutableStateOf<Map<com.travelmate.app.logic.StorageLogic.Bucket, Long>?>(null) }
     var input by remember { mutableStateOf("") }
@@ -87,7 +88,7 @@ fun TranslateScreen(lang: LangManager) {
         jobs[code] = scope.launch {
             status = try { job(); refresh(); done }
             catch (e: kotlinx.coroutines.CancellationException) { "Download cancelled." }
-            catch (e: Exception) { "Failed: ${e.message}" }
+            catch (e: Exception) { "Could not download. " + com.travelmate.app.logic.Friendly.why(e, "the download") }
             busy = busy - code; jobs.remove(code)
         }
     }
@@ -112,7 +113,8 @@ fun TranslateScreen(lang: LangManager) {
                     "offline speech uses ${com.travelmate.app.logic.StorageLogic.mb(speechBytes)}. Delete the ones you do not need below to free space.",
                     style = MaterialTheme.typography.bodySmall)
             }
-            if (!mobileData && !Net.unmetered(ctx)) Text("This phone is not on an unmetered Wi-Fi right now, so downloads will not start. Connect to Wi-Fi or tick the box above.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+            if (!onlineNow) Text("No internet right now, so downloads will not start. Languages already on this phone keep working. Connect to Wi-Fi to get more.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+            else if (!mobileData && !Net.unmetered(ctx)) Text("This phone is not on an unmetered Wi-Fi right now, so downloads will not start. Connect to Wi-Fi or tick the box above.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             if (busy.isNotEmpty()) Text("Downloading can take a few minutes on a slow connection. You can leave this screen; tap a button to cancel.", style = MaterialTheme.typography.bodySmall)
             if (status.isNotEmpty()) Text(status, style = MaterialTheme.typography.bodySmall)
           }
@@ -124,7 +126,7 @@ fun TranslateScreen(lang: LangManager) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically) {
                         Text("${LangData.name(code)}  (about 30 MB)")
-                        Button(onClick = { toggle(code) }) { Text(if (code in busy) "Downloading… tap to cancel" else "Download") }
+                        Button(onClick = { toggle(code) }) { Text(if (code in busy) (if (onlineNow) "Downloading… tap to cancel" else "Waiting for internet… tap to cancel") else "Download") }
                     }
                 }
             }
@@ -146,7 +148,7 @@ fun TranslateScreen(lang: LangManager) {
             matches.forEach { code ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Text("${LangData.name(code)}  (about 30 MB)")
-                    Button(onClick = { toggle(code) }) { Text(if (code in busy) "Downloading… tap to cancel" else "Download") }
+                    Button(onClick = { toggle(code) }) { Text(if (code in busy) (if (onlineNow) "Downloading… tap to cancel" else "Waiting for internet… tap to cancel") else "Download") }
                 }
             }
           }
