@@ -340,7 +340,7 @@ final class CompareRealPagesTests: XCTestCase {
         } else if let e = expected as? [String: Any] {
             guard let a = actual as? [String: Any] else { return XCTFail("\(path): not an object") }
             for (k, v) in e { if a[k] == nil { XCTFail("\(path).\(k) missing") } else { subset(a[k], v, "\(path).\(k)") } }
-        } else if let e = expected as? NSNumber, !(expected is Bool) {
+        } else if let e = expected as? NSNumber {
             XCTAssertEqual((actual as? NSNumber)?.doubleValue, e.doubleValue, path)
         } else if let e = expected as? String {
             XCTAssertEqual(actual as? String, e, path)
