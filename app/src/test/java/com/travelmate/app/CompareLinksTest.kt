@@ -120,6 +120,8 @@ class CompareLinksTest {
         assertTrue(CompareSearch.airports("goa", data.airports).take(2).map { it.iata }.toSet() == setOf("GOI", "GOX"))
         assertTrue(CompareSearch.airports("m", data.airports).isEmpty())
         assertTrue(CompareSearch.airports("dubai", data.airports).any { it.iata == "DXB" })
+        assertTrue(CompareSearch.airports("tokyo", data.airports).map { it.iata }.containsAll(listOf("HND", "NRT")))
+        assertTrue(CompareSearch.airports("narita", data.airports).any { it.iata == "NRT" })
         assertTrue(CompareSearch.airports("indira gandhi", data.airports).any { it.iata == "DEL" })
         assertEquals("DEL", CompareSearch.airports("DEL", data.airports).first().iata)
         assertEquals(setOf("IN"), CompareSearch.airports("del", data.airports, 1).map { it.cc }.toSet())
