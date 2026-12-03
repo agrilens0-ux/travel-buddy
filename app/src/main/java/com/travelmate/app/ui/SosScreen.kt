@@ -50,7 +50,11 @@ fun SosScreen(db: AppDb, country: String?, onOpen: (String, String) -> Unit) {
     var editing by remember { mutableStateOf(false) }
     var draft by remember { mutableStateOf(MedicalCard()) }
     var msg by remember { mutableStateOf("") }
-    val numbers = EmergencyData.forCountry(country)
+    // with no mobile network the app only knows the phone's home region, so offer the numbers of the active trip's country too
+    val tripCountry = remember { runCatching { com.travelmate.app.data.TripStore(ctx).active()?.country }.getOrNull()?.takeIf { it.isNotBlank() }?.lowercase() }
+    var useTrip by remember { mutableStateOf(false) }
+    val shown = if (useTrip && tripCountry != null) tripCountry else country
+    val numbers = EmergencyData.forCountry(shown)
     var checkIn by remember { mutableStateOf(com.travelmate.app.docs.CheckIn.active(ctx)) }
     var pickMin by remember { mutableStateOf(com.travelmate.app.docs.CheckIn.lastMinutes(ctx)) }
     var pickContact by remember { mutableStateOf<Long?>(null) }
@@ -73,7 +77,12 @@ fun SosScreen(db: AppDb, country: String?, onOpen: (String, String) -> Unit) {
 
     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            com.travelmate.app.ui.theme.ScreenHeader("SOS", if (country.isNullOrBlank()) "Country not detected, showing the common number" else "For ${LangData.countryName(country)}. Confirm numbers with your hotel", com.travelmate.app.ui.theme.PageIcons.Sos)
+            com.travelmate.app.ui.theme.ScreenHeader("SOS", if (shown.isNullOrBlank()) "Country not detected, showing the common number" else "For ${LangData.countryName(shown)}. Confirm numbers with your hotel", com.travelmate.app.ui.theme.PageIcons.Sos)
+        }
+        if (tripCountry != null && !tripCountry.equals(country, true)) item {
+            androidx.compose.material3.TextButton(onClick = { useTrip = !useTrip }, modifier = Modifier.fillMaxWidth()) {
+                Text(if (useTrip) "Showing ${LangData.countryName(tripCountry)}. Tap to show ${if (country.isNullOrBlank()) "the common number" else LangData.countryName(country)} instead" else "Numbers are for ${if (country.isNullOrBlank()) "an unknown place" else LangData.countryName(country)}, from the phone's region. In ${LangData.countryName(tripCountry)}? Tap to show its numbers")
+            }
         }
         item {
             numbers.forEach { n ->
