@@ -50,7 +50,11 @@ Method: one hidden read without unlock (control), then the visible browser, Done
 | MakeMyTrip, Cleartrip, Google Hotels | not blocked on this day (197, 27, 19 prices) | not needed | not needed | no unlock needed that day; no parser added here (Cleartrip and Google Hotels belong to the other branch) |
 | Agoda | page without prices (form) | not tested | not tested | needs the form to be driven: not supported |
 
-How long a pass lasts: see the end of this section (filled in from the 30 and 60 minute re-reads).
+How long a pass lasts: NOT measured beyond a few minutes. Two session restarts killed the emulator (a read-only test AVD forgets everything) before the 30 and 60 minute re-reads, so the only evidence is: Yatra's pass was still accepted 4 to 8 minutes later (hidden reads were not blocked). Kayak and Momondo did not need a pass at all that day. Re-test on a real phone over days.
+
+A second Yatra round (fresh emulator, about 9 pm): the visible check passed again (page with a loading skeleton), then the hidden reads with the kept cookies were NOT blocked but stayed at "Searching for flights" (mobile layout, 104 characters, no cards) in two tries. So for Yatra the unlock removes the block page but the hidden reader still gets no prices: no parser, not usable today.
+
+Kayak and Momondo: parser verified on 3 live reads each (Kayak 50 rows twice and 56 prices after an unlock; Momondo 50 rows twice), prices 6,489 to ... rupees BOM-DEL 17 Dec; one in-app run through the Sources sheet (Unlock button opened the visible browser with the search filled in, Done switched the site on). Not measured: a Kayak/Momondo run that was really blocked and then unlocked (they were never blocked in these tests), Skyscanner (needs a human press-and-hold), the whole "blocked, then Unlock again" row flow on a real block, and everything on a real phone. Cleartrip ("ct") and Google Hotels ("gh") from the other branch share ids with unlock sites, so they get the same Unlock button and cookie restore, untested.
 
 ## Sources added on 2026-12-03 (all read on the emulator by the app itself, desktop user agent, home broadband in India, no block page seen)
 Tested live = a search started through the app (debug receiver), page text saved as a test fixture, parser unit-tested on it. The emulator is not a phone; the phone's address may be treated differently.
