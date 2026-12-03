@@ -1,0 +1,54 @@
+04:00:51 pressing HOME
+04:01:21 screen off + unplug + force-idle
+Now forced in to deep idle mode
+04:07:24 waking
+Light state: OVERRIDE, deep state: IDLE
+mForceModeManagerQuickDozeRequest: false
+mForceModeManagerOffBodyState: false
+ACTIVE
+04:00:48.865 12358 12358 I SiteLab : SOAK t=10s polls=20 maxPollGapMs=503 jsTicks,fetchOk,fetchErr=10,2,0
+04:00:58.891 12358 12358 I SiteLab : SOAK t=20s polls=40 maxPollGapMs=509 jsTicks,fetchOk,fetchErr=20,4,0
+04:01:08.960 12358 12358 I SiteLab : SOAK t=30s polls=60 maxPollGapMs=533 jsTicks,fetchOk,fetchErr=30,6,0
+04:01:18.990 12358 12358 I SiteLab : SOAK t=40s polls=80 maxPollGapMs=506 jsTicks,fetchOk,fetchErr=40,8,0
+04:01:29.021 12358 12358 I SiteLab : SOAK t=50s polls=100 maxPollGapMs=506 jsTicks,fetchOk,fetchErr=50,10,0
+04:01:39.055 12358 12358 I SiteLab : SOAK t=60s polls=120 maxPollGapMs=504 jsTicks,fetchOk,fetchErr=60,12,0
+04:01:49.082 12358 12358 I SiteLab : SOAK t=70s polls=140 maxPollGapMs=504 jsTicks,fetchOk,fetchErr=70,14,0
+04:01:59.106 12358 12358 I SiteLab : SOAK t=80s polls=160 maxPollGapMs=503 jsTicks,fetchOk,fetchErr=80,16,0
+04:02:09.131 12358 12358 I SiteLab : SOAK t=90s polls=180 maxPollGapMs=503 jsTicks,fetchOk,fetchErr=90,18,0
+04:02:19.161 12358 12358 I SiteLab : SOAK t=100s polls=200 maxPollGapMs=503 jsTicks,fetchOk,fetchErr=100,20,0
+04:02:29.188 12358 12358 I SiteLab : SOAK t=110s polls=220 maxPollGapMs=504 jsTicks,fetchOk,fetchErr=110,22,0
+04:02:39.215 12358 12358 I SiteLab : SOAK t=120s polls=240 maxPollGapMs=505 jsTicks,fetchOk,fetchErr=120,24,0
+04:02:49.248 12358 12358 I SiteLab : SOAK t=130s polls=260 maxPollGapMs=503 jsTicks,fetchOk,fetchErr=130,26,0
+04:02:59.277 12358 12358 I SiteLab : SOAK t=140s polls=280 maxPollGapMs=505 jsTicks,fetchOk,fetchErr=140,28,0
+04:03:09.313 12358 12358 I SiteLab : SOAK t=150s polls=300 maxPollGapMs=504 jsTicks,fetchOk,fetchErr=150,30,0
+04:03:19.342 12358 12358 I SiteLab : SOAK t=160s polls=320 maxPollGapMs=505 jsTicks,fetchOk,fetchErr=160,32,0
+04:03:29.370 12358 12358 I SiteLab : SOAK t=170s polls=340 maxPollGapMs=503 jsTicks,fetchOk,fetchErr=170,34,0
+04:03:39.395 12358 12358 I SiteLab : SOAK t=180s polls=360 maxPollGapMs=508 jsTicks,fetchOk,fetchErr=180,36,0
+04:03:49.425 12358 12358 I SiteLab : SOAK t=190s polls=380 maxPollGapMs=503 jsTicks,fetchOk,fetchErr=190,38,0
+04:03:59.459 12358 12358 I SiteLab : SOAK t=200s polls=400 maxPollGapMs=508 jsTicks,fetchOk,fetchErr=200,40,0
+04:04:09.486 12358 12358 I SiteLab : SOAK t=210s polls=420 maxPollGapMs=503 jsTicks,fetchOk,fetchErr=210,42,0
+04:04:19.509 12358 12358 I SiteLab : SOAK t=220s polls=440 maxPollGapMs=504 jsTicks,fetchOk,fetchErr=220,44,0
+04:04:29.535 12358 12358 I SiteLab : SOAK t=230s polls=460 maxPollGapMs=504 jsTicks,fetchOk,fetchErr=230,46,0
+04:04:39.557 12358 12358 I SiteLab : SOAK t=240s polls=480 maxPollGapMs=504 jsTicks,fetchOk,fetchErr=240,48,0
+04:04:49.581 12358 12358 I SiteLab : SOAK t=250s polls=500 maxPollGapMs=503 jsTicks,fetchOk,fetchErr=250,50,0
+04:04:59.607 12358 12358 I SiteLab : SOAK t=260s polls=520 maxPollGapMs=504 jsTicks,fetchOk,fetchErr=260,52,0
+04:05:09.632 12358 12358 I SiteLab : SOAK t=270s polls=540 maxPollGapMs=504 jsTicks,fetchOk,fetchErr=270,54,0
+04:05:19.656 12358 12358 I SiteLab : SOAK t=280s polls=560 maxPollGapMs=504 jsTicks,fetchOk,fetchErr=280,56,0
+04:05:29.687 12358 12358 I SiteLab : SOAK t=290s polls=580 maxPollGapMs=504 jsTicks,fetchOk,fetchErr=290,58,0
+04:05:39.708 12358 12358 I SiteLab : SOAK t=300s polls=600 maxPollGapMs=502 jsTicks,fetchOk,fetchErr=300,60,0
+04:05:49.732 12358 12358 I SiteLab : SOAK t=310s polls=620 maxPollGapMs=503 jsTicks,fetchOk,fetchErr=310,62,0
+04:05:59.764 12358 12358 I SiteLab : SOAK t=320s polls=640 maxPollGapMs=503 jsTicks,fetchOk,fetchErr=320,64,0
+04:06:09.791 12358 12358 I SiteLab : SOAK t=330s polls=660 maxPollGapMs=506 jsTicks,fetchOk,fetchErr=330,66,0
+04:06:19.816 12358 12358 I SiteLab : SOAK t=340s polls=680 maxPollGapMs=504 jsTicks,fetchOk,fetchErr=340,68,0
+04:06:29.839 12358 12358 I SiteLab : SOAK t=351s polls=700 maxPollGapMs=502 jsTicks,fetchOk,fetchErr=351,70,0
+04:06:39.859 12358 12358 I SiteLab : SOAK t=361s polls=720 maxPollGapMs=503 jsTicks,fetchOk,fetchErr=361,72,0
+04:06:49.879 12358 12358 I SiteLab : SOAK t=371s polls=740 maxPollGapMs=502 jsTicks,fetchOk,fetchErr=371,74,0
+04:06:59.908 12358 12358 I SiteLab : SOAK t=381s polls=760 maxPollGapMs=503 jsTicks,fetchOk,fetchErr=381,76,0
+04:07:09.938 12358 12358 I SiteLab : SOAK t=391s polls=780 maxPollGapMs=505 jsTicks,fetchOk,fetchErr=391,78,0
+04:07:19.963 12358 12358 I SiteLab : SOAK t=401s polls=800 maxPollGapMs=503 jsTicks,fetchOk,fetchErr=401,80,0
+04:07:29.987 12358 12358 I SiteLab : SOAK t=411s polls=820 maxPollGapMs=503 jsTicks,fetchOk,fetchErr=411,82,0
+04:07:40.040 12358 12358 I SiteLab : SOAK t=421s polls=840 maxPollGapMs=528 jsTicks,fetchOk,fetchErr=421,84,0
+04:07:50.071 12358 12358 I SiteLab : SOAK t=431s polls=860 maxPollGapMs=506 jsTicks,fetchOk,fetchErr=431,86,0
+04:08:00.091 12358 12358 I SiteLab : SOAK t=441s polls=880 maxPollGapMs=504 jsTicks,fetchOk,fetchErr=441,88,0
+04:08:10.112 12358 12358 I SiteLab : SOAK t=451s polls=900 maxPollGapMs=503 jsTicks,fetchOk,fetchErr=451,90,0
+04:08:04 done

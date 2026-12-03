@@ -58,6 +58,7 @@ object Classifier {
         if (f.count >= 5 && (site.waitRegex == null || marker)) {
             return PageState.PRICES to if (marker) "" else "prices present but no results marker (guess)"
         }
+        if (len < 40 && blocked.containsMatchIn(text.substringBefore('\n'))) return PageState.BLOCKED to "challenge page (title: ${text.substringBefore('\n').take(40)})"
         if (len < 40) return if (!pageStarted) PageState.NO_LOAD to "nothing loaded" else if (http in 400..599) httpState(http) else PageState.BLANK to "page text empty"
         if (blocked.containsMatchIn(text) && (f.count < 5 || len < 3000)) return PageState.BLOCKED to "robot check text: " + (blocked.find(text)?.value ?: "")
         if ((http == 403 || http == 429) && f.count < 5) return PageState.BLOCKED to "HTTP $http"
