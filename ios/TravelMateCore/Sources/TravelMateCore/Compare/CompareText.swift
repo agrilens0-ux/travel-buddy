@@ -39,6 +39,14 @@ final class CRx {
         return out + ns.substring(from: last)
     }
     func replace(_ s: String, with t: String) -> String { replace(s) { _ in t } }
+    func split(_ s: String) -> [String] {
+        let ns = s as NSString
+        var out: [String] = []; var last = 0
+        for m in re.matches(in: s, range: NSRange(location: 0, length: ns.length)) {
+            out.append(ns.substring(with: NSRange(location: last, length: m.range.location - last))); last = m.range.location + m.range.length
+        }
+        out.append(ns.substring(from: last)); return out
+    }
 }
 
 extension String {
