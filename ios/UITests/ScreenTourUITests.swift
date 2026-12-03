@@ -14,6 +14,9 @@ final class ScreenTourUITests: XCTestCase {
             for b in ["Allow While Using App", "Allow", "OK", "Don’t Allow", "Don't Allow"] where alert.buttons[b].exists { alert.buttons[b].tap(); return true }
             return false
         }
+        // The Documents wallet asks for the iPhone passcode (Face ID / Touch ID); the system prompt cannot be passed or closed by a test and would cover every
+        // page after it. The lock itself is covered by unit tests, so the tour opens the wallet unlocked.
+        app.launchArguments += ["-tm_doclock_wallet", "NO"]
         app.launch()
     }
 
@@ -78,17 +81,31 @@ final class ScreenTourUITests: XCTestCase {
         // the element's frame, not isHittable, which raises an error for an element whose tap point is off screen.
         var n = 0
         let w = app.frame.width, h = app.frame.height
-        func onScreen() -> Bool { el.exists && el.frame.midX > 0 && el.frame.midX < w && el.frame.midY > h * 0.12 && el.frame.midY < h * 0.88 }
-        while !onScreen() && n < max {
+        func inFrame() -> Bool { el.exists && el.frame.midX > 0 && el.frame.midX < w && el.frame.midY > h * 0.1 && el.frame.midY < h * 0.9 }
+        func onScreen() -> Bool { inFrame() && el.isHittable }
+        while !onScreen() && n < max * 2 {
             if el.exists && (el.frame.midX >= w || el.frame.midX <= 0) && el.frame.midY > h * 0.12 && el.frame.midY < h * 0.88 {
                 // beside the screen in a row that scrolls sideways
                 let y = el.frame.midY / h
                 let from = el.frame.midX >= w ? CGVector(dx: 0.9, dy: y) : CGVector(dx: 0.1, dy: y), to = el.frame.midX >= w ? CGVector(dx: 0.1, dy: y) : CGVector(dx: 0.9, dy: y)
                 app.coordinate(withNormalizedOffset: from).press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: to))
             } else {
-                app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.87)).press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)))
+                // start points differ from try to try: the lowest one can sit on a sideways-scrolling chip row (it eats the drag, as on Explore > Maps),
+                // the middle ones on a map; one of them is plain page
+                let starts: [CGFloat?] = [nil, 0.80, nil, 0.31, 0.87, nil]      // nil = the plain swipe
+                if let s = starts[n % starts.count] {
+                    app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: s)).press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: Swift.max(s - 0.55, 0.04))))
+                } else { app.swipeUp() }
             }
             n += 1
+        }
+    }
+
+    /// A tab keeps the page that was last opened inside it (Home > Take me back leaves the Trip tab on that page). Goes back until the tab's own page shows.
+    private func popToRoot() {
+        var n = 0
+        while n < 6, let b = app.buttons.matching(NSPredicate(format: "label == 'Back'")).allElementsBoundByIndex.first(where: { $0.exists && $0.isHittable }) {
+            b.tap(); sleep(1); n += 1
         }
     }
 
@@ -111,8 +128,12 @@ final class ScreenTourUITests: XCTestCase {
             if editHome.waitForExistence(timeout: 3) { editHome.tap(); sleep(1); snap("Home_edit_home"); log.append("ok Home > Edit home"); back(); _ = app.tabBars.buttons["Home"].waitForExistence(timeout: 3) } else { log.append("Home: no Edit home"); XCTFail("no Edit home button") }
             // the top bar and a few tiles
             for id in ["top-search", "top-sos", "top-menu", "tile-back", "tile-expense", "tile-food"] {
-                let b = app.buttons[id]
-                guard b.waitForExistence(timeout: 3) else { log.append("Home > \(id): not found"); continue }
+                // the shortcut tiles depend on the travel mode and on whether a trip is active (the dashboard then offers Talk, Meetings, Clients, Show address,
+                // Take me back, Add expense, Currency, Documents and no Food tile): "tile-food" stands for "any other shortcut tile"
+                let b = id == "tile-food"
+                    ? app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'tile-' AND NOT (identifier IN {'tile-back', 'tile-expense'})")).firstMatch
+                    : app.buttons[id]
+                guard b.waitForExistence(timeout: 3) else { log.append("Home > \(id): not found"); XCTFail("Home > \(id) not found"); continue }
                 b.tap(); sleep(1); snap("Home_\(id)")
                 if crashed("Home > \(id)") { _ = openTab("Home"); continue }
                 log.append("ok Home > \(id)")
@@ -185,7 +206,13 @@ final class ScreenTourUITests: XCTestCase {
         if openTab("Explore") {
             func tapIf(_ id: String, wait: Double = 4, snapAs: String? = nil, _ note: String) -> Bool {
                 let b = app.buttons[id]
-                guard b.waitForExistence(timeout: wait) else { log.append("Explore: no \(id)"); XCTFail("Explore: no \(id)"); return false }
+                // a lazily built tile below the fold is not in the screen tree until it has been scrolled near: scroll first, then ask
+                if !b.exists { scrollTo(b, max: 4) }
+                guard b.waitForExistence(timeout: wait) else {
+                    log.append("Explore: no \(id)"); XCTFail("Explore: no \(id)")
+                    snap("missing_\(id)"); try? app.debugDescription.write(toFile: "\(dir)/missing_\(id).txt", atomically: true, encoding: .utf8)      // what the screen really holds
+                    return false
+                }
                 scrollTo(b, max: 4); b.tap(); sleep(1); if let s = snapAs { snap(s) }; log.append("ok \(note)"); return !crashed(note)
             }
             // Maps
@@ -247,7 +274,7 @@ final class ScreenTourUITests: XCTestCase {
 
         // Trip: one page that lists everything; open every row
         if openTab("Trip") {
-            sleep(1); snap("tab_Trip")
+            popToRoot(); sleep(1); snap("tab_Trip")
             // with no trip the page lists rows (nav-<title>); with an active trip the same pages are tiles (tile-<title>)
             let rows = ["My plan", "Documents", "Ready to go?", "Packing and to-do", "My trips", "Pickup name card", "Saved places", "Directions", "Medical card", "Trip sheet (PDF)"]
             let tileName = ["Packing and to-do": "Packing", "Pickup name card": "Pickup card"]
