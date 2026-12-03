@@ -109,13 +109,19 @@ class SiteReader(private val app: Context) {
         return wv
     }
 
-    /** Private session: nothing from an earlier run is kept. */
-    private fun cleanSession(wv: WebView) {
+    /** Reads of unlocked sites running right now: the cookie jar is shared by every WebView, so while one runs nobody wipes it. */
+    private val unlockedActive = java.util.concurrent.atomic.AtomicInteger(0)
+
+    /** Private session: nothing from an earlier run is kept (the shared cookie jar is only wiped when no unlocked-site read depends on it). */
+    private fun cleanSession(wv: WebView, wipeJar: Boolean = true) {
         runCatching {
-            CookieManager.getInstance().removeAllCookies(null); CookieManager.getInstance().flush()
-            WebStorage.getInstance().deleteAllData(); wv.clearCache(true); wv.clearHistory()
+            if (wipeJar) { CookieManager.getInstance().removeAllCookies(null); CookieManager.getInstance().flush(); WebStorage.getInstance().deleteAllData() }
+            wv.clearCache(true); wv.clearHistory()
         }
     }
+
+    /** The search ended: nothing of any site stays in the cookie jar (the kept unlock cookies live in [UnlockStore], not here). */
+    fun endSearch() { runCatching { if (unlockedActive.get() == 0) { CookieManager.getInstance().removeAllCookies(null); CookieManager.getInstance().flush() } } }
 
     private suspend fun clickText(wv: WebView, pattern: String): String {
         val js = "(function(){var rx=new RegExp(${org.json.JSONObject.quote(pattern)},'i');" +
@@ -137,8 +143,11 @@ class SiteReader(private val app: Context) {
         val snaps = ArrayList<String>()
         var end = End.TIMEOUT
         var note = ""
+        val unlockId = UnlockSites.byId(src.id)?.id          // a site the user unlocked once: its own kept cookies are put back (see UnlockStore)
+        var countedUnlock = false
         try {
-            cleanSession(wv)
+            if (unlockId != null) { unlockedActive.incrementAndGet(); countedUnlock = true; cleanSession(wv, wipeJar = false); UnlockStore.get(app).restore(unlockId) }
+            else cleanSession(wv, wipeJar = unlockedActive.get() == 0)
             wv.loadUrl(url)
             val deadline = t0 + src.timeoutMs
             var bestText = ""; var bestRows = 0
@@ -177,12 +186,14 @@ class SiteReader(private val app: Context) {
             } else snaps += lastText.ifBlank { bestText }
             if (probe.mainError != null && snaps.all { it.length < 40 }) { end = End.NO_LOAD; note = probe.mainError ?: "" }
             else if (!probe.started) { end = End.NO_LOAD; note = "no page loaded" }
+            if (unlockId != null && end == End.RESULTS) UnlockStore.get(app).refresh(unlockId)          // the site accepted the pass: keep the cookies it just handed out
         } catch (e: CancellationException) {
             throw e
         } catch (e: Throwable) {
             Log.w(TAG, "read failed", e)
             end = End.NO_LOAD; note = "${e.javaClass.simpleName}"
         } finally {
+            if (countedUnlock) unlockedActive.decrementAndGet()
             withContext(NonCancellable) {
                 try { wv.stopLoading(); wv.loadUrl("about:blank"); wv.visibility = View.GONE; wv.destroy() } catch (_: Throwable) {}
             }
