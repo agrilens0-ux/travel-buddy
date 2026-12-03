@@ -85,6 +85,7 @@ object SearchManager {
     fun refusal(ctx: Context, q: CompareQuery, decoy: Boolean, today: LocalDate = LocalDate.now()): String? {
         ensure(ctx)
         if (decoy) return "Not available here."
+        if (UnlockStore.sessionOpen) return "Finish unlocking the site first (tap Done or Cancel)."
         if (!settings.consented()) return "Please read and accept the first-use note."
         CompareLinks.validate(q, today).firstOrNull()?.let { return it.message }
         if (_state.value.running) return "A search is already running."
@@ -230,7 +231,7 @@ object SearchManager {
     private fun hiddenNote(src: LiveSource): String = if (src.id == "sk" && (com.travelmate.app.compare.parsers.FlightParsers.hiddenCityLeftOut.get() ?: 0) > 0) " (only hidden-city tickets: left out)" else ""
 
     private fun apply(src: LiveSource, r: Result, seconds: Double) {
-        if (r.status == SiteStatus.BLOCKED) polite.noteBlocked(src.name)          // no retry, left alone for 30 minutes
+        if (r.status == SiteStatus.BLOCKED) { polite.noteBlocked(src.name); UnlockStore.get(app).markRefused(src.id) }          // no retry, left alone for 30 minutes; an unlocked site now says "Unlock again"
         _state.update { s ->
             var n = s.copy(sites = s.sites.map { if (it.id == src.id) it.copy(status = r.status, rows = r.flights.size + r.hotels.size, note = r.note, seconds = seconds) else it })
             if (r.status == SiteStatus.OK) {
@@ -252,6 +253,7 @@ object SearchManager {
             s.copy(phase = Phase.DONE, cancelled = cancelled, finishedAtMs = System.currentTimeMillis(), message = if (cancelled) "Cancelled. What was read before is kept." else "Done",
                 sites = s.sites.map { if (cancelled && !it.status.finished) it.copy(status = SiteStatus.STOPPED, note = "cancelled") else it })
         }
+        reader.endSearch()          // nothing of any site stays in the shared cookie jar
         val s = _state.value
         if (s.key.isNotEmpty() && s.hasResults) { memory[s.key] = s; while (memory.size > 6) memory.remove(memory.keys.first()) }
         save()
@@ -263,6 +265,32 @@ object SearchManager {
         val s = _state.value
         if (s.key.isEmpty()) return
         runCatching { file().writeText(LiveCache.toJson(s)) }.onFailure { Log.w(TAG, "save failed", it) }
+    }
+
+    /**
+     * A person just unlocked [siteId] in the visible browser: the site is switched on, its block pause is lifted (3 requests per hour still apply)
+     * and ONLY that site is read again for the search on screen (the other rows stay as they are). Does nothing to a search that is running.
+     */
+    fun afterUnlock(ctx: Context, siteId: String, cities: CompareData? = null) {
+        ensure(ctx)
+        val src = LiveSources.byId(siteId) ?: return
+        settings.setEnabled(src, true)
+        polite.liftBlock(src.name)
+        val cur = _state.value
+        val q = cur.query ?: return
+        if (cur.running || src.kind != q.kind || LiveSources.skip(src, q) != null || refusal(ctx, q, false) != null) return
+        previous = null
+        _state.update { s ->
+            val row = SiteState(src.id, src.name, src.linkName, SiteStatus.QUEUED)
+            val sites = (if (s.sites.any { it.id == src.id }) s.sites.map { if (it.id == src.id) row else it } else s.sites + row).sortedBy { LiveSources.ALL.indexOf(LiveSources.byId(it.id)) }
+            s.copy(phase = Phase.RUNNING, cancelled = false, sites = sites, key = LiveSources.cacheKey(q, plan(q).first.map { it.id }), message = "Reading ${src.name}", startedAtMs = System.currentTimeMillis(), fromCache = false)
+        }
+        KeepAliveService.start(app)
+        val fromTerms = terms(q.from, cities); val toTerms = terms(q.to, cities)
+        runJob = scope!!.launch {
+            try { runOne(src, q, fromTerms, toTerms) } catch (e: CancellationException) { throw e } catch (e: Throwable) { Log.w(TAG, "unlock read failed", e) }
+            finish(cancelled = false)
+        }
     }
 
     /** Test and diagnostics helper: forget the saved results (the file). */

@@ -52,6 +52,12 @@ class Politeness(private val kv: KeyValue, private val now: () -> Long = System:
     /** The site showed a block page: leave it alone for 30 minutes. Remembered after a restart. */
     fun noteBlocked(site: String) = synchronized(lock) { kv.put(blockKey(site), (now() + BLOCK_PAUSE_MS).toString()) }
 
+    /**
+     * A person just passed the site's check in the visible browser (see UnlockStore): the 30 minute pause of the block before is lifted for that
+     * site. The 3 requests per hour limit is NOT touched, and a new block starts a new pause.
+     */
+    fun liftBlock(site: String) = synchronized(lock) { kv.put(blockKey(site), null) }
+
     /** How many requests the site got in the last hour. */
     fun requestsInLastHour(site: String): Int = synchronized(lock) { recent(site, now()).size }
 

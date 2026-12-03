@@ -18,6 +18,7 @@ internal object WipeList {
         "tm_shortcut_use",                  // which shortcuts you use most
         "tm_compare",                       // the last 5 flight and hotel searches
         "tm_compare_live",                  // live price comparison: consent, mobile data choice, switched-off sources
+        "tm_compare_unlock",                // one-time unlocks of travel sites: their own cookies (never in the backup, erased here)
         "tm_ledgers_decoy", "tm_people_decoy", "tm_gxlinks_decoy",   // the decoy mode's own headings, names and links (fake data, erased too)
     )
 

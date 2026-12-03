@@ -54,6 +54,8 @@ import com.travelmate.app.compare.Phase
 import com.travelmate.app.compare.SearchManager
 import com.travelmate.app.compare.SiteState
 import com.travelmate.app.compare.SiteStatus
+import com.travelmate.app.compare.UnlockSites
+import com.travelmate.app.compare.UnlockStore
 import com.travelmate.app.compare.parsers.FlightMerged
 import com.travelmate.app.compare.parsers.HotelMerged
 import com.travelmate.app.compare.parsers.Merge
@@ -84,6 +86,7 @@ fun CompareLiveCard(q: CompareQuery) {
     val state by mgr.state.collectAsState()
     var consent by remember { mutableStateOf(false) }
     var sources by remember { mutableStateOf(false) }
+    var unlocking by remember { mutableStateOf<String?>(null) }          // id of the site whose visible unlock browser is open
     var refused by remember { mutableStateOf<String?>(null) }
     val today = remember { LocalDate.now() }
     val data by produceState<com.travelmate.app.logic.compare.CompareData?>(null) { value = withContext(Dispatchers.IO) { runCatching { CompareStore.data(ctx) }.getOrNull() } }
@@ -139,14 +142,15 @@ fun CompareLiveCard(q: CompareQuery) {
     if (!sameSearch || state.running) TextButton(onClick = { sources = true }, modifier = Modifier.touchTarget()) { Text("Sites and Wi-Fi") }
 
     if (sameSearch && !state.running) {
-        ResultBlock(state, q, siteLinks, onAgain = { if (!mgr.settings.consented()) consent = true else go(force = true) }, onSources = { sources = true })
+        ResultBlock(state, q, siteLinks, onAgain = { if (!mgr.settings.consented()) consent = true else go(force = true) }, onSources = { sources = true }, onUnlock = { unlocking = it })
     } else if (sameSearch && state.running) {
-        SitesBlock(state, q, siteLinks)
+        SitesBlock(state, q, siteLinks, onUnlock = { unlocking = it })
         if (state.hasResults) { BestLine(state); ResultList(state, q, siteLinks) }
     }
 
     if (consent) ConsentDialog(mgr.settings, onDismiss = { consent = false }) { consent = false; go(force = false) }
-    if (sources) SourcesDialog(mgr, q, siteLinks, onClose = { sources = false })
+    if (sources) SourcesDialog(mgr, q, siteLinks, onClose = { sources = false }, onUnlock = { sources = false; unlocking = it })
+    unlocking?.let { UnlockHost(it, q, siteLinks, data) { unlocking = null } }
 }
 
 @Composable
@@ -197,7 +201,7 @@ private fun linkFor(links: List<CompareLink>, site: String): CompareLink? =
     links.firstOrNull { it.name == site } ?: links.firstOrNull { site.startsWith(it.name) || it.name.startsWith(site) }
 
 @Composable
-private fun SitesBlock(s: LiveState, q: CompareQuery, links: List<CompareLink>) {
+private fun SitesBlock(s: LiveState, q: CompareQuery, links: List<CompareLink>, onUnlock: (String) -> Unit) {
     val ctx = LocalContext.current
     Column(verticalArrangement = Arrangement.spacedBy(Space.Xs)) {
         s.sites.forEach { site ->
@@ -210,9 +214,14 @@ private fun SitesBlock(s: LiveState, q: CompareQuery, links: List<CompareLink>) 
                 }
                 val showLink = site.status in setOf(SiteStatus.BLOCKED, SiteStatus.PAUSED, SiteStatus.EMPTY, SiteStatus.FAILED, SiteStatus.STOPPED)
                 val l = if (showLink) linkFor(links, site.linkName) else null
+                // a site a person can unlock once (robot check): "Unlock" opens the visible browser; the app reads it by itself afterwards
+                val unlockable = UnlockSites.byId(site.id) != null && site.status in setOf(SiteStatus.BLOCKED, SiteStatus.PAUSED, SiteStatus.EMPTY, SiteStatus.FAILED, SiteStatus.STOPPED)
+                if (unlockable) androidx.compose.material3.Button(onClick = { onUnlock(site.id) }, modifier = Modifier.touchTarget()) { Text(if (UnlockStore.get(ctx).needsUnlockAgain(site.id)) "Unlock again" else "Unlock") }
                 if (l != null) OutlinedButton(onClick = { openCompareLink(ctx, l.url) }, modifier = Modifier.touchTarget()) { Text("Open link") }
             }
         }
+        if (s.sites.any { UnlockSites.byId(it.id) != null && it.status == SiteStatus.BLOCKED && !UnlockStore.get(ctx).hasPass(it.id) })
+            HintText("A site shows a robot check? Tap Unlock, pass the check yourself once, tap Done. The app then reads that site by itself.")
     }
 }
 
@@ -236,7 +245,7 @@ private fun ageText(ms: Long): String {
 }
 
 @Composable
-private fun ResultBlock(s: LiveState, q: CompareQuery, links: List<CompareLink>, onAgain: () -> Unit, onSources: () -> Unit) {
+private fun ResultBlock(s: LiveState, q: CompareQuery, links: List<CompareLink>, onAgain: () -> Unit, onSources: () -> Unit, onUnlock: (String) -> Unit) {
     if (s.hasResults || s.sites.isNotEmpty()) {
         val stamp = if (s.readAtMs > 0) "Prices read at ${timeText(s.readAtMs)} (${ageText(s.readAtMs)})${if (s.fromCache) ", saved from the last search" else ""}" else "No prices could be read."
         Text(stamp, style = MaterialTheme.typography.titleSmall)
@@ -248,7 +257,7 @@ private fun ResultBlock(s: LiveState, q: CompareQuery, links: List<CompareLink>,
             Text("Incomplete results: only ${s.answered} ${if (s.answered == 1) "site" else "sites"} answered. Some sites refused or showed nothing, so other prices may exist. Use the links below to check.", style = MaterialTheme.typography.bodyMedium)
         }
     }
-    SitesBlock(s, q, links)
+    SitesBlock(s, q, links, onUnlock)
     if (s.hasResults) BestLine(s)
     Row(horizontalArrangement = Arrangement.spacedBy(Space.S)) {
         OutlinedButton(onClick = onAgain, modifier = Modifier.weight(1f).touchTarget()) { Text("Check again") }
@@ -358,7 +367,7 @@ private fun HotelCard(h: HotelMerged, links: List<CompareLink>) {
 }
 
 @Composable
-private fun SourcesDialog(mgr: SearchManager, q: CompareQuery, links: List<CompareLink>, onClose: () -> Unit) {
+private fun SourcesDialog(mgr: SearchManager, q: CompareQuery, links: List<CompareLink>, onClose: () -> Unit, onUnlock: (String) -> Unit) {
     val ctx = LocalContext.current
     var tick by remember { mutableIntStateOf(0) }
     var mobile by remember { mutableStateOf(mgr.settings.mobileDataAllowed()) }
@@ -375,7 +384,7 @@ private fun SourcesDialog(mgr: SearchManager, q: CompareQuery, links: List<Compa
             }
             Text(if (q.kind == CompareKind.FLIGHTS) "Flight sites" else "Hotel sites", style = MaterialTheme.typography.titleSmall)
             LiveSources.of(q.kind).forEach { src ->
-                androidx.compose.runtime.key(tick, src.id) { SourceRow(mgr, src, q, links, ctx) { tick++ } }
+                androidx.compose.runtime.key(tick, src.id) { SourceRow(mgr, src, q, links, ctx, onUnlock) { tick++ } }
             }
             HintText("Switching a site off only stops the app from reading it; its link below stays. Every site is asked at most 3 times an hour and left alone for 30 minutes if it refuses.")
         }
@@ -383,7 +392,7 @@ private fun SourcesDialog(mgr: SearchManager, q: CompareQuery, links: List<Compa
 }
 
 @Composable
-private fun SourceRow(mgr: SearchManager, src: LiveSource, q: CompareQuery, links: List<CompareLink>, ctx: Context, changed: () -> Unit) {
+private fun SourceRow(mgr: SearchManager, src: LiveSource, q: CompareQuery, links: List<CompareLink>, ctx: Context, onUnlock: (String) -> Unit, changed: () -> Unit) {
     val on = mgr.settings.enabled(src)
     val skip = LiveSources.skip(src, q)
     val mins = mgr.polite.minutesUntilOpen(src.name)
@@ -399,6 +408,14 @@ private fun SourceRow(mgr: SearchManager, src: LiveSource, q: CompareQuery, link
             Text(src.about + ", about ${"%.1f".format(src.mb)} MB", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(state, style = MaterialTheme.typography.bodySmall, color = if (mins > 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
             if (mins > 0) linkFor(links, src.linkName)?.let { l -> TextButton(onClick = { openCompareLink(ctx, l.url) }, modifier = Modifier.touchTarget()) { Text("Open the link instead") } }
+            UnlockSites.byId(src.id)?.let { u ->
+                val us = UnlockStore.get(ctx)
+                Text(us.label(u.id), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, color = if (us.isUnlocked(u.id)) Color(0xFF4CAF50) else MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(horizontalArrangement = Arrangement.spacedBy(Space.S)) {
+                    TextButton(onClick = { onUnlock(u.id) }, modifier = Modifier.touchTarget()) { Text(if (us.isUnlocked(u.id)) "Unlock again" else if (us.needsUnlockAgain(u.id)) "Unlock again" else "Unlock") }
+                    if (us.hasPass(u.id) || us.needsUnlockAgain(u.id)) TextButton(onClick = { us.forget(u.id); mgr.settings.setEnabled(src, false); changed() }, modifier = Modifier.touchTarget()) { Text("Forget unlock") }
+                }
+            }
         }
         Switch(on, { mgr.settings.setEnabled(src, it); changed() })
     }

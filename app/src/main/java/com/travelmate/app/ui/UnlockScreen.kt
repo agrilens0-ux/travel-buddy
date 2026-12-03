@@ -120,3 +120,19 @@ fun UnlockDialog(site: UnlockSite, url: String, onFinished: (captured: Boolean) 
         }
     }
 }
+
+/**
+ * Opens the visible unlock browser for [siteId] with the search of [q] already filled in (the reader's own address when the site has a reader,
+ * else the page's link for it, else the site's home page). After Done the site is read again by itself ([com.travelmate.app.compare.SearchManager.afterUnlock]).
+ */
+@Composable
+fun UnlockHost(siteId: String, q: com.travelmate.app.logic.compare.CompareQuery, links: List<com.travelmate.app.logic.compare.CompareLink>, cities: com.travelmate.app.logic.compare.CompareData?, onClose: () -> Unit) {
+    val ctx = LocalContext.current
+    val site = com.travelmate.app.compare.UnlockSites.byId(siteId)
+    if (site == null) { onClose(); return }
+    val url = remember(siteId, q) { com.travelmate.app.compare.UnlockSources.unlockUrl(site, q, links) }
+    UnlockDialog(site, url) { captured ->
+        if (captured) com.travelmate.app.compare.SearchManager.afterUnlock(ctx, siteId, cities)
+        onClose()
+    }
+}
