@@ -37,8 +37,10 @@ import java.time.LocalDate
  */
 object SearchManager {
     private const val TAG = "CompareLive"
+    /** Time for the light sites. Heavy or best-effort sites ([LiveSource.late]) run after them and get [LATE_EXTRA_MS] more. */
     const val SEARCH_BUDGET_MS = 60_000L
-    private const val PARALLEL = 2
+    const val LATE_EXTRA_MS = 30_000L
+    private const val PARALLEL = 2          // 3 at once was tried on the emulator (2026-12-03): Booking.com Flights came back empty 2 of 2 times, so it stays 2
 
     private lateinit var app: Application
     private var scope: CoroutineScope? = null
@@ -142,15 +144,15 @@ object SearchManager {
         val rx0 = TrafficStats.getUidRxBytes(Process.myUid())
         try {
             val queue = Channel<LiveSource>(Channel.UNLIMITED)
-            run.forEach { queue.trySend(it) }
+            run.sortedBy { it.late }.forEach { queue.trySend(it) }          // light sites first (stable sort keeps the list order), heavy ones last
             queue.close()
             kotlinx.coroutines.coroutineScope {
                 // the workers are children of this job: the user's Cancel (which cancels the job) stops every site and destroys every WebView
                 val workers = (1..PARALLEL).map { launch { for (src in queue) runOne(src, q, fromTerms, toTerms) } }
-                val done = withTimeoutOrNull(SEARCH_BUDGET_MS) { workers.joinAll(); true }
+                val done = withTimeoutOrNull(SEARCH_BUDGET_MS + if (run.any { it.late }) LATE_EXTRA_MS else 0L) { workers.joinAll(); true }
                 if (done == null) {
                     workers.forEach { it.cancel() }
-                    _state.update { s -> s.copy(sites = s.sites.map { if (it.status == SiteStatus.RUNNING) it.copy(status = SiteStatus.STOPPED, note = "took longer than the 60 second limit") else if (it.status == SiteStatus.QUEUED) it.copy(status = SiteStatus.STOPPED, note = "no time left") else it }) }
+                    _state.update { s -> s.copy(sites = s.sites.map { if (it.status == SiteStatus.RUNNING) it.copy(status = SiteStatus.STOPPED, note = "took longer than the time limit") else if (it.status == SiteStatus.QUEUED) it.copy(status = SiteStatus.STOPPED, note = "no time left") else it }) }
                 }
             }
         } catch (e: CancellationException) { throw e

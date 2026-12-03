@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Debug builds only: lets tests talk to a fake server on this same phone. Release builds stay HTTPS-only. -->
-    <application android:networkSecurityConfig="@xml/network_security_config" />
+    <application android:networkSecurityConfig="@xml/network_security_config">
+        <receiver android:name="com.travelmate.app.compare.DebugCompareReceiver" android:exported="true" />
+    </application>
 </manifest>
