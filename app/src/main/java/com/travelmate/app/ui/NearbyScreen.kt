@@ -409,6 +409,8 @@ private fun WikiCard(meta: NearbyMeta, ref: LatLon?, online: Boolean) {
             if (wiki.isNotEmpty()) TextButton(onClick = { wikiOpen = !wikiOpen }) { Text(if (wikiOpen) "Hide" else "Show ${wiki.size}") }
         }
         if (wikiMsg.isNotEmpty()) Text(wikiMsg, style = MaterialTheme.typography.bodySmall)
+        else if (!online) Text(if (wiki.isEmpty()) "You are offline. Tap this while you have internet and the notes are kept for later." else "You are offline. Notes you saved earlier are still here.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        else if (ref == null) Text("Needs your location, or a place chosen under Near.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (wikiOpen) sorted.take(12).forEach { (w, d) ->
             Column(Modifier.fillMaxWidth().clickable { Launch.start(ctx, android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(com.travelmate.app.nearby.Wiki.pageUrl(w))), "No browser is installed.") }.padding(vertical = 4.dp)) {
                 Text(w.title + if (ref != null) "  ·  ${distanceText(d)}" else "", style = MaterialTheme.typography.titleSmall)
