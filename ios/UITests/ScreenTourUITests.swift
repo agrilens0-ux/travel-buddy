@@ -78,8 +78,9 @@ final class ScreenTourUITests: XCTestCase {
         // the element's frame, not isHittable, which raises an error for an element whose tap point is off screen.
         var n = 0
         let w = app.frame.width, h = app.frame.height
-        func onScreen() -> Bool { el.exists && el.frame.midX > 0 && el.frame.midX < w && el.frame.midY > h * 0.12 && el.frame.midY < h * 0.88 }
-        while !onScreen() && n < max {
+        func inFrame() -> Bool { el.exists && el.frame.midX > 0 && el.frame.midX < w && el.frame.midY > h * 0.1 && el.frame.midY < h * 0.9 }
+        func onScreen() -> Bool { inFrame() && el.isHittable }
+        while !onScreen() && n < max * 2 {
             if el.exists && (el.frame.midX >= w || el.frame.midX <= 0) && el.frame.midY > h * 0.12 && el.frame.midY < h * 0.88 {
                 // beside the screen in a row that scrolls sideways
                 let y = el.frame.midY / h
@@ -88,9 +89,10 @@ final class ScreenTourUITests: XCTestCase {
             } else {
                 // start points differ from try to try: the lowest one can sit on a sideways-scrolling chip row (it eats the drag, as on Explore > Maps),
                 // the middle ones on a map; one of them is plain page
-                let starts: [CGFloat] = [0.87, 0.80, 0.31, 0.65]
-                let s = starts[n % starts.count]
-                app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: s)).press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: Swift.max(s - 0.55, 0.04))))
+                let starts: [CGFloat?] = [nil, 0.80, nil, 0.31, 0.87, nil]      // nil = the plain swipe
+                if let s = starts[n % starts.count] {
+                    app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: s)).press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: Swift.max(s - 0.55, 0.04))))
+                } else { app.swipeUp() }
             }
             n += 1
         }
