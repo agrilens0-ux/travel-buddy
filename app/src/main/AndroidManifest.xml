@@ -57,6 +57,8 @@
         android:label="Travel Buddy"
         android:supportsRtl="true"
         android:theme="@style/Theme.TravelMate">
+        <!-- Restarts the app after Erase all data: lives in its own process so it survives the main process being stopped. -->
+        <activity android:name=".security.RestartActivity" android:exported="false" android:process=":restart" android:theme="@android:style/Theme.Translucent.NoTitleBar" android:excludeFromRecents="true" android:taskAffinity="" />
         <activity
             android:name=".MainActivity"
             android:exported="true"

@@ -38,12 +38,22 @@ object EraseAll {
         }
     }
 
-    /** Closes the app and starts it again in a new process, so nothing old stays in memory. */
+    /** Closes the app and starts it again in a new process, so nothing old stays in memory (a helper in its own process does the relaunch). */
     fun restart(activity: Activity) {
-        val intent = activity.packageManager.getLaunchIntentForPackage(activity.packageName)!!
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-        activity.startActivity(intent)
-        activity.finishAffinity()
-        Handler(Looper.getMainLooper()).postDelayed({ android.os.Process.killProcess(android.os.Process.myPid()) }, 400)
+        activity.startActivity(Intent(activity, RestartActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION))
+        Handler(Looper.getMainLooper()).postDelayed({ android.os.Process.killProcess(android.os.Process.myPid()) }, 500)
+    }
+}
+
+/** Runs in the ":restart" process: waits until the main process is gone, then opens the app fresh and closes itself. */
+class RestartActivity : Activity() {
+    override fun onCreate(savedInstanceState: android.os.Bundle?) {
+        super.onCreate(savedInstanceState)
+        Handler(Looper.getMainLooper()).postDelayed({
+            packageManager.getLaunchIntentForPackage(packageName)?.let {
+                startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+            }
+            finish()
+        }, 1200)
     }
 }

@@ -35,6 +35,7 @@ Status as of 2026-11-28. "Same" means proven by the shared examples. "Screens" m
 | AI: ask the guide, what might they mean, plan my day (your own key; privacy preview; economy mode; monthly limit; saved answers) | yes | yes + screens (tested with a fake internet, never with a real key) | ai-vectors.json (scrubber, prompts, plan reader, prices, reply reading identical) |
 | Backup and restore (same encrypted file both ways) | yes | yes + screens | security-vectors.json and swift-vectors.json (Android's own reader opens the iPhone backup) |
 | PIN lock, duress PIN with empty decoy, erase after wrong PINs | yes | yes + screens | security-vectors.json (PIN hashes identical both ways) |
+| Erase all data button (Menu > Backup and security: red button, dialog, type ERASE, Make a backup first; removes PINs; restarts at the welcome page; absent in the decoy) | yes (process restart) | yes + screens (no restart possible: in-memory state is dropped and the welcome page shows) | EraseAllTest / EraseAllTests (same word rule, same decoy rule); identifiers erase-all-button, erase-all-confirm-field; WipeCoverage tests on both; the iPhone screens are **UNVERIFIED on a device** |
 | Fingerprint/face unlock | check Android | no | |
 | Widgets | yes | no | |
 
