@@ -59,7 +59,8 @@ object ReadyGather {
         fun has(type: String) = mine.any { it.type.equals(type, true) }
         fun titled(vararg words: String) = mine.any { d -> words.any { d.title.contains(it, true) } }
         val areas = runCatching { runBlocking { (maps ?: MapOffline(app).also { maps = it }).list() } }.getOrDefault(emptyList())
-        val tilesSaved = areas.any { it.complete && (code.isBlank() || it.country.isBlank() || it.country.equals(code, true)) }
+        // a map saved while at home (so tagged with the home country) still counts when it covers the hotel
+        val tilesSaved = areas.any { it.complete && (code.isBlank() || it.country.isBlank() || it.country.equals(code, true) || (hotelPin != null && it.box()?.let { b -> com.travelmate.app.logic.OfflineCoverage.inside(b, hotelPin.lat, hotelPin.lon) } == true)) }
         val placesSaved = hotelPin?.let { p -> AreaPlacesStore(app).all().any { it.contains(p.lat, p.lon) } } ?: false
         val rates = RateStore(app)
         val cur = CurrencyLogic.currencyOf(code)
