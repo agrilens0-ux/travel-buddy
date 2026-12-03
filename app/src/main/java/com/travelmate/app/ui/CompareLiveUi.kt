@@ -94,12 +94,28 @@ fun CompareLiveCard(q: CompareQuery) {
     val sameSearch = state.key.isNotEmpty() && state.key == LiveSources.cacheKey(q, planIds)
     val runningOther = state.running && !sameSearch
 
-    fun go(force: Boolean) {
+    fun startNow(force: Boolean) {
         refused = null
         when (val r = mgr.start(ctx, q, decoy = false, force = force, cities = data)) {
             is SearchManager.Start.Refused -> refused = r.reason
             else -> {}
         }
+    }
+    // Android 13+: ask once for permission to show the "Comparing prices" notification before the first search. The search runs either way.
+    var pendingForce by remember { mutableStateOf<Boolean?>(null) }
+    val notifLauncher = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) {
+        val f = pendingForce; pendingForce = null
+        if (f != null) startNow(f)
+    }
+    fun go(force: Boolean) {
+        val prefs = ctx.getSharedPreferences("tm_compare", Context.MODE_PRIVATE)
+        val needAsk = android.os.Build.VERSION.SDK_INT >= 33 && !prefs.getBoolean("asked_notif", false) &&
+            androidx.core.content.ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
+        if (needAsk) {
+            prefs.edit().putBoolean("asked_notif", true).apply()
+            pendingForce = force
+            notifLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+        } else startNow(force)
     }
 
     HintText("The app opens a few travel websites inside the app on this phone and reads the prices you would see. Nothing is sent to us.")
@@ -117,6 +133,7 @@ fun CompareLiveCard(q: CompareQuery) {
         OutlinedButton(onClick = { if (!mgr.settings.consented()) consent = true else go(force = true) }, modifier = Modifier.fillMaxWidth().touchTarget()) { Text("Search again (ignores the 30 minute results)") }
     }
     refused?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error) }
+    TextButton(onClick = { sources = true }, modifier = Modifier.touchTarget()) { Text("Sources and Wi-Fi") }
 
     if (sameSearch && !state.running) {
         ResultBlock(state, q, siteLinks, onAgain = { if (!mgr.settings.consented()) consent = true else go(force = true) })
@@ -126,7 +143,6 @@ fun CompareLiveCard(q: CompareQuery) {
     } else if (!state.running && state.query != null && state.hasResults) {
         HintText("Your last results were for ${state.query!!.summary()}. Press Compare prices to read this search.")
     }
-    TextButton(onClick = { sources = true }, modifier = Modifier.touchTarget()) { Text("Sources and Wi-Fi") }
 
     if (consent) ConsentDialog(mgr.settings, onDismiss = { consent = false }) { consent = false; go(force = false) }
     if (sources) SourcesDialog(mgr, q, siteLinks, onClose = { sources = false })
