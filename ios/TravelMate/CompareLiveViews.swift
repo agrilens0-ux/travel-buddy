@@ -6,7 +6,7 @@ private func linkFor(_ links: [CompareLink], _ site: String) -> CompareLink? {
     links.first { $0.name == site } ?? links.first { site.hasPrefix($0.name) || $0.name.hasPrefix(site) }
 }
 private func timeText(_ ms: Int64) -> String { let f = DateFormatter(); f.timeStyle = .short; f.dateStyle = .none; return f.string(from: Date(timeIntervalSince1970: Double(ms) / 1000)) }
-private func ageText(_ ms: Int64) -> String {
+private func compareAgeText(_ ms: Int64) -> String {
     let m = max(0, (nowMs() - ms) / 60_000)
     return m < 1 ? "a moment ago" : m == 1 ? "1 minute ago" : "\(m) minutes ago"
 }
@@ -146,7 +146,7 @@ struct CompareLiveCard: View {
 
     @ViewBuilder private func result(_ s: LiveState) -> some View {
         if s.hasResults || !s.sites.isEmpty {
-            Text(s.readAtMs > 0 ? "Prices read at \(timeText(s.readAtMs)) (\(ageText(s.readAtMs)))\(s.fromCache ? ", saved from the last search" : "")" : "No prices could be read.")
+            Text(s.readAtMs > 0 ? "Prices read at \(timeText(s.readAtMs)) (\(compareAgeText(s.readAtMs)))\(s.fromCache ? ", saved from the last search" : "")" : "No prices could be read.")
                 .font(.subheadline.weight(.semibold)).foregroundStyle(Brand.ivory)
             Text("Prices may differ at checkout.").font(.footnote).foregroundStyle(Brand.muted)
             if s.cancelled { Text("The search was cancelled. What was read before is shown.").font(.footnote).foregroundStyle(Brand.muted) }
@@ -265,11 +265,13 @@ private struct ResultList: View {
     private let page = 12
     @State private var shown = 12
     @State private var fSort = Merge.FlightSort.cheapest
-    @State private var nonStop = false, noSelf = false
+    @State private var nonStop = false
+    @State private var noSelf = false
     @State private var band: Merge.Band?
     @State private var airline = ""
     @State private var hSort = Merge.HotelSort.cheapest
-    @State private var only = false, two = false
+    @State private var only = false
+    @State private var two = false
     @State private var stars = 0
 
     var body: some View {
