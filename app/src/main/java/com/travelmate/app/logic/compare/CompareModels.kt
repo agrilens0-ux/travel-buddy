@@ -13,7 +13,7 @@ import java.time.LocalDate
  */
 object CompareFlags {
     /** The "Live prices" card on the Flights and hotels page is hidden unless this is true. Layer 2 turns it on. */
-    const val LIVE_PRICES = false
+    const val LIVE_PRICES = true
 }
 
 enum class CompareKind { FLIGHTS, HOTELS }

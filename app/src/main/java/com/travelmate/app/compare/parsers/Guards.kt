@@ -25,6 +25,23 @@ object Guards {
         "no (flights|results|hotels|properties|stays|rooms) (were )?(found|available)|no flights? (match|available)|we couldn.t find|0 results|sold out for|nothing matches|there are no (flights|hotels)|no availability",
         RegexOption.IGNORE_CASE)
 
+    enum class PageKind { RESULTS, BLOCKED, NO_RESULTS, ERROR, BLANK, OTHER }
+
+    private val ERROR_PAGE = Regex("oops|something went wrong|page not found|\\b404\\b|no longer available|error occurred|try again later|service unavailable|temporarily unavailable|not available in your", RegexOption.IGNORE_CASE)
+
+    /**
+     * What kind of page is this? (the Classifier of the spike, kept pure). Result rows win; a page that says "no flights found" is an honest empty
+     * page even when it also says "Oops" (the spike once called it a block); a robot check is a block; an error page is an error; short text is blank.
+     */
+    fun classify(text: String, rowCount: Int, http: Int = 0): PageKind {
+        if (rowCount >= 2) return PageKind.RESULTS
+        if (text.trim().length < 40) return if (http == 403 || http == 429) PageKind.BLOCKED else PageKind.BLANK
+        if (NO_RESULTS.containsMatchIn(text.take(8000))) return PageKind.NO_RESULTS
+        if (BLOCK.containsMatchIn(text.take(6000)) || http == 403 || http == 429) return PageKind.BLOCKED
+        if (ERROR_PAGE.containsMatchIn(text.take(3000))) return PageKind.ERROR
+        return PageKind.OTHER
+    }
+
     /** Is this page a robot / rate-limit wall? Only meaningful when it has no result rows (a real list that mentions "robot" in a footer is fine). */
     fun looksBlocked(text: String, rowCount: Int): Boolean = rowCount < 2 && BLOCK.containsMatchIn(text.take(6000))
 
@@ -55,9 +72,9 @@ object Guards {
         val dropped = rows.size - sane.size
         if (text.length < 40) return Checked(Verdict.BLANK, emptyList(), "the page stayed empty")
         if (sane.isEmpty()) {
+            if (looksEmpty(text)) return Checked(Verdict.NO_RESULTS, emptyList(), "the site says there are no flights")
             if (looksBlocked(text, 0)) return Checked(Verdict.BLOCKED, emptyList(), "the site showed a robot check")
             foreignCurrency(text)?.let { return Checked(Verdict.WRONG_CURRENCY, emptyList(), "prices are in $it, not rupees: not shown") }
-            if (looksEmpty(text)) return Checked(Verdict.NO_RESULTS, emptyList(), "the site says there are no flights")
             return Checked(Verdict.FORMAT_CHANGED, emptyList(), "no prices could be read (the page may have changed)")
         }
         if (!mentionsAny(text, fromTerms) || !mentionsAny(text, toTerms)) return Checked(Verdict.WRONG_PLACE, emptyList(), "the page does not mention your airports")
@@ -70,9 +87,9 @@ object Guards {
         val dropped = rows.size - sane.size
         if (text.length < 40) return Checked(Verdict.BLANK, emptyList(), "the page stayed empty")
         if (sane.isEmpty()) {
+            if (looksEmpty(text)) return Checked(Verdict.NO_RESULTS, emptyList(), "the site has no stays for these dates")
             if (looksBlocked(text, 0)) return Checked(Verdict.BLOCKED, emptyList(), "the site showed a robot check")
             foreignCurrency(text)?.let { return Checked(Verdict.WRONG_CURRENCY, emptyList(), "prices are in $it, not rupees: not shown") }
-            if (looksEmpty(text)) return Checked(Verdict.NO_RESULTS, emptyList(), "the site has no stays for these dates")
             return Checked(Verdict.FORMAT_CHANGED, emptyList(), "no prices could be read (the page may have changed)")
         }
         // the city must be on the page at least twice (heading and cards); a link that is not honoured shows another city

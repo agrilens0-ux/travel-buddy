@@ -115,6 +115,7 @@ fun TripDashboardScreen(
 ) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
+    val liveRunning = rememberLiveRunning()
     val store = remember { TripStore(ctx) }
     var tick by remember { mutableIntStateOf(0) }
     LaunchedEffect(Unit) { withContext(Dispatchers.IO) { runCatching { TripActions.adoptImports(ctx, store) } }; tick++ }
@@ -163,6 +164,7 @@ fun TripDashboardScreen(
     val live = trips.filter { !it.archived }
 
     LazyColumn(verticalArrangement = Arrangement.spacedBy(Space.Between)) {
+        if (liveRunning) item { LiveProgressChip { onOpen("Compare") } }
         if (active != null) {
             val myEvents = TripMath.eventsFor(active, events, links)
             val myDocs = TripMath.documentsFor(active, docs, links)

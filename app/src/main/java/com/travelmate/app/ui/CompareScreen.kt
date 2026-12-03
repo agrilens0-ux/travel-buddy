@@ -191,7 +191,8 @@ fun CompareScreen(db: AppDb, decoy: Boolean) {
                 }
             }
         }
-        if (CompareFlags.LIVE_PRICES) item {
+        // never in the decoy: it does not even show the card, so no search can start there
+        if (CompareFlags.LIVE_PRICES && !decoy) item {
             AppCard(title = "Live prices") {
                 val slot = CompareLiveSlot.content
                 if (slot != null && problems.isEmpty()) slot(q)
@@ -208,7 +209,7 @@ fun CompareScreen(db: AppDb, decoy: Boolean) {
             val next = links.firstOrNull { it.name !in form.opened }
             item {
                 AppCard {
-                    Text("Each site opens in your browser, one at a time, only when you tap. This app shows no prices: read them on the site.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Each site opens in your browser, one at a time, only when you tap. The price on the site is the one that counts.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     if (next != null) Button(onClick = { open(next) }, modifier = Modifier.fillMaxWidth().touchTarget()) {
                         Text("Open the next one: ${next.name}", maxLines = 2)
                     } else Text("You opened every site on this list.", style = MaterialTheme.typography.bodyMedium)

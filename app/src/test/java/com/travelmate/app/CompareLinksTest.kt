@@ -200,6 +200,6 @@ class CompareLinksTest {
     @Test fun backupAndWipeCoverTheKey() {
         assertTrue("tm_compare" in com.travelmate.app.backup.BackupSettings.files)
         assertTrue("tm_compare" in com.travelmate.app.data.AppDb.WIPED_PREFS)
-        assertFalse(CompareFlags.LIVE_PRICES)
+        assertTrue(CompareFlags.LIVE_PRICES)
     }
 }

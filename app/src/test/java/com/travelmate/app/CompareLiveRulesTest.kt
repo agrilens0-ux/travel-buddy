@@ -27,7 +27,7 @@ class CompareLiveRulesTest {
         assertEquals(Politeness.Gate.Open, p.gate("Skiplagged"))          // another site is not affected
         clock += 58 * 60_000
         assertEquals(Politeness.Gate.Open, p.gate("Google Flights"))      // one hour after the first request there is room again
-        assertEquals(2, p.requestsInLastHour("Google Flights"))
+        assertEquals(1, p.requestsInLastHour("Google Flights"))   // the 2nd request is exactly one hour old: out
     }
 
     @Test fun blockedSiteIsLeftAloneFor30MinutesAndTheyAreRemembered() {
@@ -78,5 +78,63 @@ class CompareLiveRulesTest {
         assertTrue("tm_compare_live" in com.travelmate.app.data.AppDb.WIPED_PREFS)
         assertTrue("tm_compare_polite" in com.travelmate.app.data.WipeList.keptPrefs)
         assertTrue("compare_live" in com.travelmate.app.data.WipeList.files)
+        // the consent is never part of a backup: every phone asks once
+        val acc = com.travelmate.app.backup.BackupSettings.accepted(org.json.JSONObject("""{"tm_compare_live":{"consent":"1","mobile":"1","notify":"1","srcs":"{\"abb\":true}"}}"""))
+        assertEquals(setOf("mobile", "notify", "srcs"), acc["tm_compare_live"]!!.keys)
+    }
+
+    private val q = com.travelmate.app.logic.compare.CompareQuery(com.travelmate.app.logic.compare.CompareKind.FLIGHTS, "BOM", "DEL", "IN", "IN", java.time.LocalDate.of(2026, 12, 20))
+
+    @Test fun savedResultsRoundTripAndStaleness() {
+        val g = com.travelmate.app.compare.parsers.FlightRow("Google Flights", "IndiGo", "6:00 AM", "8:10 AM", "2 hr 10 min", "Nonstop", "₹6,584", 6584)
+        val s = com.travelmate.app.compare.LiveState(com.travelmate.app.compare.Phase.DONE, q, "k1",
+            listOf(com.travelmate.app.compare.SiteState("gf", "Google Flights", "Google Flights", com.travelmate.app.compare.SiteStatus.OK, 1),
+                com.travelmate.app.compare.SiteState("sk", "Skiplagged", "Skiplagged", com.travelmate.app.compare.SiteStatus.RUNNING)),
+            startedAtMs = 1000, readAtMs = 5000, finishedAtMs = 6000, megabytes = 2.5, rawFlights = mapOf("Google Flights" to listOf(g))).remerged()
+        val back = com.travelmate.app.compare.LiveCache.fromJson(com.travelmate.app.compare.LiveCache.toJson(s))!!
+        assertEquals(q, back.query); assertEquals("k1", back.key); assertEquals(1, back.flights.size); assertEquals(6584, back.flights[0].priceNum)
+        assertTrue(back.fromCache)
+        // a site that was still reading when the app stopped comes back as "stopped", never as "reading"
+        assertEquals(com.travelmate.app.compare.SiteStatus.STOPPED, back.sites.first { it.id == "sk" }.status)
+        assertEquals(null, com.travelmate.app.compare.LiveCache.fromJson("not json"))
+        // the 30 minute rule
+        val c = com.travelmate.app.compare.LiveCache
+        assertTrue(c.fresh(back, "k1", 5000 + 29 * 60_000)); assertFalse(c.fresh(back, "k1", 5000 + 31 * 60_000)); assertFalse(c.fresh(back, "other", 6000))
+    }
+
+    @Test fun incompleteWarningAndProgressCap() {
+        fun site(id: String, st: com.travelmate.app.compare.SiteStatus) = com.travelmate.app.compare.SiteState(id, id, id, st)
+        val ok = com.travelmate.app.compare.SiteStatus.OK; val bl = com.travelmate.app.compare.SiteStatus.BLOCKED; val sk = com.travelmate.app.compare.SiteStatus.SKIPPED
+        val three = com.travelmate.app.compare.LiveState(com.travelmate.app.compare.Phase.DONE, q, "k", listOf(site("a", ok), site("b", ok), site("c", ok), site("d", bl), site("e", sk)))
+        assertTrue(three.incomplete)                                       // 3 of 4 needed
+        assertFalse(three.copy(sites = three.sites + site("f", ok)).incomplete)
+        assertEquals(4, three.total)                                       // skipped sites do not count
+        val hotels = q.copy(kind = com.travelmate.app.logic.compare.CompareKind.HOTELS)
+        assertFalse(three.copy(query = hotels).incomplete)                 // 2 hotel sources are enough
+        val running = com.travelmate.app.compare.LiveState(com.travelmate.app.compare.Phase.RUNNING, q, "k", listOf(site("a", ok), site("b", ok), site("c", ok), site("d", ok)))
+        assertEquals(97, running.percent)                                  // never 100 until everything finished
+        assertEquals(100, running.copy(phase = com.travelmate.app.compare.Phase.DONE).percent)
+        assertEquals(50, running.copy(sites = listOf(site("a", ok), site("b", com.travelmate.app.compare.SiteStatus.RUNNING))).percent)
+    }
+
+    @Test fun pageClassifier() {
+        val k = com.travelmate.app.compare.parsers.Guards.PageKind.values()
+        val g = com.travelmate.app.compare.parsers.Guards
+        assertEquals(com.travelmate.app.compare.parsers.Guards.PageKind.RESULTS, g.classify("anything at all, long enough to be a page of text for sure", 5))
+        assertEquals(com.travelmate.app.compare.parsers.Guards.PageKind.BLOCKED, g.classify("Skip to main content Security Check: Please confirm that you are a real KAYAK user. Continue", 0))
+        assertEquals(com.travelmate.app.compare.parsers.Guards.PageKind.BLOCKED, g.classify("Are you a person or a robot? Please don't take this personally", 0))
+        assertEquals(com.travelmate.app.compare.parsers.Guards.PageKind.NO_RESULTS, g.classify("Oops! No flights found There were no flights found for this date and route. Modify search", 0))   // the spike once called this a block
+        assertEquals(com.travelmate.app.compare.parsers.Guards.PageKind.BLANK, g.classify("200-OK", 0)); assertEquals(com.travelmate.app.compare.parsers.Guards.PageKind.BLOCKED, g.classify("", 0, 403))
+        assertEquals(com.travelmate.app.compare.parsers.Guards.PageKind.ERROR, g.classify("Something went wrong while we were loading your page. Please try again later.", 0))
+        assertEquals(com.travelmate.app.compare.parsers.Guards.PageKind.OTHER, g.classify("A page of promotional text about hotels and nothing else, no prices and no list in it", 0))
+        assertEquals(6, k.size)
+    }
+
+    @Test fun imageFontAndAdBlocking() {
+        val b = com.travelmate.app.compare.SiteReader.Companion::shouldBlock
+        assertTrue(b("https://x.com/a/photo.jpg?w=300", "x.com", false)); assertTrue(b("https://x.com/f.woff2", "x.com", false))
+        assertTrue(b("https://www.googletagmanager.com/gtm.js", "www.googletagmanager.com", false))
+        assertFalse(b("https://x.com/app.js", "x.com", false))
+        assertFalse(b("https://x.com/photo.jpg", "x.com", true))           // the page itself is never blocked
     }
 }

@@ -80,5 +80,8 @@ class TravelMateApp : Application() {
     override fun onCreate() {
         super.onCreate()
         CrashLog.install(this)
+        com.travelmate.app.compare.AppVisibility.install(this)
+        // Layer 2 of the Flights and hotels page: the live price card (compare/SearchManager does the work; nothing starts until the user taps)
+        com.travelmate.app.ui.CompareLiveSlot.content = { q -> com.travelmate.app.ui.CompareLiveCard(q) }
     }
 }

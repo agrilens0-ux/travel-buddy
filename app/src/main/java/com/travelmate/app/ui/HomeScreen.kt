@@ -187,6 +187,7 @@ fun HomeScreen(
     if (decoy) { DecoyHome(db, rates, country, onOpen); return }
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
+    val liveRunning = rememberLiveRunning()
     val trip = remember { TripState(ctx) }
     // null = still loading (the encrypted database takes a moment to open the first time). The shortcut tiles never wait for it.
     val eventsN by db.events().all().collectAsState(initial = null)
@@ -329,6 +330,8 @@ fun HomeScreen(
     }
 
     LazyColumn(verticalArrangement = Arrangement.spacedBy(com.travelmate.app.ui.theme.Space.Between)) {
+        // a price search started on the Flights and hotels page keeps running; this chip shows it and opens the page (nothing when none runs)
+        if (liveRunning) item { LiveProgressChip { onOpen("Trip", "Compare") } }
         // ---- 1. greeting: who, when, where, and the two clocks (compact, so the tiles are above the fold) ----
         item {
             val nowI by androidx.compose.runtime.produceState(java.time.Instant.now()) { while (true) { kotlinx.coroutines.delay(15_000); value = java.time.Instant.now() } }
