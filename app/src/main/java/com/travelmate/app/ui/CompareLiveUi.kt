@@ -336,7 +336,7 @@ private fun SourcesDialog(mgr: SearchManager, q: CompareQuery, links: List<Compa
     var mobile by remember { mutableStateOf(mgr.settings.mobileDataAllowed()) }
     var notify by remember { mutableStateOf(mgr.settings.notifyWhenDone()) }
     AlertDialog(onDismissRequest = onClose, title = { Text("Sources") }, text = {
-        Column(Modifier.verticalScroll(rememberScrollState()).heightIn(max = 460.dp), verticalArrangement = Arrangement.spacedBy(Space.S)) {
+        Column(Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Space.S)) {
             Row(Modifier.fillMaxWidth().touchTarget(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) { Text("Use mobile data"); HintText(if (mobile) "Allowed. A search uses about 15 to 30 MB." else "Off: searches wait for Wi-Fi.") }
                 Switch(mobile, { mobile = it; mgr.settings.setMobileDataAllowed(it) })

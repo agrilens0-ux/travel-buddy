@@ -50,10 +50,15 @@ class KeepAliveService : Service() {
             if (Build.VERSION.SDK_INT >= 29) ServiceCompat.startForeground(this, ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC) else startForeground(ID, n)
         } catch (e: Exception) {
             // Android refused (a start from the background, or the foreground permission is missing): the search still runs while the app is open
-            stopSelf(); return START_NOT_STICKY
+            started = false; stopRequested = false; stopSelf(); return START_NOT_STICKY
         }
+        started = true
+        // the search ended before Android delivered the start (nothing to read, everything paused): enter the foreground first (Android requires it), then stop
+        if (stopRequested) { stopRequested = false; started = false; stopSelf() }
         return START_NOT_STICKY
     }
+
+    override fun onDestroy() { started = false; super.onDestroy() }
 
     companion object {
         const val CHANNEL = "compare_live_p"
@@ -71,14 +76,22 @@ class KeepAliveService : Service() {
 
         /** Starts the service (call while the app is visible). Never throws: without it the search still runs while the app is open. */
         fun start(ctx: Context) {
+            stopRequested = false
             try { ContextCompat.startForegroundService(ctx, Intent(ctx, KeepAliveService::class.java)) } catch (e: Exception) { /* not allowed now */ }
         }
 
-        fun stop(ctx: Context) { runCatching { ctx.stopService(Intent(ctx, KeepAliveService::class.java)) } }
+        /** True once the service has entered the foreground; a stop asked for before that is carried out by the service itself right after it starts. */
+        @Volatile private var started = false
+        @Volatile private var stopRequested = false
+
+        /** Stops the service. Calling stopService before onStartCommand ran crashes the app ("did not call startForeground"), so an early stop is deferred. */
+        fun stop(ctx: Context) {
+            if (started) { started = false; runCatching { ctx.stopService(Intent(ctx, KeepAliveService::class.java)) } } else stopRequested = true
+        }
 
         /** "Checking a few websites (3 of 5)": still no route or date. Only when notifications are allowed. */
         fun update(ctx: Context, done: Int, total: Int) {
-            if (!canNotify(ctx)) return
+            if (!started || !canNotify(ctx)) return          // never re-post the ongoing note once the service stopped (it would stay on screen)
             runCatching { ctx.getSystemService(NotificationManager::class.java).notify(ID, notification(ctx, "Checking websites: $done of $total")) }
         }
 
