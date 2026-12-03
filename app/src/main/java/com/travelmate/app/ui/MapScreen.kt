@@ -521,6 +521,26 @@ fun MapScreen(maps: MapOffline, country: String?, pinDao: PinDao) {
                     }
                 }
 
+                // offline and zoomed in outside every saved area: the map is blank, so say why and offer a way back
+                val savedBoxes = areas.filter { it.complete }.mapNotNull { a ->
+                    runCatching { (a.region.definition as org.maplibre.android.offline.OfflineTilePyramidRegionDefinition).bounds?.let { b -> doubleArrayOf(b.latitudeSouth, b.longitudeWest, b.latitudeNorth, b.longitudeEast) } }.getOrNull()
+                }
+                val blankNow = camera?.let { cam -> cam.target?.let { t -> com.travelmate.app.logic.OfflineCoverage.blankHere(online, cam.zoom, t.latitude, t.longitude, savedBoxes) } } == true
+                if (blankNow) {
+                    Surface(
+                        Modifier.align(Alignment.BottomCenter).padding(Space.S).fillMaxWidth(),
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f), border = BorderStroke(1.dp, Brand.Gold.copy(alpha = 0.4f)),
+                    ) {
+                        Column(Modifier.padding(Space.M), verticalArrangement = Arrangement.spacedBy(Space.Xs)) {
+                            Text(com.travelmate.app.logic.OfflineCoverage.message(savedBoxes.isNotEmpty()), style = MaterialTheme.typography.bodySmall)
+                            Row(horizontalArrangement = Arrangement.spacedBy(Space.S)) {
+                                TextButton(onClick = { map?.animateCamera(CameraUpdateFactory.zoomTo(3.0)) }) { Text("Zoom out") }
+                                if (savedBoxes.isNotEmpty()) TextButton(onClick = { val (la, lo) = com.travelmate.app.logic.OfflineCoverage.centre(savedBoxes.first()); map?.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(la, lo), 11.0)) }) { Text("Go to saved map") }
+                            }
+                        }
+                    }
+                }
+
                 // scale bar
                 camera?.let { cam ->
                     val mpp = MapMath.metersPerPixel(cam.target?.latitude ?: 0.0, cam.zoom)

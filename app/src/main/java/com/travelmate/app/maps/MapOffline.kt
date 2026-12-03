@@ -35,7 +35,12 @@ data class SavedArea(
     val bytes: Long,
     val complete: Boolean,
     val percent: Int,
-)
+) {
+    /** The saved box as [south, west, north, east], or null if the phone cannot tell. */
+    fun box(): DoubleArray? = runCatching {
+        (region.definition as OfflineTilePyramidRegionDefinition).bounds?.let { b -> doubleArrayOf(b.latitudeSouth, b.longitudeWest, b.latitudeNorth, b.longitudeEast) }
+    }.getOrNull()
+}
 
 /**
  * Offline map areas stored on the phone. Follows the map provider's rules for offline use:
