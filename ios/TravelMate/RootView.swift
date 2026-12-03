@@ -239,6 +239,7 @@ struct PageScreen: View {
         case "Trips": MyTripsView()
         case "Back": TakeMeBackView()
         case "PickupCard": PickupCardView()
+        case "Compare": CompareView()
         case "Meetings", "Clients": ClientsView()
         case "Menu": MenuView()
         case "Assistant": AssistantView()
@@ -326,6 +327,7 @@ struct TripHubView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: Space.between) {
+                LiveProgressChip()
                 Button { nav.open("Trip", "Back") } label: { Label("Take me back to my hotel", systemImage: "location.north.fill") }
                     .buttonStyle(GoldButtonStyle()).accessibilityIdentifier("take-me-back")
                 BrandCard(title: "My trip") {

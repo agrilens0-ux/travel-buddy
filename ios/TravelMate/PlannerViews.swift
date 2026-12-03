@@ -87,6 +87,7 @@ struct TripPlannerView: View {
     @Environment(CountryService.self) private var countryService
     @Environment(RateStore.self) private var rates
     @Environment(SavedPlansStore.self) private var saved
+    @Environment(AppNav.self) private var nav
 
     @State private var net = PlannerOnline()
     @State private var country = ""
@@ -151,6 +152,8 @@ struct TripPlannerView: View {
                         saved.add(SavedPlan(id: 0, country: iso, title: "\(name), \(plan.days.count) days", days: plan.days.count, travellers: travellers, ai: false, text: text, savedAt: nowMs()))
                         status = saved.saveFailed ? "Could not save on this phone." : "Saved. Find it under Saved plans below."
                     }.buttonStyle(GoldButtonStyle())
+                    Button("Compare flights and hotels") { nav.compareRequest = .fromPlanner(kind: .flights, cc: iso, cities: [], start: nil, end: nil, adults: travellers); nav.open("Trip", "Compare") }
+                        .buttonStyle(SoftButtonStyle()).accessibilityIdentifier("planner-compare")
                 } else {
                     BrandCard(title: "No built-in plan for \(name) yet") {
                         Text("There is no ready plan for this country in the app yet. \(aiReady ? "You can ask the AI below to make one." : "Pick another country, or turn on AI in Settings to make one.")").foregroundStyle(Brand.ivory)

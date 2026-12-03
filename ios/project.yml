@@ -21,6 +21,9 @@ targets:
       # destinations package: the Android asset folder (places, moods, photos), referenced as a folder and NOT copied
       - path: ../app/src/main/assets/destinations
         type: folder
+      # Flights and hotels: airports, cities, places and the website list shared with Android, referenced as a folder and NOT copied
+      - path: ../app/src/main/assets/compare
+        type: folder
       # help and legal texts shared with Android (how-to, privacy, terms, credits), referenced as a folder and NOT copied
       - path: ../app/src/main/assets/help
         type: folder

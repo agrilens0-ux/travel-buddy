@@ -17,6 +17,8 @@ final class AppNav {
     var nearbyOpenId: Int64?
     var focusAddExpense = false
     var plannerCountry: String?
+    /// A search to fill in on the Flights and hotels page (from a Place or the Trip planner); read by the page, then cleared.
+    var compareRequest: CompareRequest?
     /// Switches the Places page between "All places" and "This month", and Chat between typing and Phrases.
     var placesThisMonth = false
     var chatPhrases = false
