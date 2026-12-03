@@ -42,7 +42,9 @@ import com.travelmate.app.data.EmergencyContact
 import com.travelmate.app.lang.LangData
 import com.travelmate.app.lang.LangManager
 import com.travelmate.app.logic.EmergencyData
+import com.travelmate.app.security.EraseAll
 import com.travelmate.app.security.PinStore
+import androidx.compose.ui.platform.testTag
 import kotlinx.coroutines.launch
 
 private fun dial(ctx: Context, number: String) {
@@ -140,7 +142,10 @@ fun SafetyScreen(db: AppDb, lang: LangManager, pins: PinStore, country: String?,
         dismissButton = { TextButton(onClick = { pendingRestore = null; restorePass = "" }) { Text("Cancel") } },
     )
 
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    // position of the "Encrypted backup" card: header, emergency numbers, 3 check cards, help card, contact form, then one row per contact
+    val backupIndex = 7 + contacts.size
+    LazyColumn(state = listState, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { com.travelmate.app.ui.theme.ScreenHeader("Backup and security", "Backup, safety copies, PIN and emergency contacts", com.travelmate.app.ui.theme.PageIcons.Safety) }
         // ---------------- emergency numbers ----------------
         item {
@@ -325,6 +330,84 @@ fun SafetyScreen(db: AppDb, lang: LangManager, pins: PinStore, country: String?,
                 if (secMsg.isNotEmpty()) Text(secMsg, style = MaterialTheme.typography.bodySmall)
               }
             }
+
+            // ---------------- erase all data (real session only; the decoy never shows it) ----------------
+            if (EraseAll.available(decoy)) item { EraseAllCard(db, pins, onBackupFirst = { scope.launch { listState.animateScrollToItem(backupIndex) } }) }
         }
     }
+}
+
+private fun Context.findActivity(): android.app.Activity? {
+    var c: Context? = this
+    while (c is android.content.ContextWrapper) { if (c is android.app.Activity) return c; c = c.baseContext }
+    return null
+}
+
+/** The red "Erase all data" button with a plain explanation and a two-step confirmation (dialog, then typing ERASE). */
+@Composable
+private fun EraseAllCard(db: AppDb, pins: PinStore, onBackupFirst: () -> Unit) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var ask by remember { mutableStateOf(false) }
+    var typing by remember { mutableStateOf(false) }
+    var typed by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    val red = androidx.compose.ui.graphics.Color(0xFFE5484D)
+
+    com.travelmate.app.ui.theme.AppCard(title = "Erase all data") {
+        com.travelmate.app.ui.theme.HintText(
+            "Removes everything Travel Buddy keeps on this phone: trips, plans, documents and their photos, expenses, receipts, notes, " +
+                "conversations, saved places, contacts, your AI key, your PIN and all settings. The app then starts again as if it was new.",
+        )
+        com.travelmate.app.ui.theme.HintText(
+            "Not removed: backup files you already saved somewhere else (a backup can bring your data back), and downloaded language and map packs, " +
+                "which hold no personal data. This cannot be undone.",
+        )
+        androidx.compose.material3.OutlinedButton(
+            onClick = { ask = true },
+            border = androidx.compose.foundation.BorderStroke(1.5.dp, red),
+            colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(contentColor = red),
+            modifier = Modifier.fillMaxWidth().testTag("erase-all-button"),
+        ) { Text("Erase all data") }
+    }
+
+    if (ask) AlertDialog(
+        onDismissRequest = { ask = false },
+        title = { Text("Erase everything on this phone?") },
+        text = { Text("All your trips, documents, expenses, notes, keys and your PIN will be deleted for good. Backup files you saved elsewhere stay. This cannot be undone. Have you made a backup?") },
+        confirmButton = { TextButton(onClick = { ask = false; typed = ""; typing = true }, colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = red)) { Text("Continue") } },
+        dismissButton = {
+            Column {
+                TextButton(onClick = { ask = false; onBackupFirst() }) { Text("Make a backup first") }
+                TextButton(onClick = { ask = false }) { Text("Cancel") }
+            }
+        },
+    )
+
+    if (typing) AlertDialog(
+        onDismissRequest = { if (!busy) typing = false },
+        title = { Text("Type ERASE to confirm") },
+        text = {
+            Column {
+                Text("Type the word ERASE (capital letters) to delete everything now.")
+                OutlinedTextField(typed, { typed = it }, singleLine = true, label = { Text("ERASE") },
+                    modifier = Modifier.fillMaxWidth().testTag("erase-all-confirm-field"))
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = EraseAll.confirmed(typed) && !busy,
+                colors = androidx.compose.material3.ButtonDefaults.textButtonColors(contentColor = red),
+                modifier = Modifier.testTag("erase-all-go"),
+                onClick = {
+                    busy = true
+                    scope.launch {
+                        EraseAll.run(ctx, pins)
+                        ctx.findActivity()?.let { EraseAll.restart(it) }
+                    }
+                },
+            ) { Text(if (busy) "Erasing..." else "Erase everything") }
+        },
+        dismissButton = { TextButton(enabled = !busy, onClick = { typing = false }) { Text("Cancel") } },
+    )
 }

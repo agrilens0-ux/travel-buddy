@@ -41,9 +41,13 @@ struct SecurityView: View {
     @State private var confirmRestore = false
     @State private var backupNote = ""
     @State private var lastBackup = UserDefaults.standard.double(forKey: "tm_last_backup")
+    @State private var askErase = false
+    @State private var typingErase = false
+    @State private var typedErase = ""
 
     var body: some View {
         let pins = model.pins
+        ScrollViewReader { proxy in
         Form {
             Section("PIN lock") {
                 Text(pins.hasMain ? "A PIN is set. Travel Buddy locks 30 seconds after you leave it." : "No PIN yet. Anyone holding your phone can open the app.").font(.footnote)
@@ -72,7 +76,7 @@ struct SecurityView: View {
 
             if let s = model.stores, !s.decoy {
                 Section("Backup") {
-                    Text(lastBackup > 0 ? "Last backup: \(Date(timeIntervalSince1970: lastBackup).formatted(date: .abbreviated, time: .omitted))" : "No backup yet.").font(.footnote)
+                    Text(lastBackup > 0 ? "Last backup: \(Date(timeIntervalSince1970: lastBackup).formatted(date: .abbreviated, time: .omitted))" : "No backup yet.").font(.footnote).id("backup-section")
                     SecureField("Backup password (8 or more characters)", text: $passwordForBackup)
                     Button("Make a backup file") { makeBackup(s) }.disabled(passwordForBackup.count < BackupCrypto.minPassword)
                     if let url = backupURL { ShareLink("Save or send the backup file", item: url) }
@@ -88,6 +92,38 @@ struct SecurityView: View {
                 }
                 if !backupNote.isEmpty { Text(backupNote).font(.footnote) }
             }
+            // the decoy never shows this button, so it can never erase real data
+            if let s = model.stores, EraseAll.available(decoy: s.decoy) {
+                Section("Erase all data") {
+                    Text("Removes everything Travel Buddy keeps on this phone: trips, plans, documents and their photos, expenses, receipts, notes, conversations, saved places, contacts, your AI key, your PIN and all settings. The app then starts again as if it was new.").font(.footnote)
+                    Text("Not removed: backup files you already saved somewhere else (a backup can bring your data back), and downloaded language and map packs, which hold no personal data. This cannot be undone.").font(.footnote).foregroundStyle(.secondary)
+                    Button { askErase = true } label: {
+                        Text("Erase all data").frame(maxWidth: .infinity).padding(.vertical, 10)
+                            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.red, lineWidth: 1.5))
+                    }
+                    .buttonStyle(.plain).foregroundStyle(Color.red)
+                    .accessibilityIdentifier("erase-all-button")
+                }
+            }
+        }
+        .confirmationDialog("Erase everything on this phone? All your trips, documents, expenses, notes, keys and your PIN will be deleted for good. Backup files you saved elsewhere stay. This cannot be undone. Have you made a backup?", isPresented: $askErase, titleVisibility: .visible) {
+            Button("Continue", role: .destructive) { typedErase = ""; typingErase = true }
+            Button("Make a backup first") { withAnimation { proxy.scrollTo("backup-section", anchor: .top) } }
+            Button("Cancel", role: .cancel) {}
+        }
+        .sheet(isPresented: $typingErase) {
+            NavigationStack {
+                Form {
+                    Text("Type the word ERASE (capital letters) to delete everything now.")
+                    TextField("ERASE", text: $typedErase).textInputAutocapitalization(.characters).autocorrectionDisabled().accessibilityIdentifier("erase-all-confirm-field")
+                    Button("Erase everything", role: .destructive) { typingErase = false; model.eraseAll() }
+                        .disabled(!EraseAll.confirmed(typedErase)).accessibilityIdentifier("erase-all-go")
+                }
+                .navigationTitle("Type ERASE to confirm")
+                .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { typingErase = false } } }
+            }
+            .presentationDetents([.medium])
+        }
         }
         .navigationTitle("Backup and security")
         .fileImporter(isPresented: $restoring, allowedContentTypes: [.data]) { r in

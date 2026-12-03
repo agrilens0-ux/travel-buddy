@@ -29,6 +29,7 @@ struct TravelMateApp: App {
             }
             .environment(model)
             .brandRoot()
+            .onChange(of: model.erasedGeneration) { _, _ in settings = TripSettings() }          // after Erase all data nothing old stays in memory
             .onOpenURL { TripLink.shared.take($0) }          // destinations package: travelbuddy://trip?code=... links and shared trip files
             .onChange(of: phase) { _, p in if p == .background { model.didLeave() } else if p == .active { model.didReturn() } }
         }

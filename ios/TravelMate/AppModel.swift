@@ -47,6 +47,8 @@ final class AppModel {
     enum Mode { case locked, real, decoy }
     private(set) var mode: Mode = .locked
     private(set) var generation = 0
+    /// Goes up on every manual erase, so the app rebuilds anything it kept in memory (trip settings) from the now empty settings.
+    private(set) var erasedGeneration = 0
     private(set) var stores: Stores?
     var message = ""
     let pins: PinService
@@ -99,6 +101,16 @@ final class AppModel {
         UNUserNotificationCenter.current().removeAllPendingNotificationRequests()                               // reminders, document alerts, check-in
         UNUserNotificationCenter.current().removeAllDeliveredNotifications()
         pins.resetFailures()
+    }
+
+    /// The manual "Erase all data" button. iOS cannot restart itself, so: erase everything on the Core WipeList, remove the PINs and the welcome flag,
+    /// drop every store from memory and open a fresh real session, which shows the first-run welcome page.
+    func eraseAll() {
+        wipeReal()
+        pins.removeMain()                                             // a fresh start: no PIN (the duress PIN goes with it)
+        UserDefaults.standard.removeObject(forKey: Welcome.key)       // first-run onboarding shows again
+        erasedGeneration += 1
+        open(.real)
     }
 
     func expectExternal(now: Date = Date()) { externalUntil = now.addingTimeInterval(Double(LockGrace.externalMs) / 1000) }
