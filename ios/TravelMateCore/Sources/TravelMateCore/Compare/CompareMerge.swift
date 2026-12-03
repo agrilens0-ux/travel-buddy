@@ -2,17 +2,17 @@ import Foundation
 
 /// Swift port of compare/parsers/Guards.kt (priceCheck), Merge.kt and UnlockParsers.kt. The rules are identical on both sides and proven by the shared merge fixtures.
 
-public struct PriceCheck: Equatable { public let level, note: String }
+public struct PriceAgreement: Equatable { public let level, note: String }
 
 /// Can the cheapest price be trusted? Looks only at what the sites said about ONE flight or stay. Advice, never a guarantee.
-public func priceCheck(_ sites: [SiteEntry]) -> PriceCheck {
-    if sites.count < 2 { return PriceCheck(level: "single", note: "only 1 site found this") }
+public func priceCheck(_ sites: [SiteEntry]) -> PriceAgreement {
+    if sites.count < 2 { return PriceAgreement(level: "single", note: "only 1 site found this") }
     let low = sites[0].priceNum
     let close = sites.filter { Double($0.priceNum) <= Double(low) * 1.1 }.count
-    if close >= 2 { return PriceCheck(level: "agree", note: "\(close) sites within 10% of this price") }
+    if close >= 2 { return PriceAgreement(level: "agree", note: "\(close) sites within 10% of this price") }
     let gap = Int(((1 - Double(low) / Double(sites[1].priceNum)) * 100).rounded(.toNearestOrAwayFromZero))
-    if Double(sites[1].priceNum) >= Double(low) * 1.25 { return PriceCheck(level: "low", note: "\(gap)% below the next site (\(sites[1].site)): check it before booking") }
-    return PriceCheck(level: "spread", note: "sites differ by 10-25%")
+    if Double(sites[1].priceNum) >= Double(low) * 1.25 { return PriceAgreement(level: "low", note: "\(gap)% below the next site (\(sites[1].site)): check it before booking") }
+    return PriceAgreement(level: "spread", note: "sites differ by 10-25%")
 }
 
 public struct FlightMerged: Equatable {
@@ -22,7 +22,7 @@ public struct FlightMerged: Equatable {
     public let sites: [SiteEntry]
     public let selfTransfer: Bool
     public let airlineSite: (name: String, url: String)?
-    public let check: PriceCheck
+    public let check: PriceAgreement
     public static func == (a: FlightMerged, b: FlightMerged) -> Bool {
         a.airline == b.airline && a.depart == b.depart && a.priceNum == b.priceNum && a.bookWith == b.bookWith && a.sites == b.sites && a.stops == b.stops
     }
@@ -35,12 +35,12 @@ public struct HotelMerged: Equatable {
     public let priceNum: Int
     public let bookWith: String
     public let sites: [SiteEntry]
-    public let check: PriceCheck
+    public let check: PriceAgreement
     public let pricesDiffer: Bool
 }
 
 public enum Merge {
-    /// Airline home pages (COMPARE airlineSites.js), keys are `Txt.normAirline` names.
+    /// Airline home pages (COMPARE airlineSites.js), keys are `CTxt.normAirline` names.
     public static let airlineSites: [String: (name: String, url: String)] = [
         "indigo": ("IndiGo", "https://www.goindigo.in/"), "airindia": ("Air India", "https://www.airindia.com/"),
         "airindiaexpress": ("Air India Express", "https://www.airindiaexpress.com/"), "spicejet": ("SpiceJet", "https://www.spicejet.com/"),
@@ -57,7 +57,7 @@ public enum Merge {
     private static func bestPerAirline(_ rows: [FlightRow]) -> [(String, FlightRow)] {
         var order: [String] = []; var best: [String: FlightRow] = [:]
         for f in rows {
-            let k = Txt.normAirline(f.airline)
+            let k = CTxt.normAirline(f.airline)
             if !k.isEmpty && (best[k] == nil || f.priceNum < best[k]!.priceNum) { if best[k] == nil { order.append(k) }; best[k] = f }
         }
         return order.map { ($0, best[$0]!) }
@@ -73,7 +73,7 @@ public enum Merge {
         a.enumerated().sorted { less($0.element, $1.element) ? true : (less($1.element, $0.element) ? false : $0.offset < $1.offset) }.map { $0.element }
     }
 
-    private static let selfRx = Rx(#"\+|,|multiple"#, ci: true)
+    private static let selfRx = CRx(#"\+|,|multiple"#, ci: true)
 
     private final class FRow {
         var airline, depart, arrive, duration, stops, price: String; var priceNum: Int; var bookWith: String; var sites: [SiteEntry]
@@ -93,7 +93,7 @@ public enum Merge {
             guard let list = results[name], !list.isEmpty else { continue }
             for (k, f) in bestPerAirline(list) {
                 let entry = SiteEntry(f.site, f.price, f.priceNum)
-                if let row = rows.first(where: { Txt.normAirline($0.airline) == k }) {
+                if let row = rows.first(where: { CTxt.normAirline($0.airline) == k }) {
                     row.sites.append(entry)
                     if f.priceNum < row.priceNum {
                         row.depart = f.depart; row.arrive = f.arrive; row.duration = f.duration; row.stops = f.stops
@@ -105,7 +105,7 @@ public enum Merge {
         let merged = rows.map { r -> FlightMerged in
             let sites = stableSorted(r.sites) { $0.priceNum < $1.priceNum }
             return FlightMerged(airline: r.airline, depart: r.depart, arrive: r.arrive, duration: r.duration, stops: r.stops, price: r.price, priceNum: r.priceNum, bookWith: r.bookWith, sites: sites,
-                                selfTransfer: selfRx.has(r.airline), airlineSite: airlineSites[Txt.normAirline(r.airline)], check: priceCheck(sites))
+                                selfTransfer: selfRx.has(r.airline), airlineSite: airlineSites[CTxt.normAirline(r.airline)], check: priceCheck(sites))
         }
         return stableSorted(merged) { $0.priceNum < $1.priceNum }
     }
@@ -120,7 +120,7 @@ public enum Merge {
         var rows: [HRow] = []
         for name in order {
             for h in results[name] ?? [] {
-                let key = Txt.normHotel(h.name)
+                let key = CTxt.normHotel(h.name)
                 if key.count < 3 { continue }
                 var row = rows.first { $0.key == key || (key.count >= 8 && $0.key.count >= 8 && ($0.key.contains(key) || key.contains($0.key))) }
                 let entries = h.sites.isEmpty ? [SiteEntry(h.site, h.price, h.priceNum, taxesExcluded: h.taxesExcluded)] : h.sites
@@ -163,13 +163,13 @@ public enum Merge {
     public struct HotelFilter { public var hotelsOnly = false; public var minStars = 0; public var onTwoSites = false
         public init(hotelsOnly: Bool = false, minStars: Int = 0, onTwoSites: Bool = false) { self.hotelsOnly = hotelsOnly; self.minStars = minStars; self.onTwoSites = onTwoSites } }
 
-    private static let nonstop = Rx("non-?stop|direct", ci: true)
+    private static let nonstop = CRx("non-?stop|direct", ci: true)
 
     public static func filterFlights(_ rows: [FlightMerged], _ f: FlightFilter) -> [FlightMerged] {
         rows.filter { r in
             (!f.nonStop || nonstop.has(r.stops)) && (!f.hideSelfTransfer || !r.selfTransfer) &&
-                (f.band == nil || (Txt.hour24(r.depart).map { $0 >= f.band!.from && $0 < f.band!.to } ?? false)) &&
-                (f.airline.trimmed.isEmpty || Txt.normAirline(r.airline) == Txt.normAirline(f.airline))
+                (f.band == nil || (CTxt.hour24(r.depart).map { $0 >= f.band!.from && $0 < f.band!.to } ?? false)) &&
+                (f.airline.trimmed.isEmpty || CTxt.normAirline(r.airline) == CTxt.normAirline(f.airline))
         }
     }
 
@@ -177,17 +177,17 @@ public enum Merge {
         switch s {
         case .cheapest: return stableSorted(rows) { $0.priceNum < $1.priceNum }
         case .fastest: return stableSorted(rows) { a, b in
-            let da = Txt.minutes(a.duration) ?? Int.max, db = Txt.minutes(b.duration) ?? Int.max
+            let da = CTxt.minutes(a.duration) ?? Int.max, db = CTxt.minutes(b.duration) ?? Int.max
             return da != db ? da < db : a.priceNum < b.priceNum }
         case .best:
             let minP = Double(max(rows.map { $0.priceNum }.min() ?? 1, 1))
-            let minD = Double(max(rows.compactMap { Txt.minutes($0.duration) }.min() ?? 1, 1))
-            func score(_ r: FlightMerged) -> Double { 0.6 * Double(r.priceNum) / minP + 0.4 * (Txt.minutes(r.duration).map { Double($0) / minD } ?? 3.0) }
+            let minD = Double(max(rows.compactMap { CTxt.minutes($0.duration) }.min() ?? 1, 1))
+            func score(_ r: FlightMerged) -> Double { 0.6 * Double(r.priceNum) / minP + 0.4 * (CTxt.minutes(r.duration).map { Double($0) / minD } ?? 3.0) }
             return stableSorted(rows) { score($0) < score($1) }
         }
     }
 
-    private static let notHotel = Rx(#"hostel|dorm|capsule|apartment|homestay|villa|guest ?house|\bPG\b|bungalow|cabin|cottage|rental|bnb|co-?living|lodge|\bhut\b|studio|bed and breakfast|\bflat\b|\btent\b|camp"#, ci: true)
+    private static let notHotel = CRx(#"hostel|dorm|capsule|apartment|homestay|villa|guest ?house|\bPG\b|bungalow|cabin|cottage|rental|bnb|co-?living|lodge|\bhut\b|studio|bed and breakfast|\bflat\b|\btent\b|camp"#, ci: true)
 
     public static func filterHotels(_ rows: [HotelMerged], _ f: HotelFilter) -> [HotelMerged] {
         rows.filter { r in (!f.hotelsOnly || (r.type != "home" && !notHotel.has(r.name))) && r.stars >= f.minStars && (!f.onTwoSites || r.sites.count >= 2) }
@@ -206,7 +206,7 @@ public enum Merge {
 /// Parsers of the sites a person unlocks once. Page formats recorded on 2026-12-03 (kayak-bom-del.txt, momondo-bom-del.txt).
 public enum UnlockParsers {
     public static let KAYAK = "Kayak", MOMONDO = "Momondo"
-    private static let time = Rx(#"^\d{1,2}:\d{2}(\+\d)?$"#), dur = Rx(#"^\d+h( \d+m)?$"#), code = Rx(#"^[A-Z]{3}$"#), stops = Rx(#"^(direct|nonstop|non-stop|\d+ stops?)$"#, ci: true)
+    private static let time = CRx(#"^\d{1,2}:\d{2}(\+\d)?$"#), dur = CRx(#"^\d+h( \d+m)?$"#), code = CRx(#"^[A-Z]{3}$"#), stops = CRx(#"^(direct|nonstop|non-stop|\d+ stops?)$"#, ci: true)
 
     public static func flights(_ id: String, _ lines: [String]) -> [FlightRow] {
         switch id { case "kayak": return kayakFamily(KAYAK, lines); case "momondo": return kayakFamily(MOMONDO, lines); default: return [] }
@@ -219,14 +219,14 @@ public enum UnlockParsers {
         while i + 7 < lines.count {
             if time.matches(lines[i]) && code.matches(lines[i + 1]) && dur.matches(lines[i + 2]) && stops.matches(lines[i + 3]) && time.matches(lines[i + 4]) && code.matches(lines[i + 5]) {
                 let airline = lines[i + 6], price = lines[i + 7]
-                if Txt.isRupee(price) && airline.contains(where: { $0.isLetter }) && !Txt.isRupee(airline) {
+                if CTxt.isRupee(price) && airline.contains(where: { $0.isLetter }) && !CTxt.isRupee(airline) {
                     let st = lines[i + 3].caseInsensitiveCompare("direct") == .orderedSame ? "Nonstop" : lines[i + 3]
-                    out.append(FlightRow(site: site, airline: airline, depart: lines[i], arrive: lines[i + 4], duration: lines[i + 2], stops: st, price: Txt.rupees(Txt.num(price)), priceNum: Txt.num(price)))
+                    out.append(FlightRow(site: site, airline: airline, depart: lines[i], arrive: lines[i + 4], duration: lines[i + 2], stops: st, price: CTxt.rupees(CTxt.num(price)), priceNum: CTxt.num(price)))
                     i += 8; continue
                 }
             }
             i += 1
         }
-        return Txt.uniqueBy(out) { "\($0.airline)|\($0.depart)|\($0.arrive)|\($0.priceNum)" }
+        return CTxt.uniqueBy(out) { "\($0.airline)|\($0.depart)|\($0.arrive)|\($0.priceNum)" }
     }
 }

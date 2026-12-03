@@ -337,6 +337,7 @@ struct DestinationDetailView: View {
     let id: String
     var onOpenPlanner: ((String) -> Void)? = nil
     @Environment(AppModel.self) private var model
+    @Environment(AppNav.self) private var nav
     private var catalog: DestinationCatalog { DestinationCatalog.shared }
 
     var body: some View {
@@ -437,6 +438,10 @@ struct DestinationDetailView: View {
                             Text("+ Add to my trip planner").font(.system(size: 15, weight: .medium)).foregroundStyle(Brand.goldBright)
                                 .frame(maxWidth: .infinity, minHeight: 48).overlay(Capsule().stroke(Brand.gold.opacity(0.5), lineWidth: 1))
                         }.buttonStyle(.plain)
+                    }
+                    if let p = CompareStores.data()?.place(s.id) {
+                        Button("Hotels in \(p.hotelText)") { nav.compareRequest = .hotelsInPlace(id: s.id, name: s.name); nav.open("Trip", "Compare") }.buttonStyle(SoftButtonStyle()).accessibilityIdentifier("place-hotels")
+                        if !p.iata.isEmpty { Button("Flights to \(p.hotelText)") { nav.compareRequest = .flightsToPlace(id: s.id, name: s.name); nav.open("Trip", "Compare") }.buttonStyle(SoftButtonStyle()).accessibilityIdentifier("place-flights") }
                     }
                     ShareLink(item: Destinations.shareText(s), subject: Text("Share \(s.name)")) {
                         HStack(spacing: 8) { Image(systemName: "square.and.arrow.up").foregroundStyle(Brand.gold); Text("Share").font(.system(size: 15)).foregroundStyle(Brand.goldBright) }

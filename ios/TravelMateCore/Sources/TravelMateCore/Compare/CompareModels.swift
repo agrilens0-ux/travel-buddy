@@ -106,8 +106,8 @@ public struct CompareQuery: Equatable {
 /// Airport and city search for the pickers. Works offline on the bundled lists. Accents are ignored ("Zurich" finds "Zurich"), other names work
 /// ("Bombay" finds Mumbai). Indian places and bigger airports come first.
 public enum CompareSearch {
-    private static let spaces = Rx(#"\s+"#)
-    private static let splitRx = Rx(#"[\s,()/.\-]+"#)
+    private static let spaces = CRx(#"\s+"#)
+    private static let splitRx = CRx(#"[\s,()/.\-]+"#)
     private static let rankBoost = [0, 2, 5, 9, 18]
 
     /// Lower case, accents removed, extra letters folded (o with a stroke, d with a bar, dotless i, sharp s), spaces collapsed.
@@ -170,7 +170,7 @@ public enum CompareSearch {
         return best?.0
     }
 
-    private static let iataWord = Rx(#"\b[A-Z]{3}\b"#)
+    private static let iataWord = CRx(#"\b[A-Z]{3}\b"#)
 
     /// The airports named in a free text such as "Flight BOM-DEL" or "Mumbai to Delhi", in the order they appear.
     public static func airportsInText(_ text: String, _ all: [Airport]) -> [Airport] {
@@ -188,7 +188,7 @@ public enum CompareSearch {
         cityNames = cityNames.enumerated().sorted { $0.element.1.count != $1.element.1.count ? $0.element.1.count > $1.element.1.count : $0.offset < $1.offset }.map { $0.element }
         for (a, c) in cityNames {
             if seen.contains(a.iata) { continue }
-            guard let m = Rx("(^|[^a-z])" + NSRegularExpression.escapedPattern(for: c) + "($|[^a-z])").findAll(folded).first else { continue }
+            guard let m = CRx("(^|[^a-z])" + NSRegularExpression.escapedPattern(for: c) + "($|[^a-z])").findAll(folded).first else { continue }
             let i = m.start
             if found.contains(where: { $0.1.city.substringBefore(" (") == a.city.substringBefore(" (") }) { continue }
             found.append((i, a)); seen.insert(a.iata)

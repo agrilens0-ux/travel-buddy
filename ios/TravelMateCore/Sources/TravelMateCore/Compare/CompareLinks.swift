@@ -69,8 +69,8 @@ public enum CompareLinks {
     }
 
     public static func longDate(_ day: Int64) -> String { let d = CDate.ymd(day); return "\(d.day) \(months[d.month - 1]) \(d.year)" }
-    private static let slugRx = Rx(#"[^a-z0-9]+"#)
-    private static let commaRx = Rx(#",\s*"#)
+    private static let slugRx = CRx(#"[^a-z0-9]+"#)
+    private static let commaRx = CRx(#",\s*"#)
     public static func slug(_ s: String) -> String { slugRx.replace(CompareSearch.fold(s), with: "-").trimmingCharacters(in: CharacterSet(charactersIn: "-")) }
 
     public static func hotelVars(_ q: CompareQuery) -> [String: String] {
@@ -85,7 +85,7 @@ public enum CompareLinks {
         ]
     }
 
-    private static let placeholder = Rx(#"\{([A-Z_]+)\}"#)
+    private static let placeholder = CRx(#"\{([A-Z_]+)\}"#)
     public static func fill(_ template: String, _ vars: [String: String]) -> String { placeholder.replace(template) { vars[$0[1]] ?? "" } }
     public static func placeholdersOf(_ template: String) -> Set<String> { Set(placeholder.findAll(template).map { $0.groups[1] }) }
 
@@ -128,7 +128,7 @@ public enum CompareLinks {
         return u.scheme == "https" && !(u.host ?? "").isEmpty
     }
 
-    private static let iata = Rx(#"[A-Z]{3}"#)
+    private static let iata = CRx(#"[A-Z]{3}"#)
 
     /// Checks the form: airport codes, dates not in the past, return not before departure, 1 to 9 adults, a hotel stay of 1 to 30 nights.
     public static func validate(_ q: CompareQuery, today: Int64? = nil) -> [CompareProblem] {

@@ -26,7 +26,7 @@ public enum WipeList {
     public static let keptDefaults: Set<String> = ["tm_pin_failures", "tm_wipe_limit", "tm_welcome_done", "tm_decoy_ai"]
 
     /// Names that are files or backup-section names inside the "real" folder (erased with the folder), not UserDefaults keys.
-    public static let insideRealFolder: Set<String> = ["tm_trips", "tm_tready", "tm_plan", "tm_trip", "tm_ledgers", "tm_offline"]
+    public static let insideRealFolder: Set<String> = ["tm_trips", "tm_tready", "tm_plan", "tm_trip", "tm_ledgers", "tm_offline", "tm_compare", "tm_compare_live", "tm_compare_unlock"]
 
     /// Keychain services emptied on erase (document vault key, medical key). The AI keys are erased by the AI settings; the PINs stay.
     public static let keychainServices = ["com.travelbuddy.app.vault", "com.travelbuddy.app.medical"]

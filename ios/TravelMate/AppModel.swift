@@ -13,6 +13,7 @@ final class Stores {
 
     let savedPlans: SavedPlansStore     // planner package: saved Trip Planner plans
     let trips: TripsModel                 // trip package: tm_trips (trips, active, links)
+    let compare: CompareStores            // compare package: Flights and hotels (recent searches, live settings, unlocks, saved results)
     let planKV: FileKeyValue?, readyKV: FileKeyValue?   // trip package: tm_plan (extras) and tm_tready (Ready, Packing, Pickup, hotel facts); nil in decoy mode
 
     init(root: URL, decoy: Bool, keyService: String? = nil) {
@@ -32,6 +33,7 @@ final class Stores {
         clients = ClientStore(directory: root); stays = StayStore(directory: root); facts = FactsStore(directory: root); rateWatch = RateWatch(directory: root); nearby = NearbyStore(directory: root); country = CountryService()
         savedPlans = SavedPlansStore(directory: root)      // planner package
         trips = TripsModel(directory: root, decoy: decoy)
+        compare = CompareStores(root: root, decoy: decoy)
         planKV = decoy ? nil : FileKeyValue(url: root.appendingPathComponent("tm_plan.json")); readyKV = decoy ? nil : FileKeyValue(url: root.appendingPathComponent("tm_tready.json"))
         plan.attach(planKV.map { PlanExtraStore($0) })
         ActiveTripBridge.source = TripsModelSource(trips)      // Home, Money and Insights read the active trip through this
@@ -80,10 +82,11 @@ final class AppModel {
         }
     }
 
-    func lockNow() { if pins.hasMain { stores = nil; mode = .locked; generation += 1 } }
+    func lockNow() { if pins.hasMain { MainActor.assumeIsolated { SearchManager.shared.detach() }; stores = nil; mode = .locked; generation += 1 } }
 
     /// Erases the real data and its keys. The decoy and the PINs stay.
     func wipeReal() {
+        MainActor.assumeIsolated { SearchManager.shared.detach() }
         stores = nil
         for f in WipeList.folders { try? FileManager.default.removeItem(at: base.appendingPathComponent(f)) }      // notes, documents, receipts, places, plans, trips ... all live here
         AiSettingsStore().wipe()                                      // the AI keys and settings go too

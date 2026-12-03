@@ -11,15 +11,15 @@ public enum Guards {
     /// INR price ranges that are believable for one adult one way / one room per night.
     public static let flightInr = 500...1_000_000, hotelNightInr = 150...1_000_000
 
-    private static let block = Rx(
+    private static let block = CRx(
         "access denied|are you a robot|not a robot|captcha|just a moment|bot or not|unusual traffic|verify you are (a )?human|press (&|and) hold|" +
             "pardon our interruption|request blocked|automated (access|queries)|too many requests|attention required|checking your browser|security check|" +
             #"you have been blocked|human verification|confirm you are a human|person or a robot|challenge validation|show us your human side|\brobot\b"#, ci: true)
-    private static let noResults = Rx(
+    private static let noResults = CRx(
         #"no (flights|results|hotels|properties|stays|rooms) (were )?(found|available)|no flights? (match|available)|we couldn.t find|0 results|sold out for|nothing matches|there are no (flights|hotels)|no availability"#, ci: true)
 
     public enum PageKind { case results, blocked, noResults, error, blank, other }
-    private static let errorPage = Rx(#"oops|something went wrong|page not found|\b404\b|no longer available|error occurred|try again later|service unavailable|temporarily unavailable|not available in your"#, ci: true)
+    private static let errorPage = CRx(#"oops|something went wrong|page not found|\b404\b|no longer available|error occurred|try again later|service unavailable|temporarily unavailable|not available in your"#, ci: true)
 
     /// What kind of page is this? Result rows win; a page that says "no flights found" is an honest empty page; a robot check is a block; an error page is an error; short text is blank.
     public static func classify(_ text: String, rowCount: Int, http: Int = 0) -> PageKind {
@@ -35,7 +35,7 @@ public enum Guards {
     public static func looksBlocked(_ text: String, rowCount: Int) -> Bool { rowCount < 2 && block.has(text.take(6000)) }
     public static func looksEmpty(_ text: String) -> Bool { noResults.has(text.take(8000)) }
 
-    private static let rupeeAny = Rx(#"₹|\bINR\s?\d|\bRs\.?\s?\d"#), usd = Rx(#"US\$\s?\d|\$\s?\d{2,}"#), eur = Rx(#"€\s?\d"#), gbp = Rx(#"£\s?\d"#), aed = Rx(#"\bAED\s?\d"#)
+    private static let rupeeAny = CRx(#"₹|\bINR\s?\d|\bRs\.?\s?\d"#), usd = CRx(#"US\$\s?\d|\$\s?\d{2,}"#), eur = CRx(#"€\s?\d"#), gbp = CRx(#"£\s?\d"#), aed = CRx(#"\bAED\s?\d"#)
 
     /// Money written in a currency that is not rupees, while no rupee price is on the page: "USD", "EUR", ... (nil when the page is rupees or has none).
     public static func foreignCurrency(_ text: String) -> String? {
@@ -51,7 +51,7 @@ public enum Guards {
     public static func mentionsAny(_ text: String, _ terms: [String]) -> Bool {
         let t = terms.map { $0.trimmed }.filter { $0.count >= 2 }
         if t.isEmpty { return true }
-        return t.contains { Rx("(?<![A-Za-z])" + NSRegularExpression.escapedPattern(for: $0) + "(?![A-Za-z])", ci: true).has(text) }
+        return t.contains { CRx("(?<![A-Za-z])" + NSRegularExpression.escapedPattern(for: $0) + "(?![A-Za-z])", ci: true).has(text) }
     }
 
     public static func checkFlights(_ text: String, _ rows: [FlightRow], from fromTerms: [String], to toTerms: [String], minRows: Int = minFlightRows) -> Checked<FlightRow> {
@@ -81,7 +81,7 @@ public enum Guards {
         }
         // the city must be on the page at least twice (heading and cards); a link that is not honoured shows another city
         let usable = destinationTerms.filter { $0.trimmed.count >= 2 }
-        let hits = usable.reduce(0) { $0 + Rx.literal($1.trimmed, ci: true).count(in: text) }
+        let hits = usable.reduce(0) { $0 + CRx.literal($1.trimmed, ci: true).count(in: text) }
         if !usable.isEmpty && hits < 2 { return Checked(.wrongPlace, [], "the page does not show \(destinationTerms.first ?? "")") }
         if sane.count < minRows { return Checked(.tooFew, [], "only \(sane.count) price read: too few to trust") }
         return Checked(.ok, sane, dropped > 0 ? "\(dropped) implausible price(s) ignored" : "")

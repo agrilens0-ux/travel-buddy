@@ -52,7 +52,7 @@ public enum LiveSources {
         q.ret != nil ? "Prices are for the outbound flight only, one adult, one way. Add the return on the site." : "Prices are for one adult, one way."
     }
 
-    private static let indiaWord = Rx(#"\bindia\b"#, ci: true)
+    private static let indiaWord = CRx(#"\bindia\b"#, ci: true)
     /// Is the destination in India (for the India-only chains)? nil = cannot tell (free text without a country).
     public static func hotelInIndia(_ q: CompareQuery) -> Bool? {
         let full = q.destinationFull.trimmed.isEmpty ? q.destination : q.destinationFull
@@ -142,7 +142,7 @@ public enum LiveSources {
 
     /// Number of rows a snapshot of the page has right now (any kind).
     public static func rowCount(_ src: LiveSource, text: String, nights: Int) -> Int {
-        let l = Txt.lines(text)
+        let l = CTxt.lines(text)
         return src.kind == .flights ? parseFlights(src, l).count : parseHotels(src, l, nights: nights).count
     }
 
@@ -152,12 +152,12 @@ public enum LiveSources {
 
     /// All snapshots of a page (after each scroll) -> one checked list: rows of every snapshot are united (virtualised lists lose cards when scrolled past).
     public static func readFlights(_ src: LiveSource, _ texts: [String], fromTerms: [String], toTerms: [String]) -> Guards.Checked<FlightRow> {
-        let rows = Txt.uniqueBy(texts.flatMap { parseFlights(src, Txt.lines($0)) }) { "\($0.airline)|\($0.depart)|\($0.arrive)|\($0.priceNum)" }
+        let rows = CTxt.uniqueBy(texts.flatMap { parseFlights(src, CTxt.lines($0)) }) { "\($0.airline)|\($0.depart)|\($0.arrive)|\($0.priceNum)" }
         return Guards.checkFlights(longest(texts), rows, from: fromTerms, to: toTerms)
     }
 
     public static func readHotels(_ src: LiveSource, _ texts: [String], destTerms: [String], nights: Int) -> Guards.Checked<HotelRow> {
-        let rows = Txt.uniqueBy(texts.flatMap { parseHotels(src, Txt.lines($0), nights: nights) }) { "\($0.name)|\($0.priceNum)" }
+        let rows = CTxt.uniqueBy(texts.flatMap { parseHotels(src, CTxt.lines($0), nights: nights) }) { "\($0.name)|\($0.priceNum)" }
         return Guards.checkHotels(longest(texts), rows, destinationTerms: destTerms)
     }
 

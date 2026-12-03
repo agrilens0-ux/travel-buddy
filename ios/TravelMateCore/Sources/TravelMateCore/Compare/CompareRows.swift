@@ -42,8 +42,8 @@ public struct HotelRow: Equatable {
 
 public struct DayPrice: Equatable { public let date, label, price: String; public let priceNum: Int }
 
-public enum Txt {
-    private static let rupeeLine = Rx(#"^₹\s?[\d,]+$"#)
+public enum CTxt {
+    private static let rupeeLine = CRx(#"^₹\s?[\d,]+$"#)
 
     /// The page text as lines: no-break spaces become plain spaces, each line is trimmed and empty lines are dropped.
     public static func lines(_ text: String) -> [String] {
@@ -66,7 +66,7 @@ public enum Txt {
         return "₹" + groups.joined(separator: ",") + "," + tail
     }
 
-    private static let airlineEnd = Rx("(international|airlines|airways|air)$")
+    private static let airlineEnd = CRx("(international|airlines|airways|air)$")
     /// Airline name -> comparison key, so "VietJet Air", "Vietjet" and "VietJet" match.
     public static func normAirline(_ a: String) -> String {
         var t = String(a.lowercased().filter { $0.isASCII && $0.isLetter })
@@ -78,14 +78,14 @@ public enum Txt {
         return t
     }
 
-    private static let hotelWords = Rx(#"\b(hotel|the|resort|and|by|a)\b"#)
+    private static let hotelWords = CRx(#"\b(hotel|the|resort|and|by|a)\b"#)
     /// Hotel name -> comparison key, so "The Grand Hotel & Resort" and "Grand Hotel Resort" match.
     public static func normHotel(_ n: String) -> String {
         let folded = String(String.UnicodeScalarView(n.lowercased().decomposedStringWithCanonicalMapping.unicodeScalars.filter { $0.properties.generalCategory != .nonspacingMark }))
         return String(hotelWords.replace(folded, with: " ").filter { ($0 >= "a" && $0 <= "z") || ($0 >= "0" && $0 <= "9") })
     }
 
-    private static let hrRx = Rx(#"(\d+)\s*(?:hr|h)\b"#), minRx = Rx(#"(\d+)\s*(?:min|m)\b"#)
+    private static let hrRx = CRx(#"(\d+)\s*(?:hr|h)\b"#), minRx = CRx(#"(\d+)\s*(?:min|m)\b"#)
     /// Minutes of "2 hr 10 min", "2h 10m", "02h : 15m" (nil when there is no duration).
     public static func minutes(_ d: String) -> Int? {
         let h = hrRx.find(d).flatMap { Int($0[1]) }, m = minRx.find(d).flatMap { Int($0[1]) }
@@ -93,7 +93,7 @@ public enum Txt {
         return (h ?? 0) * 60 + (m ?? 0)
     }
 
-    private static let timeRx = Rx(#"(\d{1,2}):(\d{2})\s?([AP]M)?"#, ci: true)
+    private static let timeRx = CRx(#"(\d{1,2}):(\d{2})\s?([AP]M)?"#, ci: true)
     /// Hour of day (0..23) of "6:00 AM", "18:35" or "12:50 AM+1" (nil when there is no time).
     public static func hour24(_ t: String) -> Int? {
         guard let m = timeRx.find(t), var h = Int(m[1]) else { return nil }

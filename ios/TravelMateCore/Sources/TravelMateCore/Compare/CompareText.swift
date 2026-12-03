@@ -2,7 +2,7 @@ import Foundation
 
 /// A small wrapper over NSRegularExpression so the Kotlin parsers can be ported line by line. Patterns are the same ICU/Java patterns as on Android.
 /// `matches` is a whole-text match (Kotlin `Regex.matches`), `has` is `containsMatchIn`, `find` returns the groups of the first match (group 0 first).
-final class Rx {
+final class CRx {
     private let re: NSRegularExpression
     private let whole: NSRegularExpression
     init(_ pattern: String, ci: Bool = false) {
@@ -10,7 +10,7 @@ final class Rx {
         re = try! NSRegularExpression(pattern: pattern, options: o)
         whole = try! NSRegularExpression(pattern: "^(?:" + pattern + ")$", options: o)
     }
-    static func literal(_ s: String, ci: Bool = false) -> Rx { Rx(NSRegularExpression.escapedPattern(for: s), ci: ci) }
+    static func literal(_ s: String, ci: Bool = false) -> CRx { CRx(NSRegularExpression.escapedPattern(for: s), ci: ci) }
 
     func matches(_ s: String) -> Bool { whole.firstMatch(in: s, range: NSRange(location: 0, length: (s as NSString).length)) != nil }
     func has(_ s: String) -> Bool { re.firstMatch(in: s, range: NSRange(location: 0, length: (s as NSString).length)) != nil }

@@ -6,7 +6,7 @@ import XCTest
 final class CompareRealPagesTests: XCTestCase {
     static var root: URL { var u = URL(fileURLWithPath: #filePath); for _ in 0..<5 { u.deleteLastPathComponent() }; return u }
     private func text(_ n: String) -> String { try! String(contentsOf: Self.root.appendingPathComponent("app/src/test/resources/compare/pages/\(n).txt"), encoding: .utf8) }
-    private func page(_ n: String) -> [String] { Txt.lines(text(n)) }
+    private func page(_ n: String) -> [String] { CTxt.lines(text(n)) }
     private let bom = ["BOM", "Mumbai"], del = ["DEL", "Delhi"]
 
     func testGoogleFlights() {
@@ -34,7 +34,7 @@ final class CompareRealPagesTests: XCTestCase {
 
     func testSkiplaggedPageOfOnlyHiddenCityTicketsIsNotShown() {
         let t = text("skiplagged-bom-del-small")
-        let rows = FlightParsers.skiplagged(Txt.lines(t))
+        let rows = FlightParsers.skiplagged(CTxt.lines(t))
         XCTAssertEqual(rows.count, 0); XCTAssertEqual(FlightParsers.hiddenCityLeftOut, 6)
         let c = Guards.checkFlights(t, rows, from: bom, to: del)
         XCTAssertTrue(c.verdict != .ok && c.rows.isEmpty)
@@ -138,17 +138,17 @@ final class CompareRealPagesTests: XCTestCase {
 
     func testGuardsOkOnRealPages() {
         let g = text("google-flights-bom-del")
-        XCTAssertEqual(Guards.checkFlights(g, FlightParsers.googleFlights(Txt.lines(g)), from: bom, to: del).verdict, .ok)
+        XCTAssertEqual(Guards.checkFlights(g, FlightParsers.googleFlights(CTxt.lines(g)), from: bom, to: del).verdict, .ok)
         let o = text("oyo-goa")
-        XCTAssertEqual(Guards.checkHotels(o, HotelParsers.oyo(Txt.lines(o)), destinationTerms: ["Goa"]).verdict, .ok)
+        XCTAssertEqual(Guards.checkHotels(o, HotelParsers.oyo(CTxt.lines(o)), destinationTerms: ["Goa"]).verdict, .ok)
     }
 
     func testGuardWrongPlace() {
         let o = text("oyo-goa")
-        let c = Guards.checkHotels(o, HotelParsers.oyo(Txt.lines(o)), destinationTerms: ["Jaipur"])
+        let c = Guards.checkHotels(o, HotelParsers.oyo(CTxt.lines(o)), destinationTerms: ["Jaipur"])
         XCTAssertEqual(c.verdict, .wrongPlace); XCTAssertTrue(c.rows.isEmpty)
         let g = text("google-flights-bom-del")
-        XCTAssertEqual(Guards.checkFlights(g, FlightParsers.googleFlights(Txt.lines(g)), from: ["BLR", "Bengaluru"], to: del).verdict, .wrongPlace)
+        XCTAssertEqual(Guards.checkFlights(g, FlightParsers.googleFlights(CTxt.lines(g)), from: ["BLR", "Bengaluru"], to: del).verdict, .wrongPlace)
     }
 
     func testGuardBlockedNoResultsForeignCurrencyBlank() {
@@ -165,7 +165,7 @@ final class CompareRealPagesTests: XCTestCase {
 
     func testGuardPricePlausibilityAndMinimumRows() {
         let g = text("google-flights-bom-del")
-        let rows = FlightParsers.googleFlights(Txt.lines(g))
+        let rows = FlightParsers.googleFlights(CTxt.lines(g))
         XCTAssertEqual(Guards.checkFlights(g, Array(rows.prefix(1)), from: bom, to: del).verdict, .tooFew)
         var cheap = Array(rows.prefix(5)); for i in cheap.indices { cheap[i].priceNum = 40 }
         XCTAssertEqual(Guards.checkFlights(g, cheap, from: bom, to: del).verdict, .formatChanged)
@@ -203,7 +203,7 @@ final class CompareRealPagesTests: XCTestCase {
         let indigo = m[1]; XCTAssertEqual(indigo.priceNum, 6584); XCTAssertEqual(indigo.bookWith, "Google Flights"); XCTAssertEqual(indigo.depart, "6:00 AM")
         XCTAssertEqual(Merge.sortFlights(m, .cheapest).first?.airline, "Akasa Air")
         XCTAssertTrue(Merge.filterFlights(m, Merge.FlightFilter(nonStop: true)).count >= 3)
-        XCTAssertTrue(Merge.filterFlights(m, Merge.FlightFilter(band: .evening)).allSatisfy { (Txt.hour24($0.depart) ?? 0) >= 18 })
+        XCTAssertTrue(Merge.filterFlights(m, Merge.FlightFilter(band: .evening)).allSatisfy { (CTxt.hour24($0.depart) ?? 0) >= 18 })
         XCTAssertEqual(Merge.filterFlights(m, Merge.FlightFilter(airline: "indigo")).map { $0.airline }, ["IndiGo"])
     }
 
@@ -232,7 +232,7 @@ final class CompareRealPagesTests: XCTestCase {
 
     func testEDreamsDelGoi() {
         let t = text("edreams-del-goi")
-        let r = FlightParsers.eDreams(Txt.lines(t))
+        let r = FlightParsers.eDreams(CTxt.lines(t))
         XCTAssertEqual(r.count, 14)
         XCTAssertTrue(r.allSatisfy { $0.priceNum > 1000 })
         XCTAssertEqual(Guards.checkFlights(t, r, from: ["DEL", "Delhi"], to: ["GOI", "GOX", "Goa"]).verdict, .ok)
@@ -252,7 +252,7 @@ final class CompareRealPagesTests: XCTestCase {
     func testCleartripSparseLivePagesAreTooFewNotPrices() {
         for (n, from, to) in [("cleartrip-bom-del-sparse", ["BOM", "Mumbai"], ["DEL", "Delhi"]), ("cleartrip-del-goi-sparse", ["DEL", "Delhi"], ["GOI", "GOX", "Goa"])] {
             let t = text(n)
-            let r = FlightParsers.cleartrip(Txt.lines(t))
+            let r = FlightParsers.cleartrip(CTxt.lines(t))
             XCTAssertTrue(r.count <= 1, n)
             let c = Guards.checkFlights(t, r, from: from, to: to)
             XCTAssertTrue(c.verdict != .ok && c.rows.isEmpty, n)
@@ -382,6 +382,19 @@ final class CompareRealPagesTests: XCTestCase {
         ((o["sites"] as? [[String: Any]]) ?? []).map { SiteEntry($0["site"] as! String, ($0["price"] as? String) ?? "", ($0["priceNum"] as? NSNumber)?.intValue ?? 0) }
     }
 
+    private func str(_ o: [String: Any], _ k: String) -> String { (o[k] as? String) ?? "" }
+    private func int(_ o: [String: Any], _ k: String) -> Int { (o[k] as? NSNumber)?.intValue ?? 0 }
+    private func flightRow(_ o: [String: Any]) -> FlightRow {
+        FlightRow(site: str(o, "site"), airline: str(o, "airline"), depart: str(o, "depart"), arrive: str(o, "arrive"), duration: str(o, "duration"), stops: str(o, "stops"),
+                  price: str(o, "price"), priceNum: int(o, "priceNum"), bookWith: str(o, "bookWith"), sites: entries(o))
+    }
+    private func hotelRow(_ o: [String: Any]) -> HotelRow {
+        let type: String = (o["type"] as? String) ?? "hotel"
+        return HotelRow(site: str(o, "site"), name: str(o, "name"), rating: str(o, "rating"), ratingScale: int(o, "ratingScale"), price: str(o, "price"), priceNum: int(o, "priceNum"),
+                        type: type, stars: int(o, "stars"), sites: entries(o))
+    }
+    private func siteJson(_ l: [SiteEntry]) -> [[String: Any]] { l.map { e -> [String: Any] in ["site": e.site, "priceNum": e.priceNum] } }
+
     func testSharedMergeFixtures() {
         let merges = res("merge.json")
         XCTAssertEqual(merges.count, 7)
@@ -390,19 +403,22 @@ final class CompareRealPagesTests: XCTestCase {
             let results = c["results"] as! [String: [[String: Any]]]
             let id = c["id"] as! String
             var actual: [Any] = []
-            func s(_ o: [String: Any], _ k: String) -> String { (o[k] as? String) ?? "" }
-            func i(_ o: [String: Any], _ k: String) -> Int { (o[k] as? NSNumber)?.intValue ?? 0 }
             if (c["kind"] as! String) == "flights" {
-                let map = results.mapValues { $0.map { o in FlightRow(site: s(o, "site"), airline: s(o, "airline"), depart: s(o, "depart"), arrive: s(o, "arrive"), duration: s(o, "duration"), stops: s(o, "stops"), price: s(o, "price"), priceNum: i(o, "priceNum"), bookWith: s(o, "bookWith"), sites: entries(o)) } }
-                actual = Merge.mergeFlights(map, order: order).map { r in
-                    ["airline": r.airline, "bookWith": r.bookWith, "priceNum": r.priceNum, "depart": r.depart, "stops": r.stops, "selfTransfer": r.selfTransfer,
-                     "sites": r.sites.map { ["site": $0.site, "priceNum": $0.priceNum] as [String: Any] }, "airlineSite": ["name": r.airlineSite?.name ?? ""]] as [String: Any]
+                var map: [String: [FlightRow]] = [:]
+                for (k, v) in results { map[k] = v.map { flightRow($0) } }
+                for r in Merge.mergeFlights(map, order: order) {
+                    var o: [String: Any] = ["airline": r.airline, "bookWith": r.bookWith, "priceNum": r.priceNum, "depart": r.depart, "stops": r.stops, "selfTransfer": r.selfTransfer]
+                    o["sites"] = siteJson(r.sites)
+                    o["airlineSite"] = ["name": r.airlineSite?.name ?? ""]
+                    actual.append(o)
                 }
             } else {
-                let map = results.mapValues { $0.map { o in HotelRow(site: s(o, "site"), name: s(o, "name"), rating: s(o, "rating"), ratingScale: i(o, "ratingScale"), price: s(o, "price"), priceNum: i(o, "priceNum"),
-                                                                      type: (o["type"] as? String) ?? "hotel", stars: i(o, "stars"), sites: entries(o)) } }
-                actual = Merge.mergeHotels(map, order: order).map { r in
-                    ["name": r.name, "rating": r.rating, "stars": r.stars, "priceNum": r.priceNum, "bookWith": r.bookWith, "sites": r.sites.map { ["site": $0.site, "priceNum": $0.priceNum] as [String: Any] }] as [String: Any]
+                var map: [String: [HotelRow]] = [:]
+                for (k, v) in results { map[k] = v.map { hotelRow($0) } }
+                for r in Merge.mergeHotels(map, order: order) {
+                    var o: [String: Any] = ["name": r.name, "rating": r.rating, "stars": r.stars, "priceNum": r.priceNum, "bookWith": r.bookWith]
+                    o["sites"] = siteJson(r.sites)
+                    actual.append(o)
                 }
             }
             subset(actual, c["expect"] as Any, id)
