@@ -251,7 +251,10 @@ abstract class AppDb : RoomDatabase() {
             TripReadyStore.deleteLogos(app)      // pickup card logos go too
             runCatching { java.io.File(app.filesDir, "trips").deleteRecursively() }      // imported trip files and the list of trips go too
             // saved notes, saved conversations and trip-planner plans are plain files, not part of the database
+            // a live price search still running, and the results kept in memory, must not bring the erased routes back on screen or into the file
+            runCatching { com.travelmate.app.compare.SearchManager.cancel() }
             WipeList.files.forEach { runCatching { java.io.File(app.filesDir, it).deleteRecursively() } }
+            runCatching { com.travelmate.app.compare.SearchManager.forgetResults(app) }
             // temporary copies: expense reports and trip sheets (PDF), camera photos, decrypted document previews, files prepared for nearby sync
             runCatching { app.cacheDir.listFiles()?.forEach { it.deleteRecursively() } }
             runCatching { androidx.core.app.NotificationManagerCompat.from(app).cancelAll() }      // reminders already showing name erased plans
