@@ -1,0 +1,530 @@
+[
+ {
+  "id": "flights.same-airline-different-spelling",
+  "note": "'IndiGo' (Google) and 'Indigo' (Momondo) are the same airline: ONE row. Momondo is cheaper, so it becomes the cheapest site AND its (empty) times replace Google's: times of one site's flight must never be shown with another site's price. A two-airline trip stays separate and is flagged as separate tickets.",
+  "kind": "flights",
+  "order": [
+   "Google Flights",
+   "Momondo",
+   "Skiplagged"
+  ],
+  "results": {
+   "Google Flights": [
+    {
+     "airline": "IndiGo",
+     "depart": "1:15 PM",
+     "arrive": "3:20 PM",
+     "duration": "2 hr 5 min",
+     "stops": "Nonstop",
+     "price": "₹6,271",
+     "priceNum": 6271,
+     "bookWith": "IndiGo",
+     "link": "g",
+     "sites": [
+      {
+       "site": "IndiGo",
+       "price": "₹6,271",
+       "priceNum": 6271,
+       "link": "g"
+      }
+     ]
+    }
+   ],
+   "Momondo": [
+    {
+     "site": "Momondo",
+     "airline": "Indigo",
+     "price": "₹6,100",
+     "priceNum": 6100,
+     "depart": "",
+     "arrive": "",
+     "duration": "",
+     "stops": "",
+     "link": "m"
+    }
+   ],
+   "Skiplagged": [
+    {
+     "site": "Skiplagged",
+     "airline": "IndiGo + VietJet",
+     "price": "₹9,000",
+     "priceNum": 9000,
+     "depart": "1:00 AM",
+     "arrive": "9:00 PM",
+     "duration": "20h",
+     "stops": "1 Stop",
+     "link": "s"
+    }
+   ]
+  },
+  "expect": [
+   {
+    "airline": "IndiGo",
+    "bookWith": "Momondo",
+    "priceNum": 6100,
+    "depart": "",
+    "selfTransfer": false,
+    "sites": [
+     {
+      "site": "Momondo"
+     },
+     {
+      "site": "IndiGo"
+     }
+    ],
+    "airlineSite": {
+     "name": "IndiGo"
+    }
+   },
+   {
+    "airline": "IndiGo + VietJet",
+    "priceNum": 9000,
+    "selfTransfer": true,
+    "bookWith": "Skiplagged"
+   }
+  ]
+ },
+ {
+  "id": "flights.long-airline-names",
+  "note": "'Thai Airways International' (Expedia) = 'THAI' (Google) = 'Thai Airways': generic endings (airlines, airways, air, international) are ignored. 'Air India' and 'Air India Express' are DIFFERENT airlines.",
+  "kind": "flights",
+  "order": [
+   "Google Flights",
+   "Expedia",
+   "Trip.com"
+  ],
+  "results": {
+   "Google Flights": [
+    {
+     "airline": "THAI",
+     "depart": "11:20 PM",
+     "arrive": "7:05 PM",
+     "duration": "18 hr 15 min",
+     "stops": "1 stop",
+     "price": "₹30,914",
+     "priceNum": 30914,
+     "bookWith": "THAI",
+     "link": "g",
+     "sites": [
+      {
+       "site": "THAI",
+       "price": "₹30,914",
+       "priceNum": 30914,
+       "link": "g"
+      }
+     ]
+    },
+    {
+     "airline": "Air India",
+     "depart": "9:30 AM",
+     "arrive": "8:00 PM",
+     "duration": "9 hr",
+     "stops": "1 stop",
+     "price": "₹23,866",
+     "priceNum": 23866,
+     "bookWith": "Air India",
+     "link": "g",
+     "sites": [
+      {
+       "site": "Air India",
+       "price": "₹23,866",
+       "priceNum": 23866,
+       "link": "g"
+      }
+     ]
+    }
+   ],
+   "Expedia": [
+    {
+     "site": "Expedia",
+     "airline": "Thai Airways International",
+     "price": "₹31,591",
+     "priceNum": 31591,
+     "depart": "",
+     "arrive": "",
+     "duration": "",
+     "stops": "",
+     "link": "e"
+    }
+   ],
+   "Trip.com": [
+    {
+     "site": "Trip.com",
+     "airline": "Air India Express",
+     "price": "₹9,000",
+     "priceNum": 9000,
+     "depart": "",
+     "arrive": "",
+     "duration": "",
+     "stops": "",
+     "link": "t"
+    }
+   ]
+  },
+  "expect": [
+   {
+    "airline": "Air India Express",
+    "priceNum": 9000
+   },
+   {
+    "airline": "Air India",
+    "priceNum": 23866,
+    "sites": [
+     {
+      "site": "Air India"
+     }
+    ]
+   },
+   {
+    "airline": "THAI",
+    "priceNum": 30914,
+    "sites": [
+     {
+      "site": "THAI"
+     },
+     {
+      "site": "Expedia"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "flights.google-missing",
+  "note": "If the base source (Google Flights) returned nothing, the other sources still produce rows. When another site is cheaper it brings its own times along.",
+  "kind": "flights",
+  "order": [
+   "Google Flights",
+   "HappyFares",
+   "Kiwi.com"
+  ],
+  "results": {
+   "HappyFares": [
+    {
+     "site": "HappyFares",
+     "airline": "Akasa Air",
+     "price": "₹6,096",
+     "priceNum": 6096,
+     "depart": "05:00",
+     "arrive": "07:00",
+     "duration": "2h 0m",
+     "stops": "Non-stop",
+     "link": "h"
+    }
+   ],
+   "Kiwi.com": [
+    {
+     "site": "Kiwi.com",
+     "airline": "Akasa Air",
+     "price": "₹7,784",
+     "priceNum": 7784,
+     "depart": "20:00",
+     "arrive": "22:00",
+     "duration": "2h",
+     "stops": "Direct",
+     "link": "k"
+    }
+   ]
+  },
+  "expect": [
+   {
+    "airline": "Akasa Air",
+    "bookWith": "HappyFares",
+    "priceNum": 6096,
+    "depart": "05:00",
+    "stops": "Non-stop",
+    "sites": [
+     {
+      "site": "HappyFares"
+     },
+     {
+      "site": "Kiwi.com"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "hotels.same-hotel-two-sites",
+  "note": "Same hotel found by name on two sites (word order and 'Hotel' ignored). Google rates out of 5, Booking out of 10: everything is shown out of 10. Star count is kept.",
+  "kind": "hotels",
+  "order": [
+   "Google Hotels",
+   "Booking.com"
+  ],
+  "results": {
+   "Google Hotels": [
+    {
+     "site": "Google Hotels",
+     "name": "Hotel Sunset Cliff",
+     "rating": "4.2",
+     "stars": 3,
+     "price": "₹1,300",
+     "priceNum": 1300,
+     "link": "g",
+     "sites": [
+      {
+       "site": "Google Hotels",
+       "price": "₹1,300",
+       "priceNum": 1300,
+       "link": "g"
+      }
+     ]
+    }
+   ],
+   "Booking.com": [
+    {
+     "site": "Booking.com",
+     "name": "Sunset Cliff Hotel",
+     "rating": "8.4",
+     "price": "₹1,400",
+     "priceNum": 1400,
+     "link": "b"
+    }
+   ]
+  },
+  "expect": [
+   {
+    "name": "Hotel Sunset Cliff",
+    "rating": "8.4",
+    "stars": 3,
+    "priceNum": 1300,
+    "bookWith": "Google Hotels",
+    "sites": [
+     {
+      "site": "Google Hotels",
+      "priceNum": 1300
+     },
+     {
+      "site": "Booking.com",
+      "priceNum": 1400
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "hotels.outlier-price-dropped",
+  "note": "With 3+ sites, a price more than 2.5x away from the middle one is dropped (a different room, a stay total or a stale price).",
+  "kind": "hotels",
+  "order": [
+   "Google Hotels"
+  ],
+  "results": {
+   "Google Hotels": [
+    {
+     "site": "Google Hotels",
+     "name": "Citymax Hotel Bur Dubai",
+     "rating": "",
+     "stars": 3,
+     "price": "₹3,986",
+     "priceNum": 3986,
+     "link": "g",
+     "sites": [
+      {
+       "site": "Google Hotels",
+       "price": "₹3,986",
+       "priceNum": 3986,
+       "link": "g"
+      },
+      {
+       "site": "Booking.com",
+       "price": "₹4,873",
+       "priceNum": 4873,
+       "link": "g"
+      },
+      {
+       "site": "Trip.com",
+       "price": "₹4,879",
+       "priceNum": 4879,
+       "link": "g"
+      },
+      {
+       "site": "Trivago",
+       "price": "₹39,000",
+       "priceNum": 39000,
+       "link": "g"
+      }
+     ]
+    }
+   ]
+  },
+  "expect": [
+   {
+    "name": "Citymax Hotel Bur Dubai",
+    "priceNum": 3986,
+    "sites": [
+     {
+      "site": "Google Hotels"
+     },
+     {
+      "site": "Booking.com"
+     },
+     {
+      "site": "Trip.com"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "hotels.name-matching-limits",
+  "note": "Short names must match exactly: 'Grand Hotel' and 'Grand Hotel Palace' are different hotels (2 rows). Long names may contain each other: 'Taj Mahal Palace' and 'Taj Mahal Palace Mumbai' are one hotel (1 row).",
+  "kind": "hotels",
+  "order": [
+   "Google Hotels",
+   "Booking.com"
+  ],
+  "results": {
+   "Google Hotels": [
+    {
+     "site": "Google Hotels",
+     "name": "Grand Hotel",
+     "rating": "",
+     "price": "₹2,000",
+     "priceNum": 2000,
+     "link": "g",
+     "sites": [
+      {
+       "site": "Google Hotels",
+       "price": "₹2,000",
+       "priceNum": 2000,
+       "link": "g"
+      }
+     ]
+    },
+    {
+     "site": "Google Hotels",
+     "name": "Taj Mahal Palace",
+     "rating": "",
+     "price": "₹30,000",
+     "priceNum": 30000,
+     "link": "g",
+     "sites": [
+      {
+       "site": "Google Hotels",
+       "price": "₹30,000",
+       "priceNum": 30000,
+       "link": "g"
+      }
+     ]
+    }
+   ],
+   "Booking.com": [
+    {
+     "site": "Booking.com",
+     "name": "Grand Hotel Palace",
+     "rating": "",
+     "price": "₹5,000",
+     "priceNum": 5000,
+     "link": "b"
+    },
+    {
+     "site": "Booking.com",
+     "name": "Taj Mahal Palace Mumbai",
+     "rating": "",
+     "price": "₹31,000",
+     "priceNum": 31000,
+     "link": "b"
+    }
+   ]
+  },
+  "expect": [
+   {
+    "name": "Grand Hotel",
+    "priceNum": 2000,
+    "sites": [
+     {
+      "site": "Google Hotels"
+     }
+    ]
+   },
+   {
+    "name": "Grand Hotel Palace",
+    "priceNum": 5000,
+    "sites": [
+     {
+      "site": "Booking.com"
+     }
+    ]
+   },
+   {
+    "name": "Taj Mahal Palace",
+    "priceNum": 30000,
+    "sites": [
+     {
+      "site": "Google Hotels"
+     },
+     {
+      "site": "Booking.com"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "hotels.rating-scales",
+  "note": "Ratings are shown out of 10 whatever the site uses: Google Hotels, OYO and FabHotels rate out of 5 (x2), Booking.com out of 10 (unchanged).",
+  "kind": "hotels",
+  "order": [
+   "Google Hotels",
+   "Booking.com",
+   "OYO"
+  ],
+  "results": {
+   "Google Hotels": [
+    {
+     "site": "Google Hotels",
+     "name": "Alpha Stay",
+     "rating": "4.2",
+     "price": "₹1,000",
+     "priceNum": 1000,
+     "link": "g",
+     "sites": [
+      {
+       "site": "Google Hotels",
+       "price": "₹1,000",
+       "priceNum": 1000,
+       "link": "g"
+      }
+     ]
+    }
+   ],
+   "Booking.com": [
+    {
+     "site": "Booking.com",
+     "name": "Gamma Stay",
+     "rating": "8.4",
+     "price": "₹3,000",
+     "priceNum": 3000,
+     "link": "b"
+    }
+   ],
+   "OYO": [
+    {
+     "site": "OYO",
+     "name": "Beta Stay",
+     "rating": "4.6",
+     "ratingScale": 5,
+     "price": "₹2,000",
+     "priceNum": 2000,
+     "link": "o"
+    }
+   ]
+  },
+  "expect": [
+   {
+    "name": "Alpha Stay",
+    "rating": "8.4"
+   },
+   {
+    "name": "Beta Stay",
+    "rating": "9.2"
+   },
+   {
+    "name": "Gamma Stay",
+    "rating": "8.4"
+   }
+  ]
+ }
+]
