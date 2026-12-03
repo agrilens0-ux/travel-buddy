@@ -25,7 +25,7 @@ public enum NavData {
     public static let moneySubs = ["Expenses", "Group", "Currency", "Insights"]
     public static let TRIP_HUB = "TripHub"
     public static let tripSubs = [TRIP_HUB]
-    public static let tripPages = ["Plan", "Docs", "Ready", "Packing", "Trips", "Back", "PickupCard", "Meetings", "Clients"]
+    public static let tripPages = ["Plan", "Docs", "Ready", "Packing", "Trips", "Back", "PickupCard", "Compare", "Meetings", "Clients"]
 
     public static func subsOf(_ group: String) -> [String] {
         switch group {
@@ -55,6 +55,7 @@ public enum NavData {
         case "Trips": return "My trips"
         case "Back": return "Take me back"
         case "PickupCard": return "Pickup card"
+        case "Compare": return "Flights and hotels"
         case "Meetings": return "Meetings"
         case "Clients": return "Clients"
         default: return MoreMenuData.title(page)
@@ -92,6 +93,7 @@ public enum TripHubData {
         MoreItem("Packing", "Packing and to-do", "What to take, and things to do before you go", "suitcase.cart.fill"),
         MoreItem("Trips", "My trips", "Trips saved or shared with you", "suitcase.fill"),
         MoreItem("PickupCard", "Pickup name card", "A big card to hold up at the airport", "person.text.rectangle.fill"),
+        MoreItem("Compare", "Flights and hotels", "Open travel sites with your search filled in", "airplane"),
     ]
     public static let business: [MoreItem] = [
         MoreItem("Meetings", "Meetings", "Who you meet, notes and follow-ups", "person.3.fill"),
