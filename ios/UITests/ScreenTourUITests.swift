@@ -74,8 +74,22 @@ final class ScreenTourUITests: XCTestCase {
     }
 
     private func scrollTo(_ el: XCUIElement, max: Int = 8) {
+        // Scrolls by dragging from the lower part of the page (a swipe in the middle can start on a map and pan it instead of scrolling), and asks for
+        // the element's frame, not isHittable, which raises an error for an element whose tap point is off screen.
         var n = 0
-        while !(el.exists && el.isHittable) && n < max { app.swipeUp(); n += 1 }
+        let w = app.frame.width, h = app.frame.height
+        func onScreen() -> Bool { el.exists && el.frame.midX > 0 && el.frame.midX < w && el.frame.midY > h * 0.12 && el.frame.midY < h * 0.88 }
+        while !onScreen() && n < max {
+            if el.exists && (el.frame.midX >= w || el.frame.midX <= 0) && el.frame.midY > h * 0.12 && el.frame.midY < h * 0.88 {
+                // beside the screen in a row that scrolls sideways
+                let y = el.frame.midY / h
+                let from = el.frame.midX >= w ? CGVector(dx: 0.9, dy: y) : CGVector(dx: 0.1, dy: y), to = el.frame.midX >= w ? CGVector(dx: 0.1, dy: y) : CGVector(dx: 0.9, dy: y)
+                app.coordinate(withNormalizedOffset: from).press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: to))
+            } else {
+                app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.87)).press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)))
+            }
+            n += 1
+        }
     }
 
     func testTourEveryScreen() {
