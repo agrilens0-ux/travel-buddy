@@ -418,7 +418,7 @@ fun HomeScreen(
                                     say("Downloading ${LangData.name(first)} (waits for Wi-Fi)…")
                                     runCatching { lang.download(first, allowMobileData = !OfflinePrefs.wifiOnly(ctx)) }
                                         .onSuccess { say("✓ ${LangData.name(first)} pack ready") }
-                                        .onFailure { say("Could not download ${LangData.name(first)}: ${it.message}") }
+                                        .onFailure { say("Could not download ${LangData.name(first)}. " + com.travelmate.app.logic.Friendly.why(it, "the download")) }
                                 }
                             }
                             say("Updating exchange rates…")

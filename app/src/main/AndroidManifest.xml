@@ -126,5 +126,10 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
+        <!-- Ask Google Play services to fetch the Chinese, Japanese, Korean and Hindi picture readers as soon as the phone is online,
+             so Camera translate works for those scripts later with no signal. -->
+        <meta-data
+            android:name="com.google.mlkit.vision.DEPENDENCIES"
+            android:value="ocr_chinese,ocr_japanese,ocr_korean,ocr_devanagari" />
     </application>
 </manifest>

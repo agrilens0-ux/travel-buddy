@@ -147,7 +147,7 @@ fun OfflineCenterScreen(db: AppDb, lang: LangManager, maps: MapOffline, onOpen: 
         if (why != null) { status = why; return }
         busy = busy + key; status = doing
         jobs[key] = scope.launch {
-            status = try { job(); done } catch (e: CancellationException) { "Download cancelled." } catch (e: Exception) { "Failed: ${e.message}" }
+            status = try { job(); done } catch (e: CancellationException) { "Download cancelled." } catch (e: Exception) { "Could not download. " + com.travelmate.app.logic.Friendly.why(e, "the download") }
             busy = busy - key; jobs.remove(key); tick++
         }
     }

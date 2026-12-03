@@ -208,7 +208,7 @@ fun CameraScreen(lang: LangManager, onNeedPack: () -> Unit = {}, rates: com.trav
     val analyzer = remember {
         LiveScan({ f -> frameSink[0](f) }, { sc, e ->
             if (from == CameraLang.AUTO && sc != Ocr.Script.LATIN) { auto.disable(sc); message = "Reading ${sc.name.lowercase()} writing needs a one-time download, so Auto skips it for now. Choose the language to try it." }
-            else message = "Could not read text (${sc.name.lowercase()}): ${e.message ?: e.javaClass.simpleName}. The reader for this script downloads the first time; connect to the internet once."
+            else message = "Could not read ${sc.name.lowercase()} writing. " + com.travelmate.app.logic.Friendly.why(e, "reading it")
         })
     }
     // keep the reader on the right script, and translate whatever the reader found
@@ -282,7 +282,7 @@ fun CameraScreen(lang: LangManager, onNeedPack: () -> Unit = {}, rates: com.trav
                 summary = Found(CameraSummary.joinOriginal(ordered.map { it.text }), CameraSummary.joinTranslated(parts), ordered.map { it.text })
                 message = ""
             } catch (e: Exception) {
-                message = "Could not read the photo: ${e.message ?: e.javaClass.simpleName}."
+                message = "Could not read the photo. " + com.travelmate.app.logic.Friendly.why(e, "reading it")
             } finally { working = false }
         }
     }
@@ -329,7 +329,7 @@ fun CameraScreen(lang: LangManager, onNeedPack: () -> Unit = {}, rates: com.trav
     fun download(code: String) {
         downloading = code; message = "Downloading the ${LangData.name(code)} pack…"
         scope.launch {
-            runCatching { lang.download(code, allowMobileData = !OfflinePrefs.wifiOnly(ctx)) }.onFailure { message = it.message ?: "The download failed." }.onSuccess { message = "" }
+            runCatching { lang.download(code, allowMobileData = !OfflinePrefs.wifiOnly(ctx)) }.onFailure { message = com.travelmate.app.logic.Friendly.why(it, "the download") }.onSuccess { message = "" }
             packs = runCatching { lang.downloaded() }.getOrDefault(packs); downloading = null; failedAt.clear()
         }
     }

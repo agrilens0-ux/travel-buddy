@@ -149,7 +149,7 @@ fun ChatPage(
                 tr.romanized?.let { roman[now] = it }
                 if (ChatUi.autoSpeak) speak(tr.text, to)?.let { message = it }
                 input = ""
-            } catch (e: Exception) { message = "Could not translate: ${e.message}. Is the ${LangData.name(to)} pack downloaded?" }
+            } catch (e: Exception) { message = "Could not translate. " + com.travelmate.app.logic.Friendly.why(e, "translating") + " Is the ${LangData.name(to)} pack downloaded?" }
             working = false
         }
     }
