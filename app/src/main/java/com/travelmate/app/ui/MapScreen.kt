@@ -449,7 +449,7 @@ fun MapScreen(maps: MapOffline, country: String?, pinDao: PinDao) {
         item {
             OutlinedTextField(
                 query, { query = it }, singleLine = true, modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("Search your saved places", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                placeholder = { Text("Search saved places", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 leadingIcon = { Icon(Icons.Filled.Search, null) },
                 trailingIcon = {
                     Row(verticalAlignment = Alignment.CenterVertically) {

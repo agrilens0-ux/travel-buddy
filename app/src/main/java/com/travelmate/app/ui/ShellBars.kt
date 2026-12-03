@@ -69,7 +69,7 @@ fun AppTopBar(
                     Modifier.defaultMinSize(minHeight = Space.MinTouch).clickable(role = Role.Button, onClick = onBack).padding(horizontal = Space.S),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back to $backLabel", tint = MaterialTheme.colorScheme.primary)
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, if (backLabel == "Back") "Back" else "Back to $backLabel", tint = MaterialTheme.colorScheme.primary)
                     Text("  $backLabel", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, maxLines = 1)
                 }
             } else {
