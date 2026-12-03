@@ -186,6 +186,8 @@ object SearchManager {
 
     private fun evaluate(src: LiveSource, q: CompareQuery, out: SiteReader.Outcome, fromTerms: List<String>, toTerms: List<String>): Result {
         val text = out.snapshots.maxByOrNull { it.length } ?: ""
+        // debug builds keep the page text of every read (to record a fixture when a parser breaks); release builds never write it
+        if (com.travelmate.app.BuildConfig.DEBUG) runCatching { File(dir(), "debug_${src.id}.txt").writeText(text) }
         if (out.end == SiteReader.End.NO_LOAD) {
             val net = if (!Net.online(app)) "no internet connection" else "the page did not load" + (out.note.takeIf { it.isNotBlank() }?.let { " ($it)" } ?: "")
             return Result(SiteStatus.FAILED, net, Guards.Verdict.BLANK)

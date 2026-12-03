@@ -85,6 +85,7 @@ object FlightParsers {
             val stops = block.firstOrNull { SK_STOPS.matches(it) } ?: ""
             val dur = block.firstOrNull { SK_DUR.matches(it) } ?: ""
             val airline = block[priceIdx - 1]
+            if (stops.isEmpty() || dur.isEmpty()) continue          // a real card always has stops and a duration (an app banner or ad does not)
             if (SK_TIME.matches(airline) || SK_DUR.matches(airline) || SK_STOPS.matches(airline) || airline == "Select") continue
             val price = block[priceIdx]
             out += FlightRow(SKIPLAGGED, airline, m.groupValues[2], m.groupValues[4], dur.replace(Regex("\\s+min"), "m").replace(Regex("\\s+"), " "), stops,
@@ -178,7 +179,7 @@ object FlightParsers {
 
     private val TR_TIME = Regex("^\\d{1,2}:\\d{2}$")
     private val TR_DUR = Regex("^\\d+h(\\s?\\d+m)?$")
-    private val TR_SKIP = Regex("^(Discounted fare|Included|Carry-on|Checked|Direct|Select|Student|International Student|Youth|Senior|Country|Group|Trip\\.com|Sign in|Continue|More Options|By signing|Submit|Airbus|Boeing|ATR|Embraer|Bombardier|-?\\d+%|\\+\\d$|Free|Not included|\\d+ (kg|pcs))", RegexOption.IGNORE_CASE)
+    private val TR_SKIP = Regex("^(Discounted fare|Included|Carry-on|Checked|Direct|Select|Student|International Student|Youth|Senior|Country|Group|Trip\\.com|Sign in|Continue|More Options|By signing|Submit|Airbus|Boeing|ATR|Embraer|Bombardier|-?\\d+%|\\+\\d$|Free|Not included|\\d+ (kg|pcs)|Download|Get the|Get our|Scan |Install|Open in|Offer|Coupon|Save |Book |Price|Flight details|Baggage|Refund|Show |Hide |View |Details)", RegexOption.IGNORE_CASE)
 
     /**
      * Trip.com as the phone shows it (the site redirects to its mobile layout): `06:00 | 2h 10m | 08:10 | BOM T2 | DEL T1 | ₹ 7,469 | ₹ 7,657 | IndiGo | Airbus A321neo`.

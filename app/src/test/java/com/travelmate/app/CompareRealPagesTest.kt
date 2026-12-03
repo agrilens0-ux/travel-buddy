@@ -71,6 +71,14 @@ class CompareRealPagesTest {
         assertEquals("Akasa Air", r[3].airline); assertEquals(7720, r[3].priceNum)
     }
 
+    @Test fun tripComAppBannerIsNotAnAirline() {
+        // seen live on 2026-12-03: after a card's prices Trip.com can show a line "Download" (app banner) before the airline line is reached
+        val l = listOf("10:00", "2h 10m", "12:10", "BOM T2", "DEL T1", "₹ 8,888", "₹ 9,100", "Download", "Get the app for better prices", "IndiGo", "Airbus A321neo")
+        val r = FlightParsers.tripCom(l)
+        assertEquals(1, r.size); assertEquals("IndiGo", r[0].airline)
+        assertTrue(FlightParsers.tripCom(l.filter { it != "IndiGo" }).isEmpty())
+    }
+
     @Test fun bookingFlights() {
         val r = FlightParsers.bookingFlights(page("booking-flights-bom-del"))
         assertEquals(15, r.size)
