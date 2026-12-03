@@ -222,10 +222,10 @@ object FlightParsers {
         return Txt.uniqueBy(out) { "${it.airline}|${it.depart}|${it.arrive}|${it.priceNum}" }
     }
 
-    private val ED_TIME = Regex("^\d{1,2}:\d{2}$")
-    private val ED_DUR = Regex("^(\d+h)?\s?(\d+')?$")
-    private val ED_PLACE = Regex("^.+\(([A-Z]{3})\)$")
-    private val ED_STOPS = Regex("^(Direct|\d+ stops?)$", RegexOption.IGNORE_CASE)
+    private val ED_TIME = Regex("^\\d{1,2}:\\d{2}$")
+    private val ED_DUR = Regex("^(\\d+h)?\\s?(\\d+')?$")
+    private val ED_PLACE = Regex("^.+\\(([A-Z]{3})\\)$")
+    private val ED_STOPS = Regex("^(Direct|\\d+ stops?)$", RegexOption.IGNORE_CASE)
 
     /**
      * eDreams. A card: `DEPARTURE | · Akasa Air | 18:35 | 2h 25' | Direct | 21:00 | Mumbai (BOM) | Delhi (DEL) | Hand luggage | Only 3 tickets left! | ₹8,853 | Per passenger | Select`.
@@ -253,10 +253,10 @@ object FlightParsers {
         return Txt.uniqueBy(cards.filter { it.route == main }.map { it.row }) { "${it.airline}|${it.depart}|${it.arrive}|${it.priceNum}" }
     }
 
-    private val CT_CODE = Regex("^[A-Z0-9]{2} \d{1,4}$")
-    private val CT_TIME = Regex("^\d{2}:\d{2}$")
-    private val CT_DUR = Regex("^\d+h( \d+m)?$")
-    private val CT_STOPS = Regex("^(Non stop|\d+ Stops?)$", RegexOption.IGNORE_CASE)
+    private val CT_CODE = Regex("^[A-Z0-9]{2} \\d{1,4}$")
+    private val CT_TIME = Regex("^\\d{2}:\\d{2}$")
+    private val CT_DUR = Regex("^\\d+h( \\d+m)?$")
+    private val CT_STOPS = Regex("^(Non stop|\\d+ Stops?)$", RegexOption.IGNORE_CASE)
 
     /**
      * Cleartrip. A card: `SpiceJet | SG 613 | 22:30 | Mumbai | 2h 20m | Non stop | 00:50 | 18 Dec | New Delhi | ₹6,911 | Book | ...`. The first price line after the
