@@ -34,6 +34,8 @@ data class LiveSource(
     val mb: Double,
     /** One short line for the Sources sheet. */
     val about: String,
+    /** Heavy or best-effort page: runs after the light sites (so their rows show first) and may use the extra time of the search budget. */
+    val late: Boolean = false,
 )
 
 /** Why a source was not run for this query (shown as a "skipped" chip with the reason). */
@@ -52,7 +54,11 @@ object LiveSources {
     val BOOKING = LiveSource("bk", HotelParsers.BOOKING, CompareKind.HOTELS, true, "Booking.com", 3, scrolls = 2, scrollPx = 3000, clicks = listOf("load more results"), retryOnEmpty = true, mb = 3.6, about = "Many hotels, most countries")
     val AIRBNB = LiveSource("abb", HotelParsers.AIRBNB, CompareKind.HOTELS, false, "Airbnb", 5, mb = 5.5, about = "Homes and apartments, not hotels; off unless you switch it on")
 
-    val ALL: List<LiveSource> = listOf(GOOGLE, SKIPLAGGED, BOOKING_FLIGHTS, HAPPY, TRIP, OYO, FAB, TREEBO, BOOKING, AIRBNB) + UnlockSources.ALL          // + the sites a person unlocks once
+    val CLEARTRIP = LiveSource("ct", FlightParsers.CLEARTRIP, CompareKind.FLIGHTS, false, "Cleartrip", 3, scrolls = 2, mb = 3.7, late = true, about = "Best effort, off unless you switch it on: often shows too few flights")
+    val EDREAMS = LiveSource("ed", FlightParsers.EDREAMS, CompareKind.FLIGHTS, false, "eDreams", 3, scrolls = 3, timeoutMs = 45_000, mb = 14.5, late = true, about = "Heavy: about 15 MB, read last; off unless you switch it on; prices often higher than other sites")
+    val GOOGLE_HOTELS = LiveSource("gh", HotelParsers.GOOGLE_HOTELS, CompareKind.HOTELS, false, "Google Hotels", 3, scrolls = 1, mb = 6.9, late = true, about = "Best effort, off unless you switch it on: nightly price, rupees only, Google sometimes shows no results")
+
+    val ALL: List<LiveSource> = listOf(GOOGLE, SKIPLAGGED, BOOKING_FLIGHTS, HAPPY, TRIP, CLEARTRIP, EDREAMS, OYO, FAB, TREEBO, BOOKING, GOOGLE_HOTELS, AIRBNB) + UnlockSources.ALL          // + the sites a person unlocks once
     fun of(kind: CompareKind) = ALL.filter { it.kind == kind }
     fun byId(id: String) = ALL.firstOrNull { it.id == id }
 
@@ -78,6 +84,7 @@ object LiveSources {
 
     private fun enc(s: String) = URLEncoder.encode(s, "UTF-8").replace("+", "%20")
     private fun dmy(d: LocalDate) = "%02d/%02d/%04d".format(d.dayOfMonth, d.monthValue, d.year)
+    private fun longDate(d: LocalDate) = "${d.dayOfMonth} ${d.month.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.ENGLISH)} ${d.year}"
     private fun dmyDash(d: LocalDate) = "%02d-%02d-%04d".format(d.dayOfMonth, d.monthValue, d.year)
     private fun slug(s: String) = Regex("[^a-z0-9]+").replace(com.travelmate.app.logic.compare.CompareSearch.fold(s), "-").trim('-')
 
@@ -90,6 +97,9 @@ object LiveSources {
             "sk" -> "https://skiplagged.com/flights/${q.from}/${q.to}/$dep"
             "bkf" -> "https://flights.booking.com/flights/${q.from}.AIRPORT-${q.to}.AIRPORT/?type=ONEWAY&adults=1&cabinClass=ECONOMY&from=${q.from}.AIRPORT&to=${q.to}.AIRPORT&depart=$dep&currency=INR"
             "hf" -> "https://www.happyfares.in/flights/origin=${q.from}&destination=${q.to}&onward=${dmyDash(dep!!)}&return=&type=DOMESTIC&class=ECONOMY&adult=1&child=0&infant=0&direct=&discount=&nocache=&defence=&originName=&destinationName=&BType=&student=&senior=&doctor=&ccode=IN"
+            "ct" -> "https://www.cleartrip.com/flights/results?adults=1&childs=0&infants=0&class=Economy&depart_date=${dmy(dep!!)}&from=${q.from}&to=${q.to}&intl=${if (q.fromCc.equals("IN", true) && q.toCc.equals("IN", true)) "n" else "y"}"
+            "ed" -> "https://www.edreams.in/travel/#results/type=O;dep=$dep;from=${q.from};to=${q.to};internal=false;adults=1;children=0;infants=0;cabin=ECONOMY"
+            "gh" -> "https://www.google.com/travel/search?hl=en&curr=INR&q=" + enc("hotels in $place from ${longDate(inD!!)} to ${longDate(outD!!)} for ${q.adults} adults")
             "trip" -> "https://in.trip.com/flights/showfarefirst?dcity=${q.from.lowercase()}&acity=${q.to.lowercase()}&ddate=$dep&triptype=ow&class=y&quantity=1"
             "oyo" -> "https://www.oyorooms.com/hotels-in-${slug(q.destination)}/?checkin=${dmy(inD!!)}&checkout=${dmy(outD!!)}&guests=${q.adults}&roomConfig[]=${q.adults}"
             "fab" -> "https://www.fabhotels.com/hotels-in-${slug(q.destination)}?checkIn=$inD&checkOut=$outD&adults=${q.adults}"
@@ -117,6 +127,8 @@ object LiveSources {
         "hf" -> FlightParsers.happyFares(lines)
         "trip" -> FlightParsers.tripCom(lines)
         "kayak", "momondo" -> com.travelmate.app.compare.parsers.UnlockParsers.flights(src.id, lines)
+        "ct" -> FlightParsers.cleartrip(lines)
+        "ed" -> FlightParsers.eDreams(lines)
         else -> emptyList()
     }
 
@@ -125,6 +137,7 @@ object LiveSources {
         "fab" -> HotelParsers.fabHotels(lines)
         "treebo" -> HotelParsers.treebo(lines)
         "bk" -> HotelParsers.bookingHotels(lines)
+        "gh" -> HotelParsers.googleHotels(lines)
         "abb" -> HotelParsers.airbnb(lines, nights)
         else -> emptyList()
     }
