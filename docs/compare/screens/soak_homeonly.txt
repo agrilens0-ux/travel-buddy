@@ -1,0 +1,13 @@
+04:08:31 pressing HOME (screen stays on)
+    hasPendingCompaction=false    isPendingFreeze=false isFrozen=false
+    hasPendingCompaction=false    isPendingFreeze=false isFrozen=true
+    hasPendingCompaction=false    isPendingFreeze=false isFrozen=true
+04:08:38.814 12601 12601 I SiteLab : SOAK t=10s polls=20 maxPollGapMs=503 jsTicks,fetchOk,fetchErr=10,2,0
+04:08:48.841 12601 12601 I SiteLab : SOAK t=20s polls=40 maxPollGapMs=503 jsTicks,fetchOk,fetchErr=20,4,0
+04:08:58.861 12601 12601 I SiteLab : SOAK t=30s polls=60 maxPollGapMs=504 jsTicks,fetchOk,fetchErr=30,4,0
+04:09:08.886 12601 12601 I SiteLab : SOAK t=40s polls=80 maxPollGapMs=502 jsTicks,fetchOk,fetchErr=40,4,0
+04:09:18.913 12601 12601 I SiteLab : SOAK t=50s polls=100 maxPollGapMs=503 jsTicks,fetchOk,fetchErr=50,4,0
+04:09:28.937 12601 12601 I SiteLab : SOAK t=60s polls=120 maxPollGapMs=503 jsTicks,fetchOk,fetchErr=60,4,0
+04:09:38.961 12601 12601 I SiteLab : SOAK t=70s polls=140 maxPollGapMs=504 jsTicks,fetchOk,fetchErr=70,4,0
+04:09:48.978 12601 12601 I SiteLab : SOAK t=80s polls=160 maxPollGapMs=502 jsTicks,fetchOk,fetchErr=80,4,0
+04:15:01 done

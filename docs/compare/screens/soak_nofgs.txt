@@ -1,0 +1,18 @@
+03:52:51 pressing HOME
+03:53:22 screen off + unplug + force-idle
+Now forced in to deep idle mode
+03:59:25 waking
+Light state: OVERRIDE, deep state: IDLE
+mForceModeManagerQuickDozeRequest: false
+mForceModeManagerOffBodyState: false
+ACTIVE
+03:52:51.705 12075 12075 I SiteLab : SOAK t=10s polls=20 maxPollGapMs=1079 jsTicks,fetchOk,fetchErr=10,1,0
+03:53:01.911 12075 12075 I SiteLab : SOAK t=21s polls=40 maxPollGapMs=835 jsTicks,fetchOk,fetchErr=21,4,0
+03:53:12.145 12075 12075 I SiteLab : SOAK t=31s polls=60 maxPollGapMs=657 jsTicks,fetchOk,fetchErr=31,6,0
+03:53:22.198 12075 12075 I SiteLab : SOAK t=41s polls=80 maxPollGapMs=514 jsTicks,fetchOk,fetchErr=41,6,0
+03:53:32.239 12075 12075 I SiteLab : SOAK t=51s polls=100 maxPollGapMs=506 jsTicks,fetchOk,fetchErr=51,6,0
+03:53:42.281 12075 12075 I SiteLab : SOAK t=61s polls=120 maxPollGapMs=504 jsTicks,fetchOk,fetchErr=61,6,0
+03:53:52.308 12075 12075 I SiteLab : SOAK t=71s polls=140 maxPollGapMs=520 jsTicks,fetchOk,fetchErr=71,6,0
+03:54:02.333 12075 12075 I SiteLab : SOAK t=81s polls=160 maxPollGapMs=504 jsTicks,fetchOk,fetchErr=81,6,0
+03:54:12.364 12075 12075 I SiteLab : SOAK t=91s polls=180 maxPollGapMs=506 jsTicks,fetchOk,fetchErr=91,6,0
+04:00:06 done
