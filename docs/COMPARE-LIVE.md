@@ -27,3 +27,27 @@ No evasion: no fingerprint changes, proxies or captcha help. A site that shows a
 2. Copy that text to `app/src/test/resources/compare/pages/<site>-<route>.txt` and add a test in `CompareRealPagesTest.kt` with the rows you expect (check them by eye against the text).
 3. Fix the parser until the test and the shared COMPARE fixtures (`CompareSharedFixturesTest`) pass.
 4. If the same fix is needed in the COMPARE project, make it there first and keep both fixtures in step (PORTING.md).
+
+## One-time unlock (sites that show a robot check)
+Some sites show the hidden reader a robot check. The traveller can unlock such a site ONCE: the row says "Unlock" (or "Unlock again"), which opens a VISIBLE in-app browser (a dialog, `ui/UnlockScreen.kt`) with the search filled in. The traveller passes the site's check himself like on any phone, waits for prices and taps Done. The app keeps that site's own cookies (`compare/UnlockStore.kt`, file `tm_compare_unlock`) and re-reads only that site at once (`SearchManager.afterUnlock`); later searches read it by themselves like the other sources, with the kept cookies put back into the hidden WebView (`SiteReader`, only for sites in `UnlockSites`).
+
+Rules: the app never clicks, solves or hides a check; the visible browser uses the same user agent as the hidden reader (a pass belongs to the browser that earned it) and the app does nothing else to it. Cookies are only read and given back for the site's own domains (`UnlockSite.owns`, tested), never for another site or a third party. The file is in the erase-all list (`WipeList.prefs`), not in the backup (BackupSettings is a whitelist; Android backup is off). Decoy mode has no live card, so it never reaches this. Politeness is unchanged (3 requests per site per hour, 30 minute pause after a block, no retry); the only exception is that Done lifts the pause of THAT site (a person just passed its check), and a new block starts a new pause. A site that refuses the kept pass is marked and the row says "Unlock again"; other sites carry on. Sources sheet: per site "Unlocked N days ago" / "Needs a one-time unlock" / "Unlock expired", an Unlock button and "Forget unlock" (which also switches the site off). Sites that need an unlock are OFF by default, so a site nobody unlocked is never asked. A search cannot start while the unlock browser is open (the cookie jar is shared by all WebViews).
+
+Limits: only cookies are kept (not localStorage; the shared WebView storage is wiped as before). A pass can stop working at any time (the site decides).
+
+### What was measured (2026-12-03, ONE emulator, Android 16 / WebView 134, home broadband in India; debug lab `UnlockLabActivity`, not in release builds)
+Method: one hidden read without unlock (control), then the visible browser, Done, one hidden read with the kept cookies. Reads obey Politeness. The emulator cannot pass a human captcha, so "needs a person" means untested.
+
+| Site | Hidden read without unlock | Visible browser | Hidden read after unlock | Verdict |
+|---|---|---|---|---|
+| Kayak | 56 prices, NOT blocked (control read 1 minute after) | loaded results, no check | 56 prices | unlock not needed on this day; parser written and tested (50 cards) |
+| Momondo | 56 prices, not blocked | not tested | not needed | parser (same engine) |
+| Yatra | empty page (0 chars) | Akamai "Challenge Validation" with a countdown passed by itself after about 20 s, then results | page with prices strip, 78 prices, but no flight cards in the hidden desktop layout within 12 s | unlock works and is what made the page appear; cards not parsed, no parser |
+| ixigo | HTTP 403 "too many requests" | results loaded | still HTTP 403 with the kept cookies | cookies alone do not carry the pass: unlock FAILED for the hidden reader |
+| Skyscanner | "Are you a person or a robot?" | "Press and hold" captcha | not tested | needs a real person: UNVERIFIED |
+| EaseMyTrip | "Oops no flights found" (not a robot page) | same, spinner | not tested | template/route problem, not verified |
+| Goibibo | empty | HTTP 504 | not tested | site error, not verified |
+| MakeMyTrip, Cleartrip, Google Hotels | not blocked on this day (197, 27, 19 prices) | not needed | not needed | no unlock needed that day; no parser added here (Cleartrip and Google Hotels belong to the other branch) |
+| Agoda | page without prices (form) | not tested | not tested | needs the form to be driven: not supported |
+
+How long a pass lasts: see the end of this section (filled in from the 30 and 60 minute re-reads).

@@ -52,7 +52,7 @@ object LiveSources {
     val BOOKING = LiveSource("bk", HotelParsers.BOOKING, CompareKind.HOTELS, true, "Booking.com", 3, scrolls = 2, scrollPx = 3000, clicks = listOf("load more results"), retryOnEmpty = true, mb = 3.6, about = "Many hotels, most countries")
     val AIRBNB = LiveSource("abb", HotelParsers.AIRBNB, CompareKind.HOTELS, false, "Airbnb", 5, mb = 5.5, about = "Homes and apartments, not hotels; off unless you switch it on")
 
-    val ALL: List<LiveSource> = listOf(GOOGLE, SKIPLAGGED, BOOKING_FLIGHTS, HAPPY, TRIP, OYO, FAB, TREEBO, BOOKING, AIRBNB)
+    val ALL: List<LiveSource> = listOf(GOOGLE, SKIPLAGGED, BOOKING_FLIGHTS, HAPPY, TRIP, OYO, FAB, TREEBO, BOOKING, AIRBNB) + UnlockSources.ALL          // + the sites a person unlocks once
     fun of(kind: CompareKind) = ALL.filter { it.kind == kind }
     fun byId(id: String) = ALL.firstOrNull { it.id == id }
 
@@ -96,7 +96,7 @@ object LiveSources {
             "treebo" -> "https://www.treebo.com/hotels-in-${slug(q.destination)}/?checkin=$inD&checkout=$outD&roomconfig=${q.adults}-0"
             "bk" -> "https://www.booking.com/searchresults.html?ss=${enc(place)}&checkin=$inD&checkout=$outD&group_adults=${q.adults}&no_rooms=1&selected_currency=INR&order=price"
             "abb" -> "https://www.airbnb.co.in/s/${enc(place)}/homes?checkin=$inD&checkout=$outD&adults=${q.adults}"
-            else -> error("unknown source ${src.id}")
+            else -> UnlockSources.url(src, q)
         }
     }
 
@@ -116,6 +116,7 @@ object LiveSources {
         "bkf" -> FlightParsers.bookingFlights(lines)
         "hf" -> FlightParsers.happyFares(lines)
         "trip" -> FlightParsers.tripCom(lines)
+        "kayak", "momondo" -> com.travelmate.app.compare.parsers.UnlockParsers.flights(src.id, lines)
         else -> emptyList()
     }
 

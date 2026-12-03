@@ -55,7 +55,7 @@ data class LiveState(
         const val INCOMPLETE_FLIGHTS = 4
         const val INCOMPLETE_HOTELS = 2
         /** The merge priority of the sources (Google Flights is the base of the flight rows). */
-        val FLIGHT_ORDER = listOf(FlightRowNames.GOOGLE, FlightRowNames.SKIPLAGGED, FlightRowNames.BOOKING, FlightRowNames.HAPPY, FlightRowNames.TRIP)
+        val FLIGHT_ORDER = listOf(FlightRowNames.GOOGLE, FlightRowNames.SKIPLAGGED, FlightRowNames.BOOKING, FlightRowNames.HAPPY, FlightRowNames.TRIP, com.travelmate.app.compare.parsers.UnlockParsers.KAYAK, com.travelmate.app.compare.parsers.UnlockParsers.MOMONDO)
         val HOTEL_ORDER = listOf("Booking.com", "OYO", "FabHotels", "Treebo", "Airbnb")
     }
 

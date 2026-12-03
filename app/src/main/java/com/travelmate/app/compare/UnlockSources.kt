@@ -12,12 +12,18 @@ import com.travelmate.app.logic.compare.CompareQuery
  */
 object UnlockSources {
     /** Sources that are read after an unlock. Off by default: a site nobody unlocked is never asked (it would only show a robot check). */
-    val ALL: List<LiveSource> = emptyList()
+    val KAYAK = LiveSource("kayak", com.travelmate.app.compare.parsers.UnlockParsers.KAYAK, CompareKind.FLIGHTS, false, "Kayak", 3, mb = 7.1, about = "Many airlines. Needs a one-time unlock when it shows a robot check")
+    val MOMONDO = LiveSource("momondo", com.travelmate.app.compare.parsers.UnlockParsers.MOMONDO, CompareKind.FLIGHTS, false, "Momondo", 3, mb = 6.7, about = "Same company as Kayak. Needs a one-time unlock when it shows a robot check")
+    val ALL: List<LiveSource> = listOf(KAYAK, MOMONDO)
 
     fun byId(id: String): LiveSource? = ALL.firstOrNull { it.id == id }
 
     /** The search address of [src] for [q] (same style as [LiveSources.url]). */
-    fun url(src: LiveSource, q: CompareQuery): String = error("no search address for ${src.id}")
+    fun url(src: LiveSource, q: CompareQuery): String = when (src.id) {
+        "kayak" -> "https://www.kayak.co.in/flights/${q.from}-${q.to}/${q.depart}?sort=price_a"
+        "momondo" -> "https://www.momondo.in/flight-search/${q.from}-${q.to}/${q.depart}/1adults?sort=price_a"
+        else -> error("unknown source ${src.id}")
+    }
 
     /** What the visible browser opens: the reader's address, else the page's own link for the site, else the site's home page. */
     fun unlockUrl(site: UnlockSite, q: CompareQuery, links: List<CompareLink>): String {

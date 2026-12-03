@@ -153,7 +153,7 @@ class SiteReader(private val app: Context) {
             var bestText = ""; var bestRows = 0
             var lastText = ""
             var matchedAt = -1L; var blockedSince = -1L
-            var stableLen = -1; var stableSince = t0
+            var stableLen = -1; var stableSince = t0; var lastNudge = 0L
             suspend fun poll(): Pair<String, Int> {
                 val raw = eval(wv, "(document.title||'')+'\\u0001'+(document.body ? document.body.innerText : '')")
                 val text = raw.substringAfter('\u0001', "").replace(' ', ' ').replace(' ', ' ').replace(' ', ' ')
@@ -176,6 +176,8 @@ class SiteReader(private val app: Context) {
                 } else blockedSince = -1
                 // a page that finished loading and no longer changes is not going to give results (a form, a "no results" page)
                 if (text.length != stableLen) { stableLen = text.length; stableSince = now }
+                // an unlocked site whose list stays empty gets a person's nudge: a gentle scroll every 3 s (lazy lists only draw cards in view)
+                else if (unlockId != null && n == 0 && probe.finished && now - stableSince > 3_000 && now - lastNudge > 3_000) { lastNudge = now; scroll(wv, 700) }
                 if (probe.finished && now - t0 > 12_000 && now - stableSince > 8_000) { end = End.STATIC; break }
             }
             if (end == End.TIMEOUT && bestRows >= src.readyRows) end = End.RESULTS
