@@ -6,8 +6,8 @@ import TravelMateCore
 /// The extra lock on the document wallet (Android security/DocLock.kt): Face ID, Touch ID or the phone passcode, with two switches ("Lock wallet", "Ask again before showing numbers"),
 /// both on by default. The unlock is remembered for a short time only. If the phone has no passcode the switches do nothing (nobody is locked out). Nothing leaves the phone.
 enum DocLock {
-    static var lockWallet: Bool { get { UserDefaults.standard.object(forKey: "tm_doclock_wallet") as? Bool ?? true } set { UserDefaults.standard.set(newValue, forKey: "tm_doclock_wallet") } }
-    static var lockReveal: Bool { get { UserDefaults.standard.object(forKey: "tm_doclock_reveal") as? Bool ?? true } set { UserDefaults.standard.set(newValue, forKey: "tm_doclock_reveal") } }
+    static var lockWallet: Bool { get { UserDefaults.standard.object(forKey: "tm_doclock_wallet") == nil ? true : UserDefaults.standard.bool(forKey: "tm_doclock_wallet") } set { UserDefaults.standard.set(newValue, forKey: "tm_doclock_wallet") } }
+    static var lockReveal: Bool { get { UserDefaults.standard.object(forKey: "tm_doclock_reveal") == nil ? true : UserDefaults.standard.bool(forKey: "tm_doclock_reveal") } set { UserDefaults.standard.set(newValue, forKey: "tm_doclock_reveal") } }
     private static var unlockedAt: Int64 = -1
     private static func now() -> Int64 { Int64(ProcessInfo.processInfo.systemUptime * 1000) }
     static func markUnlocked() { unlockedAt = now() }
