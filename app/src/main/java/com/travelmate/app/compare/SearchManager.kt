@@ -38,7 +38,7 @@ import java.time.LocalDate
 object SearchManager {
     private const val TAG = "CompareLive"
     /** Time for the light sites. Heavy or best-effort sites ([LiveSource.late]) run after them and get [LATE_EXTRA_MS] more. */
-    const val SEARCH_BUDGET_MS = 60_000L
+    const val SEARCH_BUDGET_MS = 90_000L
     const val LATE_EXTRA_MS = 30_000L
     private const val PARALLEL = 2          // 3 at once was tried on the emulator (2026-12-03): Booking.com Flights came back empty 2 of 2 times, so it stays 2
 

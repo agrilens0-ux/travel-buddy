@@ -245,7 +245,7 @@ class CompareRealPagesTest {
             assertNull(LiveSources.skip(s, goa)); assertEquals("India only", LiveSources.skip(s, dubai)!!.reason); assertTrue(LiveSources.skip(s, typed)!!.reason.startsWith("India only"))
         }
         assertNull(LiveSources.skip(LiveSources.BOOKING, dubai)); assertNull(LiveSources.skip(LiveSources.AIRBNB, dubai))
-        assertFalse(LiveSources.AIRBNB.defaultOn); assertTrue(LiveSources.ALL.filter { it.id !in setOf("abb", "ed", "ct", "gh", "kayak", "momondo") }.all { it.defaultOn }); assertTrue(listOf(LiveSources.EDREAMS, LiveSources.CLEARTRIP, LiveSources.GOOGLE_HOTELS).none { it.defaultOn })
+        assertFalse(LiveSources.AIRBNB.defaultOn); assertTrue(LiveSources.ALL.filter { it.id !in setOf("abb", "ed", "ct", "gh", "momondo") }.all { it.defaultOn }); assertTrue(listOf(LiveSources.EDREAMS, LiveSources.CLEARTRIP, LiveSources.GOOGLE_HOTELS).none { it.defaultOn })
     }
 
     @Test fun urlsAndCacheKeys() {

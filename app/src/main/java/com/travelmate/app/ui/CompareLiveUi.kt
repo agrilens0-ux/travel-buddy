@@ -215,7 +215,7 @@ private fun SitesBlock(s: LiveState, q: CompareQuery, links: List<CompareLink>, 
                 val showLink = site.status in setOf(SiteStatus.BLOCKED, SiteStatus.PAUSED, SiteStatus.EMPTY, SiteStatus.FAILED, SiteStatus.STOPPED)
                 val l = if (showLink) linkFor(links, site.linkName) else null
                 // a site a person can unlock once (robot check): "Unlock" opens the visible browser; the app reads it by itself afterwards
-                val unlockable = UnlockSites.byId(site.id) != null && site.status in setOf(SiteStatus.BLOCKED, SiteStatus.PAUSED, SiteStatus.EMPTY, SiteStatus.FAILED, SiteStatus.STOPPED)
+                val unlockable = UnlockSites.byId(site.id) != null && site.status in setOf(SiteStatus.BLOCKED, SiteStatus.PAUSED, SiteStatus.EMPTY, SiteStatus.FAILED)
                 if (unlockable) androidx.compose.material3.Button(onClick = { onUnlock(site.id) }, modifier = Modifier.touchTarget()) { Text(if (UnlockStore.get(ctx).needsUnlockAgain(site.id)) "Unlock again" else "Unlock") }
                 if (l != null) OutlinedButton(onClick = { openCompareLink(ctx, l.url) }, modifier = Modifier.touchTarget()) { Text("Open link") }
             }

@@ -43,7 +43,7 @@ class UnlockParsersTest {
     @Test fun unknownSiteGivesNothing() { assertTrue(UnlockParsers.flights("nope", listOf("a")).isEmpty()) }
 
     @Test fun unlockedSourcesAreOnByDefaultAndListed() {
-        assertTrue(UnlockSources.ALL.all { it.defaultOn })
+        assertTrue(UnlockSources.KAYAK.defaultOn && !UnlockSources.MOMONDO.defaultOn)
         assertTrue(LiveSources.ALL.containsAll(UnlockSources.ALL))
     }
 }

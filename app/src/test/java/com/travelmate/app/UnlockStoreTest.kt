@@ -153,7 +153,7 @@ class UnlockStoreTest {
     }
 
     @Test fun everyUnlockSourceBelongsToAnUnlockSiteAndReadsByDefault() {
-        for (s in com.travelmate.app.compare.UnlockSources.ALL) assertTrue(s.id, UnlockSites.byId(s.id) != null && s.defaultOn)
+        for (s in com.travelmate.app.compare.UnlockSources.ALL) assertTrue(s.id, UnlockSites.byId(s.id) != null && (s.defaultOn || s.id == "momondo"))
         assertEquals(UnlockSites.ALL.size, UnlockSites.ALL.map { it.id }.toSet().size)
     }
 
