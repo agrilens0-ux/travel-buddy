@@ -91,7 +91,7 @@ object ListenChoice {
         Step.WHISPER -> "Offline model (clearer listening)"
     }
 
-    fun label(s: Step, language: String): String = "Understanding $language with ${name(s)}."
+    fun label(s: Step, language: String): String = "Understanding $language: ${name(s)}."
 
     /** Short word kept by the conversation service so the screens can show the same line while it runs. */
     fun key(s: Step): String = when (s) { Step.GOOGLE_ONLINE -> "google"; Step.GEMINI -> "gemini"; Step.ON_DEVICE -> "on-device"; Step.VOSK -> "offline"; Step.WHISPER -> "whisper" }

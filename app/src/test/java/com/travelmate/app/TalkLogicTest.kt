@@ -76,9 +76,9 @@ class TalkLogicTest {
     }
 
     @Test fun labelsSayPlainlyWhichEngineIsInUse() {
-        assertEquals("Understanding English with Online (Google).", ListenChoice.label(ListenChoice.Step.GOOGLE_ONLINE, "English"))
-        assertEquals("Understanding Hindi with Online (Gemini).", ListenChoice.label(ListenChoice.Step.GEMINI, "Hindi"))
-        assertEquals("Understanding English with On this phone.", ListenChoice.label(ListenChoice.Step.ON_DEVICE, "English"))
-        assertEquals("Understanding English with Offline model.", ListenChoice.label(ListenChoice.Step.VOSK, "English"))
+        assertEquals("Understanding English: Online (Google).", ListenChoice.label(ListenChoice.Step.GOOGLE_ONLINE, "English"))
+        assertEquals("Understanding Hindi: Online (Gemini).", ListenChoice.label(ListenChoice.Step.GEMINI, "Hindi"))
+        assertEquals("Understanding English: On this phone.", ListenChoice.label(ListenChoice.Step.ON_DEVICE, "English"))
+        assertEquals("Understanding English: Offline model.", ListenChoice.label(ListenChoice.Step.VOSK, "English"))
     }
 }
