@@ -30,3 +30,6 @@ The templates come from the COMPARE project's `sites.json`. On 2026-12-03 a web 
 - Turn on `CompareFlags.LIVE_PRICES`; the "Live prices" card appears above "Open on websites".
 - Set `CompareLiveSlot.content = { query -> ... }` (a `@Composable (CompareQuery) -> Unit`) from app start. It is called only when the form is valid. `CompareHolder.get(decoy).query` is the current query anywhere else.
 - Validate with `CompareLinks.validate`, reuse `CompareLinks.flightVars/hotelVars` for site-specific URLs, `CompareStore.sites(ctx)` for the site list (a `prefilled` site with a template is a candidate for reading).
+
+## Layer 2 is built
+See `docs/COMPARE-LIVE.md` (how it works, limits, how to fix a parser) and `docs/compare/LIVE-TEST-LOG.md` (real runs). `CompareFlags.LIVE_PRICES` is now true and `CompareLiveSlot.content` is set in `TravelMateApp`.
