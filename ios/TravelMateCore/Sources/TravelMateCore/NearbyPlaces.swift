@@ -22,11 +22,12 @@ public enum Nearby {
     /// The Overpass question for everything useful within radiusM metres. Places drawn as a building outline ("way") are included for food, clubs and bars.
     public static func query(lat: Double, lon: Double, radiusM: Int = 1000) -> String {
         let a = "(around:\(radiusM),\(JFormat.fixed(lat, 5)),\(JFormat.fixed(lon, 5)))"
-        return "[out:json][timeout:25];(" +
+        let big = radiusM > SMALL_RADIUS_M ? "[maxsize:268435456]" : ""
+        return "[out:json][timeout:\(queryTimeoutSec(radiusM))]\(big);(" +
             "node\(a)[amenity~\"^(restaurant|cafe|fast_food|nightclub|bar|pub|hospital|clinic|pharmacy|atm|bank|police|taxi)$\"];" +
             "way\(a)[amenity~\"^(restaurant|cafe|fast_food|nightclub|bar|pub)$\"];" +
             "node\(a)[highway=bus_stop];node\(a)[railway~\"^(station|subway_entrance|tram_stop)$\"];" +
-            ");out center body 300;"
+            ");out center body \(outLimit(radiusM));"
     }
 
     /// What the map says about vegetarian food at a place. Only what is written on the map; UNKNOWN means nobody has written anything.
@@ -72,10 +73,21 @@ public enum Nearby {
         if amenity == "taxi" { return (TRANSPORT, "taxi") }
         if s(tags, "highway") == "bus_stop" { return (TRANSPORT, "bus") }
         if ["station", "subway_entrance", "tram_stop"].contains(s(tags, "railway")) { return (TRANSPORT, "rail") }
+        if amenity == "fire_station" { return (FIRE, "") }
+        if amenity == "bureau_de_change" { return (EXCHANGE, "") }
+        let tourism = s(tags, "tourism"), shop = s(tags, "shop")
+        if ["hotel", "hostel", "guest_house", "motel", "apartment"].contains(tourism) { return (HOTEL, tourism) }
+        if ["attraction", "museum", "viewpoint", "gallery", "zoo", "theme_park"].contains(tourism) { return (ATTRACTION, tourism) }
+        if shop == "supermarket" { return (SUPERMARKET, "") }
+        if ["mall", "department_store", "clothes", "shoes", "jewelry", "gift", "electronics", "bag", "books", "variety_store"].contains(shop) { return (SHOPPING, shop) }
+        if amenity == "marketplace" { return (SHOPPING, "market") }
+        if s(tags, "aeroway") == "aerodrome" { return (AIRPORT, "airport") }
         return nil
     }
 
     static func fallbackName(_ category: String, _ kind: String) -> String {
+        if category == HOTEL { return "Hotel" }; if category == SUPERMARKET { return "Supermarket" }; if category == EXCHANGE { return "Currency exchange" }
+        if category == FIRE { return "Fire station" }; if category == AIRPORT { return "Airport" }; if category == SHOPPING { return "Shop" }; if category == ATTRACTION { return "Attraction" }
         if category == TRANSPORT && kind == "bus" { return "Bus stop" }
         if category == TRANSPORT && kind == "rail" { return "Station" }
         if category == TRANSPORT { return "Taxi stand" }
@@ -166,6 +178,13 @@ public enum Nearby {
         case ATM: noun = i.kind == "bank" ? "bank" : "cash machine"
         case POLICE: noun = "police station"
         case TRANSPORT: noun = i.kind == "bus" ? "bus stop" : (i.kind == "rail" ? "train or metro stop" : "taxi stand")
+        case HOTEL: switch i.kind { case "hostel": noun = "hostel"; case "guest_house": noun = "guest house"; case "motel": noun = "motel"; case "apartment": noun = "apartment stay"; default: noun = "hotel" }
+        case ATTRACTION: switch i.kind { case "museum": noun = "museum"; case "viewpoint": noun = "viewpoint"; case "gallery": noun = "gallery"; case "zoo": noun = "zoo"; case "theme_park": noun = "theme park"; default: noun = "attraction" }
+        case SUPERMARKET: noun = "supermarket"
+        case EXCHANGE: noun = "currency exchange"
+        case SHOPPING: noun = i.kind == "market" ? "market" : (i.kind == "mall" ? "shopping mall" : "shop")
+        case FIRE: noun = "fire station"
+        case AIRPORT: noun = "airport"
         default: noun = "place"
         }
         let cuisine: String? = (!blank(i.cuisine) && category == FOOD) ? i.cuisine : nil
@@ -268,7 +287,9 @@ public enum Nearby {
             guard let e = x as? [String: Any], let tags = e["tags"] as? [String: Any] else { continue }
             let c = (e["center"] as? [String: Any]) ?? e
             guard let la = (c["lat"] as? NSNumber)?.doubleValue, let lo = (c["lon"] as? NSNumber)?.doubleValue, let rawId = (e["id"] as? NSNumber)?.int64Value, let (cat, kind) = classify(tags) else { continue }
-            var name = s(tags, "name:en"); if blank(name) { name = s(tags, "name") }; if blank(name) { name = fallbackName(cat, kind) }
+            var name = s(tags, "name:en"); if blank(name) { name = s(tags, "name") }
+            if blank(name) && (cat == ATTRACTION || cat == SHOPPING) { continue }      // an unnamed viewpoint or shop is no use in a list
+if blank(name) { name = fallbackName(cat, kind) }
             out.append(Place(id: s(e, "type") == "way" ? -rawId : rawId, name: take(name, 80), category: cat, lat: la, lon: lo, extra: packExtra(kind, tags), savedAt: now))
         }
         return out

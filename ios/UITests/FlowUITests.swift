@@ -30,6 +30,13 @@ final class FlowUITests: XCTestCase {
     }
     private func openTab(_ name: String, file: StaticString = #filePath, line: UInt = #line) {
         let tab = app.tabBars.buttons[name]; XCTAssertTrue(tab.waitForExistence(timeout: 10), "no tab \(name)", file: file, line: line); 
+        // a page or sheet left open (for example the Ask page) covers the tab bar: close it first
+        var tries = 0
+        while !tab.isHittable && tries < 5 {
+            let close = app.buttons["Close"].firstMatch, done = app.buttons["Done"].firstMatch
+            if close.exists { close.tap() } else if done.exists { done.tap() } else if app.navigationBars.buttons.count > 0 { app.navigationBars.buttons.element(boundBy: 0).tap() } else { app.swipeDown() }
+            sleep(1); tries += 1
+        }
         dismissKeyboard(); tab.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
     }
     private func openSub(_ name: String, file: StaticString = #filePath, line: UInt = #line) {
@@ -73,8 +80,9 @@ final class FlowUITests: XCTestCase {
     func testExpenseAddedAndFoundBySearch() {
         openTab("Money")
         // the add form is on the screen itself (same as Android); the labels are the Android ones
-        type("What for", "Flowlunch"); type("Amount", "12.50"); type("Cur", "USD")
-        app.buttons["Save"].tap()
+        for k in ["1", "2", "point", "5", "0"] { let b = app.buttons["pad-" + k]; scrollTo(b); b.tap() }
+        type("What for", "Flowlunch"); type("Cur", "USD")
+        let save = app.buttons["Save expense"]; scrollTo(save); save.tap()
         snap("expense_list"); XCTAssertTrue(has("Flowlunch"), "expense not in list")
         let top = app.buttons["top-search"]; XCTAssertTrue(top.waitForExistence(timeout: 5), "no Search in the top bar"); top.tap()
         let s = app.searchFields.firstMatch; XCTAssertTrue(s.waitForExistence(timeout: 5)); s.tap(); s.typeText("Flowlunch")
@@ -87,7 +95,7 @@ final class FlowUITests: XCTestCase {
         app.buttons["Ask"].tap()
         XCTAssertTrue(has("passport", timeout: 8) && has("Answer"), "no answer"); snap("assistant_answer")
         // the Taxi card lives on the Trip page: Take me back, then Show address
-        openTab("Trip"); let tmb = app.buttons["take-me-back"]; XCTAssertTrue(tmb.waitForExistence(timeout: 5), "no Take me back button"); tmb.tap()
+        openTab("Trip"); let tmb = app.buttons["take-me-back"]; XCTAssertTrue(tmb.waitForExistence(timeout: 12), "no Take me back button"); tmb.tap()
         let taxi = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'taxi card'")).firstMatch
         var n = 0; while !(taxi.exists && taxi.isHittable) && n < 8 { app.swipeUp(); n += 1 }
         if !taxi.exists { snap("missing_taxi_row"); try? app.debugDescription.write(toFile: "\(dir)/missing_taxi_row.txt", atomically: true, encoding: .utf8) }
@@ -95,6 +103,19 @@ final class FlowUITests: XCTestCase {
         type("Hotel name", "Grand Hanoi")
         app.buttons["Show the driver"].tap()
         XCTAssertTrue(has("Please take me to this address"), "taxi card not shown"); XCTAssertTrue(has("Grand Hanoi")); snap("taxi_card")
+    }
+
+    func testStartATripShowsTheDashboardAndTheReadyChecklist() {
+        openTab("Trip")
+        let start = app.buttons["start-trip"]; XCTAssertTrue(start.waitForExistence(timeout: 5), "no Start a trip button"); start.tap()
+        type("Trip name", "Flow Vietnam")
+        let save = app.buttons["trip-save"]; XCTAssertTrue(save.waitForExistence(timeout: 5), "no Save in the trip form"); save.tap()
+        XCTAssertTrue(has("Flow Vietnam"), "trip not listed in My trips"); snap("trip_my_trips")
+        openTab("Trip")
+        XCTAssertTrue(has("Trip readiness", timeout: 8), "no readiness card on the Trip dashboard"); snap("trip_dashboard")
+        let ready = app.buttons["tile-Ready to go?"]; scrollTo(ready); XCTAssertTrue(ready.exists, "no Ready to go tile"); ready.tap()
+        XCTAssertTrue(has("Passport valid for this trip", timeout: 10), "Ready to go does not list the passport check"); snap("trip_ready")
+        XCTAssertTrue(has("Offline preparation"), "Ready to go has no groups")
     }
 
     func testStayAddedByHandAndPrivacyScoreShows() {

@@ -191,8 +191,12 @@ struct ExpensesTab: View {
             List {
                 let pays = GroupSplit.settle(g.state)
                 Section("Who pays whom") {
+                    Text(SettleText.groupShortList).font(.footnote).foregroundStyle(.secondary)
                     if pays.isEmpty { Text("Everyone is even.").foregroundStyle(.secondary) }
                     ForEach(Array(pays.enumerated()), id: \.offset) { _, t in Text("\(t.fromLabel) pays \(t.toLabel)  \(money(t.amountMinor, t.currency))") }
+                    if !pays.isEmpty {
+                        ShareLink(item: SettleMessage.build(heading: g.meta.name, lines: pays.map { SettleMessage.Line(from: $0.fromLabel, to: $0.toLabel, amountMinor: $0.amountMinor, currency: $0.currency) })) { Text("Send a reminder message") }
+                    }
                 }
                 Section("Expenses") {
                     let list = g.state.expenses.values.filter { !$0.deleted }.sorted { $0.dateMillis != $1.dateMillis ? $0.dateMillis > $1.dateMillis : $0.id < $1.id }

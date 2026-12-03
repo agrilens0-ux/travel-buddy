@@ -22,6 +22,15 @@ final class SecurityStoreTests: XCTestCase {
         p.wipeLimit = 0; for _ in 0..<50 { XCTAssertFalse(p.recordFailure()) }          // 0 means never erase
     }
 
+    func testFiveWrongPinsStartAWaitThatBlocksEvenTheRightPin() {
+        let p = pins(); p.setMain("1234"); let m = AppModel(pins: p, base: dir())
+        for _ in 0..<5 { m.unlock("0000") }
+        XCTAssertGreaterThan(p.delayRemainingMs(), 0)
+        m.unlock("1234"); XCTAssertEqual(m.mode, .locked); XCTAssertTrue(m.message.contains("Wait"))
+        XCTAssertEqual(p.delayRemainingMs(wall: PinService.wallNowMs() + 40_000, elapsed: PinService.elapsedNowMs() + 40_000), 0)
+        p.resetFailures(); XCTAssertEqual(p.delayRemainingMs(), 0)
+    }
+
     func testRightPinOpensRealAndDuressPinOpensAnEmptyDecoy() throws {
         let base = dir(); let p = pins(); p.setMain("1234"); p.setDuress("4321")
         let m = AppModel(pins: p, base: base)

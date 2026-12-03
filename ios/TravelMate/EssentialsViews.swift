@@ -54,7 +54,7 @@ struct AddCitySheet: View {
     }
 }
 
-struct PackingView: View {
+struct LegacyPackingView: View {
     @Environment(PackingStore.self) private var store
     @Environment(TripSettings.self) private var settings
     @State private var kind = Packing.pack

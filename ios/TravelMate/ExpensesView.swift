@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import PhotosUI
 import TravelMateCore
 
 // The Expenses screen, built like the Android one: heading chips with totals, three modes (Add and history, Summary, Build report),
@@ -71,7 +72,8 @@ enum MoneyReportPdf {
 }
 
 struct ExpensesView: View {
-    enum Mode { case add, summary, report }
+    enum Mode: String { case add = "Add", history = "History", pays = "Who pays", summary = "Summary", report = "Report" }
+    struct ReceiptRef: Identifiable { let id: Int64 }
     /// Opened by the "Add expense" tile: the Add form with the cursor in the first box.
     var focusAdd = false
     @FocusState private var titleFocus: Bool
@@ -93,7 +95,16 @@ struct ExpensesView: View {
     @State private var people = "Me"
     @State private var business = false
     @State private var payment = ""
+    @State private var catChoice: Cat? = nil
+    @State private var feeText = ""
+    @State private var keepPhoto = true
+    @State private var pendingPhoto: UIImage? = nil
+    @State private var scanMsg = ""
+    @State private var showCamera = false
+    @State private var pickerItem: PhotosPickerItem? = nil
+    @State private var viewReceipt: Int64? = nil
     @State private var newHeading = ""
+    @State private var didPickTrip = false
     @State private var error = ""
     // the report
     @State private var period = ExpenseReport.Period.month
@@ -113,14 +124,15 @@ struct ExpensesView: View {
         ScrollView {
             VStack(spacing: 12) {
                 MoneyHeader(title: "Expenses", subtitle: "Add what you spend, split it, see where it goes")
+                MoneyOverviewCard(heading: selected)
                 chips(all: all, created: created, home: home, rateMap: rateMap)
                 switch mode {
                 case .summary: summaryCard(items: items, home: home, rateMap: rateMap)
-                case .add:
-                    addForm(headings: headings)
+                case .add: addForm(headings: headings, items: items, home: home)
+                case .history: historyCards(items: items, home: home, rateMap: rateMap)
+                case .pays:
                     spendingCard(items: items, home: home, rateMap: rateMap)
                     payCard(items: items)
-                    historyCards(items: items, home: home, rateMap: rateMap)
                 case .report: reportCard(all: all, headings: headings, home: home)
                 }
             }.padding(16)
@@ -129,8 +141,15 @@ struct ExpensesView: View {
         .background(Brand.obsidian.ignoresSafeArea())
         .navigationTitle("Expenses").navigationBarTitleDisplayMode(.inline)
         .sheet(item: $share) { MoneyShareSheet(url: $0.url) }
+        .sheet(isPresented: $showCamera) { MoneyCameraPicker { img in showCamera = false; if let img { Task { await readReceipt(img) } } }.ignoresSafeArea() }
+        .sheet(item: Binding(get: { viewReceipt.map { ReceiptRef(id: $0) } }, set: { viewReceipt = $0?.id })) { r in receiptSheet(r.id) }
+        .onChange(of: pickerItem) { _, item in
+            guard let item else { return }
+            Task { if let d = try? await item.loadTransferable(type: Data.self), let img = UIImage(data: d) { await readReceipt(img) }; pickerItem = nil }
+        }
         .task { await rates.refresh() }
-        .onAppear { if formLedger.isEmpty { formLedger = store.ledgers.last }; if currency.isEmpty { currency = rates.homeCurrency }; if focusAdd { mode = .add; Task { try? await Task.sleep(nanoseconds: 400_000_000); titleFocus = true } } }
+        .onAppear { if selected == nil, let t = ActiveTripBridge.source.active(today: DocumentReminders.localToday()), !t.ledger.isEmpty, !didPickTrip { didPickTrip = true; selected = t.ledger; formLedger = t.ledger }
+            if formLedger.isEmpty { formLedger = store.ledgers.last }; if currency.isEmpty { currency = rates.homeCurrency }; if focusAdd { mode = .add; Task { try? await Task.sleep(nanoseconds: 400_000_000); titleFocus = true } } }
     }
 
     // MARK: heading chips and modes
@@ -145,10 +164,10 @@ struct ExpensesView: View {
                 }
             }
             if let s = selected { MoneyHint("Showing only \"\(s)\". Totals, allowance and who pays whom use this heading only.") }
-            MoneyChipRow {
-                MoneyChip(text: "Add and history", selected: mode == .add) { mode = .add }
-                MoneyChip(text: "Summary", selected: mode == .summary) { mode = .summary }
-                MoneyChip(text: "Build report", selected: mode == .report) { if mode != .report { repLedger = selected }; mode = .report }
+            SegmentedTabs(labels: [Mode.add, .history, .pays, .summary, .report].map { $0.rawValue }, selected: mode.rawValue) { l in
+                let m = Mode(rawValue: l) ?? .add
+                if m == .report && mode != .report { repLedger = selected }
+                mode = m
             }
         }
     }
@@ -187,14 +206,52 @@ struct ExpensesView: View {
 
     // MARK: add form
 
-    @ViewBuilder private func addForm(headings: [String]) -> some View {
+    @ViewBuilder private func addForm(headings: [String], items: [Expense], home: String) -> some View {
+        let decoy = model.mode == .decoy
+        let recent = QuickAdd.recent(store.expenses)
+        let typed = QuickAdd.matching(store.expenses, typed: title)
+        let guess = Insights.categorize(title)
+        let local = CurrencyLogic.currencyOf(Locale.current.region?.identifier)
         BrandCard(title: "Add expense") {
-            TextField("What for", text: $title).moneyField().focused($titleFocus)
             HStack(spacing: 8) {
-                TextField("Amount", text: $amount).keyboardType(.decimalPad).moneyField()
-                TextField("Cur", text: $currency).textInputAutocapitalization(.characters).autocorrectionDisabled().moneyField().frame(width: 90)
-                    .onChange(of: currency) { _, v in let u = String(v.uppercased().prefix(3)); if u != v { currency = u } }
+                Button { if MoneyCameraPicker.available { showCamera = true } else { scanMsg = "This phone has no camera here. Use From a photo." } } label: { Text("Scan receipt").font(.subheadline.weight(.semibold)).foregroundStyle(Brand.gold).frame(minHeight: Space.minTouch) }.buttonStyle(.plain).accessibilityIdentifier("scan-receipt")
+                PhotosPicker(selection: $pickerItem, matching: .images) { Text("From a photo").font(.subheadline.weight(.semibold)).foregroundStyle(Brand.gold).frame(minHeight: Space.minTouch) }.accessibilityIdentifier("receipt-from-photo")
             }
+            if !decoy { Toggle("Keep a scanned receipt photo with the expense", isOn: $keepPhoto).tint(Brand.gold).foregroundStyle(Brand.ivory) }
+            if !scanMsg.isEmpty { Text(scanMsg).font(.footnote).foregroundStyle(Brand.muted) }
+            if pendingPhoto != nil { Text(keepPhoto && !decoy ? "A receipt photo will be kept on this phone only, privately." : "The photo is used to read the amount and then dropped.").font(.footnote).foregroundStyle(Brand.muted) }
+            HStack(alignment: .bottom, spacing: Space.m) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Amount").font(.footnote.weight(.semibold)).foregroundStyle(Brand.muted)
+                    Text(amount.isEmpty ? "0" : amount).font(Brand.display(40, weight: .bold)).foregroundStyle(amount.isEmpty ? Brand.muted : Brand.ivory).lineLimit(1).minimumScaleFactor(0.5).accessibilityIdentifier("amount-display")
+                }
+                Spacer(minLength: 0)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Currency").font(.footnote).foregroundStyle(Brand.muted)
+                    TextField("Cur", text: $currency).textInputAutocapitalization(.characters).autocorrectionDisabled().moneyField().frame(width: 96)
+                        .onChange(of: currency) { _, v in let u = String(v.uppercased().prefix(3)); if u != v { currency = u } }
+                }
+            }
+            MoneyChipRow {
+                ForEach(Array(Set([home, local ?? home])).sorted(), id: \.self) { c in MoneyChip(text: c, selected: currency == c) { currency = c } }
+            }
+            NumberPad(text: $amount)
+            TextField("What for", text: $title).moneyField().focused($titleFocus)
+            if !typed.isEmpty {
+                Text("Did you mean").font(.footnote).foregroundStyle(Brand.muted)
+                MoneyChipRow { ForEach(typed, id: \.title) { s in MoneyChip(text: s.title, selected: false) { pick(s) } } }
+            } else if title.trimmingCharacters(in: .whitespaces).isEmpty && !recent.isEmpty {
+                Text("Recent").font(.footnote).foregroundStyle(Brand.muted)
+                MoneyChipRow { ForEach(recent, id: \.title) { s in MoneyChip(text: s.title, selected: false) { pick(s) } } }
+            }
+            Text("Category").font(.footnote).foregroundStyle(Brand.muted)
+            MoneyChipRow {
+                MoneyChip(text: title.trimmingCharacters(in: .whitespaces).isEmpty ? "Auto" : "Auto: \(guess.rawValue)", selected: catChoice == nil) { catChoice = nil }
+                ForEach(Cat.allCases, id: \.self) { c in MoneyChip(text: c.rawValue, selected: catChoice == c) { catChoice = c } }
+            }
+            Text("Paid with").font(.footnote).foregroundStyle(Brand.muted)
+            MoneyChipRow { ForEach(["Cash", "Card", "Other"], id: \.self) { p in MoneyChip(text: p, selected: payment == p) { payment = payment == p ? "" : p } } }
+            TextField("ATM or exchange fee, in \(currency.isEmpty ? home : currency) (optional)", text: $feeText).keyboardType(.decimalPad).moneyField()
             TextField("Paid by", text: $paidBy).moneyField()
             TextField("Shared by (comma separated)", text: $people).moneyField()
             Text("Which heading?").font(.footnote).foregroundStyle(Brand.muted)
@@ -208,12 +265,34 @@ struct ExpensesView: View {
                 }.disabled(newHeading.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty).foregroundStyle(Brand.gold)
             }
             Toggle("Business expense", isOn: $business).tint(Brand.gold).foregroundStyle(Brand.ivory)
-            HStack(spacing: 8) {
-                Text("Paid with").font(.footnote).foregroundStyle(Brand.muted)
-                ForEach(["Cash", "Card"], id: \.self) { p in MoneyChip(text: p, selected: payment == p) { payment = payment == p ? "" : p } }
-            }
             if !error.isEmpty { Text(error).foregroundStyle(Brand.danger) }
-            Button("Save") { save(headings: headings) }.buttonStyle(GoldButtonStyle())
+            Button("Save expense") { save(headings: headings) }.buttonStyle(GoldButtonStyle()).accessibilityIdentifier("save-expense")
+        }
+    }
+
+    private func pick(_ s: QuickAdd.Suggestion) {
+        title = s.title; catChoice = Cat.fromLabel(s.category); if !s.payment.isEmpty { payment = s.payment }
+    }
+
+    /// Reads the amount and the shop from a receipt picture on the phone (Vision). The picture is kept only if the person chose to keep it.
+    private func readReceipt(_ img: UIImage) async {
+        scanMsg = "Reading the receipt on this phone…"
+        let text = await PriceReader.text(from: img)
+        let r = PriceReader.receipt(text)
+        pendingPhoto = img
+        if let t = r.total { amount = JFormat.fixed(t, 2); scanMsg = "Read \(JFormat.fixed(t, 2)). Check it, then save." } else { scanMsg = "No amount found in the picture. Type it with the number pad." }
+        if title.trimmingCharacters(in: .whitespaces).isEmpty { title = r.shop }
+    }
+
+    @ViewBuilder private func receiptSheet(_ id: Int64) -> some View {
+        NavigationStack {
+            VStack(spacing: Space.m) {
+                if let img = store.receipts.image(id) { Image(uiImage: img).resizable().scaledToFit().frame(maxHeight: .infinity) }
+                else { Text("The photo is not on this phone.").foregroundStyle(Brand.ivory) }
+                Button("Remove photo") { store.receipts.remove(id); viewReceipt = nil }.buttonStyle(SoftButtonStyle())
+            }.padding(Space.l).background(Brand.obsidian.ignoresSafeArea())
+                .navigationTitle("Receipt photo").navigationBarTitleDisplayMode(.inline)
+                .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Close") { viewReceipt = nil } } }
         }
     }
 
@@ -229,9 +308,20 @@ struct ExpensesView: View {
         let heading = Ledgers.canonical(typed.isEmpty ? formLedger : newHeading, known: headings) ?? Ledgers.defaultName
         if !typed.isEmpty { store.ledgers.create(heading, known: headings); formLedger = heading; newHeading = "" }
         let who = paidBy.trimmingCharacters(in: .whitespacesAndNewlines)
-        if store.add(title: title, amountMinor: m, currency: currency, category: Insights.categorize(title).rawValue, paidBy: who.isEmpty ? "Me" : who, participants: people, business: business, payment: payment, home: rates.homeCurrency, rates: rates.rates, heading: heading) {
+        var feeMinor: Int64? = nil
+        if !feeText.trimmingCharacters(in: .whitespaces).isEmpty {
+            guard let f = Splitter.parseMinor(feeText.replacingOccurrences(of: ",", with: ".")) else { error = "Enter the fee like 2.50, or leave it empty"; return }
+            feeMinor = f
+        }
+        let newId = store.upcomingId
+        if store.add(title: title, amountMinor: m, currency: currency, category: (catChoice ?? Insights.categorize(title)).rawValue, paidBy: who.isEmpty ? "Me" : who, participants: people, business: business, payment: payment, home: rates.homeCurrency, rates: rates.rates, heading: heading) {
             store.ledgers.setLast(heading)
-            title = ""; amount = ""
+            // the fee is a second expense under Fees: same heading, payment and currency, shared only by the payer
+            if let f = feeMinor, let main = store.expenses.last(where: { $0.id == newId }) { store.append(Fees.expenseFor(main, feeMinor: f, home: rates.homeCurrency, rates: rates.rates)) }
+            // the receipt photo stays private on this phone (never in the decoy, never in a backup)
+            if keepPhoto, model.mode != .decoy, let img = pendingPhoto { store.receipts.save(img, for: newId) }
+            title = ""; amount = ""; feeText = ""; pendingPhoto = nil; scanMsg = ""; catChoice = nil
+            mode = .history
         } else { error = "Enter what it was for" }
     }
 
@@ -258,14 +348,18 @@ struct ExpensesView: View {
     @ViewBuilder private func payCard(items: [Expense]) -> some View {
         let transfers = Splitter.settle(items)
         BrandCard(title: "Who pays whom") {
+            MoneyHint(SettleText.shortList)
             if transfers.isEmpty { Text("Everyone is even.").foregroundStyle(Brand.ivory) }
             ForEach(Array(transfers.enumerated()), id: \.offset) { _, t in
                 HStack {
                     Text("\(t.from) pays \(t.to)  \(Splitter.format(t.amountMinor)) \(t.currency)").foregroundStyle(Brand.ivory)
                     Spacer()
                     // records the repayment, so the debt is cleared and the list stays accurate. It is not counted as spending.
-                    Button("Mark paid") { store.addSettlement(from: t.from, to: t.to, amountMinor: t.amountMinor, currency: t.currency, heading: selected ?? formLedger) }.foregroundStyle(Brand.gold)
+                    Button("Mark paid") { store.addSettlement(from: t.from, to: t.to, amountMinor: t.amountMinor, currency: t.currency, heading: selected ?? formLedger) }.foregroundStyle(Brand.gold).frame(minHeight: Space.minTouch)
                 }
+            }
+            if !transfers.isEmpty {
+                ShareLink(item: SettleMessage.build(heading: selected ?? "All headings", lines: SettleMessage.lines(transfers))) { Text("Send a reminder message").font(.subheadline.weight(.semibold)).foregroundStyle(Brand.gold).frame(minHeight: Space.minTouch) }.accessibilityIdentifier("send-reminder")
             }
         }
     }
@@ -282,8 +376,9 @@ struct ExpensesView: View {
                         Text("\(Splitter.format(e.amountMinor)) \(e.currency)\(approx(e, home, rateMap)), paid by \(e.paidBy)").font(.footnote).foregroundStyle(Brand.muted)
                     }
                     Spacer()
-                    Button("Delete") { store.delete(e.id) }.foregroundStyle(Brand.gold)
+                    Button("Delete") { store.delete(e.id) }.foregroundStyle(Brand.gold).frame(minHeight: Space.minTouch)
                 }
+                if store.receipts.has(e.id) { Button("View receipt photo") { viewReceipt = e.id }.font(.footnote.weight(.semibold)).foregroundStyle(Brand.gold).frame(minHeight: Space.minTouch) }
             }
         }
     }
@@ -325,7 +420,7 @@ struct ExpensesView: View {
             Button("Save / share CSV") { shareCsv(rep) }.buttonStyle(GoldButtonStyle()).disabled(rep.lines.isEmpty).opacity(rep.lines.isEmpty ? 0.4 : 1)
             if !reportMsg.isEmpty { Text(reportMsg).font(.footnote).foregroundStyle(Brand.ivory) }
             MoneyHint("Saving opens your phone's share sheet: pick Files, iCloud Drive or an email app to keep the file.")
-            MoneyHint("Receipt photos are not kept by Travel Buddy, so keep the paper receipts.")
+            MoneyHint("Reports do not include receipt photos (a photo you kept stays private on this phone). Keep the paper or original receipts.")
         }
     }
 

@@ -48,7 +48,7 @@ struct MapLibreView: UIViewRepresentable {
 /// Offline map areas kept on the phone by the map library. Each download is started by the user.
 @MainActor @Observable
 final class OfflineMaps {
-    struct Area: Identifiable { let id: Int; let pack: MLNOfflinePack; let name: String; let bytes: Int64; let complete: Bool; let percent: Int }
+    struct Area: Identifiable { let id: Int; let pack: MLNOfflinePack; let name: String; let bytes: Int64; let complete: Bool; let percent: Int; var box: [Double]? = nil }
     private(set) var areas: [Area] = []
     var message = ""
     private var observer: NSObjectProtocol?
@@ -68,7 +68,7 @@ final class OfflineMaps {
         areas = packs.enumerated().map { i, p in
             let pr = p.progress
             return Area(id: i, pack: p, name: Self.name(of: p), bytes: Int64(pr.countOfBytesCompleted), complete: p.state == .complete,
-                        percent: pr.countOfResourcesExpected == 0 ? 0 : Int(pr.countOfResourcesCompleted * 100 / pr.countOfResourcesExpected))
+                        percent: pr.countOfResourcesExpected == 0 ? 0 : Int(pr.countOfResourcesCompleted * 100 / pr.countOfResourcesExpected), box: Self.box(of: p))
         }
     }
 
@@ -85,18 +85,28 @@ final class OfflineMaps {
         refresh()
     }
 
-    func save(name: String, west: Double, south: Double, east: Double, north: Double) {
+    /// The box saved in the pack's context: west, south, east, north (older packs have none).
+    private static func box(of pack: MLNOfflinePack) -> [Double]? {
+        guard let o = try? JSONSerialization.jsonObject(with: pack.context) as? [String: Any], let b = o["box"] as? [Double], b.count == 4 else { return nil }
+        return b
+    }
+
+    /// Starts the download. Returns false when it was refused (too big, no space); `message` then says why.
+    @discardableResult
+    func save(name: String, west: Double, south: Double, east: Double, north: Double) -> Bool {
+        if let why = NetworkGate.shared.blockedReason(wifiOnly: OfflinePrefs.wifiOnly) { message = why; return false }      // Offline Center: Wi-Fi only
         let free = (try? URL(fileURLWithPath: NSHomeDirectory()).resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]).volumeAvailableCapacityForImportantUsage) ?? 0
         switch OfflinePlan.decide(west: west, south: south, east: east, north: north, name: name, freeBytes: free) {
-        case .refuse(let m): message = m
+        case .refuse(let m): message = m; return false
         case .go(let z, _, let m):
             message = m
             let bounds = MLNCoordinateBounds(sw: CLLocationCoordinate2D(latitude: south, longitude: west), ne: CLLocationCoordinate2D(latitude: north, longitude: east))
             let region = MLNTilePyramidOfflineRegion(styleURL: mapStyleURL, bounds: bounds, fromZoomLevel: Double(MapMath.minZoom), toZoomLevel: Double(z))
-            let ctx = (try? JSONSerialization.data(withJSONObject: ["name": name])) ?? Data()
+            let ctx = (try? JSONSerialization.data(withJSONObject: ["name": name, "box": [west, south, east, north]])) ?? Data()
             MLNOfflineStorage.shared.addPack(for: region, withContext: ctx) { [weak self] pack, error in
                 DispatchQueue.main.async { if let pack = pack { pack.resume() } else { self?.message = "The area could not be saved: \(error?.localizedDescription ?? "unknown problem")." }; self?.refresh() }
             }
+            return true
         }
     }
 

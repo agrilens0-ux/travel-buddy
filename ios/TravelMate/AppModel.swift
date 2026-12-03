@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import UserNotifications
 import TravelMateCore
 
 /// Everything saved for one "side" of the app: the real data, or the empty decoy that the duress PIN opens.
@@ -11,6 +12,8 @@ final class Stores {
     let plan: PlanStore, checkIn: CheckInStore, packing: PackingStore, medical: MedicalStore, extras: BackupExtras, places: PlacesStore, chat: ChatStore, phrases: PhraseCacheBox, ai: AiSettingsStore, aiBox: AiGatewayBox, clients: ClientStore, stays: StayStore, facts: FactsStore, rateWatch: RateWatch, nearby: NearbyStore, country: CountryService
 
     let savedPlans: SavedPlansStore     // planner package: saved Trip Planner plans
+    let trips: TripsModel                 // trip package: tm_trips (trips, active, links)
+    let planKV: FileKeyValue?, readyKV: FileKeyValue?   // trip package: tm_plan (extras) and tm_tready (Ready, Packing, Pickup, hotel facts); nil in decoy mode
 
     init(root: URL, decoy: Bool, keyService: String? = nil) {
         self.root = root; self.decoy = decoy
@@ -28,6 +31,11 @@ final class Stores {
         chat.onPurge = { [convs] before in convs.purgeOlderThan(before) }; chat.purge()      // notes package: finished conversations follow the same "keep for N days" rule
         clients = ClientStore(directory: root); stays = StayStore(directory: root); facts = FactsStore(directory: root); rateWatch = RateWatch(directory: root); nearby = NearbyStore(directory: root); country = CountryService()
         savedPlans = SavedPlansStore(directory: root)      // planner package
+        trips = TripsModel(directory: root, decoy: decoy)
+        planKV = decoy ? nil : FileKeyValue(url: root.appendingPathComponent("tm_plan.json")); readyKV = decoy ? nil : FileKeyValue(url: root.appendingPathComponent("tm_tready.json"))
+        plan.attach(planKV.map { PlanExtraStore($0) })
+        ActiveTripBridge.source = TripsModelSource(trips)      // Home, Money and Insights read the active trip through this
+        ReadinessCache.value = [:]
     }
 }
 
@@ -56,12 +64,19 @@ final class AppModel {
     }
 
     func unlock(_ pin: String) {
+        let wait = pins.delayRemainingMs()
+        if wait > 0 { message = "Too many wrong tries. Wait \(PinDelay.describe(wait)) before trying again."; return }      // a delay never counts as a wrong try
         switch pins.check(pin) {
         case .main: pins.resetFailures(); open(.real)
         case .duress: pins.resetFailures(); open(.decoy)
         case .wrong:
+            pins.noteWrongForDelay()
             if pins.recordFailure() { wipeReal(); message = "Too many wrong PINs. The data on this phone was erased." }
-            else { message = "Wrong PIN." + (pins.wipeLimit > 0 ? " \(max(pins.wipeLimit - pins.failures, 0)) tries left before the data is erased." : "") }
+            else {
+                let w = pins.delayRemainingMs()
+                message = "Wrong PIN." + (pins.wipeLimit > 0 ? " \(max(pins.wipeLimit - pins.failures, 0)) tries left before the data is erased." : "")
+                    + (w > 0 ? " Wait \(PinDelay.describe(w)) before trying again." : "")
+            }
         }
     }
 
@@ -70,11 +85,16 @@ final class AppModel {
     /// Erases the real data and its keys. The decoy and the PINs stay.
     func wipeReal() {
         stores = nil
-        try? FileManager.default.removeItem(at: base.appendingPathComponent("real"))
+        for f in WipeList.folders { try? FileManager.default.removeItem(at: base.appendingPathComponent(f)) }      // notes, documents, receipts, places, plans, trips ... all live here
         AiSettingsStore().wipe()                                      // the AI keys and settings go too
-        for s in ["com.travelbuddy.app.vault", "com.travelbuddy.app.medical"] {
+        let d = UserDefaults.standard
+        for k in WipeList.defaultsKeys { d.removeObject(forKey: k) }                                           // every settings key that can hold personal data (see Core WipeList)
+        for k in d.dictionaryRepresentation().keys where WipeList.defaultsPrefixes.contains(where: { k.hasPrefix($0) }) { d.removeObject(forKey: k) }
+        for s in WipeList.keychainServices {
             SecItemDelete([kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: s] as CFDictionary)
         }
+        UNUserNotificationCenter.current().removeAllPendingNotificationRequests()                               // reminders, document alerts, check-in
+        UNUserNotificationCenter.current().removeAllDeliveredNotifications()
         pins.resetFailures()
     }
 

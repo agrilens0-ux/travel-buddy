@@ -93,17 +93,7 @@ struct TopBar: View {
 
 /// What the "HQ" microphone says on iPhone. Honest: the clearer-listening model is Android-only for now.
 struct HqInfoSheet: View {
-    @Environment(\.dismiss) private var dismiss
-    var body: some View {
-        VStack(alignment: .leading, spacing: Space.m) {
-            Text("Clearer listening is Android-only for now").font(Brand.display(26, weight: .bold)).foregroundStyle(Brand.ivory)
-            Text("On Android this is an optional speech model you can download for clearer listening in Speak and Talk.").font(.body).foregroundStyle(Brand.ivory)
-            Text("On iPhone, Speak and Talk use Apple's own speech recognition, which is built in. It can work offline for many languages once the language is downloaded in iOS Settings. Nothing is switched on or downloaded here.").font(.body).foregroundStyle(Brand.muted)
-            Spacer(minLength: 0)
-            Button("Got it") { dismiss() }.buttonStyle(GoldButtonStyle()).accessibilityIdentifier("hq-close")
-        }
-        .padding(Space.xl).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).background(Brand.obsidian.ignoresSafeArea()).presentationDetents([.medium])
-    }
+    var body: some View { ListeningSettingsSheet() }
 }
 
 extension View {
@@ -142,7 +132,7 @@ struct MainTab: View {
         case NavData.HOME: HomeView()
         case NavData.TRANSLATE: TranslateContent(sub: sub)
         case NavData.EXPLORE: ExploreContent(sub: sub)
-        case NavData.TRIP: TripHubView()
+        case NavData.TRIP: TripDashboardView()
         default: MoneyContent(sub: sub)
         }
     }
@@ -154,7 +144,7 @@ struct TranslateContent: View {
         if #available(iOS 18.0, *) {
             switch sub {
             case "Talk": TalkView()
-            case "Chat": ChatTab()
+            case "Chat": ChatView()
             case "Camera": CameraTranslateView()
             default: SpeakView()
             }
@@ -182,9 +172,9 @@ struct ExploreContent: View {
         switch sub {
         case "Nearby": NearbyHost(category: nav.nearbyCategory, openId: nav.nearbyOpenId)
         case "Places": PlacesTab()
-        case "Guide": AskGuideView(kind: .guide)
+        case "Guide": GuideTab()
         case "Planner": PlannerTab()
-        default: MapScreen()
+        default: ExploreMapsView()
         }
     }
 }
@@ -203,13 +193,8 @@ struct NearbyHost: View {
 struct PlacesTab: View {
     @Environment(AppNav.self) private var nav
     var body: some View {
-        VStack(spacing: Space.s) {
-            SegmentedTabs(labels: ["All places", "This month"], selected: nav.placesThisMonth ? "This month" : "All places") { nav.placesThisMonth = $0 == "This month" }
-                .padding(.horizontal, Space.screen)
-            Group {
-                if nav.placesThisMonth { MonthGuideView(onOpenPlanner: openPlanner) } else { DestinationsView(onOpenPlanner: openPlanner) }
-            }.frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
+        // the chips inside the list (All, India, International, This month, Wishlist, Filters) replace the old switch
+        DestinationsView(onOpenPlanner: openPlanner, thisMonth: nav.placesThisMonth).frame(maxWidth: .infinity, maxHeight: .infinity)
     }
     /// "See a sample itinerary" and "Add to my trip planner" open the Planner on that country.
     private func openPlanner(_ iso: String) { nav.plannerCountry = iso; nav.open("Explore", "Planner") }
@@ -219,13 +204,8 @@ struct PlacesTab: View {
 struct PlannerTab: View {
     @Environment(AppNav.self) private var nav
     var body: some View {
-        VStack(spacing: Space.s) {
-            HStack(spacing: Space.s) {
-                NavigationLink { PlanDayView() } label: { Text("Plan my day").frame(maxWidth: .infinity) }.buttonStyle(SoftButtonStyle()).accessibilityIdentifier("planner-day")
-                NavigationLink { InsightView() } label: { Text("What might they mean?").lineLimit(1).minimumScaleFactor(0.8).frame(maxWidth: .infinity) }.buttonStyle(SoftButtonStyle())
-            }.padding(.horizontal, Space.screen)
-            TripPlannerView(initialCountry: nav.plannerCountry).frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
+        // Plan my day and What might they mean? moved to Guide > Ask AI, like Android; the older AI plan and Saved plans sit under "More" on this page
+        ExplorePlannerView(initialCountry: nav.plannerCountry).frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
@@ -274,6 +254,18 @@ struct PageScreen: View {
         case "Travels": TravelsView()
         case "MyDetails": MyDetailsView()
         case "Settings": AiSettingsView()
+        case "Offline": OfflineCenterView()
+        case "AllSettings": AllSettingsView()
+        case "Help": HelpView()
+        case "HelpHowTo": HelpDocView(file: "howto")
+        case "HelpPrivacy": HelpDocView(file: "privacy")
+        case "HelpTerms": HelpDocView(file: "terms")
+        case "HelpCredits": HelpDocView(file: "credits")
+        case "HelpAbout": AboutView()
+        case "HelpReport": ReportProblemView()
+        case "GuideAsk": AskGuideView(kind: .guide)          // Explore > Guide > Ask AI
+        case "GuidePlanDay": PlanDayView()
+        case "GuideInsight": InsightView()
         case IosPages.savedPlaces: PlacesView()
         case IosPages.directions: DirectionsView()
         case IosPages.medical: MedicalCardView()
@@ -290,6 +282,9 @@ enum IosPages {
     static let savedPlaces = "SavedPlaces", directions = "Directions", medical = "Medical", tripSheet = "TripSheet", allowance = "Allowance", payCompare = "PayCompare"
     static func title(_ page: String) -> String {
         switch page {
+        case "GuideAsk": return "Ask the guide"
+        case "GuidePlanDay": return "Plan my day"
+        case "GuideInsight": return "What might they mean?"
         case savedPlaces: return "Saved places"
         case directions: return "Directions"
         case medical: return "Medical card"

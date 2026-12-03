@@ -12,7 +12,14 @@ struct LockView: View {
             SecureField("PIN", text: $pin).keyboardType(.numberPad).textContentType(.oneTimeCode).multilineTextAlignment(.center).font(.title)
                 .padding().background(.thinMaterial, in: RoundedRectangle(cornerRadius: 12)).frame(maxWidth: 240)
                 .onSubmit { go() }
-            Button("Unlock") { go() }.buttonStyle(.borderedProminent).disabled(pin.isEmpty)
+            // after 5 wrong tries the lock screen waits (30 s, 1, 5, 15, 30 min), counting down here, same as Android
+            TimelineView(.periodic(from: .now, by: 1)) { _ in
+                let wait = model.pins.delayRemainingMs()
+                VStack(spacing: 12) {
+                    Button("Unlock") { go() }.buttonStyle(.borderedProminent).disabled(pin.isEmpty || wait > 0)
+                    if wait > 0 { Text("Too many wrong tries. Wait \(PinDelay.describe(wait)).").foregroundStyle(.red).multilineTextAlignment(.center).accessibilityIdentifier("pin-delay") }
+                }
+            }
             if !model.message.isEmpty { Text(model.message).foregroundStyle(.red).multilineTextAlignment(.center).padding(.horizontal) }
         }.padding()
     }

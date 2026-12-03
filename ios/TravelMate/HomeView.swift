@@ -57,6 +57,7 @@ struct HomeView: View {
     @State private var notificationsOn = true
     @State private var showAll = false
     @State private var editing = false
+    @State private var editingHome = false
     @State private var lastFix: LatLon?
     @State private var mapAreas = 1          // 1 until the offline map list has loaded, so Home does not claim a problem it has not checked
     @State private var mapsChecked = false
@@ -71,18 +72,10 @@ struct HomeView: View {
         ScrollView {
             LazyVStack(spacing: Space.between) {
                 TimelineView(.periodic(from: now, by: 15)) { tl in hero(tl.date) }
-                // ---- Do it now: one-tap shortcuts (they need no database and no network) ----
-                VStack(spacing: Space.s) {
-                    HomeSection(title: "Do it now", actionLabel: "Edit shortcuts") { editing = true }
-                    shortcutGrid
-                }
-                nextUp(ctx)
-                aroundYou
-                readyToGo
-                safety
-                modeRow
-                thisMonth
-                moreOptions(ctx)
+                // the cards below the greeting, in the order the person chose (Edit home); the default order is in HomeCards
+                ForEach(HomeCards.visible(settings.homeCards), id: \.self) { c in card(c, ctx) }
+                Button { editingHome = true } label: { Label("Edit home", systemImage: "slider.horizontal.3").font(.subheadline.weight(.semibold)).foregroundStyle(Brand.gold).frame(maxWidth: .infinity, minHeight: Space.minTouch) }
+                    .buttonStyle(.plain).accessibilityIdentifier("edit-home-bottom")
                 BrandFooter()
             }
             .padding(.horizontal, Space.screen).padding(.top, Space.xs)
@@ -94,7 +87,31 @@ struct HomeView: View {
                 if let packs = MLNOfflineStorage.shared.packs { mapAreas = packs.count; mapsChecked = true } else { try? await Task.sleep(nanoseconds: 700_000_000) }
             }
         }
+        .sheet(isPresented: $editingHome) { EditHomeSheet(saved: settings.homeCards) { settings.homeCards = $0 } }
         .sheet(isPresented: $editing) { EditShortcutsSheet(start: Shortcuts.current(settings.shortcuts, settings.mode), mostUsed: settings.shortcutsUse, mode: settings.mode) { keys, byUse in settings.shortcuts = Shortcuts.encode(keys); settings.shortcutsUse = byUse } }
+    }
+
+    /// One card of the dashboard. The order and which are shown is `HomeCards` (saved as `home_cards`).
+    @ViewBuilder private func card(_ c: HomeCards.Card, _ ctx: TravelContext) -> some View {
+        switch c {
+        case .trip: HomeTripCard()
+        case .shortcuts:
+            // ---- Do it now: one-tap shortcuts (they need no database and no network) ----
+            VStack(spacing: Space.s) {
+                HomeSection(title: "Do it now", actionLabel: "Edit shortcuts") { editing = true }
+                shortcutGrid
+            }
+        case .today: HomeTodayCard()
+        case .next: nextUp(ctx)
+        case .money: HomeMoneyCard()
+        case .offline: HomeOfflineCard(mapAreas: mapAreas)
+        case .around: aroundYou
+        case .ready: readyToGo
+        case .safety: safety
+        case .mode: modeRow
+        case .month: thisMonth
+        case .tips: moreOptions(ctx)
+        }
     }
 
     // MARK: 1. greeting
@@ -124,6 +141,10 @@ struct HomeView: View {
                     Spacer(minLength: 0)
                 }.frame(minHeight: Space.minTouch).contentShape(Rectangle())
             }.buttonStyle(.plain).accessibilityLabel(title).accessibilityHint("Opens My details").accessibilityIdentifier("home-greeting")
+                .overlay(alignment: .trailing) {
+                    Button { editingHome = true } label: { Image(systemName: "slider.horizontal.3").foregroundStyle(.white).frame(width: Space.minTouch, height: Space.minTouch).contentShape(Rectangle()) }
+                        .buttonStyle(.plain).accessibilityLabel("Edit home").accessibilityIdentifier("edit-home")
+                }
             HStack(spacing: Space.s) {
                 clock("HERE · \(HomeClock.city(here.identifier))", HomeClock.time(now, zone: here, twentyFourHour: false), HomeClock.day(now, zone: here))
                 Button { nav.open("More", "Time") } label: {
