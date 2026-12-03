@@ -54,9 +54,9 @@ object LiveSources {
     val BOOKING = LiveSource("bk", HotelParsers.BOOKING, CompareKind.HOTELS, true, "Booking.com", 3, scrolls = 2, scrollPx = 3000, clicks = listOf("load more results"), retryOnEmpty = true, mb = 3.6, about = "Many hotels, most countries")
     val AIRBNB = LiveSource("abb", HotelParsers.AIRBNB, CompareKind.HOTELS, false, "Airbnb", 5, mb = 5.5, about = "Homes and apartments, not hotels; off unless you switch it on")
 
-    val CLEARTRIP = LiveSource("ct", FlightParsers.CLEARTRIP, CompareKind.FLIGHTS, true, "Cleartrip", 3, scrolls = 2, mb = 3.7, late = true, about = "Best effort: this site often shows an empty page")
-    val EDREAMS = LiveSource("ed", FlightParsers.EDREAMS, CompareKind.FLIGHTS, true, "eDreams", 3, scrolls = 3, timeoutMs = 45_000, mb = 14.5, late = true, about = "Heavy page, about 15 MB, read last; prices often higher than other sites")
-    val GOOGLE_HOTELS = LiveSource("gh", HotelParsers.GOOGLE_HOTELS, CompareKind.HOTELS, true, "Google Hotels", 3, scrolls = 1, mb = 6.9, late = true, about = "Best effort: Google sometimes shows no results; prices only shown in rupees")
+    val CLEARTRIP = LiveSource("ct", FlightParsers.CLEARTRIP, CompareKind.FLIGHTS, false, "Cleartrip", 3, scrolls = 2, mb = 3.7, late = true, about = "Best effort, off unless you switch it on: often shows too few flights")
+    val EDREAMS = LiveSource("ed", FlightParsers.EDREAMS, CompareKind.FLIGHTS, false, "eDreams", 3, scrolls = 3, timeoutMs = 45_000, mb = 14.5, late = true, about = "Heavy: about 15 MB, read last; off unless you switch it on; prices often higher than other sites")
+    val GOOGLE_HOTELS = LiveSource("gh", HotelParsers.GOOGLE_HOTELS, CompareKind.HOTELS, false, "Google Hotels", 3, scrolls = 1, mb = 6.9, late = true, about = "Best effort, off unless you switch it on: nightly price, rupees only, Google sometimes shows no results")
 
     val ALL: List<LiveSource> = listOf(GOOGLE, SKIPLAGGED, BOOKING_FLIGHTS, HAPPY, TRIP, CLEARTRIP, EDREAMS, OYO, FAB, TREEBO, BOOKING, GOOGLE_HOTELS, AIRBNB)
     fun of(kind: CompareKind) = ALL.filter { it.kind == kind }

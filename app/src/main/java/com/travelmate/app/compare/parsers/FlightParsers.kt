@@ -253,33 +253,36 @@ object FlightParsers {
         return Txt.uniqueBy(cards.filter { it.route == main }.map { it.row }) { "${it.airline}|${it.depart}|${it.arrive}|${it.priceNum}" }
     }
 
-    private val CT_CODE = Regex("^[A-Z0-9]{2} \\d{1,4}$")
+    private val CT_CODE = Regex("^[A-Z0-9]{2}[ -]\\d{1,4}$")
     private val CT_TIME = Regex("^\\d{2}:\\d{2}$")
     private val CT_DUR = Regex("^\\d+h( \\d+m)?$")
-    private val CT_STOPS = Regex("^(Non stop|\\d+ Stops?)$", RegexOption.IGNORE_CASE)
+    private val CT_STOPS = Regex("^(Non[ -]?stop|\\d+ Stops?)$", RegexOption.IGNORE_CASE)
 
     /**
-     * Cleartrip. A card: `SpiceJet | SG 613 | 22:30 | Mumbai | 2h 20m | Non stop | 00:50 | 18 Dec | New Delhi | ₹6,911 | Book | ...`. The first price line after the
-     * arrival is the fare. Cards from another airport of the same city (`Navi Mumbai (NMI)`) are dropped: only the most common start/end pair is kept.
+     * Cleartrip. Two layouts were seen (the site switches between them): (A) `SpiceJet | SG 613 | 22:30 | Mumbai | 2h 20m | Non stop | 00:50 | 18 Dec | New Delhi | ₹6,911 | Book`, and
+     * (B) `Air India Express | IX-1464 | 05:30 | 2h 5m | Non-stop | 07:35 | ₹7,213 | Book`. The first price line after the arrival is the fare. Cards of another airport
+     * (a `Flight departs from nearby airport` line above, or a `Navi Mumbai (NMI)` place line) are dropped. The same card is often listed twice: kept once.
      */
     fun cleartrip(lines: List<String>): List<FlightRow> {
         val starts = lines.indices.filter { it > 0 && CT_CODE.matches(lines[it]) && CT_TIME.matches(lines.getOrElse(it + 1) { "" }) }
-        class Card(val row: FlightRow, val route: String)
-        val cards = ArrayList<Card>()
+        val out = ArrayList<FlightRow>()
         for ((n, s) in starts.withIndex()) {
             val e = if (n + 1 < starts.size) starts[n + 1] - 1 else lines.size
             val b = lines.subList(s + 1, maxOf(s + 1, e))          // b[0] = departure time
-            val dur = b.getOrNull(2) ?: ""; val stops = b.getOrNull(3) ?: ""
-            if (!CT_DUR.matches(dur) || !CT_STOPS.matches(stops) || !CT_TIME.matches(b.getOrNull(4) ?: "")) continue
+            if (lines.subList(maxOf(0, s - 6), s).any { it.contains("nearby airport", true) }) continue
             val priceAt = b.indexOfFirst { isRupee(it) }
-            if (priceAt < 5) continue
-            val from = b.getOrNull(1) ?: ""; val to = b[priceAt - 1]
+            if (priceAt < 3) continue
+            val card = b.subList(0, priceAt)
+            if (card.any { Regex("\\([A-Z]{3}\\)$").containsMatchIn(it) }) continue
+            val times = card.filter { CT_TIME.matches(it) }
+            val dur = card.firstOrNull { CT_DUR.matches(it) } ?: continue
+            val stops = card.firstOrNull { CT_STOPS.matches(it) } ?: continue
+            if (times.size < 2) continue
             val airline = lines[s - 1]
-            if (airline.isBlank() || CT_TIME.matches(airline) || airline == "Book") continue
-            cards += Card(FlightRow(CLEARTRIP, airline, b[0], b[4], dur, if (stops.startsWith("Non", true)) "Non-stop" else stops.replace("Stops", "stops").replace("Stop", "stop"), b[priceAt].replace(" ", ""), num(b[priceAt])), "$from>$to")
+            if (airline.isBlank() || CT_TIME.matches(airline) || airline == "Book" || airline.contains("nearby airport", true) || airline.startsWith("Partial")) continue
+            out += FlightRow(CLEARTRIP, airline, times[0], times[1], dur, if (stops.startsWith("Non", true)) "Non-stop" else stops.replace("Stops", "stops").replace("Stop", "stop"), b[priceAt].replace(" ", ""), num(b[priceAt]))
         }
-        val main = cards.groupingBy { it.route }.eachCount().maxByOrNull { it.value }?.key ?: return emptyList()
-        return Txt.uniqueBy(cards.filter { it.route == main }.map { it.row }) { "${it.airline}|${it.depart}|${it.arrive}|${it.priceNum}" }
+        return Txt.uniqueBy(out) { "${it.airline}|${it.depart}|${it.arrive}|${it.priceNum}" }
     }
 
     /** A card of the COMPARE reference layout (kind "trip"): the card ends at its `Select` line; used by the shared fixture and as a fallback. */

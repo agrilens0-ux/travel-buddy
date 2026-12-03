@@ -161,6 +161,31 @@ object HotelParsers {
         return Txt.uniqueBy(out) { "${it.name}|${it.priceNum}" }
     }
 
-    /** Google Hotels (best effort, filled in from a real read). Only rupee amounts are ever read: a page in dollars gives no rows. */
-    fun googleHotels(lines: List<String>): List<HotelRow> = emptyList()
+    private val GH_RATING = Regex("^\\d(\\.\\d)?$")
+    private val GH_COUNT = Regex("^\\(\\d[\\d.,]*K?\\)$")
+    private val GH_STARS = Regex("(\\d)-star hotel")
+
+    /**
+     * Google Hotels (best effort). Main list card: `Falcon Resorts Goa by Dia Hotels | GREAT DEAL | ₹2,560 | 4.1 | (896) | ... | 3-star hotel | ... | View prices`: name, optional
+     * GREAT DEAL tag, a rupee amount (the nightly price Google shows; taxes not stated), rating out of 5, review count. The sponsored block at the top (`4.1/5` with a booking-site
+     * line) is advertising and is not read. Only rupee amounts are ever read: a page in dollars gives no rows.
+     */
+    fun googleHotels(lines: List<String>): List<HotelRow> {
+        val out = ArrayList<HotelRow>()
+        for (i in 1 until lines.size - 2) {
+            if (!RUPEE_NUM.matches(lines[i]) || !GH_RATING.matches(lines[i + 1]) || !GH_COUNT.matches(lines[i + 2])) continue
+            var n = i - 1
+            if (lines[n] == "GREAT DEAL" && n > 0) n--
+            val name = lines[n].trim()
+            if (name.isBlank() || name == "GREAT DEAL" || name.startsWith("₹")) continue
+            val end = minOf(lines.size, i + 40)
+            var j = i + 3; var view = -1
+            while (j < end) { if (lines[j] == "View prices") { view = j; break }; if (RUPEE_NUM.matches(lines[j]) && j + 1 < lines.size && GH_RATING.matches(lines[j + 1])) break; j++ }
+            if (view < 0) continue
+            val price = num(lines[i])
+            val stars = lines.subList(i + 3, view).firstNotNullOfOrNull { GH_STARS.find(it)?.groupValues?.get(1)?.toInt() } ?: 0
+            out += HotelRow(GOOGLE_HOTELS, name, lines[i + 1], 5, rupees(price), price, stars = stars)
+        }
+        return Txt.uniqueBy(out) { "${it.name}|${it.priceNum}" }
+    }
 }
