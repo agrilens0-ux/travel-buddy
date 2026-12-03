@@ -113,6 +113,9 @@ fun CompareLiveCard(q: CompareQuery) {
             if (!mgr.settings.consented()) consent = true else go(force = false)
         })
     }
+    if (sameSearch && !state.running && state.hasResults) {
+        OutlinedButton(onClick = { if (!mgr.settings.consented()) consent = true else go(force = true) }, modifier = Modifier.fillMaxWidth().touchTarget()) { Text("Search again (ignores the 30 minute results)") }
+    }
     refused?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error) }
 
     if (sameSearch && !state.running) {
@@ -224,7 +227,6 @@ private fun ResultBlock(s: LiveState, q: CompareQuery, links: List<CompareLink>,
     SitesBlock(s, q, links)
     if (!s.hasResults && s.phase == Phase.DONE) Text("No prices could be read this time. Open the sites below with your search filled in.", style = MaterialTheme.typography.bodyMedium)
     if (s.hasResults) ResultList(s, q, links)
-    OutlinedButton(onClick = onAgain, modifier = Modifier.fillMaxWidth().touchTarget()) { Text("Search again (ignores the 30 minute results)") }
     HintText("A site is asked at most 3 times an hour, and one that refuses is left alone for 30 minutes.")
 }
 

@@ -79,6 +79,23 @@ class CompareRealPagesTest {
         assertTrue(FlightParsers.tripCom(l.filter { it != "IndiGo" }).isEmpty())
     }
 
+    /** DEL-GOI, read live on the emulator on 2026-12-03 (connecting flights; first versions of the parsers polluted airline names and HappyFares gave nothing). */
+    @Test fun delGoiLivePagesGiveCleanAirlines() {
+        val hf = FlightParsers.happyFares(page("happyfares-del-goi"))
+        assertTrue(hf.size == 3)
+        hf[0].let { assertEquals("Air India", it.airline); assertEquals("23:00", it.depart); assertEquals("06:20", it.arrive); assertEquals("7h 20m", it.duration); assertEquals("1 stop", it.stops); assertEquals(11387, it.priceNum) }
+        val bad = Regex("operated by|Business|Economy|[a-z][A-Z][a-z]+ ?(Air India|IndiGo)$|₹|^-$")
+        val all = mapOf("hf" to hf, "bkf" to FlightParsers.bookingFlights(page("booking-flights-del-goi")), "gf" to FlightParsers.googleFlights(page("google-flights-del-goi")),
+            "trip" to FlightParsers.tripCom(page("tripcom-del-goi")), "sk" to FlightParsers.skiplagged(page("skiplagged-del-goi")))
+        all.forEach { (k, rows) ->
+            assertTrue("$k gave rows", rows.isNotEmpty())
+            rows.forEach { r -> assertTrue("$k airline '${r.airline}'", !bad.containsMatchIn(r.airline) && r.airline.length < 45) }
+        }
+        assertTrue(all.getValue("bkf").any { it.airline == "Air India" })
+        assertEquals("Air India Express", FlightParsers.cleanGoogleAirline("Air India ExpressAir India"))
+        assertEquals("IndiGo", FlightParsers.cleanGoogleAirline("IndiGo")); assertEquals("Air India", FlightParsers.cleanOperatedBy("Air India, operated by Air India Express"))
+    }
+
     @Test fun bookingFlights() {
         val r = FlightParsers.bookingFlights(page("booking-flights-bom-del"))
         assertEquals(15, r.size)

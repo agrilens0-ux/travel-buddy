@@ -43,7 +43,7 @@ object FlightParsers {
                 if (price.isNotEmpty() && detail != null) {
                     val d = detail
                     val rest = d.groupValues[4].trim()
-                    val airline = rest.ifBlank { lines.getOrNull(detailAt + 1).orEmpty() }.trim()
+                    val airline = cleanGoogleAirline(rest.ifBlank { lines.getOrNull(detailAt + 1).orEmpty() }.trim())
                     val dur = (d.groupValues[2].ifBlank { "" } + (if (d.groupValues[3].isNotBlank()) " " + d.groupValues[3] else "")).trim()
                     if (Regex("[A-Za-z]{3,}").containsMatchIn(airline) && !NOT_AN_AIRLINE.containsMatchIn(airline)) {
                         out += FlightRow(GOOGLE, airline, dep, arr, dur, if (d.groupValues[1] == "Nonstop") "Nonstop" else d.groupValues[1], price.replace(" ", ""), num(price))
@@ -54,6 +54,14 @@ object FlightParsers {
         }
         return out.filter { it.priceNum > 0 }
     }
+
+    private val GLUED = Regex("^(.+?[a-z])(Air India Express|Air India|IndiGo|SpiceJet|Akasa Air|Vistara|Alliance Air)$")
+
+    /** Google writes a code-share as two names with no space ("Air India ExpressAir India"): the first is the airline sold. */
+    fun cleanGoogleAirline(a: String): String = GLUED.find(a)?.groupValues?.get(1) ?: a
+
+    /** Booking.com says "Air India, operated by Air India Express": the airline sold is the part before the comma. */
+    fun cleanOperatedBy(a: String): String = a.substringBefore(", operated by").trim()
 
     private val SK_SELECT = Regex("^Select flight from ([A-Z]{3}) at (\\d{1,2}:\\d{2} ?[AP]M) to ([A-Z]{3}) at (\\d{1,2}:\\d{2} ?[AP]M)$")
     private val SK_DUR = Regex("^\\d+h(\\s?\\d+\\s?min)?$")
@@ -138,7 +146,7 @@ object FlightParsers {
             var k = arrIdx + 1
             while (k < priceIdx) {
                 val l = block[k]
-                if (l.isNotBlank() && l != "·" && !BK_DATE.matches(l) && !BK_FARE.matches(l) && !BK_TIME.matches(l) && !Regex("^[A-Z]{3}$").matches(l) && Regex("[A-Za-z]{3,}").containsMatchIn(l)) { airline = l; break }
+                if (l.isNotBlank() && l != "·" && !BK_DATE.matches(l) && !BK_FARE.matches(l) && !BK_TIME.matches(l) && !Regex("^[A-Z]{3}$").matches(l) && Regex("[A-Za-z]{3,}").containsMatchIn(l)) { airline = cleanOperatedBy(l); break }
                 k++
             }
             if (airline.isBlank()) continue
@@ -153,14 +161,15 @@ object FlightParsers {
     private val HF_CODE = Regex("^[A-Z0-9]{2}-\\d{1,4}$")
     private val HF_TIME = Regex("^\\d{2}:\\d{2}$")
     private val HF_DUR = Regex("^(\\d+)h\\s?:\\s?(\\d+)m$")
-    private val HF_STOPS = Regex("^(Non-?stop|\\d+ Stops?)$", RegexOption.IGNORE_CASE)
+    private val HF_STOPS = Regex("^(Non-?stop|\\d+ (Stops?|changes?))$", RegexOption.IGNORE_CASE)
 
     /**
      * HappyFares (domestic India). A card: `Air India | AI-2928 | 06:30 | BOM (T: 2) | 02h : 15m | 08:45 | DEL (T: 3) | Non-stop | Airbus A320neo | ₹7,427 | ₹7,227 | Lock this fare | ₹200 instant off`.
      * The first amount is struck through, the second is the fare charged; a "₹200 instant off" line is a discount, not a fare.
      */
     fun happyFares(lines: List<String>): List<FlightRow> {
-        val codes = lines.indices.filter { it > 0 && HF_CODE.matches(lines[it]) && HF_TIME.matches(lines.getOrElse(it + 1) { "" }) }
+        // a connecting flight has one more line (a number such as "603") between the flight code and the first time
+        val codes = lines.indices.filter { it > 0 && HF_CODE.matches(lines[it]) && (1..3).any { k -> HF_TIME.matches(lines.getOrElse(it + k) { "" }) } }
         val out = ArrayList<FlightRow>()
         for ((n, c) in codes.withIndex()) {
             val e = if (n + 1 < codes.size) codes[n + 1] - 1 else lines.size
@@ -172,7 +181,7 @@ object FlightParsers {
             if (prices.isEmpty() || times.size < 2) continue
             val charged = if (prices.size == 2 && num(prices[1]) < num(prices[0])) prices[1] else prices[0]
             val dur = dm?.let { "${it.groupValues[1].toInt()}h ${it.groupValues[2]}m" } ?: ""
-            out += FlightRow(HAPPY, lines[c - 1], times[0], times[1], dur, if (stops.equals("Nonstop", true)) "Non-stop" else stops, charged.replace(" ", ""), num(charged))
+            out += FlightRow(HAPPY, lines[c - 1], times[0], times[1], dur, if (stops.equals("Nonstop", true)) "Non-stop" else stops.replace(Regex("(?i)change"), "stop"), charged.replace(" ", ""), num(charged))
         }
         return Txt.uniqueBy(out) { "${it.airline}|${it.depart}|${it.priceNum}" }
     }
@@ -198,7 +207,7 @@ object FlightParsers {
             for (k in lastPrice + 1 until block.size) {
                 val l = block[k]
                 if (Regex("^Trip\\.com offers").containsMatchIn(l)) break
-                if (TR_SKIP.containsMatchIn(l)) continue
+                if (TR_SKIP.containsMatchIn(l) || l.contains('₹') || l == "-" || Regex("^(Business|Economy|Premium|First)\\b").containsMatchIn(l)) continue
                 if (Regex("[A-Za-z]{3,}").containsMatchIn(l) && l.length < 45) { airline = l; break }
             }
             if (airline.isBlank()) continue

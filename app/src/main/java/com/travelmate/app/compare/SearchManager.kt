@@ -47,6 +47,7 @@ object SearchManager {
     private var runJob: Job? = null
     private val memory = LinkedHashMap<String, LiveState>()
     private var loaded = false
+    private var previous: LiveState? = null
 
     private val reader by lazy { SiteReader(app) }
     private val startGate = StartGate()
@@ -115,6 +116,7 @@ object SearchManager {
         val now = System.currentTimeMillis()
         val sites = (run.map { SiteState(it.id, it.name, it.linkName, SiteStatus.QUEUED) } + skip.map { (s, why) -> SiteState(s.id, s.name, s.linkName, SiteStatus.SKIPPED, note = why) })
             .sortedBy { LiveSources.ALL.indexOf(LiveSources.byId(it.id)) }
+        previous = (memory[key] ?: _state.value.takeIf { it.key == key })?.takeIf { it.hasResults }
         _state.value = LiveState(Phase.RUNNING, q, key, sites, message = "Reading prices from ${run.size} sites", startedAtMs = now)
         KeepAliveService.start(app)
         val fromTerms = terms(q.from, cities); val toTerms = terms(q.to, cities)
@@ -129,6 +131,9 @@ object SearchManager {
         if (!_state.value.running) return
         runJob?.cancel()
         finish(cancelled = true)
+        // cancelled before anything new was read: the earlier results of the same search are still the best there is, so they come back
+        val p = previous
+        if (p != null && !_state.value.hasResults) { _state.value = p.copy(fromCache = true); save() }
     }
 
     private fun setSite(id: String, f: (SiteState) -> SiteState) = _state.update { s -> s.copy(sites = s.sites.map { if (it.id == id) f(it) else it }) }
@@ -158,8 +163,8 @@ object SearchManager {
     private suspend fun runOne(src: LiveSource, q: CompareQuery, fromTerms: List<String>, toTerms: List<String>) {
         // politeness: a site left alone after a block, or already asked 3 times this hour, is not asked again
         when (val g = polite.gate(src.name)) {
-            is Politeness.Gate.Blocked -> { setSite(src.id) { it.copy(status = SiteStatus.PAUSED, note = "blocked earlier: left alone for ${polite.minutesUntilOpen(src.name)} min. Open the link instead.") }; progress(); return }
-            is Politeness.Gate.RateLimited -> { setSite(src.id) { it.copy(status = SiteStatus.PAUSED, note = "cooling down for about ${polite.minutesUntilOpen(src.name)} min (3 searches an hour per site)") }; progress(); return }
+            is Politeness.Gate.Blocked -> { setSite(src.id) { it.copy(status = SiteStatus.PAUSED, note = "blocked earlier: left alone for ${polite.minutesUntilOpen(src.name)} min. Open the link instead.") }; carryOver(src); progress(); return }
+            is Politeness.Gate.RateLimited -> { setSite(src.id) { it.copy(status = SiteStatus.PAUSED, note = "cooling down for about ${polite.minutesUntilOpen(src.name)} min (3 searches an hour per site)") }; carryOver(src); progress(); return }
             Politeness.Gate.Open -> {}
         }
         val wait = startGate.reserve(System.currentTimeMillis())
@@ -179,6 +184,18 @@ object SearchManager {
             }
             apply(src, res, out.seconds)
             break
+        }
+    }
+
+    /** A paused site is not asked again, but what it gave in the earlier search of the same trip (under 30 minutes ago) stays in the list. */
+    private fun carryOver(src: LiveSource) {
+        val p = previous ?: return
+        if (System.currentTimeMillis() - p.readAtMs > LiveCache.MAX_AGE_MS) return
+        val f = p.rawFlights[src.name]; val h = p.rawHotels[src.name]
+        if (f == null && h == null) return
+        _state.update { s ->
+            s.copy(rawFlights = if (f != null) s.rawFlights + (src.name to f) else s.rawFlights, rawHotels = if (h != null) s.rawHotels + (src.name to h) else s.rawHotels,
+                readAtMs = maxOf(s.readAtMs, p.readAtMs), sites = s.sites.map { if (it.id == src.id) it.copy(note = it.note + ". Its prices from the earlier search are still listed.") else it }).remerged()
         }
     }
 
