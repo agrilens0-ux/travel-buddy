@@ -14,6 +14,9 @@ final class ScreenTourUITests: XCTestCase {
             for b in ["Allow While Using App", "Allow", "OK", "Don’t Allow", "Don't Allow"] where alert.buttons[b].exists { alert.buttons[b].tap(); return true }
             return false
         }
+        // The Documents wallet asks for the iPhone passcode (Face ID / Touch ID); the system prompt cannot be passed or closed by a test and would cover every
+        // page after it. The lock itself is covered by unit tests, so the tour opens the wallet unlocked.
+        app.launchArguments += ["-tm_doclock_wallet", "NO"]
         app.launch()
     }
 
@@ -203,7 +206,13 @@ final class ScreenTourUITests: XCTestCase {
         if openTab("Explore") {
             func tapIf(_ id: String, wait: Double = 4, snapAs: String? = nil, _ note: String) -> Bool {
                 let b = app.buttons[id]
-                guard b.waitForExistence(timeout: wait) else { log.append("Explore: no \(id)"); XCTFail("Explore: no \(id)"); return false }
+                // a lazily built tile below the fold is not in the screen tree until it has been scrolled near: scroll first, then ask
+                if !b.exists { scrollTo(b, max: 4) }
+                guard b.waitForExistence(timeout: wait) else {
+                    log.append("Explore: no \(id)"); XCTFail("Explore: no \(id)")
+                    snap("missing_\(id)"); try? app.debugDescription.write(toFile: "\(dir)/missing_\(id).txt", atomically: true, encoding: .utf8)      // what the screen really holds
+                    return false
+                }
                 scrollTo(b, max: 4); b.tap(); sleep(1); if let s = snapAs { snap(s) }; log.append("ok \(note)"); return !crashed(note)
             }
             // Maps
