@@ -17,16 +17,18 @@ internal object WipeList {
         "destination_wishlist", "destination_filter",   // saved destinations
         "tm_shortcut_use",                  // which shortcuts you use most
         "tm_compare",                       // the last 5 flight and hotel searches
+        "tm_compare_live",                  // live price comparison: consent, mobile data choice, switched-off sources
         "tm_ledgers_decoy", "tm_people_decoy", "tm_gxlinks_decoy",   // the decoy mode's own headings, names and links (fake data, erased too)
     )
 
     /** Settings files that stay on purpose. tm_pin: the lock must survive a wipe. tm_keys: handled by DbKey.forget. tm_ai: AiSettings.wipe. The rest hold no personal data. */
     val keptPrefs = setOf(
         "tm_pin", "tm_keys", "tm_ai", "tm_doclock", "tm_welcome", "tm_diag", "tm_speech", "tm_translate", "tm_pairs", "camera_translate", "tm_back", "tm_debug",
+        "tm_compare_polite",        // when each travel site was last requested or refused: kept on purpose so a wipe never resets the politeness limits
     )
 
     /** Files and folders in the app's private files folder that are deleted on wipe. */
-    val files = listOf("conversations.json", "notes.json", "trip_plans.json", "last_crash.txt")
+    val files = listOf("conversations.json", "notes.json", "trip_plans.json", "last_crash.txt", "compare_live")      // compare_live: the last live price results (routes and dates)
 
     /** Folders in files/ erased by their own store (snapshots, receipts, docs, trips, pickup) or kept on purpose (downloaded language, speech and map data). */
     val keptFiles = setOf("snapshots", "receipts", "docs", "docs_decoy", "trips", "pickup", "vosk", "whisper", "whisper-engine", "area_places")

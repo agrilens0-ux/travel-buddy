@@ -54,6 +54,13 @@ object Merge {
         "srilankan" to ("SriLankan" to "https://www.srilankan.com/"),
     )
 
+    /** The cheapest flight of each airline, cheapest first, at most [limit] (COMPARE googleFlights.js does this for the base source: the page lists many flights per airline). */
+    fun cheapestPerAirline(rows: List<FlightRow>, limit: Int = 8): List<FlightRow> {
+        val best = LinkedHashMap<String, FlightRow>()
+        for (f in rows) { val k = Txt.normAirline(f.airline); if (k.isNotEmpty() && (!best.containsKey(k) || f.priceNum < best.getValue(k).priceNum)) best[k] = f }
+        return best.values.sortedBy { it.priceNum }.take(limit)
+    }
+
     private val SELF = Regex("\\+|,|multiple", RegexOption.IGNORE_CASE)
 
     private class FRow(var airline: String, var depart: String, var arrive: String, var duration: String, var stops: String, var price: String, var priceNum: Int,

@@ -77,9 +77,10 @@ object FlightParsers {
         for ((n, s) in starts.withIndex()) {
             val e = if (n + 1 < starts.size) starts[n + 1] else lines.size
             val m = SK_SELECT.find(lines[s])!!
-            val block = lines.subList(s + 1, e)
-            val priceIdx = block.indexOfFirst { isRupee(it) }
+            val full = lines.subList(s + 1, e)
+            val priceIdx = full.indexOfFirst { isRupee(it) }
             if (priceIdx < 1) continue
+            val block = full.subList(0, priceIdx + 1)          // the card ends at its price (the last card must not swallow the page footer)
             if (block.any { it == "Skiplagging" }) { hidden++; continue }
             val stops = block.firstOrNull { SK_STOPS.matches(it) } ?: ""
             val dur = block.firstOrNull { SK_DUR.matches(it) } ?: ""

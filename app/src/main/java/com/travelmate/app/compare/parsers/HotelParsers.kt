@@ -28,7 +28,8 @@ object HotelParsers {
             val rated = block.indexOfFirst { Regex("^\\d(\\.\\d)?$").matches(it) }
             val tag = block.indexOfFirst { Regex("^(OYO-Serviced|Partner|OYO Partner)$", RegexOption.IGNORE_CASE).matches(it) }
             val name = if (tag >= 0) block.getOrElse(tag + 1) { "" } else if (rated >= 2) block[rated - 2] else ""
-            val priceIdx = block.indexOfFirst { RUPEE_NUM.matches(it) }
+            // the first card's block also holds the page's price slider (₹1258 ... ₹107344): only amounts after the card's own tag count
+            val priceIdx = block.withIndex().indexOfFirst { (i, x) -> i > maxOf(tag, -1) && RUPEE_NUM.matches(x) }
             if (name.isBlank() || priceIdx < 0) return@forEachIndexed
             val price = num(block[priceIdx])
             val tax = block.mapNotNull { Regex("^\\+\\s?₹\\s?([\\d,]+)\\s+taxes", RegexOption.IGNORE_CASE).find(it) }.firstOrNull()

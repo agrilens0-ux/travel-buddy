@@ -21,6 +21,7 @@ object BackupSettings {
         "tm_tready" to mapOf("manual" to T.STRING, "packmeta" to T.STRING, "templates" to T.STRING, "limits" to T.STRING, "pickup" to T.STRING, "hotellocal" to T.STRING),
         "tm_plan" to mapOf("extras" to T.STRING),
         "tm_compare" to mapOf("recent" to T.STRING),
+        "tm_compare_live" to mapOf("mobile" to T.STRING, "notify" to T.STRING, "srcs" to T.STRING),      // not "consent": every phone asks once
         "tm_gxlinks" to mapOf("links" to T.STRING),
         "tm_checkin" to mapOf("enabled" to T.BOOL, "repeat" to T.BOOL, "minutes" to T.INT),
         "tm_lostphone" to mapOf("show" to T.BOOL),
