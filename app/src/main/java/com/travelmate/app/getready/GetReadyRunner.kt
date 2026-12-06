@@ -53,6 +53,7 @@ class GetReadyInputs(
 object GetReadyPlanner {
     suspend fun load(ctx: Context, tripId: String?, maps: MapOffline? = null): GetReadyInputs? = withContext(Dispatchers.IO) {
         val app = ctx.applicationContext
+        if (com.travelmate.app.BuildConfig.DEBUG) app.getSharedPreferences("tm_debug", Context.MODE_PRIVATE).getInt("world_z", -1).takeIf { it in 0..6 }?.let { GetReady.worldMaxZoom = it }
         val store = TripStore(app)
         val trip = (tripId?.let { store.get(it) } ?: store.active()) ?: return@withContext null
         val pins = runCatching { AppDb.get(app).pins().all().first() }.getOrDefault(emptyList())
@@ -107,8 +108,8 @@ class GetReadyWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
                 rows[i] = rows[i].copy(status = GetReady.Status.RUNNING, reason = ""); publish()
                 try {
                     when (item.kind) {
-                        GetReady.Kind.LANGUAGE -> downloadPack(app, item, wifiOnly) { done, packsDone ->
-                            rows[i] = rows[i].copy(doneBytes = done, packsDone = packsDone); publish(); notify(app, rows)
+                        GetReady.Kind.LANGUAGE -> downloadPack(app, item, wifiOnly) { done, total ->
+                            rows[i] = rows[i].copy(doneBytes = done, totalBytes = total); publish(); notify(app, rows)
                         }.also { owned += item.code }
                         GetReady.Kind.SPEECH -> {
                             VoskModels.download(app, item.code, wifiOnly)
@@ -167,11 +168,11 @@ class GetReadyWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
      * Real progress where the phone's downloader allows it: Google's translation downloader does not report bytes, so the growth of its files on disk is
      * watched. If no growth can be seen the row says "downloading, N of M" instead of a percent (the screen decides from [packsDone]).
      */
-    private suspend fun downloadPack(app: Context, item: GetReady.Item, wifiOnly: Boolean, onProgress: (Long, Int) -> Unit) = coroutineScope {
+    private suspend fun downloadPack(app: Context, item: GetReady.Item, wifiOnly: Boolean, onProgress: (Long, Long) -> Unit) = coroutineScope {
         val before = LangProgress.bytes(app)
-        val watcher = launch { while (true) { delay(1500); onProgress((LangProgress.bytes(app) - before).coerceAtLeast(0L), 0) } }
+        val watcher = launch { while (true) { delay(1500); val (sb, st) = LangProgress.system(app); onProgress(maxOf(sb, (LangProgress.bytes(app) - before).coerceAtLeast(0L)), st) } }
         try { LangManager(app).download(item.code, !wifiOnly) } finally { watcher.cancel() }
-        onProgress(LangProgress.bytes(app) - before, 1)
+        onProgress((LangProgress.bytes(app) - before).coerceAtLeast(0L), 0L)
     }
 
     companion object {
@@ -231,6 +232,23 @@ class GetReadyWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
 
 /** Bytes of translation-pack files on disk (what Google's downloader has written so far), used to show real progress for a language pack. */
 object LangProgress {
+    /**
+     * Real bytes of a language pack: Google's translation downloader uses the phone's download service, and an app may ask about its own downloads.
+     * Returns (bytes so far, total bytes) of the running ones, (0, 0) when none can be seen.
+     */
+    fun system(ctx: Context): Pair<Long, Long> {
+        var soFar = 0L; var total = 0L
+        runCatching {
+            val dm = ctx.getSystemService(Context.DOWNLOAD_SERVICE) as android.app.DownloadManager
+            val q = android.app.DownloadManager.Query().setFilterByStatus(android.app.DownloadManager.STATUS_RUNNING or android.app.DownloadManager.STATUS_PENDING or android.app.DownloadManager.STATUS_PAUSED)
+            dm.query(q)?.use { c ->
+                val a = c.getColumnIndex(android.app.DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR); val b = c.getColumnIndex(android.app.DownloadManager.COLUMN_TOTAL_SIZE_BYTES)
+                while (c.moveToNext()) { soFar += c.getLong(a).coerceAtLeast(0L); val t = c.getLong(b); if (t > 0) total += t }
+            }
+        }
+        return soFar to total
+    }
+
     fun bytes(ctx: Context): Long {
         var total = 0L
         val roots = listOfNotNull(ctx.filesDir, ctx.noBackupFilesDir, ctx.cacheDir, ctx.getExternalFilesDir(null))

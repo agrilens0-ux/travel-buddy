@@ -10,7 +10,7 @@ class GetReadyTest {
 
     @Test fun planListsMissingThingsOnly() {
         val all = GetReady.plan("Vietnam", "vn", emptySet(), emptySet(), hanoi, null, 5)
-        assertEquals(listOf("lang-vi", "map-core", "map-wide", "map-world"), all.map { it.key })
+        assertEquals(listOf("lang-vi", "map-core", "map-wide"), all.map { it.key })
         val some = GetReady.plan("Vietnam", "vn", setOf("vi"), setOf(GetReady.coreName("Vietnam")), hanoi, null, 5, haveWorld = true)
         assertEquals(listOf("map-wide"), some.map { it.key })
     }

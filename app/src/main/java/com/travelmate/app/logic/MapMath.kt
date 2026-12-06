@@ -79,7 +79,12 @@ object MapMath {
      * Measured once: a city-centre area of about 76 estimated tiles really took 22.7 MB, so 20 KB per tile was far too low.
      * An estimate only: the real size is shown after the download.
      */
-    const val EST_TILE_BYTES = 200L * 1024
+    // Measured again on 2026-12-06 (Hanoi, Get ready): 47 tiles of a 4 km street area took 22.8 MB (about 420 KB per tile after the 3 MB base);
+    // the QA area of 2026-12-03 took 19.7 MB for about 29 tiles. Dense city tiles are heavy, so 450 KB is a slightly high, safe figure.
+    const val EST_TILE_BYTES = 450L * 1024
+    /** A wide, coarse area (zoom up to 13, mostly open land): 479 tiles over 80 km took 25.1 MB, about 46 KB per tile after the base. */
+    const val EST_WIDE_TILE_BYTES = 46L * 1024
+    fun estimateWideBytes(tiles: Long): Long = min(MAX_BYTES, EST_BASE_BYTES + tiles * EST_WIDE_TILE_BYTES)
     const val EST_BASE_BYTES = 3L * 1024 * 1024
 
     /** Estimated download size for [tiles] map tiles, never above the 50 MB rule. */

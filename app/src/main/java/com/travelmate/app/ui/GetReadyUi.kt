@@ -141,7 +141,7 @@ fun GetReadyScreen(maps: MapOffline, onOpen: (String, String) -> Unit) {
                         Switch(checked = wifiOnly, onCheckedChange = { wifiOnly = it; OfflinePrefs.setWifiOnly(ctx, it) })
                     }
                 }
-                if (missing.isNotEmpty()) item {
+                if (GetReady.needsWork(missing) || missing.any { it.kind == GetReady.Kind.SPEECH }) item {
                     Button(modifier = Modifier.bigButton(), onClick = {
                         val why = GetReady.blocked(wifiOnly, Net.online(ctx), Net.unmetered(ctx), ctx.filesDir.usableSpace, GetReady.totalBytes(missing))
                         if (why != null) note = why else { note = ""; GetReadyState.ui.value = null; GetReadyWorker.start(ctx, inp.trip.id, ticked, wifiOnly) }
@@ -180,6 +180,7 @@ private fun RowLine(r: GetReady.ItemState, packs: List<GetReady.ItemState>) {
         GetReady.Status.WAITING -> if (r.reason.isNotBlank()) r.reason else "waiting"
         GetReady.Status.RUNNING -> when {
             r.item.map != null -> "${OfflineLogic.size(r.doneBytes)} of about ${OfflineLogic.size(r.item.estBytes)}"
+            r.doneBytes > 0 && r.totalBytes > 0 -> "${OfflineLogic.size(r.doneBytes)} of ${OfflineLogic.size(r.totalBytes)}"
             r.doneBytes > 0 -> "downloading, ${OfflineLogic.size(r.doneBytes)} so far"
             else -> "downloading, pack ${packs.indexOf(r) + 1} of ${packs.size}"
         }

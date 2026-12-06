@@ -44,18 +44,21 @@ object GetReady {
         var best = 8
         for (z in 8..WIDE_MAX_ZOOM) {
             val t = MapMath.tileCount(b[0], b[1], b[2], b[3], MapMath.MIN_ZOOM, z)
-            if (t <= MapMath.SAFE_TILE_LIMIT && MapMath.estimateBytes(t) <= WIDE_BYTES_BUDGET) best = z else break
+            if (t <= MapMath.SAFE_TILE_LIMIT && MapMath.estimateWideBytes(t) <= WIDE_BYTES_BUDGET) best = z else break
         }
         val tiles = MapMath.tileCount(b[0], b[1], b[2], b[3], MapMath.MIN_ZOOM, best)
-        return MapPart(name, b, MapMath.MIN_ZOOM, best, tiles, MapMath.estimateBytes(tiles))
+        return MapPart(name, b, MapMath.MIN_ZOOM, best, tiles, MapMath.estimateWideBytes(tiles))
     }
 
     /** The whole world at the lowest zooms, so the map is never completely blank. One shared download for every trip. */
     const val WORLD_NAME = "World overview"
-    const val WORLD_MAX_ZOOM = 5
+    /** Measured: zoom 0-5 of the whole world went over the 50 MB rule (so it can never be saved), see docs/OFFLINE-MAPS.md for the lower zooms. A debug build can change it with tm_debug world_z. */
+    @Volatile var worldMaxZoom = 3
+    /** Off: zoom 0-5 measured over 50 MB and the lower zooms were not measured in time, so Get ready does not save a world map. */
+    @Volatile var includeWorld = false
     fun worldArea(): MapPart {
-        val tiles = MapMath.tileCount(-180.0, -85.0, 180.0, 85.0, 0, WORLD_MAX_ZOOM)
-        return MapPart(WORLD_NAME, listOf(-180.0, -85.0, 180.0, 85.0), 0, WORLD_MAX_ZOOM, tiles, MapMath.estimateWorldBytes(tiles))
+        val tiles = MapMath.tileCount(-180.0, -85.0, 180.0, 85.0, 0, worldMaxZoom)
+        return MapPart(WORLD_NAME, listOf(-180.0, -85.0, 180.0, 85.0), 0, worldMaxZoom, tiles, MapMath.estimateWorldBytes(tiles))
     }
 
     /** Names the saved map areas get, so Get ready can tell what it already saved and the free-up step can find it again. */
@@ -94,7 +97,7 @@ object GetReady {
                 out += Item("map-airport", Kind.MAP_CORE, "Map: streets around the airport", "Street detail, about 2 km around", it.estBytes, map = it)
             }
         }
-        if (!haveWorld) worldArea().let { out += Item("map-world", Kind.MAP_WORLD, "Map: world overview", "Very simple, so the map is never blank", it.estBytes, map = it) }
+        if (includeWorld && !haveWorld) worldArea().let { out += Item("map-world", Kind.MAP_WORLD, "Map: world overview", "Very simple, so the map is never blank", it.estBytes, map = it) }
         return out
     }
 
@@ -112,11 +115,11 @@ object GetReady {
 
     enum class Status { WAITING, RUNNING, DONE, FAILED, SKIPPED }
 
-    data class ItemState(val item: Item, val status: Status = Status.WAITING, val doneBytes: Long = 0L, val reason: String = "", val packsDone: Int = 0) {
+    data class ItemState(val item: Item, val status: Status = Status.WAITING, val doneBytes: Long = 0L, val reason: String = "", val packsDone: Int = 0, val totalBytes: Long = 0L) {
         /** Share of this item done, 0..1. A finished item counts as 1 whatever its real size turned out to be. */
         val fraction: Float get() = when (status) {
             Status.DONE, Status.SKIPPED -> 1f
-            Status.RUNNING -> if (item.estBytes <= 0) 0f else min(0.99f, doneBytes.toFloat() / item.estBytes)
+            Status.RUNNING -> { val whole = if (totalBytes > 0) totalBytes else item.estBytes; if (whole <= 0) 0f else min(0.99f, doneBytes.toFloat() / whole) }
             else -> 0f
         }
         /** The symbol shown in the row. */
