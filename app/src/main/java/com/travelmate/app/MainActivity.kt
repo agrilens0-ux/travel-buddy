@@ -141,6 +141,11 @@ class MainActivity : FragmentActivity() {
         super.onStop()
         val now = android.os.SystemClock.elapsedRealtime()
         lockSession.onStop(now, com.travelmate.app.security.LockGrace.externalActive(now))
+        // keeps the lock-screen emergency card (only when switched on) in step with the medical card and contacts; real mode only, never the decoy
+        if (mode == Mode.REAL && com.travelmate.app.data.KitStore(this).cardOn) {
+            val app = applicationContext
+            lifecycleScope.launch(Dispatchers.IO) { runCatching { com.travelmate.app.ui.KitSync.resync(app, AppDb.get(app)) } }
+        }
     }
 
     override fun onStart() {
@@ -538,7 +543,8 @@ class MainActivity : FragmentActivity() {
                         "Time" -> com.travelmate.app.ui.TimeScreen()
                         "Intel" -> com.travelmate.app.ui.IntelScreen(db, activeTripCountry(decoy) ?: country)
                         "Travels" -> com.travelmate.app.ui.TravelsScreen(db, country)
-                        "SOS" -> com.travelmate.app.ui.SosScreen(db, country, ::open)
+                        "SOS" -> com.travelmate.app.ui.SosScreen(db, country, ::open, decoy)
+                        "Kit" -> com.travelmate.app.ui.EmergencyKitScreen(db, lang, country, decoy, ::open)
                         "Safety" -> SafetyScreen(db, lang, pins, country, decoy)
                         "Vault" -> VaultScreen(db.vault())
                         "Privacy" -> com.travelmate.app.ui.StorageScreen(pins, aiSettings)

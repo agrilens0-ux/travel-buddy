@@ -198,7 +198,9 @@ fun SafetyScreen(db: AppDb, lang: LangManager, pins: PinStore, country: String?,
             OutlinedTextField(cNote, { cNote = it }, label = { Text("Note, e.g. blood group, allergies, embassy") }, modifier = Modifier.fillMaxWidth())
             Button(onClick = {
                 if (cName.isNotBlank()) {
-                    scope.launch { db.contacts().insert(EmergencyContact(name = cName.trim(), phone = cPhone.trim(), note = cNote.trim())) }
+                    // copy the typed text first: the save runs a moment later, after the boxes below are emptied
+                    val saved = EmergencyContact(name = cName.trim(), phone = cPhone.trim(), note = cNote.trim())
+                    scope.launch { db.contacts().insert(saved) }
                     cName = ""; cPhone = ""; cNote = ""
                 }
             }) { Text("Save") }

@@ -38,7 +38,7 @@ object ReadyGo {
     const val FLIGHT = "docs.flight"; const val HOTEL = "docs.hotel"
     const val LANGUAGE = "offline.language"; const val SPEECH = "offline.speech"; const val MAPS = "offline.maps"; const val ITINERARY = "offline.itinerary"
     const val RATES = "money.rates"; const val FOREX = "money.forex"; const val CONNECT = "money.connect"
-    const val CONTACTS = "safety.contacts"; const val MEDICAL = "safety.medical"; const val BACKUP = "safety.backup"; const val NOTIFY = "safety.notifications"
+    const val CONTACTS = "safety.contacts"; const val MEDICAL = "safety.medical"; const val BACKUP = "safety.backup"; const val NOTIFY = "safety.notifications"; const val KIT = "safety.kit"
 
     /** Checks the traveller may tick by hand. For visa and insurance a saved document counts too. */
     val MANUAL = setOf(VISA, INSURANCE, FOREX, CONNECT)
@@ -58,6 +58,7 @@ object ReadyGo {
         ITINERARY -> "Trip" to "Plan"
         RATES -> "Money" to "Currency"
         CONTACTS, MEDICAL, BACKUP -> "More" to "Safety"
+        KIT -> "More" to "Kit"
         NOTIFY -> "System" to "Notifications"
         else -> null
     }
@@ -124,6 +125,9 @@ object ReadyGo {
             if (f.contacts > 0) "${f.contacts} saved." else "Add at least one person to call, in Menu > Backup and security.")
         out += ReadyCheck(MEDICAL, "Medical information", f.medicalFilled, G_SAFETY,
             if (f.medicalFilled) "Your medical card is filled in." else "Fill in blood group, allergies and medicines on your medical card.")
+        val kitMissing = EmergencyKit.kitMissing(f.medicalFilled, f.contacts, f.hasInsuranceDoc || INSURANCE in f.manual)
+        out += ReadyCheck(KIT, "Emergency kit set up", kitMissing.isEmpty(), G_SAFETY,
+            if (kitMissing.isEmpty()) "Medical card, emergency contact and insurance are all saved." else "Still missing: ${kitMissing.joinToString(", ")}. Open Menu > Emergency kit.")
         out += ReadyCheck(BACKUP, "Encrypted backup", f.backupDaysAgo != null && f.backupDaysAgo <= 30, G_SAFETY,
             if (f.backupDaysAgo == null) "No backup yet. If the phone is lost, you would lose everything." else if (f.backupDaysAgo <= 30) "Last backup ${f.backupDaysAgo} ${if (f.backupDaysAgo == 1L) "day" else "days"} ago." else "Last backup was ${f.backupDaysAgo} days ago.")
         out += ReadyCheck(NOTIFY, "Notifications enabled", f.notificationsOn, G_SAFETY,
