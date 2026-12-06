@@ -27,6 +27,7 @@ object BackupSettings {
         "tm_lostphone" to mapOf("show" to T.BOOL),
         "tm_backup" to mapOf("remind" to T.BOOL),
         "tm_offline" to mapOf("wifi_only" to T.BOOL),
+        "tm_wayback" to mapOf("km" to T.INT),
     )
 
     /**

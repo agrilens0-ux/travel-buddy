@@ -85,6 +85,10 @@ object MapMath {
     /** Estimated download size for [tiles] map tiles, never above the 50 MB rule. */
     fun estimateBytes(tiles: Long): Long = min(MAX_BYTES, EST_BASE_BYTES + tiles * EST_TILE_BYTES)
 
+    /** World overview (zoom 0-5): the tiles are small and mostly sea, so a smaller size per tile than a city. Measured, see docs/OFFLINE-MAPS.md. */
+    const val EST_WORLD_TILE_BYTES = 20L * 1024
+    fun estimateWorldBytes(tiles: Long): Long = min(MAX_BYTES, EST_BASE_BYTES + tiles * EST_WORLD_TILE_BYTES)
+
     /** Metres on the ground for one screen pixel at [zoom] and [lat] (512 px map tiles, as MapLibre uses). */
     fun metersPerPixel(lat: Double, zoom: Double): Double =
         78271.517 * kotlin.math.cos(Math.toRadians(lat.coerceIn(-85.0, 85.0))) / Math.pow(2.0, zoom)

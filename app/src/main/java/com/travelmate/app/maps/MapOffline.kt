@@ -123,6 +123,65 @@ class MapOffline(context: Context) {
     }
 
     /**
+     * Saves one area and waits until it is complete, reporting real progress ([onProgress] gets bytes so far and percent). Used by "Get ready for this trip".
+     * Call it on the main thread (MapLibre needs it). Same provider rules as [save]: user-started, at most the tile rule and 50 MB (a bigger one is
+     * stopped and thrown away). An unfinished area of the same name from an earlier try is continued, not started again. Cancelling the coroutine
+     * pauses the download and keeps what was saved, so the next run resumes. Returns the real size in bytes.
+     */
+    suspend fun saveAndWait(name: String, country: String, box: List<Double>, minZoom: Int, maxZoom: Int, onProgress: (Long, Int) -> Unit): Long {
+        val (w, s, e, n) = box
+        val bounds = LatLngBounds.Builder().include(org.maplibre.android.geometry.LatLng(s, w)).include(org.maplibre.android.geometry.LatLng(n, e)).build()
+        val earlier = runCatching { list() }.getOrDefault(emptyList()).firstOrNull { it.name == name }
+        if (earlier?.complete == true) return earlier.bytes
+        val region: OfflineRegion = earlier?.region ?: suspendCancellableCoroutine { c ->
+            val def = OfflineTilePyramidRegionDefinition(STYLE_URL, bounds, minZoom.toDouble(), maxZoom.toDouble(), app.resources.displayMetrics.density)
+            manager.createOfflineRegion(def, meta(name, country), object : OfflineManager.CreateOfflineRegionCallback {
+                override fun onCreate(offlineRegion: OfflineRegion) { c.resume(offlineRegion) }
+                override fun onError(error: String) { c.resumeWithException(IllegalStateException(error)) }
+            })
+        }
+        return suspendCancellableCoroutine { c ->
+            var lastChange = android.os.SystemClock.elapsedRealtime()
+            var lastError = ""
+            val handler = android.os.Handler(android.os.Looper.getMainLooper())
+            var finished = false
+            fun finish(block: () -> Unit) { if (!finished) { finished = true; handler.removeCallbacksAndMessages(null); block() } }
+            val watchdog = object : Runnable {
+                override fun run() {
+                    if (finished) return
+                    if (android.os.SystemClock.elapsedRealtime() - lastChange > 120_000L) {
+                        region.setDownloadState(OfflineRegion.STATE_INACTIVE)
+                        finish { c.resumeWithException(IllegalStateException(if (lastError.isNotBlank()) lastError else "The connection stopped for two minutes")) }
+                    } else handler.postDelayed(this, 5_000L)
+                }
+            }
+            region.setObserver(object : OfflineRegion.OfflineRegionObserver {
+                override fun onStatusChanged(status: OfflineRegionStatus) {
+                    lastChange = android.os.SystemClock.elapsedRealtime()
+                    val pct = if (status.requiredResourceCount > 0) (status.completedResourceCount * 100 / status.requiredResourceCount).toInt() else 0
+                    onProgress(status.completedResourceSize, pct)
+                    if (status.completedResourceSize > MapMath.MAX_BYTES) {
+                        region.setDownloadState(OfflineRegion.STATE_INACTIVE)
+                        region.delete(object : OfflineRegion.OfflineRegionDeleteCallback { override fun onDelete() {}; override fun onError(error: String) {} })
+                        finish { c.resumeWithException(IllegalStateException("The area went over the 50 MB map rule and was stopped. Nothing was kept.")) }
+                    } else if (status.isComplete) {
+                        region.setDownloadState(OfflineRegion.STATE_INACTIVE)
+                        finish { c.resume(status.completedResourceSize) }
+                    }
+                }
+                override fun onError(error: OfflineRegionError) { lastError = "Map download problem: ${error.message}" }
+                override fun mapboxTileCountLimitExceeded(limit: Long) {
+                    region.setDownloadState(OfflineRegion.STATE_INACTIVE)
+                    finish { c.resumeWithException(IllegalStateException("Area too large for one download (limit $limit tiles).")) }
+                }
+            })
+            c.invokeOnCancellation { handler.post { finished = true; handler.removeCallbacksAndMessages(null); region.setDownloadState(OfflineRegion.STATE_INACTIVE) } }
+            region.setDownloadState(OfflineRegion.STATE_ACTIVE)
+            handler.postDelayed(watchdog, 5_000L)
+        }
+    }
+
+    /**
      * Starts saving [bounds] at the most detailed zoom that stays within the limits.
      * Returns a message for the user. [onFinished] is called when the download ends.
      */
