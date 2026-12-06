@@ -126,7 +126,7 @@ struct NearbyView: View {
         .background(Brand.obsidian.ignoresSafeArea())
         .navigationTitle("Nearby").navigationBarTitleDisplayMode(.inline)
         .onAppear {
-            loc.start()
+            loc.stopAfterFix = true; loc.start()
             if let i = initial, Nearby.allKeys.contains(i) { openKey(i) }
             if let id = openId, let p = store.saved.places.first(where: { $0.id == id }) { key = Nearby.tiles.first { Nearby.select($0.0, [p]).count == 1 }?.0 ?? Nearby.FOOD; selected = p }
         }.onDisappear { loc.stop() }

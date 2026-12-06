@@ -16,6 +16,10 @@ public enum HomeCards {
             }
         }
         public var locked: Bool { self == .shortcuts || self == .safety }
+        /// Starts under "More on Home" for a traveller who has not customised Home.
+        public var defaultHidden: Bool {
+            switch self { case .next, .money, .offline, .around, .mode, .month, .tips: return true; default: return false }
+        }
         public static func of(_ key: String) -> Card? { Card(rawValue: key) }
     }
 
@@ -38,11 +42,18 @@ public enum HomeCards {
             guard let c = Card.of(hidden ? String(raw.dropFirst()) : raw) else { continue }
             if vis[c] == nil { order.append(c); vis[c] = !hidden || c.locked }
         }
-        for c in Card.allCases where vis[c] == nil { order.append(c); vis[c] = true }
+        // no saved text: the cards marked defaultHidden start under "More on Home". A saved text (an existing layout) is never changed.
+        let fresh = (saved ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        for c in Card.allCases where vis[c] == nil { order.append(c); vis[c] = !(fresh && c.defaultHidden) }
         return order.map { Entry(card: $0, visible: vis[$0]!) }
     }
 
     public static func visible(_ saved: String?) -> [Card] { decode(saved).filter { $0.visible }.map { $0.card } }
+
+    /// The cards under "More on Home": only for a traveller who has not customised Home (no saved text). A saved layout is kept exactly.
+    public static func more(_ saved: String?) -> [Card] {
+        (saved ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? decode(saved).filter { !$0.visible }.map { $0.card } : []
+    }
 
     /// Moves the card at `index` by `delta` places (-1 up, +1 down), staying inside the list.
     public static func move(_ entries: [Entry], index: Int, delta: Int) -> [Entry] {

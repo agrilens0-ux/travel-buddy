@@ -10,6 +10,19 @@ public struct Shortcut: Equatable {
     init(_ key: String, _ label: String, _ group: String, _ sub: String, arg: String? = nil) { self.key = key; self.label = label; self.group = group; self.sub = sub; self.arg = arg }
 }
 
+/// Where the trip is now, for the suggested Home tiles.
+public enum TripPhase: Equatable {
+    case before, on, after
+    /// No trip, no dates, or a start more than one day away is `.before`; from the day before the start to the last day is `.on`; later is `.after`. Days are epoch days.
+    public static func of(startDay: Int64?, endDay: Int64?, today: Int64) -> TripPhase {
+        guard let s = startDay, let e = endDay else { return .before }
+        if today > e { return .after }
+        if today < s - 1 { return .before }
+        return .on
+    }
+    public static func of(_ t: Trip?, today: Int64) -> TripPhase { of(startDay: t?.startDay, endDay: t?.endDay, today: today) }
+}
+
 public enum Shortcuts {
     public static let MAX = 8
     public static let all: [Shortcut] = [
@@ -26,18 +39,39 @@ public enum Shortcuts {
         Shortcut("plan", "My plan", "Trip", "Plan"), Shortcut("docs", "Documents", "Trip", "Docs"), Shortcut("ready", "Ready to go?", "Trip", "Ready"), Shortcut("packing", "Packing", "Trip", "Packing"),
         Shortcut("pickup", "Pickup card", "Trip", "PickupCard"), Shortcut("meetings", "Meetings", "Trip", "Meetings"), Shortcut("clients", "Clients", "Trip", "Clients"),
         Shortcut("sos", "SOS", "More", "SOS"), Shortcut("notes", "Notes", "More", "Notes"), Shortcut("time", "Time and calls", "More", "Time"), Shortcut("essentials", "Country essentials", "More", "Essentials"),
+        Shortcut("compare", "Flights and hotels", "Trip", "Compare"),
+        // opens the page that holds the forecast (the Weather card sits on "Ready to go?"); no new screen
+        Shortcut("weather", "Weather", "Trip", "Ready"), Shortcut("trips", "My trips", "Trip", "Trips"), Shortcut("newtrip", "Start a trip", "Trip", "Trips"),
+        Shortcut("languages", "Language packs", "More", "Languages"), Shortcut("backup", "Backup", "More", "Safety"), Shortcut("expenses", "Expenses and report", "Money", "Expenses"),
     ]
     private static let byKey: [String: Shortcut] = Dictionary(uniqueKeysWithValues: all.map { ($0.key, $0) })
     public static func find(_ key: String) -> Shortcut? { byKey[key] }
 
     public static func defaults(_ mode: TravelMode) -> [String] {
         switch mode {
-        case .holiday: return ["speak", "camera", "taxi", "back", "expense", "currency", "food", "maps"]
-        case .business: return ["talk", "meetings", "clients", "taxi", "back", "expense", "currency", "docs"]
-        case .family: return ["back", "taxi", "food", "pharmacy", "sos", "expense", "speak", "maps"]
-        case .solo: return ["back", "sos", "speak", "camera", "food", "atm", "expense", "maps"]
-        case .senior: return ["back", "sos", "speak", "taxi", "ask", "docs", "pharmacy", "expense"]
+        case .holiday: return ["speak", "camera", "taxi", "back", "expense", "currency", "docs", "maps"]
+        case .business: return ["talk", "camera", "meetings", "clients", "taxi", "back", "expense", "docs"]
+        case .family: return ["back", "taxi", "camera", "pharmacy", "sos", "expense", "docs", "maps"]
+        case .solo: return ["back", "sos", "speak", "camera", "docs", "atm", "expense", "maps"]
+        case .senior: return ["back", "sos", "speak", "camera", "taxi", "docs", "pharmacy", "expense"]
         }
+    }
+
+    /// The suggested set for the situation of the trip, at most MAX tiles, most important first (same as Android Shortcuts.defaults(mode, phase, hasPlan)).
+    /// Before: get ready. On the trip: translate, find the way, pay. After: expenses, split, keep the papers. Senior keeps its own set on the trip.
+    public static func defaults(_ mode: TravelMode, _ phase: TripPhase, hasPlan: Bool = true) -> [String] {
+        let keys: [String]
+        switch phase {
+        case .before: keys = ["newtrip", "ready", "compare", "docs", "maps", "languages", "packing", "currency"]
+        case .after: keys = ["expenses", "group", "docs", "trips", "notes", "backup", "newtrip", "compare"]
+        case .on:
+            switch mode {
+            case .senior: keys = defaults(mode)
+            case .business: keys = ["speak", "camera", "back", "taxi", "expense", "currency", "docs", "meetings"]
+            default: keys = ["speak", "camera", "back", "taxi", "expense", "currency", "food", hasPlan ? "plan" : "maps"]
+            }
+        }
+        return keys.filter { byKey[$0] != nil }
     }
 
     static func distinct(_ keys: [String]) -> [String] { var seen = Set<String>(); return keys.filter { seen.insert($0).inserted } }
@@ -50,7 +84,7 @@ public enum Shortcuts {
         return keys.isEmpty ? nil : keys
     }
     public static func encode(_ keys: [String]) -> String { Array(distinct(keys.filter { byKey[$0] != nil }).prefix(MAX)).joined(separator: ",") }
-    public static func current(_ saved: String?, _ mode: TravelMode) -> [String] { parse(saved) ?? defaults(mode) }
+    public static func current(_ saved: String?, _ mode: TravelMode, phase: TripPhase = .on, hasPlan: Bool = true) -> [String] { parse(saved) ?? defaults(mode, phase, hasPlan: hasPlan) }
     public static func add(_ keys: [String], _ key: String) -> [String] { byKey[key] == nil || keys.contains(key) || keys.count >= MAX ? keys : keys + [key] }
     public static func remove(_ keys: [String], _ key: String) -> [String] { keys.filter { $0 != key } }
     public static func move(_ keys: [String], _ index: Int, _ delta: Int) -> [String] {
@@ -71,8 +105,8 @@ public enum Shortcuts {
     }
     public static func encodeCounts(_ c: [String: Int]) -> String { c.filter { byKey[$0.key] != nil && $0.value > 0 }.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: ",") }
     public static func bump(_ c: [String: Int], _ key: String) -> [String: Int] { guard byKey[key] != nil else { return c }; var m = c; m[key] = min((c[key] ?? 0) + 1, 100_000); return m }
-    public static func shown(_ saved: String?, _ mode: TravelMode, mostUsedFirst: Bool, counts: [String: Int]) -> [Shortcut] {
-        let keys = current(saved, mode)
+    public static func shown(_ saved: String?, _ mode: TravelMode, mostUsedFirst: Bool, counts: [String: Int], phase: TripPhase = .on, hasPlan: Bool = true) -> [Shortcut] {
+        let keys = current(saved, mode, phase: phase, hasPlan: hasPlan)
         return (mostUsedFirst ? byUse(keys, counts) : keys).compactMap { byKey[$0] }
     }
 }

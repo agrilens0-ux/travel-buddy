@@ -170,6 +170,7 @@ struct TripDashboardView: View {
             ("suitcase.cart.fill", "Packing", pack.total == 0 ? "No list yet" : "\(pack.done) of \(pack.total) items", { nav.open("Trip", "Packing") }),
             ("suitcase.fill", "My trips", count(trips.live.count, "trip", "trips", "None"), { nav.open("Trip", "Trips") }),
             ("person.text.rectangle.fill", "Pickup card", t.travellers.first.map { "For \($0)" } ?? "Show your name", { nav.open("Trip", "PickupCard") }),
+            ("sun.max.fill", "Weather", "Forecast, on the Ready to go? page", { nav.open("Trip", "Ready") }),
         ]
         let columns = Array(repeating: GridItem(.flexible(), spacing: Space.s, alignment: .top), count: 3)
         return LazyVGrid(columns: columns, spacing: Space.s) {

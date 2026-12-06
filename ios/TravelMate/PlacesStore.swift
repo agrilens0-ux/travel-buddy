@@ -81,7 +81,12 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
     func locationManagerDidChangeAuthorization(_ m: CLLocationManager) {
         switch m.authorizationStatus { case .authorizedAlways, .authorizedWhenInUse: begin(); case .denied, .restricted: denied = true; default: break }
     }
-    func locationManager(_ m: CLLocationManager, didUpdateLocations l: [CLLocation]) { location = l.last }
+    /// One good fix is enough for Nearby (and SOS): with `stopAfterFix` the listener stops after the first reading of 150 m or better.
+    var stopAfterFix = false
+    func locationManager(_ m: CLLocationManager, didUpdateLocations l: [CLLocation]) {
+        location = l.last
+        if stopAfterFix, let a = l.last?.horizontalAccuracy, FixPolicy.settled(a) { m.stopUpdatingLocation(); m.stopUpdatingHeading() }
+    }
     func locationManager(_ m: CLLocationManager, didUpdateHeading h: CLHeading) { heading = h.trueHeading >= 0 ? h.trueHeading : h.magneticHeading }
     func locationManager(_ m: CLLocationManager, didFailWithError e: Error) {}
 
