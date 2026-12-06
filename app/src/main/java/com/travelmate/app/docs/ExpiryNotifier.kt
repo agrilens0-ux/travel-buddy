@@ -109,6 +109,7 @@ object ExpiryNotifier {
 class DocExpiryWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
     override suspend fun doWork(): Result = try {
         ExpiryNotifier.run(applicationContext)
+        runCatching { FreeUpNotifier.run(applicationContext) }          // one generic storage suggestion per finished trip
         runCatching { BackupNudger.run(applicationContext) }           // a problem with the backup reminder must never block the document reminders
         Result.success()
     }

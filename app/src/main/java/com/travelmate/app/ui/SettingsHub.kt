@@ -19,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 import com.travelmate.app.ai.AiSettings
 import com.travelmate.app.backup.BackupInfo
@@ -96,6 +97,22 @@ fun SettingsHubScreen(onOpenPage: (String) -> Unit) {
                     Switch(checked = backupRemind, onCheckedChange = { backupRemind = it; BackupInfo.setRemindersOn(ctx, it) })
                 }
                 HintText("Plan reminders and the safety check-in are set where you create them (Trip, Plan and SOS).")
+            }
+        }
+
+        item {
+            var wayKm by remember { mutableIntStateOf(com.travelmate.app.data.WayBackPrefs.km(ctx)) }
+            AppCard(title = "Way back") {
+                Text("Offer the way back to my hotel when I am offline and further away than:", style = MaterialTheme.typography.bodyMedium)
+                androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {   // dp
+                    com.travelmate.app.logic.WayBack.CHOICES.forEach { km ->
+                        androidx.compose.material3.FilterChip(
+                            modifier = Modifier.weight(1f), selected = wayKm == km, onClick = { wayKm = km; com.travelmate.app.data.WayBackPrefs.setKm(ctx, km) },
+                            label = { Text(com.travelmate.app.logic.WayBack.label(km)) },
+                        )
+                    }
+                }
+                HintText("Only while the app is open and the phone has no internet. It uses the phone's last known position, never your position sent anywhere.")
             }
         }
 

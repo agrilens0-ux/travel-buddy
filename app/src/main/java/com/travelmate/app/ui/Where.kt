@@ -94,7 +94,7 @@ fun LocationDeniedNote(loc: LocationState, what: String = "This needs your posit
 
 /** Live position while [active]. Asks for permission when the user actually needs it. Starts from the last known position. */
 @Composable
-fun rememberFix(active: Boolean): LocationState {
+fun rememberFix(active: Boolean, intervalMs: Long = 2000L): LocationState {
     val ctx = LocalContext.current
     val granted = remember { mutableStateOf(Where.hasPermission(ctx)) }
     val fix = remember { mutableStateOf(Where.lastKnown(ctx)) }
@@ -116,7 +116,7 @@ fun rememberFix(active: Boolean): LocationState {
         var started = false
         if (active && granted.value) {
             @SuppressLint("MissingPermission")
-            fun start(p: String) { if (runCatching { lm.isProviderEnabled(p) }.getOrDefault(false)) { runCatching { lm.requestLocationUpdates(p, 2000L, 0f, l, Looper.getMainLooper()); started = true } } }
+            fun start(p: String) { if (runCatching { lm.isProviderEnabled(p) }.getOrDefault(false)) { runCatching { lm.requestLocationUpdates(p, intervalMs, 0f, l, Looper.getMainLooper()); started = true } } }
             start(LocationManager.GPS_PROVIDER); start(LocationManager.NETWORK_PROVIDER)
             Where.lastKnown(ctx)?.let { if (fix.value == null || it.timeMillis > (fix.value?.timeMillis ?: 0)) fix.value = it }
         }

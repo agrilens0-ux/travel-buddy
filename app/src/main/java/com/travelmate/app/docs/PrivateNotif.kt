@@ -19,6 +19,10 @@ object PrivateNotif {
     const val TEXT_CONVERSATION = "Conversation mode is on"
     const val TEXT_COMPARE = "Comparing prices"
     const val TEXT_COMPARE_DONE = "Prices are ready"
+    const val TEXT_GETREADY = "Downloading for a trip"
+    const val TEXT_GETREADY_DONE = "Downloads finished"
+    const val TEXT_WAYBACK = "A location alert"
+    const val TEXT_FREEUP = "A storage suggestion"
 
     /** Channel ids made before this change keep their old lock-screen setting on Android 8+, so they are replaced by new ids. */
     const val SUFFIX = "_p"

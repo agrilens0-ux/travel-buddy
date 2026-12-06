@@ -242,6 +242,9 @@ fun OfflineCenterScreen(db: AppDb, lang: LangManager, maps: MapOffline, onOpen: 
             }
         }
 
+        item { OutlinedButton(onClick = { onOpen("Trip", "GetReady") }, modifier = Modifier.fillMaxWidth().touchTarget()) { Text("Get ready for this trip (one button)") } }
+        item { FreeUpCard(lang, maps, manual = true, onChanged = { tick++ }) }
+
         groupTitles.forEach { (kind, title) ->
             val rows = s?.items?.filter { it.kind == kind || (kind == Kind.WHISPER_MODEL && it.kind == Kind.WHISPER_ENGINE) || (kind == Kind.TRIP_FILES && it.kind == Kind.LOGOS) }.orEmpty()
             item(key = "grp-$title") {

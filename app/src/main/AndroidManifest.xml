@@ -119,6 +119,12 @@
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
+        <!-- "Get ready for this trip" downloads run as one WorkManager job in the foreground (ongoing notification) so they survive the screen turning off. -->
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            android:foregroundServiceType="dataSync"
+            tools:node="merge" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.files"

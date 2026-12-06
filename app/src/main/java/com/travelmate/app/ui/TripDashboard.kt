@@ -179,6 +179,8 @@ fun TripDashboardScreen(
             }, onAll = { onOpen("Trips") }, onNew = { TripUi.startForm = true; onOpen("Trips") }) }
             item { Hero(active, today, summary, onEdit = { TripUi.editId = active.id; onOpen("Trips") }, onChecklist = { onOpen("Ready") }) }
             item { GoldButton("Take me back to my hotel", Icons.Filled.Navigation) { scope.launch { runCatching { TripActions.applyHotel(db, active) }; onTakeMeBack() } } }
+            item { OutlinedButton(onClick = { onOpen("WayBack") }, modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = Space.MinTouch)) { Text("Way back on the map") } }
+            item { GetReadyCard(maps, { _, s -> onOpen(s) }, showWhenReady = true) }
             item {
                 val tiles = listOf(
                     Tile(Icons.Filled.CalendarMonth, "My plan", if (eventsN == null) "Checking..." else count(myEvents.size, "activity", "activities", "Nothing yet")) { onOpen("Plan") },

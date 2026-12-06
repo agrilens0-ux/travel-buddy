@@ -42,7 +42,7 @@ class NavLayoutTest {
 
     @Test fun everyTripPageIsListedOnTheTripPage() {
         val listed = (TripHubData.items + TripHubData.business).map { it.sub }.toSet()
-        assertEquals(NavData.tripPages.filter { it != "Back" }.toSet(), listed)      // Back is the big button on top
+        assertEquals(NavData.tripPages.filter { it !in setOf("Back", "GetReady", "WayBack") }.toSet(), listed)      // Back, Way back and Get ready are buttons and a card on top, not list rows
     }
 
     private fun resolves(group: String, sub: String): Dest = NavData.resolve(group, sub)
