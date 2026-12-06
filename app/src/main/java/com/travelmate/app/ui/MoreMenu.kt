@@ -52,7 +52,7 @@ object NavData {
     const val TRIP_HUB = "TripHub"
     val tripSubs = listOf(TRIP_HUB)
     /** Pages that open from the Trip page (Meetings and Clients are listed there only in Business mode, but always open). */
-    val tripPages = listOf("Plan", "Docs", "Ready", "Packing", "Trips", "Back", "PickupCard", "Compare", "Meetings", "Clients")
+    val tripPages = listOf("Plan", "Docs", "Ready", "Packing", "Trips", "Back", "PickupCard", "Compare", "Meetings", "Clients", "GetReady", "WayBack")
 
     fun subsOf(group: String): List<String> = when (group) {
         HOME -> listOf(HOME); TRANSLATE -> translateSubs; EXPLORE -> exploreSubs; TRIP -> tripSubs; MONEY -> moneySubs; else -> emptyList()
@@ -71,7 +71,7 @@ object NavData {
     fun pageTitle(page: String): String = when (page) {
         "Menu" -> "Menu"; "Search" -> "Search"; "Assistant" -> "Ask"; "TripHub" -> "Trip"
         "Plan" -> "My plan"; "Docs" -> "Documents"; "Ready" -> "Ready to go?"; "Packing" -> "Packing"; "Trips" -> "My trips"
-        "Back" -> "Take me back"; "PickupCard" -> "Pickup card"; "Compare" -> "Flights and hotels"; "Meetings" -> "Meetings"; "Clients" -> "Clients"
+        "Back" -> "Take me back"; "GetReady" -> "Get ready"; "WayBack" -> "Way back"; "PickupCard" -> "Pickup card"; "Compare" -> "Flights and hotels"; "Meetings" -> "Meetings"; "Clients" -> "Clients"
         else -> MoreMenuData.title(page)
     }
 

@@ -470,6 +470,7 @@ class MainActivity : FragmentActivity() {
                         color = MaterialTheme.colorScheme.onSecondaryContainer,
                     )
                 }
+                if (!decoy && page != "WayBack") com.travelmate.app.ui.WayBackBanner(db, online) { open("Trip", "WayBack") }
                 if (page == "Search") {
                     com.travelmate.app.ui.SearchScreen(db, ::open)
                 } else {
@@ -520,6 +521,8 @@ class MainActivity : FragmentActivity() {
                         "Meetings" -> com.travelmate.app.ui.MeetingsScreen(db, ::open)
                         "Clients" -> com.travelmate.app.ui.ClientsScreen(db)
                         "Ready" -> com.travelmate.app.ui.ReadinessScreen(lang, maps, rateStore, country, ::open)
+                        "GetReady" -> com.travelmate.app.ui.GetReadyScreen(maps, ::open)
+                        "WayBack" -> com.travelmate.app.ui.WayBackScreen(db, maps) { setStack(stack.dropLast(1)) }
                         "Packing" -> com.travelmate.app.ui.PackingScreen(db)
                         "Menu" -> com.travelmate.app.ui.MoreMenuScreen(::openFromMenu)
                         "TripHub" -> com.travelmate.app.ui.TripDashboardScreen(

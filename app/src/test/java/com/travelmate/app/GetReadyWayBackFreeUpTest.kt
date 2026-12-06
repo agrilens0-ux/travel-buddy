@@ -145,13 +145,6 @@ class WayBackTest {
         assertEquals(5, WayBack.thin(t.take(5), 100).size)
     }
 
-    @Test fun watcherNeedsEverything() {
-        assertTrue(WayBack.shouldWatch(5, true, true, true))
-        assertFalse(WayBack.shouldWatch(0, true, true, true))
-        assertFalse(WayBack.shouldWatch(5, false, true, true))
-        assertFalse(WayBack.shouldWatch(5, true, false, true))
-        assertFalse(WayBack.shouldWatch(5, true, true, false))
-    }
 }
 
 class FreeUpTest {

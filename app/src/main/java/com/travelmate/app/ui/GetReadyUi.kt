@@ -218,7 +218,7 @@ fun GetReadyCard(maps: MapOffline, onOpen: (String, String) -> Unit, showWhenRea
     val ctx = LocalContext.current
     val ui by GetReadyState.ui.collectAsState()
     val haveSpeech = VoskModels.installed(ctx)
-    val inp by produceState<GetReadyInputs?>(null, ui?.running, ui?.finished) { value = GetReadyPlanner.load(ctx, null, maps) }
+    val inp by produceState<GetReadyInputs?>(null, ui?.running, ui?.finished) { kotlinx.coroutines.delay(1200); value = GetReadyPlanner.load(ctx, null, maps) }
     val i = inp ?: return
     val missing = i.missing(emptySet(), haveSpeech)
     val needs = GetReady.needsWork(missing)
@@ -309,7 +309,7 @@ fun FreeUpCard(lang: LangManager, maps: MapOffline, manual: Boolean = false, onC
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var tick by remember { mutableIntStateOf(0) }
-    val plans by produceState<List<FreeUp.Plan>?>(null, tick) { value = FreeUpLoader.plans(ctx, maps) }
+    val plans by produceState<List<FreeUp.Plan>?>(null, tick) { kotlinx.coroutines.delay(if (manual) 0L else 1500L); value = FreeUpLoader.plans(ctx, maps) }
     val store = remember { FreeUpStore(ctx) }
     var confirm by remember { mutableStateOf<FreeUp.Plan?>(null) }
     var msg by remember { mutableStateOf("") }
@@ -317,7 +317,7 @@ fun FreeUpCard(lang: LangManager, maps: MapOffline, manual: Boolean = false, onC
     val shown = (plans ?: emptyList()).filter { manual || FreeUp.due(store.state(it.trip.id), today) }
     val list = if (manual) shown else shown.take(1)
     if (list.isEmpty()) {
-        if (manual) AppCard(title = "Packages of past trips") { Text(if (msg.isNotBlank()) msg else if (plans == null) "Looking…" else "Nothing to free up. Only downloads made by Get ready for trips that are over are ever listed.", style = MaterialTheme.typography.bodyMedium) }
+        if (manual) AppCard(title = "Delete the packages of past trips") { Text(if (msg.isNotBlank()) msg else if (plans == null) "Looking…" else "Nothing to free up. Only downloads made by Get ready for trips that are over are ever listed.", style = MaterialTheme.typography.bodyMedium) }
         return
     }
     list.forEach { p ->

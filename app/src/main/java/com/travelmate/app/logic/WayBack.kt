@@ -104,11 +104,4 @@ object WayBack {
      */
     const val STRAIGHT_LINE_NOTE = "The line is straight, as the crow flies. Roads may differ, so follow real roads and your trail."
 
-    /** The setting for how often the background watcher asks the GPS: calm on battery. */
-    const val WATCH_INTERVAL_MS = 3 * 60_000L
-    const val WATCH_MIN_DISTANCE_M = 250f
-
-    /** The watcher keeps running only while a trip is on (or has no dates) and the switch is on. */
-    fun shouldWatch(thresholdKm: Int, watchWhenClosed: Boolean, hasHotelCoords: Boolean, tripStillOn: Boolean): Boolean =
-        thresholdKm > 0 && watchWhenClosed && hasHotelCoords && tripStillOn
 }
