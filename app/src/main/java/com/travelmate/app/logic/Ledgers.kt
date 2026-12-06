@@ -25,7 +25,7 @@ object Ledgers {
     /** The text to store: the default heading is stored as empty so old and new data look the same. */
     fun stored(name: String): String = clean(name)?.takeIf { !it.equals(DEFAULT, ignoreCase = true) } ?: ""
 
-    /** All headings in use, plus any [extra] ones (created but still empty). The default is always first. Names are matched ignoring case. */
+    /** All folders in use, plus any [extra] ones (created but still empty). The default is always first. Names are matched ignoring case. */
     fun names(expenses: List<Expense>, extra: Collection<String> = emptyList()): List<String> {
         val seen = LinkedHashMap<String, String>()
         seen[DEFAULT.lowercase()] = DEFAULT
@@ -48,11 +48,11 @@ object Ledgers {
 
     /** Null when [from] may be renamed to [to]; otherwise a short plain sentence saying why not. */
     fun renameProblem(from: String, to: String): String? {
-        val n = clean(to) ?: return "Type a name for the heading."
+        val n = clean(to) ?: return "Type a name for the folder."
         return when {
-            isFixed(from) -> "\"$from\" is a built-in heading and keeps its name."
+            isFixed(from) -> "\"$from\" is a built-in folder and keeps its name."
             n.equals(from, false) -> "That is already its name."
-            n.equals(DEFAULT, true) || n.equals(BUSINESS, true) -> "\"$n\" is a built-in heading. To move expenses there, delete this heading and choose Personal."
+            n.equals(DEFAULT, true) || n.equals(BUSINESS, true) -> "\"$n\" is a built-in folder. To move expenses there, delete this folder and choose Personal."
             else -> null
         }
     }
@@ -70,7 +70,7 @@ object Ledgers {
     fun movedToPersonal(expenses: List<Expense>, name: String): List<Expense> =
         if (isFixed(name)) emptyList() else filter(expenses, name).map { it.copy(ledger = "") }
 
-    /** The trips whose linked heading is [from] (ignoring case), pointing at [to] instead ("" when the heading was deleted). Only changed trips are returned. */
+    /** The trips whose linked heading is [from] (ignoring case), pointing at [to] instead ("" when the folder was deleted). Only changed trips are returned. */
     fun retargetTrips(trips: List<Trip>, from: String, to: String): List<Trip> =
         trips.filter { it.ledger.isNotBlank() && it.ledger.equals(from, true) && !it.ledger.equals(to, false) }.map { it.copy(ledger = to) }
 

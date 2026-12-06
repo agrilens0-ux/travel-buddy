@@ -153,7 +153,7 @@ fun CompareScreen(db: AppDb, decoy: Boolean) {
     }
 
     LazyColumn(verticalArrangement = Arrangement.spacedBy(Space.Between)) {
-        item { ScreenHeader("Flights and hotels", "Prices from many sites, checked for you", Icons.Filled.Flight) }
+        item { ScreenHeader("Flights and hotels", "Open travel sites with your trip filled in", Icons.Filled.Flight) }
         item {
             SegmentedTabs(listOf("Flights", "Hotels"), if (form.kind == CompareKind.FLIGHTS) 0 else 1) { form.kind = if (it == 0) CompareKind.FLIGHTS else CompareKind.HOTELS; form.opened = emptySet() }
         }
@@ -180,18 +180,15 @@ fun CompareScreen(db: AppDb, decoy: Boolean) {
                     Stepper("Guests", q.adults, 1..CompareLinks.MAX_ADULTS) { update(q.copy(adults = it)) }
                 }
                 if (problems.isNotEmpty()) problems.forEach { Text(it.message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
-                else HintText("Ready. The app is checking the sites for you.")
+                else HintText("Ready. Tap Open websites yourself to see prices.")
             }
         }
-        // never in the decoy: it does not even show the card, so no search can start there
-        if (CompareFlags.LIVE_PRICES && !decoy) item {
+        // never in the decoy: it does not even show the card, so no search can start there. Without the live engine there is no card at all.
+        if (CompareFlags.LIVE_PRICES && !decoy && CompareLiveSlot.content != null) item {
             AppCard(title = if (q.kind == CompareKind.FLIGHTS) "Flight prices" else "Hotel prices") {
                 val slot = CompareLiveSlot.content
                 if (slot != null && problems.isEmpty()) slot(q)
-                else {
-                    Text("Live price comparison inside the app is being tested", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Button(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth().touchTarget()) { Text("Compare prices here") }
-                }
+                else HintText("Fill in the boxes above to compare prices here.")
             }
         }
         if (recent.isNotEmpty()) item {
@@ -228,7 +225,7 @@ fun CompareScreen(db: AppDb, decoy: Boolean) {
                     items(l, key = { "${section}-${it.name}-${it.backup}" }) { link -> SiteRow(link, link.name in form.opened) { open(link) } }
                 }
             }
-            item { HintText("A link that opens only the home page means that site cannot be filled in from outside: type your trip there.") }
+            item { HintText("Some sites open on their home page. Type your trip there.") }
         }
         item { com.travelmate.app.ui.theme.BrandFooter() }
         }

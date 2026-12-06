@@ -53,7 +53,7 @@ object CompareHolder {
 /**
  * Extension point for Layer 2 (live prices read inside the app). The page shows a "Live prices" card only when
  * [com.travelmate.app.logic.compare.CompareFlags.LIVE_PRICES] is true. Set [content] (once, at app start) to the engine's card; it receives the
- * current valid query. Until then the card shows the disabled "being tested" text.
+ * current valid query. Until then the card is not shown.
  */
 object CompareLiveSlot {
     var content: (@Composable (CompareQuery) -> Unit)? = null

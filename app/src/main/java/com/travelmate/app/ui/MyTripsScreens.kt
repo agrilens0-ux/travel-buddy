@@ -289,7 +289,7 @@ fun MyTripsScreen(
                         onDuplicate = {
                             scope.launch {
                                 withContext(Dispatchers.IO) { runCatching { TripActions.save(ctx, db, store, TripMath.duplicate(t, store.newId(), System.currentTimeMillis())) } }
-                                refresh++; message = "Copy made. It has no Plan items yet and its own expense heading."
+                                refresh++; message = "Copy made. It has no Plan items yet and its own expense folder."
                             }
                         },
                         onArchive = { TripActions.archive(store, t.id, !t.archived); refresh++; message = if (t.archived) "Brought back." else "Archived. Nothing was deleted." },
@@ -306,7 +306,7 @@ fun MyTripsScreen(
         AlertDialog(
             onDismissRequest = { confirmDelete = null },
             title = { Text("Delete this trip?") },
-            text = { Text("This removes \"${t.name}\" and the Plan items and hotel place it added itself. Your expenses (the heading stays in Money), documents, packing and anything you added yourself stay.") },
+            text = { Text("This removes \"${t.name}\" and the Plan items and hotel place it added itself. Your expenses (the folder stays in Money), documents, packing and anything you added yourself stay.") },
             confirmButton = {
                 TextButton(onClick = {
                     confirmDelete = null
@@ -390,7 +390,7 @@ private fun TripForm(state: TripFormState, pins: List<Pin>, onCancel: () -> Unit
         OutlinedTextField(people, { people = it.take(300) }, label = { Text("Who is travelling (names, separated by commas)") }, modifier = Modifier.fillMaxWidth())
         Stepper("Adults", adults, 0..19) { adults = it }
         Stepper("Children", children, 0..19) { children = it }
-        Text("Kind of trip", style = MaterialTheme.typography.labelLarge)
+        Text("Trip style", style = MaterialTheme.typography.labelLarge)
         Row(horizontalArrangement = Arrangement.spacedBy(Space.S)) {
             TripPurpose.entries.forEach { p -> FilterChip(selected = purpose == p, onClick = { purpose = p }, label = { Text(p.label) }) }
         }

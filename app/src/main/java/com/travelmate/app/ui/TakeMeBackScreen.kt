@@ -192,7 +192,7 @@ fun TakeMeBackScreen(db: AppDb, lang: com.travelmate.app.lang.LangManager, count
 
             // breadcrumb trail
             item {
-                AppCard(title = "Breadcrumb trail") {
+                AppCard(title = "Steps I walked") {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                         Column(Modifier.weight(1f)) {
                             Text("Leave breadcrumbs while I walk", style = MaterialTheme.typography.titleSmall)

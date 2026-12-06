@@ -123,7 +123,7 @@ fun NearbyScreen(db: AppDb, onOpen: (String, String) -> Unit = { _, _ -> }) {
     val scope = rememberCoroutineScope()
     val listPlaces by db.places().all().collectAsState(initial = emptyList())
     val pins by db.pins().all().collectAsState(initial = emptyList())
-    val loc = rememberFix(active = true)
+    val loc = rememberFix(active = true, stopAfterFix = true)
     val fix by loc.fix
     val online by rememberOnline()
     // places saved with an offline map area: used too when the spot is inside such an area

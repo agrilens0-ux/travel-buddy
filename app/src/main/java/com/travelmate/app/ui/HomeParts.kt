@@ -17,6 +17,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Atm
+import androidx.compose.material.icons.filled.Backup
+import androidx.compose.material.icons.filled.Flight
+import androidx.compose.material.icons.filled.Luggage
+import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material.icons.filled.Business
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.CameraAlt
@@ -101,6 +105,8 @@ fun shortcutIcon(key: String): ImageVector = when (key) {
     "ask" -> Icons.Filled.Psychology; "plan" -> PageIcons.Plan; "docs" -> Icons.Filled.Description; "ready" -> PageIcons.Ready
     "packing" -> PageIcons.Packing; "pickup" -> PageIcons.Profile; "meetings" -> PageIcons.Meetings; "clients" -> Icons.Filled.Business
     "sos" -> Icons.Filled.Warning; "notes" -> PageIcons.Chat; "time" -> PageIcons.Time; "essentials" -> PageIcons.Essentials
+    "compare" -> Icons.Filled.Flight; "weather" -> Icons.Filled.WbSunny; "trips", "newtrip" -> Icons.Filled.Luggage
+    "languages" -> PageIcons.Languages; "backup" -> Icons.Filled.Backup; "expenses" -> Icons.Filled.Payments
     else -> Icons.Filled.Map
 }
 
@@ -138,7 +144,7 @@ private fun ShortcutTile(s: Shortcut, modifier: Modifier, onClick: () -> Unit) {
 
 /** Choose, remove and reorder up to eight shortcuts. Changes apply when you press Save. */
 @Composable
-fun EditShortcutsDialog(start: List<String>, mostUsed: Boolean, mode: TravelMode, onSave: (List<String>, Boolean) -> Unit, onDismiss: () -> Unit) {
+fun EditShortcutsDialog(start: List<String>, mostUsed: Boolean, mode: TravelMode, suggested: List<String> = Shortcuts.defaults(mode), onSave: (List<String>, Boolean) -> Unit, onDismiss: () -> Unit) {
     var keys by remember { mutableStateOf(start) }
     var byUse by remember { mutableStateOf(mostUsed) }
     AlertDialog(
@@ -166,7 +172,7 @@ fun EditShortcutsDialog(start: List<String>, mostUsed: Boolean, mode: TravelMode
                         Text("Add", color = if (keys.size < Shortcuts.MAX) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = Space.M))
                     }
                 }
-                TextButton(onClick = { keys = Shortcuts.defaults(mode) }, modifier = Modifier.defaultMinSize(minHeight = Space.MinTouch)) { Text("Use the suggested set for ${mode.label.lowercase()}") }
+                TextButton(onClick = { keys = suggested }, modifier = Modifier.defaultMinSize(minHeight = Space.MinTouch)) { Text("Use the suggested set for ${mode.label.lowercase()}") }
             }
         },
         confirmButton = { TextButton(onClick = { onSave(keys, byUse) }) { Text("Save") } },

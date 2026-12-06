@@ -110,7 +110,7 @@ fun InsightsScreen(dao: ExpenseDao, rates: RateStore) {
 
     if (budgetDialog) {
         val h = heading
-        BudgetDialog(h ?: "all headings", home, budgetHome, onSave = { v ->
+        BudgetDialog(h ?: "all folders", home, budgetHome, onSave = { v ->
             if (h == null) tripState.budget = v ?: 0.0 else ledgerStore.setBudget(h, home, v)
             budgetTick++
         }, onClose = { budgetDialog = false })
@@ -121,7 +121,7 @@ fun InsightsScreen(dao: ExpenseDao, rates: RateStore) {
 
         if (headingNames.size > 1) item {
             androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                item(key = "ih-all") { FilterChip(selected = heading == null, onClick = { heading = null }, label = { Text("All headings") }) }
+                item(key = "ih-all") { FilterChip(selected = heading == null, onClick = { heading = null }, label = { Text("All folders") }) }
                 items(headingNames, key = { "ih-$it" }) { h ->
                     FilterChip(selected = heading.equals(h, true), onClick = { heading = h },
                         label = { Text(if (h.equals(tripHeading, true)) "$h (this trip)" else h) })
@@ -206,7 +206,7 @@ fun InsightsScreen(dao: ExpenseDao, rates: RateStore) {
             item {
                 AppCard(title = "Budget ($home)") {
                     val b = ov.budget
-                    if (b == null) Text("No budget for ${heading ?: "all headings"} yet. Set one to get a message at 80% and 100%.", style = MaterialTheme.typography.bodyMedium)
+                    if (b == null) Text("No budget for ${heading ?: "all folders"} yet. Set one to get a message at 80% and 100%.", style = MaterialTheme.typography.bodyMedium)
                     else {
                         val bad = ov.level != Budgets.Level.OK
                         LinearProgressIndicator(progress = { ov.used.coerceIn(0.0, 1.0).toFloat() }, modifier = Modifier.fillMaxWidth().height(10.dp),
@@ -220,7 +220,7 @@ fun InsightsScreen(dao: ExpenseDao, rates: RateStore) {
 
             item {
                 AppCard(title = "Reports") {
-                    Text("Share a spreadsheet (CSV) or a PDF with your accountant or travel companions. Only you decide who gets it. It covers ${heading ?: "all headings"}.", style = MaterialTheme.typography.bodySmall)
+                    Text("Share a spreadsheet (CSV) or a PDF with your accountant or travel companions. Only you decide who gets it. It covers ${heading ?: "all folders"}.", style = MaterialTheme.typography.bodySmall)
                     LabeledCheck(businessOnly, { businessOnly = it }, "Business expenses only")
                     FilledTonalButton(onClick = { shareCsv() }, modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)) { Icon(Icons.Filled.Share, null); Text("  Share spreadsheet (CSV)") }
                     FilledTonalButton(onClick = { sharePdf() }, modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)) { Icon(Icons.Filled.Share, null); Text("  Share PDF report") }

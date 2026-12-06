@@ -1,5 +1,6 @@
 package com.travelmate.app
 
+import com.travelmate.app.logic.Shortcuts
 import com.travelmate.app.logic.TravelMode
 import com.travelmate.app.ui.Dest
 import com.travelmate.app.ui.MoreMenuData
@@ -85,6 +86,12 @@ class NavLayoutTest {
         assertEquals(Dest.Page("Menu", null), resolves("More", "Nonsense"))
         assertEquals(Dest.Page("Assistant", null), resolves("AI", "Nonsense"))
         assertEquals(Dest.Tab("Home", "Home"), resolves("Elsewhere", "Nonsense"))
+    }
+
+    @Test fun everyShortcutAndSuggestedTileOpensARealPage() {
+        Shortcuts.all.forEach { assertNotEquals("shortcut ${it.key}", Dest.Tab("Home", "Home"), resolves(it.group, it.sub)) }
+        assertEquals(Dest.Page("Compare", "Trip"), resolves("Trip", "Compare"))
+        assertEquals(Dest.Page("Ready", "Trip"), resolves(Shortcuts.find("weather")!!.group, Shortcuts.find("weather")!!.sub))
     }
 
     @Test fun everyHomeTileOpensSomethingReal() {

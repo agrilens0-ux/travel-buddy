@@ -351,11 +351,11 @@ fun LiveListenScreen(
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.S), verticalArrangement = Arrangement.spacedBy(Space.S)) {
             AssistChip(onClick = { showHistory = true }, label = { Text("History") }, leadingIcon = { Icon(Icons.Filled.History, null, Modifier.size(18.dp)) })
             AssistChip(onClick = { showPhrases = true }, label = { Text("Saved phrases") }, leadingIcon = { Icon(Icons.Filled.BookmarkBorder, null, Modifier.size(18.dp)) })
-            AssistChip(onClick = { showSos = true }, label = { Text("SOS translation") }, leadingIcon = { Icon(Icons.Filled.Warning, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.error) })
+            AssistChip(onClick = { showSos = true }, label = { Text("Emergency phrases") }, leadingIcon = { Icon(Icons.Filled.Warning, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.error) })
             AssistChip(enabled = running || saved.isNotEmpty(), onClick = { endConversation() }, label = { Text("End and save") }, leadingIcon = { Icon(Icons.Filled.Save, null, Modifier.size(18.dp)) })
             AssistChip(
                 onClick = { scope.launch { notice = runCatching { lang.translate(NOTICE_EN, "en", foreign) }.getOrElse { "Could not translate: ${it.message}" } } },
-                label = { Text("Tell them I use a translator") },
+                label = { Text("Say I am using a translator") },
             )
         }
 

@@ -2,7 +2,11 @@ package com.travelmate.app
 
 import com.travelmate.app.backup.BackupSettings
 import com.travelmate.app.data.Place
+import com.travelmate.app.logic.FixPolicy
+import com.travelmate.app.logic.HomeCards
 import com.travelmate.app.logic.HomePlan
+import com.travelmate.app.logic.Trip
+import com.travelmate.app.logic.TripPhase
 import com.travelmate.app.logic.Shortcuts
 import com.travelmate.app.logic.TravelMode
 import com.travelmate.app.ui.Dest
@@ -30,6 +34,63 @@ class HomeDashboardTest {
         assertTrue("family has SOS and pharmacy", "sos" in Shortcuts.defaults(TravelMode.FAMILY) && "pharmacy" in Shortcuts.defaults(TravelMode.FAMILY))
         assertTrue("solo has Take me back first", Shortcuts.defaults(TravelMode.SOLO).first() == "back")
         assertTrue("every mode can add an expense or reach it", TravelMode.entries.all { "expense" in Shortcuts.defaults(it) })
+        assertTrue("camera translate is in every default set", TravelMode.entries.all { "camera" in Shortcuts.defaults(it) })
+        assertTrue("documents are in the holiday, solo and family sets", listOf(TravelMode.HOLIDAY, TravelMode.SOLO, TravelMode.FAMILY).all { "docs" in Shortcuts.defaults(it) })
+    }
+
+    @Test fun newCataloguePagesExist() {
+        listOf("compare", "weather", "docs").forEach { assertTrue("$it is in the catalogue", Shortcuts.find(it) != null) }
+        assertEquals("Compare", Shortcuts.find("compare")!!.sub); assertEquals("Ready", Shortcuts.find("weather")!!.sub)
+    }
+
+    @Test fun everyPhaseSetHasEightRealDistinctTiles() {
+        TravelMode.entries.forEach { m -> TripPhase.entries.forEach { ph ->
+            val d = Shortcuts.defaults(m, ph)
+            assertEquals("$m $ph has 8", 8, d.size); assertEquals(d.size, d.toSet().size)
+            assertTrue("$m $ph all known", d.all { Shortcuts.find(it) != null })
+        } }
+    }
+
+    @Test fun phaseSetsFollowTheAudit() {
+        assertEquals(listOf("newtrip", "ready", "compare", "docs", "maps", "languages", "packing", "currency"), Shortcuts.defaults(TravelMode.HOLIDAY, TripPhase.BEFORE))
+        assertEquals(listOf("speak", "camera", "back", "taxi", "expense", "currency", "food", "plan"), Shortcuts.defaults(TravelMode.HOLIDAY, TripPhase.ON))
+        assertEquals("maps stands in for the plan without one", "maps", Shortcuts.defaults(TravelMode.SOLO, TripPhase.ON, hasPlan = false).last())
+        val biz = Shortcuts.defaults(TravelMode.BUSINESS, TripPhase.ON)
+        assertTrue("docs" in biz && "meetings" in biz && "food" !in biz)
+        assertEquals("senior keeps its own set", Shortcuts.defaults(TravelMode.SENIOR), Shortcuts.defaults(TravelMode.SENIOR, TripPhase.ON))
+        assertEquals(listOf("expenses", "group", "docs", "trips", "notes", "backup", "newtrip", "compare"), Shortcuts.defaults(TravelMode.FAMILY, TripPhase.AFTER))
+        assertTrue("camera on the trip for everyone", TravelMode.entries.all { "camera" in Shortcuts.defaults(it, TripPhase.ON) })
+    }
+
+    @Test fun phaseFollowsTheTripDates() {
+        fun t(s: String?, e: String?) = Trip(id = "a", name = "x", startDay = s?.let(java.time.LocalDate::parse), endDay = e?.let(java.time.LocalDate::parse), tz = "UTC", createdAt = 1)
+        fun d(x: String) = java.time.LocalDate.parse(x)
+        assertEquals(TripPhase.BEFORE, TripPhase.of(null, d("2026-12-10")))
+        assertEquals(TripPhase.BEFORE, TripPhase.of(t(null, null), d("2026-12-10")))
+        assertEquals(TripPhase.BEFORE, TripPhase.of(t("2026-12-20", "2026-12-25"), d("2026-12-10")))
+        assertEquals("the day before the start counts as on the trip", TripPhase.ON, TripPhase.of(t("2026-12-11", "2026-12-25"), d("2026-12-10")))
+        assertEquals(TripPhase.ON, TripPhase.of(t("2026-12-01", "2026-12-25"), d("2026-12-10")))
+        assertEquals(TripPhase.ON, TripPhase.of(t("2026-12-01", "2026-12-10"), d("2026-12-10")))
+        assertEquals(TripPhase.AFTER, TripPhase.of(t("2026-12-01", "2026-12-09"), d("2026-12-10")))
+    }
+
+    @Test fun customisedTilesAreKeptInEveryPhase() {
+        TripPhase.entries.forEach { ph -> assertEquals(listOf("maps", "sos"), Shortcuts.current("maps,sos", TravelMode.HOLIDAY, ph)) }
+        assertEquals(Shortcuts.defaults(TravelMode.HOLIDAY, TripPhase.AFTER), Shortcuts.current("", TravelMode.HOLIDAY, TripPhase.AFTER))
+        assertEquals(Shortcuts.defaults(TravelMode.SOLO, TripPhase.BEFORE), Shortcuts.shown(null, TravelMode.SOLO, false, emptyMap(), TripPhase.BEFORE).map { it.key })
+    }
+
+    @Test fun oneGoodFixIsEnoughForSosAndNearby() {
+        assertTrue(FixPolicy.settled(10f)); assertTrue(FixPolicy.settled(150f))
+        assertFalse(FixPolicy.settled(null)); assertFalse(FixPolicy.settled(800f)); assertFalse(FixPolicy.settled(-1f))
+    }
+
+    @Test fun plainWordingReplacesTheJargon() {
+        assertEquals("Near me", HomeCards.Card.AROUND.title); assertEquals("Trip style", HomeCards.Card.MODE.title)
+        val src = java.io.File("src/main/java/com/travelmate/app/ui")
+        val text = src.walkTopDown().filter { it.extension == "kt" }.joinToString("\n") { it.readText() }
+        listOf("\"Breadcrumb trail\"", "Two-Way Conversation", "\"SOS translation\"", "(Other Person)", "Tell them I use a translator", "\"Kind of trip\"", "\"Which heading?\"")
+            .forEach { assertFalse("$it is gone", text.contains(it)) }
     }
 
     @Test fun everyShortcutOpensARealPage() {
@@ -43,9 +104,9 @@ class HomeDashboardTest {
     }
 
     @Test fun savedChoiceBeatsTheSuggestionAndBadTextFallsBack() {
-        assertEquals(Shortcuts.defaults(TravelMode.HOLIDAY), Shortcuts.current("", TravelMode.HOLIDAY))
-        assertEquals(Shortcuts.defaults(TravelMode.HOLIDAY), Shortcuts.current(null, TravelMode.HOLIDAY))
-        assertEquals(Shortcuts.defaults(TravelMode.SOLO), Shortcuts.current("nonsense,,xx", TravelMode.SOLO))
+        assertEquals(Shortcuts.defaults(TravelMode.HOLIDAY, TripPhase.ON), Shortcuts.current("", TravelMode.HOLIDAY))
+        assertEquals(Shortcuts.defaults(TravelMode.HOLIDAY, TripPhase.ON), Shortcuts.current(null, TravelMode.HOLIDAY))
+        assertEquals(Shortcuts.defaults(TravelMode.SOLO, TripPhase.ON), Shortcuts.current("nonsense,,xx", TravelMode.SOLO))
         assertEquals(listOf("maps", "sos"), Shortcuts.current("maps, sos, maps, nope", TravelMode.HOLIDAY))
         assertEquals(8, Shortcuts.parse(Shortcuts.all.joinToString(",") { it.key })!!.size)
     }
@@ -59,7 +120,7 @@ class HomeDashboardTest {
         k = Shortcuts.move(k, 0, -1); assertEquals("cannot move past the start", listOf("speak", "maps", "camera"), k)
         k = Shortcuts.move(k, 2, 1); assertEquals("cannot move past the end", listOf("speak", "maps", "camera"), k)
         k = Shortcuts.remove(k, "maps"); assertEquals(listOf("speak", "camera"), k)
-        val full = Shortcuts.defaults(TravelMode.HOLIDAY)
+        val full = Shortcuts.defaults(TravelMode.HOLIDAY, TripPhase.ON)
         assertEquals("a full grid takes no more", full, Shortcuts.add(full, "docs"))
     }
 

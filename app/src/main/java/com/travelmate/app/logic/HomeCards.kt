@@ -13,19 +13,19 @@ import java.util.Locale
  */
 object HomeCards {
     /** The cards below the header, in the default order. The header (greeting and clocks) is always first and cannot be hidden. */
-    enum class Card(val key: String, val title: String, val locked: Boolean = false) {
+    enum class Card(val key: String, val title: String, val locked: Boolean = false, val defaultHidden: Boolean = false) {
         TRIP("trip", "My trip"),
         SHORTCUTS("shortcuts", "Do it now (shortcuts)", locked = true),
         TODAY("today", "Today"),
-        NEXT("next", "Next up"),
-        MONEY("money", "Money today"),
-        OFFLINE("offline", "Offline readiness"),
-        AROUND("around", "Around you now"),
+        NEXT("next", "Next up", defaultHidden = true),
+        MONEY("money", "Money today", defaultHidden = true),
+        OFFLINE("offline", "Offline readiness", defaultHidden = true),
+        AROUND("around", "Near me", defaultHidden = true),
         READY("ready", "Ready to go"),
         SAFETY("safety", "Safety", locked = true),
-        MODE("mode", "Kind of trip"),
-        MONTH("month", "This month"),
-        TIPS("tips", "Tips and battery saver");
+        MODE("mode", "Trip style", defaultHidden = true),
+        MONTH("month", "This month", defaultHidden = true),
+        TIPS("tips", "Tips and battery saver", defaultHidden = true);
 
         companion object { fun of(key: String): Card? = entries.firstOrNull { it.key == key } }
     }
@@ -46,11 +46,19 @@ object HomeCards {
             val c = Card.of(raw.removePrefix("-")) ?: return@forEach
             if (c !in seen) seen[c] = !hidden || c.locked
         }
-        Card.entries.forEach { if (it !in seen) seen[it] = true }
+        // no saved text: the cards marked defaultHidden start under "More on Home". A saved text (an existing layout) is never changed.
+        val fresh = saved.isNullOrBlank()
+        Card.entries.forEach { if (it !in seen) seen[it] = !(fresh && it.defaultHidden) }
         return seen.map { Entry(it.key, it.value) }
     }
 
     fun visible(saved: String?): List<Card> = decode(saved).filter { it.visible }.map { it.card }
+
+    /**
+     * The cards under "More on Home": only for a traveller who has not customised Home (no saved text). Someone who saved a layout
+     * keeps exactly that layout, and Edit Home can bring any card back for anyone.
+     */
+    fun more(saved: String?): List<Card> = if (saved.isNullOrBlank()) decode(saved).filter { !it.visible }.map { it.card } else emptyList()
 
     /** Moves the card at [index] by [delta] places (-1 up, +1 down), staying inside the list. */
     fun move(entries: List<Entry>, index: Int, delta: Int): List<Entry> {

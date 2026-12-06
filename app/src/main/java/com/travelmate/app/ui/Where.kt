@@ -94,7 +94,7 @@ fun LocationDeniedNote(loc: LocationState, what: String = "This needs your posit
 
 /** Live position while [active]. Asks for permission when the user actually needs it. Starts from the last known position. */
 @Composable
-fun rememberFix(active: Boolean, intervalMs: Long = 2000L): LocationState {
+fun rememberFix(active: Boolean, intervalMs: Long = 2000L, stopAfterFix: Boolean = false): LocationState {
     val ctx = LocalContext.current
     val granted = remember { mutableStateOf(Where.hasPermission(ctx)) }
     val fix = remember { mutableStateOf(Where.lastKnown(ctx)) }
@@ -108,7 +108,11 @@ fun rememberFix(active: Boolean, intervalMs: Long = 2000L): LocationState {
     DisposableEffect(active, granted.value) {
         val lm = ctx.getSystemService(Context.LOCATION_SERVICE) as LocationManager
         val l = object : LocationListener {
-            override fun onLocationChanged(location: Location) { fix.value = Where.toFixPublic(location) }
+            override fun onLocationChanged(location: Location) {
+                val f = Where.toFixPublic(location); fix.value = f
+                // one good fix is enough for SOS and Nearby: stop both listeners instead of asking every 2 seconds while the page is open
+                if (stopAfterFix && com.travelmate.app.logic.FixPolicy.settled(f.accuracyM)) runCatching { lm.removeUpdates(this) }
+            }
             @Deprecated("old callback") override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
             override fun onProviderEnabled(provider: String) {}
             override fun onProviderDisabled(provider: String) {}

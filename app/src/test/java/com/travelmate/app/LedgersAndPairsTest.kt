@@ -73,7 +73,7 @@ class LedgersAndPairsTest {
         val goa = ExpenseReport.build(list, Long.MIN_VALUE, Long.MAX_VALUE, false, "USD", "goa TRIP")
         assertEquals(2, goa.lines.size); assertEquals(11_000L, goa.totalHomeMinor); assertEquals(9_000L, goa.businessHomeMinor)
         val text = ExpenseReport.sections(goa, "Everything", false, utc).first().lines.joinToString("\n")
-        assertTrue(text.contains("Heading: goa TRIP")); assertTrue(text.contains("Business: 90.00 USD")); assertTrue(text.contains("Personal: 20.00 USD"))
+        assertTrue(text.contains("Folder: goa TRIP")); assertTrue(text.contains("Business: 90.00 USD")); assertTrue(text.contains("Personal: 20.00 USD"))
         // the default spreadsheet keeps its old columns; the new one adds the heading
         assertEquals("date,description,category,business,paid with,amount,currency,amount in USD", ExpenseReport.csv(goa, utc).lines().first())
         val withH = ExpenseReport.csv(goa, utc, withHeading = true).trim().split("\r\n")

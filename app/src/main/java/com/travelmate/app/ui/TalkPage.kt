@@ -227,7 +227,7 @@ fun TalkPage(
     )
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Space.Between)) {
-        // ---------- Two-Way Conversation ----------
+        // ---------- Talk to someone ----------
         Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, Brand.Gold.copy(alpha = 0.3f)), modifier = Modifier.fillMaxWidth()) {
             Column(
                 Modifier.background(Brush.verticalGradient(Brand.HeroGradient)).padding(Space.L),
@@ -235,7 +235,7 @@ fun TalkPage(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S)) {
                     Icon(Icons.Filled.Groups, null, tint = Brand.Gold)
-                    Text("Two-Way Conversation", style = MaterialTheme.typography.titleLarge)
+                    Text("Talk to someone", style = MaterialTheme.typography.titleLarge)
                 }
                 Text("Tap a mic and speak, the translation is shown and spoken", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
@@ -250,7 +250,7 @@ fun TalkPage(
                     Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.S)) {
                         TalkMic("Talk as the other person", gold = false, active = who == Who.OTHER, enabled = who == null || who == Who.OTHER, level = level, onClick = { tap(Who.OTHER) })
                         LangDropdown(pair.to, choices, pair::pickTo, Modifier.fillMaxWidth(), enabled = who == null)
-                        Text("(Other Person)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("(Them)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
 
@@ -312,13 +312,13 @@ fun TalkPage(
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.S), verticalArrangement = Arrangement.spacedBy(Space.S)) {
             AssistChip(onClick = { showHistory = true }, label = { Text("History") }, leadingIcon = { Icon(Icons.Filled.History, null, Modifier.size(18.dp)) })
             AssistChip(onClick = { showPhrases = true }, label = { Text("Phrases") })
-            AssistChip(onClick = { showSos = true }, label = { Text("SOS translation") }, leadingIcon = { Icon(Icons.Filled.Warning, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.error) })
+            AssistChip(onClick = { showSos = true }, label = { Text("Emergency phrases") }, leadingIcon = { Icon(Icons.Filled.Warning, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.error) })
             AssistChip(enabled = !working && talkLines.isNotEmpty(), onClick = { endTalk() }, label = { Text("End and save") }, leadingIcon = { Icon(Icons.Filled.Save, null, Modifier.size(18.dp)) })
             FilterChip(selected = ChatUi.autoSpeak, onClick = { ChatUi.autoSpeak = !ChatUi.autoSpeak }, label = { Text("Speak aloud") })
             FilterChip(selected = ChatUi.slow, onClick = { ChatUi.slow = !ChatUi.slow }, label = { Text("Slow voice") })
             AssistChip(
                 onClick = { scope.launch { notice = runCatching { lang.translate(NOTICE_EN, "en", foreign) }.getOrElse { "Could not translate: ${it.message}" } } },
-                label = { Text("Tell them I use a translator") }, leadingIcon = { Icon(Icons.Filled.Info, null, Modifier.size(18.dp)) },
+                label = { Text("Say I am using a translator") }, leadingIcon = { Icon(Icons.Filled.Info, null, Modifier.size(18.dp)) },
             )
         }
 

@@ -13,9 +13,29 @@ class HomeCardsTest {
     private fun ms(s: String) = java.time.LocalDateTime.parse(s).atZone(utc).toInstant().toEpochMilli()
     private fun trip(start: String?, end: String?, planned: Int = 0) = Trip(id = "a", name = "Vietnam", startDay = start?.let(LocalDate::parse), endDay = end?.let(LocalDate::parse), plannedDays = planned, tz = "UTC", createdAt = 1)
 
-    @Test fun defaultOrderHasEveryCardVisible() {
+    @Test fun defaultShowsFiveCardsAndTheRestWaitUnderMoreOnHome() {
         val d = HomeCards.decode("")
-        assertEquals(Card.entries.toList(), d.map { it.card }); assertTrue(d.all { it.visible })
+        assertEquals("every card is still known", Card.entries.toList(), d.map { it.card })
+        assertEquals(listOf(Card.TRIP, Card.SHORTCUTS, Card.TODAY, Card.READY, Card.SAFETY), HomeCards.visible(""))
+        assertEquals(5, HomeCards.visible(null).size)
+        assertEquals(Card.entries.size - 5, HomeCards.more(null).size)
+        assertTrue("nothing is deleted", (HomeCards.visible("") + HomeCards.more("")).toSet() == Card.entries.toSet())
+    }
+
+    @Test fun aSavedLayoutIsNeverChanged() {
+        // an existing traveller who saved all twelve cards keeps all twelve, and gets no "More on Home" list
+        val old = Card.entries.joinToString(",") { it.key }
+        assertEquals(Card.entries.toList(), HomeCards.visible(old)); assertTrue(HomeCards.more(old).isEmpty())
+        // a layout saved by an older version that does not mention a card: that card is shown, as before
+        assertTrue(Card.MONEY in HomeCards.visible("trip,shortcuts,safety"))
+        assertTrue(HomeCards.more("trip,-today").isEmpty())
+        assertFalse(Card.TODAY in HomeCards.visible("trip,-today"))
+    }
+
+    @Test fun editHomeCanBringAnyCardBack() {
+        val e = HomeCards.setVisible(HomeCards.decode(null), Card.MONEY, true)
+        val saved = HomeCards.encode(e)
+        assertTrue(Card.MONEY in HomeCards.visible(saved)); assertEquals(Card.entries.size, HomeCards.decode(saved).size)
     }
 
     @Test fun saveAndReadBackKeepsOrderAndHidden() {

@@ -47,7 +47,7 @@ fun SosScreen(db: AppDb, country: String?, onOpen: (String, String) -> Unit, dec
     val scope = rememberCoroutineScope()
     val contacts by db.contacts().all().collectAsState(initial = emptyList())
     val saved by db.medical().card().collectAsState(initial = null)
-    val loc = rememberFix(active = true)
+    val loc = rememberFix(active = true, stopAfterFix = true)
     val fix by loc.fix
     var editing by remember { mutableStateOf(false) }
     var draft by remember { mutableStateOf(MedicalCard()) }

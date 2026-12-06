@@ -82,7 +82,7 @@ object ExpenseReport {
     fun sections(r: Report, periodText: String, businessOnly: Boolean, zone: ZoneId = ZoneId.systemDefault()): List<TripSheet.Section> {
         val out = ArrayList<TripSheet.Section>()
         val summary = ArrayList<String>()
-        summary += "Heading: ${r.ledger ?: "All headings"}"
+        summary += "Folder: ${r.ledger ?: "All folders"}"
         summary += "Period: $periodText" + if (businessOnly) " (business expenses only)" else ""
         summary += "${r.lines.size} expense${if (r.lines.size == 1) "" else "s"}"
         summary += "Total: ${money(r.totalHomeMinor)} ${r.homeCurrency}"

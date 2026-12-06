@@ -6,6 +6,23 @@ package com.travelmate.app.logic
  */
 data class Shortcut(val key: String, val label: String, val group: String, val sub: String, val arg: String? = null, val icon: String = key)
 
+/** Where the trip is now, for the suggested Home tiles. */
+enum class TripPhase {
+    BEFORE, ON, AFTER;
+    companion object {
+        /** No trip, no dates, or a start more than one day away is [BEFORE]; from the day before the start to the last day is [ON]; later is [AFTER]. */
+        fun of(t: Trip?, today: java.time.LocalDate): TripPhase {
+            val s = t?.startDay; val e = t?.endDay
+            if (t == null || s == null || e == null) return BEFORE
+            return when {
+                today.isAfter(e) -> AFTER
+                today.isBefore(s.minusDays(1)) -> BEFORE
+                else -> ON
+            }
+        }
+    }
+}
+
 /**
  * The shortcuts a traveller can put on Home: the catalogue, the suggested set for each kind of trip, and the pure rules for editing
  * (add, remove, move, at most [MAX]) and for "most used first". Saved as one comma separated text, so it is easy to back up.
@@ -46,6 +63,14 @@ object Shortcuts {
         Shortcut("notes", "Notes", "More", "Notes", icon = "notes"),
         Shortcut("time", "Time and calls", "More", "Time", icon = "time"),
         Shortcut("essentials", "Country essentials", "More", "Essentials", icon = "essentials"),
+        Shortcut("compare", "Flights and hotels", "Trip", "Compare", icon = "compare"),
+        // opens the page that holds the forecast (the Weather card sits on "Ready to go?"); no new screen
+        Shortcut("weather", "Weather", "Trip", "Ready", icon = "weather"),
+        Shortcut("trips", "My trips", "Trip", "Trips", icon = "trips"),
+        Shortcut("newtrip", "Start a trip", "Trip", "Trips", icon = "trips"),
+        Shortcut("languages", "Language packs", "More", "Languages", icon = "languages"),
+        Shortcut("backup", "Backup", "More", "Safety", icon = "backup"),
+        Shortcut("expenses", "Expenses and report", "Money", "Expenses", icon = "expenses"),
     )
 
     // the same text the Nearby page uses for its categories, kept here as plain text so this file has no Android or UI imports
@@ -55,14 +80,33 @@ object Shortcuts {
     private val byKey = all.associateBy { it.key }
     fun find(key: String): Shortcut? = byKey[key]
 
-    /** The suggested set for a kind of trip: the most useful eight, most important first. */
+    /**
+     * The suggestion by kind of trip only (eight tiles), used when no phase is known. Camera translate and Documents are in every set.
+     * Home uses [defaults] with a phase.
+     */
     fun defaults(mode: TravelMode): List<String> = when (mode) {
-        TravelMode.HOLIDAY -> listOf("speak", "camera", "taxi", "back", "expense", "currency", "food", "maps")
-        TravelMode.BUSINESS -> listOf("talk", "meetings", "clients", "taxi", "back", "expense", "currency", "docs")
-        TravelMode.FAMILY -> listOf("back", "taxi", "food", "pharmacy", "sos", "expense", "speak", "maps")
-        TravelMode.SOLO -> listOf("back", "sos", "speak", "camera", "food", "atm", "expense", "maps")
-        TravelMode.SENIOR -> listOf("back", "sos", "speak", "taxi", "ask", "docs", "pharmacy", "expense")
+        TravelMode.HOLIDAY -> listOf("speak", "camera", "taxi", "back", "expense", "currency", "docs", "maps")
+        TravelMode.BUSINESS -> listOf("talk", "camera", "meetings", "clients", "taxi", "back", "expense", "docs")
+        TravelMode.FAMILY -> listOf("back", "taxi", "camera", "pharmacy", "sos", "expense", "docs", "maps")
+        TravelMode.SOLO -> listOf("back", "sos", "speak", "camera", "docs", "atm", "expense", "maps")
+        TravelMode.SENIOR -> listOf("back", "sos", "speak", "camera", "taxi", "docs", "pharmacy", "expense")
     }
+
+    /**
+     * The suggested set for the situation of the trip, at most [MAX] tiles, most important first (see docs/qa/SIMPLICITY-AUDIT-2026-12.md 4.3).
+     * Before: get ready. On the trip: translate, find the way, pay. After: expenses, split, keep the papers.
+     * Business swaps "Food near me" for Documents and the plan tile for Meetings; Senior keeps its own set on the trip.
+     * [hasPlan] false puts Maps where "My plan" would be. Sets the traveller edited are never touched (see [current]).
+     */
+    fun defaults(mode: TravelMode, phase: TripPhase, hasPlan: Boolean = true): List<String> = when (phase) {
+        TripPhase.BEFORE -> listOf("newtrip", "ready", "compare", "docs", "maps", "languages", "packing", "currency")
+        TripPhase.AFTER -> listOf("expenses", "group", "docs", "trips", "notes", "backup", "newtrip", "compare")
+        TripPhase.ON -> when (mode) {
+            TravelMode.SENIOR -> defaults(mode)
+            TravelMode.BUSINESS -> listOf("speak", "camera", "back", "taxi", "expense", "currency", "docs", "meetings")
+            else -> listOf("speak", "camera", "back", "taxi", "expense", "currency", "food", if (hasPlan) "plan" else "maps")
+        }
+    }.filter { it in byKey }
 
     /** Reads the saved text. Unknown or repeated names are dropped, the rest keep their order, at most [MAX]. Blank means "not changed". */
     fun parse(saved: String?): List<String>? {
@@ -75,7 +119,8 @@ object Shortcuts {
     fun encode(keys: List<String>): String = keys.filter { it in byKey }.distinct().take(MAX).joinToString(",")
 
     /** What is shown now: the saved choice, else the suggestion for the trip kind. */
-    fun current(saved: String?, mode: TravelMode): List<String> = parse(saved) ?: defaults(mode)
+    fun current(saved: String?, mode: TravelMode, phase: TripPhase = TripPhase.ON, hasPlan: Boolean = true): List<String> =
+        parse(saved) ?: defaults(mode, phase, hasPlan)
 
     /** Adds [key] at the end unless it is already there or the grid is full. */
     fun add(keys: List<String>, key: String): List<String> = if (key !in byKey || key in keys || keys.size >= MAX) keys else keys + key
@@ -104,8 +149,8 @@ object Shortcuts {
     fun bump(c: Map<String, Int>, key: String): Map<String, Int> = if (key !in byKey) c else c + (key to ((c[key] ?: 0) + 1).coerceAtMost(100_000))
 
     /** The tiles to draw, in order, with "most used first" applied when the traveller asked for it. */
-    fun shown(saved: String?, mode: TravelMode, mostUsedFirst: Boolean, counts: Map<String, Int>): List<Shortcut> {
-        val keys = current(saved, mode)
+    fun shown(saved: String?, mode: TravelMode, mostUsedFirst: Boolean, counts: Map<String, Int>, phase: TripPhase = TripPhase.ON, hasPlan: Boolean = true): List<Shortcut> {
+        val keys = current(saved, mode, phase, hasPlan)
         return (if (mostUsedFirst) byUse(keys, counts) else keys).mapNotNull { byKey[it] }
     }
 }

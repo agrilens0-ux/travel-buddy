@@ -201,7 +201,7 @@ fun PhrasesSheet(lang: LangManager, onNeedPack: () -> Unit, onClose: () -> Unit)
 }
 
 /**
- * SOS translation: big emergency phrases in the other person's language, each with a speaker (and a slow replay). They are made
+ * Emergency phrases: big emergency phrases in the other person's language, each with a speaker (and a slow replay). They are made
  * with the same translator as everything else, so with a downloaded pack they work with no internet. Without a pack the English
  * stays on screen and the page says what to download.
  */
@@ -218,7 +218,7 @@ fun SosSheet(lang: LangManager, choices: LangChoices, initialTo: String, onNeedP
         if (!ready) return@LaunchedEffect
         Sos.phrases().forEach { p -> out[p] = runCatching { Translations.translate(ctx, p, LangData.BASE, to).text }.getOrNull() }
     }
-    FullScreenDialog(onClose, "SOS translation") {
+    FullScreenDialog(onClose, "Emergency phrases") {
         Text("Show this screen to the person helping you. Tap the speaker to say it aloud.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S)) {
             Text("In", style = MaterialTheme.typography.titleSmall)

@@ -264,9 +264,10 @@ fun HomeScreen(
     // the shortcut tiles: the saved choice (or the suggestion for this kind of trip), most used first if asked
     var shortcutTick by remember { mutableStateOf(0) }
     var editing by remember { mutableStateOf(false) }
-    val shown = remember(shortcutTick, mode) { Shortcuts.shown(trip.shortcuts, mode, trip.shortcutsUse, UseCounts.read(ctx)) }
+    val phase = remember(activeTrip, today) { com.travelmate.app.logic.TripPhase.of(activeTrip, today) }
+    val shown = remember(shortcutTick, mode, phase) { Shortcuts.shown(trip.shortcuts, mode, trip.shortcutsUse, UseCounts.read(ctx), phase) }
     if (editing) EditShortcutsDialog(
-        start = remember { Shortcuts.current(trip.shortcuts, mode) }, mostUsed = trip.shortcutsUse, mode = mode,
+        start = remember { Shortcuts.current(trip.shortcuts, mode, phase) }, mostUsed = trip.shortcutsUse, mode = mode, suggested = Shortcuts.defaults(mode, phase),
         onSave = { keys, byUse -> trip.shortcuts = Shortcuts.encode(keys); trip.shortcutsUse = byUse; shortcutTick++; editing = false },
         onDismiss = { editing = false },
     )
@@ -274,6 +275,7 @@ fun HomeScreen(
         UseCounts.bump(ctx, s.key)
         if (s.sub == "Nearby" && s.arg != null) NearbyBus.category = s.arg
         if (s.key == "expense") ExpenseBus.focusAdd = true
+        if (s.key == "newtrip") TripUi.startForm = true
         onOpen(s.group, s.sub)
     }
 
@@ -281,6 +283,8 @@ fun HomeScreen(
     var cardsTick by remember { mutableStateOf(0) }
     var editingHome by remember { mutableStateOf(false) }
     val order = remember(cardsTick) { com.travelmate.app.logic.HomeCards.visible(trip.homeCards) }
+    val moreCards = remember(cardsTick) { com.travelmate.app.logic.HomeCards.more(trip.homeCards) }
+    var moreOpen by remember { mutableStateOf(false) }
     if (editingHome) EditHomeDialog(
         start = remember { com.travelmate.app.logic.HomeCards.decode(trip.homeCards) },
         onSave = { entries -> trip.homeCards = com.travelmate.app.logic.HomeCards.encode(entries); cardsTick++; editingHome = false },
@@ -440,7 +444,7 @@ fun HomeScreen(
                 FreeUpCard(lang, maps)
             }
         }
-        order.forEach { card -> when (card) {
+        val renderCard: androidx.compose.foundation.lazy.LazyListScope.(com.travelmate.app.logic.HomeCards.Card) -> Unit = { card -> when (card) {
 
         // ---- the trip hero ----
         com.travelmate.app.logic.HomeCards.Card.TRIP -> item {
@@ -534,7 +538,7 @@ fun HomeScreen(
                     }
                 }
             }
-            HomeSection("Around you now")
+            HomeSection("Near me")
             AppCard {
                 val p = picks
                 if (p == null) Text("Looking at the places saved on this phone…", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -643,6 +647,16 @@ fun HomeScreen(
         }
 
         } }
+        order.forEach { renderCard(it) }
+        // the cards most travellers do not need every day wait here, one tap away; nothing is removed
+        if (moreCards.isNotEmpty()) {
+            item {
+                TextButton(onClick = { moreOpen = !moreOpen }, Modifier.fillMaxWidth().defaultMinSize(minHeight = com.travelmate.app.ui.theme.Space.MinTouch)) {
+                    Text(if (moreOpen) "Hide the extra cards" else "More on Home")
+                }
+            }
+            if (moreOpen) moreCards.forEach { renderCard(it) }
+        }
 
         item {
             TextButton(onClick = { editingHome = true }, Modifier.fillMaxWidth().defaultMinSize(minHeight = com.travelmate.app.ui.theme.Space.MinTouch)) { Text("Edit home: reorder or hide cards") }
