@@ -38,7 +38,7 @@ struct InsightsView: View {
                 if names.count > 1 {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: Space.s) {
-                            MoneyChip(text: "All headings", selected: heading == nil) { heading = nil }
+                            MoneyChip(text: "All folders", selected: heading == nil) { heading = nil }
                             ForEach(names, id: \.self) { h in MoneyChip(text: h + (tripLedger?.lowercased() == h.lowercased() ? " (this trip)" : ""), selected: heading?.lowercased() == h.lowercased()) { heading = h } }
                         }
                     }

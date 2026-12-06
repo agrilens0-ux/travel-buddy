@@ -232,7 +232,7 @@ struct HomeView: View {
         let near: [HomePlan.Near] = ref.map { r in HomePlan.around(nearby.saved.places, distanceOf: { Nav.distanceM(r, LatLon($0.lat, $0.lon)) }) } ?? []
         let labels = Dictionary(uniqueKeysWithValues: Nearby.labels.map { ($0.0, $0.1) })
         return VStack(spacing: Space.s) {
-            HomeSection(title: "Around you now")
+            HomeSection(title: "Near me")
             BrandCard {
                 if near.isEmpty {
                     Text(ref != nil ? "No saved places here yet." : "Allow location or save your hotel, and saved places will show here.").font(.subheadline).foregroundStyle(Brand.ivory)

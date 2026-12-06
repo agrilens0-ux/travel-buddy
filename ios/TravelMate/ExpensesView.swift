@@ -4,7 +4,7 @@ import PhotosUI
 import TravelMateCore
 
 // The Expenses screen, built like the Android one: heading chips with totals, three modes (Add and history, Summary, Build report),
-// the add form with "Which heading?", who pays whom, and the report that is shared as PDF or CSV. Gold on obsidian (Brand).
+// the add form with "Which folder?", who pays whom, and the report that is shared as PDF or CSV. Gold on obsidian (Brand).
 
 /// A small round-cornered choice, like the Android filter chip.
 struct MoneyChip: View {
@@ -163,7 +163,7 @@ struct ExpensesView: View {
                     MoneyChip(text: "\(l.name) (\(CurrencyLogic.format(l.total, code: home)) \(home))", selected: selected?.lowercased() == l.name.lowercased()) { selected = l.name; formLedger = l.name }
                 }
             }
-            if let s = selected { MoneyHint("Showing only \"\(s)\". Totals, allowance and who pays whom use this heading only.") }
+            if let s = selected { MoneyHint("Showing only \"\(s)\". Totals, allowance and who pays whom use this folder only.") }
             SegmentedTabs(labels: [Mode.add, .history, .pays, .summary, .report].map { $0.rawValue }, selected: mode.rawValue) { l in
                 let m = Mode(rawValue: l) ?? .add
                 if m == .report && mode != .report { repLedger = selected }
@@ -181,7 +181,7 @@ struct ExpensesView: View {
 
     @ViewBuilder private func summaryCard(items: [Expense], home: String, rateMap: [String: Double]) -> some View {
         let sm = ExpenseSummary.build(items, home: home, rates: rateMap)
-        BrandCard(title: "Summary" + (selected.map { ": \($0)" } ?? ": all headings")) {
+        BrandCard(title: "Summary" + (selected.map { ": \($0)" } ?? ": all folders")) {
             MoneyHint("In \(home), at the rate saved with each expense (or today's saved rates for older ones). Paying a friend back is not counted.")
             if sm.count == 0 { Text("Nothing spent yet.").foregroundStyle(Brand.ivory) }
             else {
@@ -190,7 +190,7 @@ struct ExpensesView: View {
                     Text("Not added in (no \(home) rate known): " + sm.notConverted.sorted { $0.key < $1.key }.map { "\(Splitter.format($0.value)) \($0.key)" }.joined(separator: ", ")).font(.footnote).foregroundStyle(Brand.danger)
                 }
                 Text("Business \(money(sm.business, home))  |  Personal \(money(sm.personal, home))").foregroundStyle(Brand.ivory)
-                group("By heading", sm.byLedger.map { "\($0.name): \(money($0.amount, home))" })
+                group("By folder", sm.byLedger.map { "\($0.name): \(money($0.amount, home))" })
                 group("By category", sm.byCategory.map { "\($0.name): \(money($0.amount, home))" })
                 group("By payment method", sm.byPayment.map { "\($0.name): \(money($0.amount, home))" })
                 group("By day", sm.byDay.prefix(14).map { "\(dayText($0.day)): \(money($0.amount, home))" })
@@ -254,12 +254,12 @@ struct ExpensesView: View {
             TextField("ATM or exchange fee, in \(currency.isEmpty ? home : currency) (optional)", text: $feeText).keyboardType(.decimalPad).moneyField()
             TextField("Paid by", text: $paidBy).moneyField()
             TextField("Shared by (comma separated)", text: $people).moneyField()
-            Text("Which heading?").font(.footnote).foregroundStyle(Brand.muted)
+            Text("Which folder?").font(.footnote).foregroundStyle(Brand.muted)
             MoneyChipRow { ForEach(headings, id: \.self) { h in MoneyChip(text: h, selected: formLedger.lowercased() == h.lowercased()) { formLedger = h } } }
             HStack(spacing: 8) {
-                TextField("New heading, e.g. Group: Goa trip", text: $newHeading).moneyField()
+                TextField("New folder, e.g. Group: Goa trip", text: $newHeading).moneyField()
                     .onChange(of: newHeading) { _, v in if v.count > Ledgers.maxLen { newHeading = String(v.prefix(Ledgers.maxLen)) } }
-                Button("Add heading") {
+                Button("Add folder") {
                     if let n = store.ledgers.create(newHeading, known: headings) { formLedger = n; selected = n }
                     newHeading = ""
                 }.disabled(newHeading.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty).foregroundStyle(Brand.gold)
@@ -303,7 +303,7 @@ struct ExpensesView: View {
         if currency.count != 3 { error = "Currency is 3 letters, like USD"; return }
         if Splitter.names(people).isEmpty { error = "Add at least one person"; return }
         error = ""
-        // a typed new heading counts even if "Add heading" was not tapped; the Business heading always means a business expense
+        // a typed new heading counts even if "Add folder" was not tapped; the Business heading always means a business expense
         let typed = newHeading.trimmingCharacters(in: .whitespacesAndNewlines)
         let heading = Ledgers.canonical(typed.isEmpty ? formLedger : newHeading, known: headings) ?? Ledgers.defaultName
         if !typed.isEmpty { store.ledgers.create(heading, known: headings); formLedger = heading; newHeading = "" }
@@ -359,14 +359,14 @@ struct ExpensesView: View {
                 }
             }
             if !transfers.isEmpty {
-                ShareLink(item: SettleMessage.build(heading: selected ?? "All headings", lines: SettleMessage.lines(transfers))) { Text("Send a reminder message").font(.subheadline.weight(.semibold)).foregroundStyle(Brand.gold).frame(minHeight: Space.minTouch) }.accessibilityIdentifier("send-reminder")
+                ShareLink(item: SettleMessage.build(heading: selected ?? "All folders", lines: SettleMessage.lines(transfers))) { Text("Send a reminder message").font(.subheadline.weight(.semibold)).foregroundStyle(Brand.gold).frame(minHeight: Space.minTouch) }.accessibilityIdentifier("send-reminder")
             }
         }
     }
 
     @ViewBuilder private func historyCards(items: [Expense], home: String, rateMap: [String: Double]) -> some View {
         Text("History").font(Brand.display(24)).foregroundStyle(Brand.gold).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 4)
-        MoneyHint("Expenses shared with a group in Groups are kept in that group, separate from these headings.")
+        MoneyHint("Expenses shared with a group in Groups are kept in that group, separate from these folders.")
         if items.isEmpty { MoneyHint(selected == nil ? "Nothing spent yet." : "Nothing under \"\(selected!)\" yet.") }
         ForEach(items.reversed()) { e in
             BrandCard {
@@ -398,10 +398,10 @@ struct ExpensesView: View {
         // how many expenses the period holds in all, so an empty "business only" report can say why it is empty
         let everyKind = ExpenseReport.build(all, from: from, to: nowMs + 86_400_000, businessOnly: false, home: home, ledger: repLedger).lines.count
         BrandCard(title: "Build report") {
-            MoneyHint("Choose the heading and the period. The report below updates as you choose. Then save it as a PDF or a spreadsheet file, or send it to your employer or accountant. Totals are in \(home).")
-            Text("Heading").font(.footnote.weight(.semibold)).foregroundStyle(Brand.muted)
+            MoneyHint("Choose the folder and the period. The report below updates as you choose. Then save it as a PDF or a spreadsheet file, or send it to your employer or accountant. Totals are in \(home).")
+            Text("Folder").font(.footnote.weight(.semibold)).foregroundStyle(Brand.muted)
             MoneyChipRow {
-                MoneyChip(text: "All headings", selected: repLedger == nil) { repLedger = nil }
+                MoneyChip(text: "All folders", selected: repLedger == nil) { repLedger = nil }
                 ForEach(headings, id: \.self) { h in MoneyChip(text: h, selected: repLedger?.lowercased() == h.lowercased()) { repLedger = h } }
             }
             Text("Period").font(.footnote.weight(.semibold)).foregroundStyle(Brand.muted)

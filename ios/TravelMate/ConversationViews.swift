@@ -249,7 +249,7 @@ struct TalkOrbs: View {
                 .disabled(model.busy || (model.turn != nil && model.turn != me)).opacity(model.turn != nil && model.turn != me ? 0.4 : 1)
                 .frame(width: size * 1.5, height: size * 1.5).accessibilityLabel(me ? "You speak" : "Other person speaks").accessibilityIdentifier(me ? "talk-orb-me" : "talk-orb-them")
             LangPill(code: me ? $prefs.from : $prefs.to, id: me ? "talk-from" : "talk-to")
-            Text(me ? "(You)" : "(Other Person)").font(.footnote).foregroundStyle(Brand.muted)
+            Text(me ? "(You)" : "(Them)").font(.footnote).foregroundStyle(Brand.muted)
         }.frame(maxWidth: .infinity)
     }
 }
@@ -269,7 +269,7 @@ struct TalkView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.between) {
                 HeroPanel {
-                    HStack(spacing: Space.s) { Image(systemName: "person.2.fill").foregroundStyle(Brand.gold); Text("Two-Way Conversation").font(Brand.display(26, weight: .bold)).foregroundStyle(Brand.ivory) }
+                    HStack(spacing: Space.s) { Image(systemName: "person.2.fill").foregroundStyle(Brand.gold); Text("Talk to someone").font(Brand.display(26, weight: .bold)).foregroundStyle(Brand.ivory) }
                     Text("Tap a mic and speak, the translation is shown and spoken").font(.subheadline).foregroundStyle(Brand.ivory).multilineTextAlignment(.center)
                     TalkOrbs(model: model, talk: talk)
                     VStack(alignment: .leading, spacing: Space.s) {

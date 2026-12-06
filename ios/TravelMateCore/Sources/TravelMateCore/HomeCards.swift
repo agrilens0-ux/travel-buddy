@@ -11,8 +11,8 @@ public enum HomeCards {
         public var title: String {
             switch self {
             case .trip: return "My trip"; case .shortcuts: return "Do it now (shortcuts)"; case .today: return "Today"; case .next: return "Next up"
-            case .money: return "Money today"; case .offline: return "Offline readiness"; case .around: return "Around you now"; case .ready: return "Ready to go"
-            case .safety: return "Safety"; case .mode: return "Kind of trip"; case .month: return "This month"; case .tips: return "Tips and battery saver"
+            case .money: return "Money today"; case .offline: return "Offline readiness"; case .around: return "Near me"; case .ready: return "Ready to go"
+            case .safety: return "Safety"; case .mode: return "Trip style"; case .month: return "This month"; case .tips: return "Tips and battery saver"
             }
         }
         public var locked: Bool { self == .shortcuts || self == .safety }

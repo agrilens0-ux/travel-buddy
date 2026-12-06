@@ -262,7 +262,7 @@ public enum ExpenseReport {
     public static func sections(_ r: Report, periodText: String, businessOnly: Bool, timeZone: TimeZone = .current) -> [TripSheet.Section] {
         func money(_ m: Int64) -> String { Splitter.format(m) }
         var summary: [String] = []
-        summary.append("Heading: \(r.ledger ?? "All headings")")
+        summary.append("Folder: \(r.ledger ?? "All folders")")
         summary.append("Period: \(periodText)" + (businessOnly ? " (business expenses only)" : ""))
         summary.append("\(r.lines.count) expense\(r.lines.count == 1 ? "" : "s")")
         summary.append("Total: \(money(r.totalHomeMinor)) \(r.homeCurrency)")
