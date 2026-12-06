@@ -435,7 +435,7 @@ fun HomeScreen(
 
         // ---- the cards, in the order the traveller chose (Edit home). Cards below the fold are only built when scrolled to. ----
         if (!decoy && maps != null) item {
-            Column(verticalArrangement = Arrangement.spacedBy(Space.Between)) {
+            Column(verticalArrangement = Arrangement.spacedBy(com.travelmate.app.ui.theme.Space.Between)) {
                 GetReadyCard(maps, onOpen, showWhenReady = false)
                 FreeUpCard(lang, maps)
             }

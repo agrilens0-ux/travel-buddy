@@ -225,9 +225,9 @@ fun WayBackScreen(db: AppDb, maps: MapOffline, onDone: () -> Unit) {
             here?.let { pts += Feature.fromGeometry(Point.fromLngLat(it.lon, it.lat)).also { f -> f.addNumberProperty("r", 9); f.addStringProperty("color", "#2979FF") } }
             style.getSourceAs<GeoJsonSource>(WB_PTS)?.setGeoJson(FeatureCollection.fromFeatures(pts))
             style.getSourceAs<GeoJsonSource>(WB_LINE)?.setGeoJson(
-                if (here != null && h != null) Feature.fromGeometry(LineString.fromLngLats(listOf(Point.fromLngLat(here.lon, here.lat), Point.fromLngLat(h.lon, h.lat)))) else FeatureCollection.fromFeatures(emptyList<Feature>()))
+                if (here != null && h != null) FeatureCollection.fromFeature(Feature.fromGeometry(LineString.fromLngLats(listOf(Point.fromLngLat(here.lon, here.lat), Point.fromLngLat(h.lon, h.lat))))) else FeatureCollection.fromFeatures(emptyList<Feature>()))
             style.getSourceAs<GeoJsonSource>(WB_TRAIL)?.setGeoJson(
-                if (trail.size >= 2) Feature.fromGeometry(LineString.fromLngLats(trail.map { Point.fromLngLat(it.lon, it.lat) })) else FeatureCollection.fromFeatures(emptyList<Feature>()))
+                if (trail.size >= 2) FeatureCollection.fromFeature(Feature.fromGeometry(LineString.fromLngLats(trail.map { Point.fromLngLat(it.lon, it.lat) }))) else FeatureCollection.fromFeatures(emptyList<Feature>()))
         }
     }
     // fit both points once when the first position arrives (then the traveller may pan and zoom freely)
