@@ -133,3 +133,17 @@ Differences the platforms force:
 | Reminder text: "Starts at 4:15 AM Tokyo time (in 14 min)" (no double brackets) | Same text |
 | Flight airport list adds NRT, NGO, OKA, ORY, EWR (`assets/compare/airports.json`) | Add the same rows to the iPhone copy |
 | Back button description is "Back" (not "Back to Back") | Same |
+
+## Emergency kit (Android, branch android/emergency-kit), for iPhone to copy
+
+One page, Menu > Safety and backup > Emergency kit (also a button on the SOS page), four big buttons. Pure rules: `logic/EmergencyKit.kt`; tests `EmergencyKitTest`. Facts: `docs/factcheck/emergency.md`.
+
+| Part | iPhone needs |
+|---|---|
+| My emergency card (off by default) | A lock-screen way in without the app PIN. Android: a quiet notification "Tap for emergency information" opens an activity shown over the lock screen with ONLY the ticked fields (copy in its own settings file, never the database). iOS cannot show app text on a locked screen the same way: use the in-app page plus a pointer to Apple's Medical ID, and say honestly what it cannot do. Same field list and defaults (name, blood group, allergies, medicines, contacts on; conditions, language, hotel off), same privacy explanation, same generic text. Switching off removes the copy. |
+| Send my location | Open the Messages composer with the body prefilled (user presses send) and a share sheet fallback. Same text (`EmergencyKit.locationMessage`: Google Maps link, 5-decimal coordinates, time, "last known place ... N h ago", hotel). Optional "Remember my last position" switch (off by default, ONE fix, only while location is open, erased when switched off). |
+| Say it in local language | Same 8 phrases, "I am allergic to ..." from the medical card, "Please call this number" with the first contact's number, full-screen big text, Speak, "Turn around" (text rotated 180 degrees). Translated by the downloaded pack; English shown until a pack exists. |
+| If something is lost | Same 7 situations and steps (copy the strings from `EmergencyKit.steps`), country numbers, embassy block from the same table (`IndiaMissions.all`, each entry with its source URL), "My saved details" with numbers only on tap. |
+| Ready to go | New check `safety.kit` "Emergency kit set up" = medical card + a contact + insurance (saved doc or ticked). Safety group has 5 checks, 17 in all. |
+| Erase all data | `tm_ekit` (card copy, language, last position) is in `WipeList.prefs`; the notification is cancelled. Never in a backup. |
+| Decoy | Decoy mode gets an empty in-memory kit store: no card, no position, no notification. |

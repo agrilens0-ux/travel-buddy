@@ -18,6 +18,7 @@ class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Intent.ACTION_BOOT_COMPLETED && intent.action != Intent.ACTION_MY_PACKAGE_REPLACED) return
         val app = context.applicationContext
+        runCatching { KitNotifier.refresh(app) }          // the lock-screen emergency card notification comes back after a restart (only when it is switched on)
         val pending = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {

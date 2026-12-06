@@ -119,6 +119,7 @@ object MoreMenuData {
             MoreItem("Travels", "My travels", "Days abroad and Schengen days", PageIcons.Travels),
         ),
         "Safety and backup" to listOf(
+            MoreItem("Kit", "Emergency kit", "Emergency card, send my location, local phrases, if something is lost", PageIcons.Sos),
             MoreItem("SOS", "SOS", "Emergency numbers, medical card, tell someone", PageIcons.Sos),
             MoreItem("Safety", "Backup and security", "Backup, safety copies, PIN, emergency contacts", PageIcons.Safety),
             MoreItem("Vault", "Passwords", "Saved passwords, encrypted", PageIcons.Vault),

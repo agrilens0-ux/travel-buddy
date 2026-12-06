@@ -88,6 +88,9 @@
             </intent-filter>
         </activity>
 
+        <!-- Lock-screen emergency card: opened only from the notification the traveller switched on (Menu > Emergency kit). Shows only the fields they ticked. -->
+        <activity android:name=".ui.EmergencyInfoActivity" android:exported="false" android:showWhenLocked="true" android:excludeFromRecents="true" android:launchMode="singleTask" android:taskAffinity="" android:theme="@style/Theme.TravelMate" />
+
         <!-- Home-screen widgets: "Take me back" button and your saved currency pair. They show no private data. -->
         <receiver android:name=".widget.BackWidget" android:exported="false" android:label="Take me back">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>

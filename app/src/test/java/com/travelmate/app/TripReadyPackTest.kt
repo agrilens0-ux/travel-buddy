@@ -16,9 +16,9 @@ class TripReadyPackTest {
     // ---------- Ready to go ----------
     @Test fun sixteenChecksInFourGroups() {
         val all = ReadyGo.evaluate(ReadyFacts(), trip(), today)
-        assertEquals(16, all.size)
+        assertEquals(17, all.size)
         assertEquals(ReadyGo.GROUPS, all.map { it.group }.distinct())
-        assertEquals(listOf(5, 4, 3, 4), ReadyGo.GROUPS.map { g -> all.count { it.group == g } })
+        assertEquals(listOf(5, 4, 3, 5), ReadyGo.GROUPS.map { g -> all.count { it.group == g } })
         assertEquals(all.size, all.map { it.key }.toSet().size)
     }
 
@@ -79,9 +79,9 @@ class TripReadyPackTest {
         TripReadiness.register(ReadinessCheck { c -> ReadyGo.evaluate(facts, c.trip, c.today) })
         TripReadiness.useLegacy = false
         val run = TripReadiness.run(ReadinessContext(trip(), today, null))
-        assertEquals(16, run.size)
+        assertEquals(17, run.size)
         val s = TripReadiness.summary(run)
-        assertEquals(run.count { it.ok }, s.done); assertEquals(16, s.total)
+        assertEquals(run.count { it.ok }, s.done); assertEquals(17, s.total)
         assertEquals(s.percent, TripReadiness.summary(TripReadiness.run(ReadinessContext(trip(), today, null))).percent)
         val docs = ReadyGo.groupSummary(run, ReadyGo.G_DOCS)
         assertEquals(5, docs.total); assertEquals("0 of 5 checks", ReadyGo.checksText(docs))

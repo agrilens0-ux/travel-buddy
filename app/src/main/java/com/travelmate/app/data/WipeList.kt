@@ -9,6 +9,7 @@ internal object WipeList {
     val prefs = listOf(
         "tm_trip", "tm_intel", "tm_backup", "tm_nearby", "tm_weather", "tm_route", "tm_checkin", "tm_lostphone", "tm_ledgers", "tm_trips",
         "tm_tready", "tm_plan", "tm_offline",
+        "tm_ekit",                          // emergency kit: lock-screen card copy, last known position
         "tm_people", "tm_gxlinks",          // saved names of travelling companions, links between personal and group expenses
         "tm_place_notes",                   // your own notes on places
         "tm_rates",                         // home currency, favourite pairs, cached rates

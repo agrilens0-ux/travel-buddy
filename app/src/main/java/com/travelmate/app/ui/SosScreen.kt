@@ -4,6 +4,8 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -40,7 +42,7 @@ import kotlinx.coroutines.launch
 
 /** Everything for a bad moment on one screen: call, tell someone where you are, show your medical details, know the next steps. */
 @Composable
-fun SosScreen(db: AppDb, country: String?, onOpen: (String, String) -> Unit) {
+fun SosScreen(db: AppDb, country: String?, onOpen: (String, String) -> Unit, decoy: Boolean = false) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val contacts by db.contacts().all().collectAsState(initial = emptyList())
@@ -91,6 +93,10 @@ fun SosScreen(db: AppDb, country: String?, onOpen: (String, String) -> Unit) {
                     modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
                 ) { Icon(Icons.Filled.Call, null); Text("  Call ${n.label}: ${n.number}") }
             }
+        }
+
+        item {
+            OutlinedButton(onClick = { onOpen("More", "Kit") }, modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)) { Text("Emergency kit: card, location, phrases, lost items") }
         }
 
         // ---- tell someone where you are ----
@@ -203,7 +209,7 @@ fun SosScreen(db: AppDb, country: String?, onOpen: (String, String) -> Unit) {
                         Triple("Embassy (name, phone)", draft.embassy) { draft = draft.copy(embassy = it) },
                     ).forEach { (label, value, set) -> OutlinedTextField(value, set, label = { Text(label) }, modifier = Modifier.fillMaxWidth()) }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Button(onClick = { scope.launch { db.medical().put(draft.copy(id = 1)); editing = false; msg = "Saved on this phone, encrypted." } }) { Text("Save") }
+                        Button(onClick = { scope.launch { db.medical().put(draft.copy(id = 1)); editing = false; if (!decoy) runCatching { KitSync.resync(ctx, db) }; msg = "Saved on this phone, encrypted." } }) { Text("Save") }
                         TextButton(onClick = { editing = false }) { Text("Cancel") }
                     }
                 } else {
