@@ -262,7 +262,7 @@ object FreeUpLoader {
         val home = TripState(app).homeCountry
         val langs = runCatching { LangManager(app).downloaded() }.getOrDefault(emptySet())
         val speech = VoskModels.installed(app)
-        val areas = runCatching { maps.list() }.getOrDefault(emptyList()).associate { it.name to it.bytes }
+        val areas = runCatching { withContext(Dispatchers.Main) { maps.list() } }.getOrDefault(emptyList()).associate { it.name to it.bytes }
         val perPack = OfflineLogic.share(LangProgress.bytes(app), langs.size)
         FreeUp.plans(
             packages, trips, today, home, networkSaysHome(app, home), setOf("en", Locale.getDefault().language),
@@ -275,7 +275,7 @@ object FreeUpLoader {
     suspend fun delete(ctx: Context, lang: LangManager, maps: MapOffline, plan: FreeUp.Plan): Long {
         val app = ctx.applicationContext
         var freed = 0L
-        val areas = runCatching { maps.list() }.getOrDefault(emptyList()).associateBy { it.name }
+        val areas = runCatching { withContext(Dispatchers.Main) { maps.list() } }.getOrDefault(emptyList()).associateBy { it.name }
         plan.items.forEach { it ->
             runCatching {
                 when (it.kind) {

@@ -59,7 +59,7 @@ object GetReadyPlanner {
         val hotelPin = trip.hotelPinId?.let { id -> pins.firstOrNull { it.id == id } } ?: pins.firstOrNull { it.home }
         val airportPin = pins.firstOrNull { it.kind == "airport" }
         val packs = runCatching { LangManager(app).downloaded() }.getOrDefault(emptySet())
-        val areas = runCatching { (maps ?: MapOffline(app)).list() }.getOrDefault(emptyList()).filter { it.complete }.map { it.name }.toSet()
+        val areas = runCatching { withContext(Dispatchers.Main) { (maps ?: MapOffline(app)).list() } }.getOrDefault(emptyList()).filter { it.complete }.map { it.name }.toSet()
         val speech = LangData.suggest(trip.country).mapNotNull { c -> VoskModels.entry(c)?.let { c to it.zipMb * 1024L * 1024L } }.toMap()
         GetReadyInputs(
             trip, hotelPin?.let { LatLon(it.lat, it.lon) }, airportPin?.let { LatLon(it.lat, it.lon) }, packs, areas,
@@ -75,12 +75,17 @@ object GetReadyPlanner {
 class GetReadyWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
     override suspend fun getForegroundInfo(): ForegroundInfo = info(applicationContext, "Getting your trip ready", -1)
 
-    override suspend fun doWork(): Result {
+    override suspend fun doWork(): Result = try { run() } catch (e: CancellationException) { throw e } catch (e: Exception) {
+        GetReadyState.ui.value = GetReadyUi(inputData.getString("trip") ?: "", "", emptyList(), false, "Could not start: ${GetReady.reasonFor(e)}")
+        Result.failure()
+    }
+
+    private suspend fun run(): Result {
         val app = applicationContext
         val tripId = inputData.getString("trip") ?: return Result.failure()
         val ticked = inputData.getStringArray("speech")?.toSet() ?: emptySet()
         val wifiOnly = inputData.getBoolean("wifi", true)
-        val maps = MapOffline(app)
+        val maps = withContext(Dispatchers.Main) { MapOffline(app) }
         val inputs = GetReadyPlanner.load(app, tripId, maps) ?: return Result.failure()
         val haveSpeech = VoskModels.installed(app)
         val missingKeys = inputs.missing(ticked, haveSpeech).map { it.key }.toSet()
@@ -138,7 +143,7 @@ class GetReadyWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(c
         } finally {
             // record what this trip's run downloaded, so "free up storage" can find it later (areas by their real size)
             withContext(NonCancellable) {
-                val realAreas = runCatching { maps.list() }.getOrDefault(emptyList()).filter { it.complete }.associate { it.name to it.bytes }
+                val realAreas = runCatching { withContext(Dispatchers.Main) { maps.list() } }.getOrDefault(emptyList()).filter { it.complete }.associate { it.name to it.bytes }
                 val anchor = inputs.hotel
                 if (owned.isNotEmpty() || ownedSpeech.isNotEmpty() || ownedAreas.isNotEmpty()) PackageStore(app).record(
                     TripPackage(inputs.trip.id, inputs.trip.country, owned, ownedSpeech, ownedAreas.map { a -> a.copy(bytes = realAreas[a.name] ?: a.bytes) },
