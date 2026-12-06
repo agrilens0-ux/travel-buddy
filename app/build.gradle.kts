@@ -35,8 +35,8 @@ android {
         applicationId = "com.travelbuddy.app"          // the public app id: it can never change once the app is published or installed by real users
         minSdk = 26
         targetSdk = 34
-        versionCode = (project.findProperty("tmVersionCode") as String?)?.toInt() ?: 32      // raise with every build you hand out, so a newer APK always installs over an older one
-        versionName = "0.21.0"
+        versionCode = (project.findProperty("tmVersionCode") as String?)?.toInt() ?: 33      // raise with every build you hand out, so a newer APK always installs over an older one
+        versionName = "0.21.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Default: the 64-bit APK (arm64-v8a), the smallest file, for every phone made in about the last 8 years. For the rare 32-bit-only
         // phone build with -Puniversal (64-bit and 32-bit in one, much bigger) or -Parm32only. See docs/SIZE-AND-SPEED.md.
