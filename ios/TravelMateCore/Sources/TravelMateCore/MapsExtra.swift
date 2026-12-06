@@ -137,8 +137,8 @@ public enum OfflineStatus {
 }
 
 extension MapMath {
-    /// Rough size of one saved vector tile. An estimate only: real size is shown after the download.
-    public static let estTileBytes: Int64 = 200 * 1024
+    /// Rough size of one saved tile in a dense city (measured on Android 2026-12-06: about 420 KB per tile). An estimate only: real size is shown after the download.
+    public static let estTileBytes: Int64 = 450 * 1024
     /// Fixed part of the estimate (style, fonts, labels), same as Android EST_BASE_BYTES.
     public static let estBaseBytes: Int64 = 3 * 1024 * 1024
     /// Estimated download size for `tiles` map tiles, never above the 50 MB rule.

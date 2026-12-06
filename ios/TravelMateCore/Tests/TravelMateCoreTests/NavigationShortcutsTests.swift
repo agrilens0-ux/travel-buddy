@@ -67,7 +67,7 @@ final class NavigationShortcutsTests: XCTestCase {
         for m in TravelMode.allCases { XCTAssertEqual(Shortcuts.defaults(m).count, 8); XCTAssertTrue(Shortcuts.defaults(m).allSatisfy { Shortcuts.find($0) != nil }) }
         XCTAssertNil(Shortcuts.parse("  ")); XCTAssertNil(Shortcuts.parse("nonsense"))
         XCTAssertEqual(Shortcuts.parse("maps, bad, maps,sos"), ["maps", "sos"])
-        XCTAssertEqual(Shortcuts.current("", .family), Shortcuts.defaults(.family))
+        XCTAssertEqual(Shortcuts.current("", .family), Shortcuts.defaults(.family, .on))
         XCTAssertEqual(Shortcuts.current("sos,maps", .family), ["sos", "maps"])
         XCTAssertEqual(Shortcuts.encode(["maps", "maps", "zzz", "sos"]), "maps,sos")
         let full = Shortcuts.defaults(.holiday)
