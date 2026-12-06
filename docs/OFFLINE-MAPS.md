@@ -99,3 +99,17 @@ See docs/CREDITS.md. Always show "Map data (c) OpenStreetMap contributors" (link
 ## 8. Not verified
 
 I did not check: exact file sizes for any PMTiles, rd5, graph or mwm file; Valhalla and OSRM licences (from memory); whether Organic Maps handles our exact geo: link format on a real phone; pmtiles actually rendering on a device with our build; Geofabrik's written terms; GitHub's acceptable-use limit for heavy asset traffic.
+
+## 9. Get ready and Way back: measured sizes (2026-12-06, Hanoi, emulator, real download from OpenFreeMap)
+
+| What | Tiles (my count) | Estimate shown before | Real size on the phone |
+|---|---|---|---|
+| Vietnamese language pack (ML Kit) | n/a | 45.0 MB | 43.6 MB (45.5 MB seen while downloading) |
+| Street map, 4 km box around the hotel, zoom 0-15 | 47 | 12.2 MB (old formula) | **22.8 MB** (new formula: about 24 MB) |
+| Wide map, 80 km box (40 km around the hotel), zoom 0-13 | 479 | 29.8 MB (old formula) | **25.1 MB** (new formula: about 25 MB) |
+| World, zoom 0-5, 1,365 tiles | 1,365 | 29.7 MB | **went over 50 MB and was stopped** by the app's own 50 MB rule |
+
+- The old estimate (200 KB a tile) was low for dense city tiles and high for open land. The new numbers: 450 KB a tile for a street-level city area, 46 KB a tile for a wide coarse area, both plus a 3 MB base. They come from two real runs in one city, so they are an estimate for other places (a quiet town is lighter, the centre of a big city can be heavier). The real size is shown when the download ends.
+- **A world map is not cheap**: zoom 0-5 is over the 50 MB per-download rule, so Get ready does not save one. Lower zooms (0-3: 85 tiles, 0-4: 341 tiles) were not measured in time; `GetReady.includeWorld` and `GetReady.worldMaxZoom` are the switches if someone measures them. Without it the map outside the saved areas is blank offline, and Way back says so in one line.
+- Two map downloads are needed (street detail and wide area), each user-started and inside 3,000 tiles and 50 MB. The wide area is 40 km around the hotel (the Way back distance plus 10 km if that is more than 30 km).
+- A 30 km position is inside the wide area (40 km), at zoom 13 at most: roads and town names, not building detail.
