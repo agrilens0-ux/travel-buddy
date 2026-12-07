@@ -5,9 +5,9 @@ import XCTest
 final class HomeMoreLogicTests: XCTestCase {
     typealias Card = HomeCards.Card
 
-    func testDefaultOrderHasEveryCardVisible() {
+    func testDefaultOrderKeepsEveryCardKnown() {
         let d = HomeCards.decode("")
-        XCTAssertEqual(d.map { $0.card }, Card.allCases); XCTAssertTrue(d.allSatisfy { $0.visible })
+        XCTAssertEqual(d.map { $0.card }, Card.allCases)   // visible/hidden defaults are in SimplifyTests
         XCTAssertEqual(Card.allCases.map { $0.key }, ["trip", "shortcuts", "today", "next", "money", "offline", "around", "ready", "safety", "mode", "month", "tips"])
     }
 

@@ -110,6 +110,7 @@ public enum MoreMenuData {
         ]),
         ("Safety and backup", [
             MoreItem("SOS", "SOS", "Emergency numbers, medical card, tell someone", "phone.fill"),
+            MoreItem("Kit", "Emergency kit", "Emergency card, send my location, local phrases, if something is lost", "cross.case.fill"),
             MoreItem("Safety", "Backup and security", "Backup, safety copies, PIN, emergency contacts", "lock.shield.fill"),
             MoreItem("Vault", "Passwords", "Saved passwords, encrypted", "key.fill"),
             MoreItem("Privacy", "Privacy and storage", "What is protected and what takes space", "hand.raised.fill"),

@@ -59,7 +59,7 @@ final class LedgersAndPairsTests: XCTestCase {
         let goa = ExpenseReport.build(list, from: .min, to: .max, businessOnly: false, home: "USD", ledger: "goa TRIP")
         XCTAssertEqual(goa.lines.count, 2); XCTAssertEqual(goa.totalHomeMinor, 11_000); XCTAssertEqual(goa.businessHomeMinor, 9_000)
         let text = ExpenseReport.sections(goa, periodText: "Everything", businessOnly: false, timeZone: utc)[0].lines.joined(separator: "\n")
-        XCTAssertTrue(text.contains("Heading: goa TRIP")); XCTAssertTrue(text.contains("Business: 90.00 USD")); XCTAssertTrue(text.contains("Personal: 20.00 USD"))
+        XCTAssertTrue(text.contains("Folder: goa TRIP")); XCTAssertTrue(text.contains("Business: 90.00 USD")); XCTAssertTrue(text.contains("Personal: 20.00 USD"))
         XCTAssertEqual(ExpenseReport.csv(goa, timeZone: utc).components(separatedBy: "\r\n")[0], "date,description,category,business,paid with,amount,currency,amount in USD")
         let withH = ExpenseReport.csv(goa, timeZone: utc, withHeading: true).trimmingCharacters(in: .whitespacesAndNewlines).components(separatedBy: "\r\n")
         XCTAssertTrue(withH[0].hasSuffix(",heading")); XCTAssertTrue(withH[1].hasSuffix(",Goa trip")); XCTAssertTrue(withH.last!.hasPrefix("TOTAL"))

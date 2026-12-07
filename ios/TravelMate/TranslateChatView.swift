@@ -116,7 +116,7 @@ struct ChatView: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: Space.s) {
                 ChipButton(title: "Phrases", icon: "text.bubble") { focused = false; sheet = .phrases }.accessibilityIdentifier("chat-phrases")
-                ChipButton(title: "SOS", icon: "exclamationmark.triangle.fill", danger: true) { focused = false; sheet = .sos }.accessibilityIdentifier("chat-sos")
+                ChipButton(title: "Emergency phrases", icon: "exclamationmark.triangle.fill", danger: true) { focused = false; sheet = .sos }.accessibilityIdentifier("chat-sos")
                 ChipButton(title: "History", icon: "clock.arrow.circlepath") { focused = false; sheet = .history }.accessibilityIdentifier("chat-history")
                 ChipButton(title: "End and save", icon: "square.and.arrow.down") { endAndSave() }.disabled(session.msgs.isEmpty).accessibilityIdentifier("chat-end")
             }.padding(.horizontal, Space.screen)
@@ -215,7 +215,7 @@ struct SosPhrasesSheet: View {
                     }
                 }.padding(Space.screen)
             }
-            .background(Brand.obsidian.ignoresSafeArea()).navigationTitle("SOS").navigationBarTitleDisplayMode(.inline)
+            .background(Brand.obsidian.ignoresSafeArea()).navigationTitle("Emergency phrases").navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Done", action: close) } }
         }
         .preferredColorScheme(.dark)

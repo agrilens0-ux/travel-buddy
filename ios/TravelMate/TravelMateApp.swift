@@ -18,6 +18,7 @@ struct TravelMateApp: App {
                         .environment(s.savedPlans)   // planner package
                         .environment(s.trips)   // trip package
                         .environment(s.compare)   // compare package
+                        .environment(s.packages).environment(s.kit)      // Get ready, Free up storage, Emergency kit
                         .environment(settings)
                         .environment(s.notes).environment(s.convs).environment(s.talk)      // notes package
                         .id(model.generation)

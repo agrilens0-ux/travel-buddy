@@ -27,10 +27,10 @@ final class ExpensesGroupLinkTests: XCTestCase {
         XCTAssertNotNil(Ledgers.renameProblem("Goa", "Goa"))
         XCTAssertNil(Ledgers.renameProblem("Goa", "goa"))             // only the case changes: allowed
         XCTAssertNil(Ledgers.renameProblem("Goa", "Goa trip"))
-        XCTAssertEqual(Ledgers.renameProblem("Goa", "  "), "Type a name for the heading.")
-        XCTAssertEqual(Ledgers.renameProblem("Personal", "Home"), "\"Personal\" is a built-in heading and keeps its name.")
+        XCTAssertEqual(Ledgers.renameProblem("Goa", "  "), "Type a name for the folder.")
+        XCTAssertEqual(Ledgers.renameProblem("Personal", "Home"), "\"Personal\" is a built-in folder and keeps its name.")
         XCTAssertEqual(Ledgers.renameProblem("Goa", "Goa"), "That is already its name.")
-        XCTAssertEqual(Ledgers.renameProblem("Goa", "personal"), "\"personal\" is a built-in heading. To move expenses there, delete this heading and choose Personal.")
+        XCTAssertEqual(Ledgers.renameProblem("Goa", "personal"), "\"personal\" is a built-in folder. To move expenses there, delete this folder and choose Personal.")
         XCTAssertTrue(Ledgers.movedToPersonal([ex(1, "a", "Business")], name: "Business").isEmpty)
     }
 

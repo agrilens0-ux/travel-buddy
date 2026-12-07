@@ -29,7 +29,7 @@ struct MoneyOverviewCard: View {
         let trip = ActiveTripBridge.source.active(today: DocumentReminders.localToday())
         let age = Self.ageDays(rates)
         BrandCard(title: "Money overview") {
-            Text(heading ?? "All headings").font(.subheadline).foregroundStyle(Brand.muted)
+            Text(heading ?? "All folders").font(.subheadline).foregroundStyle(Brand.muted)
             if let t = trip, let h = heading, t.ledger.lowercased() == h.lowercased() { Text("Your trip: \(t.name)").font(.footnote).foregroundStyle(Brand.gold) }
             Text(money(o.spent, home)).font(Brand.display(34, weight: .bold)).foregroundStyle(Brand.ivory).padding(.top, Space.xs).accessibilityIdentifier("overview-spent")
             Text(o.count == 0 ? "Nothing spent yet" : "\(o.count) expense\(o.count == 1 ? "" : "s"), today \(money(o.today, home))").font(.subheadline).foregroundStyle(Brand.ivory)

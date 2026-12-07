@@ -31,4 +31,12 @@ extension BackupFile {
         return nil
     }
     public mutating func setOfflineWifiOnly(_ v: Bool?) { putSetting(Self.offlineSettingsFile, "wifi_only", v) }
+
+    /// The Way back distance (tm_wayback "km": 0, 2, 5, 10 or 30; any other value is refused).
+    public static let wayBackFile = "tm_wayback"
+    public func wayBackKm() -> Int? {
+        if let n = settingsPart(Self.wayBackFile)?["km"] as? NSNumber, CFGetTypeID(n) != CFBooleanGetTypeID(), WayBack.valid(n.intValue) { return n.intValue }
+        return nil
+    }
+    public mutating func setWayBackKm(_ v: Int?) { putSetting(Self.wayBackFile, "km", v) }
 }

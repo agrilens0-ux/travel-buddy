@@ -28,7 +28,7 @@ struct CompareView: View {
         let links = problems.isEmpty ? CompareLinks.buildLinks(q.kind, q, sites[q.kind] ?? [], today: today) : []
         ScrollView {
             VStack(spacing: Space.between) {
-                BrandHeader(title: "Flights and hotels", subtitle: "Prices from many sites, checked for you", icon: "airplane")
+                BrandHeader(title: "Flights and hotels", subtitle: "Open travel sites with your trip filled in", icon: "airplane")
                 SegmentedTabs(labels: ["Flights", "Hotels"], selected: form.kind == .flights ? "Flights" : "Hotels") { form.kind = $0 == "Flights" ? .flights : .hotels; form.opened = [] }
                 formCard(q, problems)
                 if !decoy { CompareLiveCard(q: q, data: data, links: links, problems: problems) }
@@ -134,7 +134,7 @@ struct CompareView: View {
                     if let i = q.checkIn, let o = q.checkOut, o > i { Text("\(CompareLinks.nights(q)) night\(CompareLinks.nights(q) == 1 ? "" : "s")").font(.footnote).foregroundStyle(Brand.muted) }
                     stepper("Guests", q.adults) { var n = q; n.adults = $0; set(n) }
                 }
-                if problems.isEmpty { Text("Ready. The app is checking the sites for you.").font(.footnote).foregroundStyle(Brand.muted).frame(maxWidth: .infinity, alignment: .leading) }
+                if problems.isEmpty { Text("Ready. Prices appear below, or tap Open websites yourself.").font(.footnote).foregroundStyle(Brand.muted).frame(maxWidth: .infinity, alignment: .leading) }
                 else { ForEach(problems, id: \.message) { Text($0.message).font(.footnote).foregroundStyle(Brand.danger).frame(maxWidth: .infinity, alignment: .leading) } }
             }
         }
@@ -224,7 +224,7 @@ struct CompareView: View {
                     }
                 }
             }
-            Text("A link that opens only the home page means that site cannot be filled in from outside: type your trip there.").font(.footnote).foregroundStyle(Brand.muted)
+            Text("Some sites open on their home page. Type your trip there.").font(.footnote).foregroundStyle(Brand.muted)
         }
     }
 

@@ -36,6 +36,8 @@ func shortcutIcon(_ key: String) -> String {
     case "ask": return "brain.head.profile"; case "plan": return "calendar.badge.clock"; case "docs": return "doc.text.fill"; case "ready": return "checkmark.circle.fill"
     case "packing": return "suitcase.cart.fill"; case "pickup": return "person.text.rectangle.fill"; case "meetings": return "person.3.fill"; case "clients": return "building.2.fill"
     case "sos": return "exclamationmark.triangle.fill"; case "notes": return "note.text"; case "time": return "clock.fill"; case "essentials": return "powerplug.fill"
+    case "compare": return "airplane"; case "weather": return "sun.max.fill"; case "trips", "newtrip": return "suitcase.fill"
+    case "languages": return "character.book.closed.fill"; case "backup": return "externaldrive.fill"; case "expenses": return "list.bullet.rectangle.fill"
     default: return "map.fill"
     }
 }
@@ -63,6 +65,21 @@ struct HomeView: View {
     @State private var mapsChecked = false
     @State private var ideas: [String] = []
 
+    @State private var moreOpen = false
+    /// Before, on or after the trip, for the suggested tiles (a saved tile set always wins).
+    private var phase: TripPhase { TripPhase.of(startDay: tripDays.0, endDay: tripDays.1, today: DocumentReminders.localToday()) }
+    private var tripDays: (Int64?, Int64?) { let t = ActiveTripBridge.source.active(today: DocumentReminders.localToday()); return (t?.startDay, t?.endDay) }
+
+    /// The cards most travellers do not need every day wait here, one tap away; nothing is removed.
+    @ViewBuilder private func moreOnHome(_ ctx: TravelContext) -> some View {
+        let more = HomeCards.more(settings.homeCards)
+        if !more.isEmpty {
+            Button { moreOpen.toggle() } label: { Text(moreOpen ? "Hide the extra cards" : "More on Home").font(.subheadline.weight(.semibold)).foregroundStyle(Brand.gold).frame(maxWidth: .infinity, minHeight: Space.minTouch) }
+                .buttonStyle(.plain).accessibilityIdentifier("more-on-home")
+            if moreOpen { ForEach(more, id: \.self) { c in card(c, ctx) } }
+        }
+    }
+
     private var hotel: Pin? { places.pins.first { $0.home } }
     private var refPoint: LatLon? { lastFix ?? hotel.map { LatLon($0.lat, $0.lon) } }
 
@@ -74,7 +91,9 @@ struct HomeView: View {
                 TimelineView(.periodic(from: now, by: 15)) { tl in hero(tl.date) }
                 LiveProgressChip()
                 // the cards below the greeting, in the order the person chose (Edit home); the default order is in HomeCards
+                FreeUpCard()      // after a finished trip: offers to delete the maps Get ready saved for it (hidden when there is nothing)
                 ForEach(HomeCards.visible(settings.homeCards), id: \.self) { c in card(c, ctx) }
+                moreOnHome(ctx)
                 Button { editingHome = true } label: { Label("Edit home", systemImage: "slider.horizontal.3").font(.subheadline.weight(.semibold)).foregroundStyle(Brand.gold).frame(maxWidth: .infinity, minHeight: Space.minTouch) }
                     .buttonStyle(.plain).accessibilityIdentifier("edit-home-bottom")
                 BrandFooter()
@@ -89,7 +108,7 @@ struct HomeView: View {
             }
         }
         .sheet(isPresented: $editingHome) { EditHomeSheet(saved: settings.homeCards) { settings.homeCards = $0 } }
-        .sheet(isPresented: $editing) { EditShortcutsSheet(start: Shortcuts.current(settings.shortcuts, settings.mode), mostUsed: settings.shortcutsUse, mode: settings.mode) { keys, byUse in settings.shortcuts = Shortcuts.encode(keys); settings.shortcutsUse = byUse } }
+        .sheet(isPresented: $editing) { EditShortcutsSheet(start: Shortcuts.current(settings.shortcuts, settings.mode, phase: phase), mostUsed: settings.shortcutsUse, mode: settings.mode, suggested: Shortcuts.defaults(settings.mode, phase)) { keys, byUse in settings.shortcuts = Shortcuts.encode(keys); settings.shortcutsUse = byUse } }
     }
 
     /// One card of the dashboard. The order and which are shown is `HomeCards` (saved as `home_cards`).
@@ -171,11 +190,11 @@ struct HomeView: View {
     // MARK: 2. Do it now
 
     private var shortcutGrid: some View {
-        let shown = Shortcuts.shown(settings.shortcuts, settings.mode, mostUsedFirst: settings.shortcutsUse, counts: settings.useCounts)
+        let shown = Shortcuts.shown(settings.shortcuts, settings.mode, mostUsedFirst: settings.shortcutsUse, counts: settings.useCounts, phase: phase)
         let cols = type >= .xLarge ? 2 : 4
         return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Space.s), count: cols), spacing: Space.s) {
             ForEach(shown, id: \.key) { s in
-                Button { settings.bumpShortcut(s.key); nav.open(s) } label: {
+                Button { settings.bumpShortcut(s.key); if s.key == "newtrip" { TripUi.shared.startForm = true }; nav.open(s) } label: {
                     VStack(spacing: Space.s) {
                         Image(systemName: shortcutIcon(s.icon)).font(.system(size: 18)).foregroundStyle(Brand.gold).frame(width: 40, height: 40)
                             .background(LinearGradient(colors: [Brand.gold.opacity(0.22), Brand.gold.opacity(0.08)], startPoint: .topLeading, endPoint: .bottomTrailing), in: Circle())
@@ -232,7 +251,7 @@ struct HomeView: View {
         let near: [HomePlan.Near] = ref.map { r in HomePlan.around(nearby.saved.places, distanceOf: { Nav.distanceM(r, LatLon($0.lat, $0.lon)) }) } ?? []
         let labels = Dictionary(uniqueKeysWithValues: Nearby.labels.map { ($0.0, $0.1) })
         return VStack(spacing: Space.s) {
-            HomeSection(title: "Around you now")
+            HomeSection(title: "Near me")
             BrandCard {
                 if near.isEmpty {
                     Text(ref != nil ? "No saved places here yet." : "Allow location or save your hotel, and saved places will show here.").font(.subheadline).foregroundStyle(Brand.ivory)
@@ -411,8 +430,10 @@ struct EditShortcutsSheet: View {
     @State private var keys: [String]
     @State private var byUse: Bool
 
-    init(start: [String], mostUsed: Bool, mode: TravelMode, onSave: @escaping ([String], Bool) -> Void) {
-        _keys = State(initialValue: start); _byUse = State(initialValue: mostUsed); self.mode = mode; self.onSave = onSave
+    let suggested: [String]
+
+    init(start: [String], mostUsed: Bool, mode: TravelMode, suggested: [String]? = nil, onSave: @escaping ([String], Bool) -> Void) {
+        _keys = State(initialValue: start); _byUse = State(initialValue: mostUsed); self.mode = mode; self.suggested = suggested ?? Shortcuts.defaults(mode); self.onSave = onSave
     }
 
     var body: some View {
@@ -444,7 +465,7 @@ struct EditShortcutsSheet: View {
                             }.frame(minHeight: Space.minTouch).contentShape(Rectangle())
                         }.disabled(keys.count >= Shortcuts.MAX).accessibilityIdentifier("add-" + s.key)
                     }
-                    Button("Use the suggested set for \(mode.label.lowercased())") { keys = Shortcuts.defaults(mode) }.foregroundStyle(Brand.gold).frame(minHeight: Space.minTouch)
+                    Button("Use the suggested set for \(mode.label.lowercased())") { keys = suggested }.foregroundStyle(Brand.gold).frame(minHeight: Space.minTouch)
                 }
             }
             .scrollContentBackground(.hidden).background(Brand.obsidian.ignoresSafeArea())

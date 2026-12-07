@@ -15,7 +15,8 @@ public enum WipeList {
         "tm_last_backup",                                                 // when the last backup was made
         "tm_pin_delay",                                                   // the PIN wait (also reset by a right PIN)
         "placeFilter",                                                    // the Places filter choices
-        "tr_cam_hist",                                                    // the camera translation history (holds the text that was read)
+        "tm_wayback_km",                                                  // Way back distance
+        "tr_cam_hist",                                                // the camera translation history (holds the text that was read)
     ]
     /// Settings key prefixes erased as a group (the AI choices and counters).
     public static let defaultsPrefixes = ["ai_"]
@@ -26,7 +27,7 @@ public enum WipeList {
     public static let keptDefaults: Set<String> = ["tm_pin_failures", "tm_wipe_limit", "tm_welcome_done", "tm_decoy_ai"]
 
     /// Names that are files or backup-section names inside the "real" folder (erased with the folder), not UserDefaults keys.
-    public static let insideRealFolder: Set<String> = ["tm_trips", "tm_tready", "tm_plan", "tm_trip", "tm_ledgers", "tm_offline", "tm_compare", "tm_compare_live", "tm_compare_unlock"]
+    public static let insideRealFolder: Set<String> = ["tm_trips", "tm_tready", "tm_plan", "tm_trip", "tm_ledgers", "tm_offline", "tm_compare", "tm_compare_live", "tm_compare_unlock", "tm_packages", "tm_freeup", "tm_ekit", "tm_wayback"]
 
     /// Keychain services emptied on erase (document vault key, medical key). The AI keys are erased by the AI settings; the PINs stay.
     public static let keychainServices = ["com.travelbuddy.app.vault", "com.travelbuddy.app.medical"]

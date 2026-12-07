@@ -9,10 +9,10 @@ extension Ledgers {
 
     /// nil when `from` may be renamed to `to`; otherwise a short plain sentence saying why not.
     public static func renameProblem(_ from: String, _ to: String) -> String? {
-        guard let n = clean(to) else { return "Type a name for the heading." }
-        if isFixed(from) { return "\"\(from)\" is a built-in heading and keeps its name." }
+        guard let n = clean(to) else { return "Type a name for the folder." }
+        if isFixed(from) { return "\"\(from)\" is a built-in folder and keeps its name." }
         if n == from { return "That is already its name." }
-        if isFixed(n) { return "\"\(n)\" is a built-in heading. To move expenses there, delete this heading and choose Personal." }
+        if isFixed(n) { return "\"\(n)\" is a built-in folder. To move expenses there, delete this folder and choose Personal." }
         return nil
     }
 

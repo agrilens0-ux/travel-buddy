@@ -70,7 +70,7 @@ struct TripFormView: View {
                         ForEach(Self.regions, id: \.code) { r in Text("\(ArrivalLogic.flag(r.code)) \(r.name)").tag(r.code) }
                     }
                     TextField("Cities (comma between)", text: $state.cities)
-                    Picker("Kind of trip", selection: $state.purpose) { ForEach(TripPurpose.allCases, id: \.self) { Text($0.label).tag($0) } }
+                    Picker("Trip style", selection: $state.purpose) { ForEach(TripPurpose.allCases, id: \.self) { Text($0.label).tag($0) } }
                 }
                 Section("When") {
                     Toggle("I know the dates", isOn: $state.hasDates)

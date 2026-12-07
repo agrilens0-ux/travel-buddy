@@ -17,6 +17,8 @@ final class TripSettings {
     var homeCards: String { didSet { defaults.set(homeCards, forKey: "tm_home_cards") } }
     /// Offline Center: only start downloads on Wi-Fi (not mobile data or Low Data Mode). Default on. In the backup as tm_offline "wifi_only".
     var wifiOnly: Bool { didSet { defaults.set(wifiOnly, forKey: "tm_offline_wifi_only") } }
+    /// Way back: how far from the hotel (offline) before the app offers the way back. 0 = off, default 5 km. In the backup as tm_wayback "km".
+    var wayBackKm: Int { didSet { defaults.set(wayBackKm, forKey: "tm_wayback_km") } }
     /// Trip budget in the home currency. 0 = none set.
     var budget: Double { didSet { defaults.set(budget, forKey: "tm_budget") } }
     /// How often each shortcut was tapped, for "most used first". Stays on the phone (not in the backup), like Android.
@@ -31,6 +33,7 @@ final class TripSettings {
         homeCards = defaults.string(forKey: "tm_home_cards") ?? ""
         wifiOnly = defaults.object(forKey: "tm_offline_wifi_only") as? Bool ?? true
         budget = defaults.double(forKey: "tm_budget")
+        wayBackKm = (defaults.object(forKey: "tm_wayback_km") as? Int).flatMap { WayBack.valid($0) ? $0 : nil } ?? WayBack.defaultKm
         useCounts = Shortcuts.parseCounts(defaults.string(forKey: "tm_shortcut_use"))
         mode = TravelMode.from(defaults.string(forKey: "tm_mode"))
         homeZoneId = defaults.string(forKey: "tm_home_zone") ?? TimeZone.current.identifier

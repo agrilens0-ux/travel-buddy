@@ -76,6 +76,11 @@ struct OfflineCenterView: View {
                     Text(!gate.online ? "This phone is offline right now." : gate.unmetered ? "Now on a connection with no data cost (Wi-Fi)." : "Now on mobile data or Low Data Mode.").font(.footnote).foregroundStyle(Brand.muted)
                     if !note.isEmpty { Text(note).font(.footnote).foregroundStyle(Brand.danger) }
                 }
+                BrandCard(title: "Get ready for this trip") {
+                    Text("One button: the maps around your hotel and the trip's languages. You see the size first, and nothing starts by itself.").font(.footnote).foregroundStyle(Brand.muted)
+                    Button("Get ready for this trip") { nav.push("GetReady") }.buttonStyle(GoldButtonStyle()).accessibilityIdentifier("offline-get-ready")
+                }
+                FreeUpCard(always: true)
                 BrandCard(title: "Suggested for my trip") {
                     if trip == nil { Text("Start a trip with a country and suggestions show here. Nothing is ever downloaded by itself.").font(.footnote).foregroundStyle(Brand.muted) }
                     else if suggestions.isEmpty { Text("Nothing more to get for \(trip?.name ?? "your trip").").font(.subheadline).foregroundStyle(Brand.ivory) }
@@ -195,6 +200,12 @@ struct AllSettingsView: View {
                     }.pickerStyle(.menu).tint(Brand.gold).frame(minHeight: Space.minTouch)
                     Button { pickingCurrency = true } label: { Text("Home currency: \(rates.homeCurrency)").font(.subheadline.weight(.semibold)).foregroundStyle(Brand.gold).frame(maxWidth: .infinity, minHeight: Space.minTouch, alignment: .leading) }.buttonStyle(.plain)
                     Text("Used for totals in Money and for Home and Away times.").font(.footnote).foregroundStyle(Brand.muted)
+                }
+                BrandCard(title: "Way back") {
+                    Picker("Offer the way back when I am this far from my hotel and offline", selection: Binding(get: { settings.wayBackKm }, set: { settings.wayBackKm = $0 })) {
+                        ForEach(WayBack.choices, id: \.self) { Text(WayBack.label($0)).tag($0) }
+                    }.tint(Brand.gold).foregroundStyle(Brand.ivory).accessibilityIdentifier("wayback-km")
+                    Text("Only while the app is open. It needs a saved hotel and the phone offline. No tracking in the background.").font(.footnote).foregroundStyle(Brand.muted)
                 }
                 BrandCard(title: "Units") {
                     Text("Metric (kilometres, metres, degrees Celsius). Fixed for now.").font(.subheadline).foregroundStyle(Brand.ivory)

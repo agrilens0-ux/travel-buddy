@@ -8,9 +8,9 @@ final class ReadyGoTests: XCTestCase {
 
     func testSixteenChecksInFourGroups() {
         let checks = ReadyGo.evaluate(ReadyFacts(), trip(), today: d(2026, 12, 1))
-        XCTAssertEqual(checks.count, 16)
-        XCTAssertEqual(Set(checks.map { $0.key }).count, 16)
-        XCTAssertEqual(ReadyGo.groups.map { ReadyGo.groupSummary(checks, $0).total }, [5, 4, 3, 4])
+        XCTAssertEqual(checks.count, 17)
+        XCTAssertEqual(Set(checks.map { $0.key }).count, 17)
+        XCTAssertEqual(ReadyGo.groups.map { ReadyGo.groupSummary(checks, $0).total }, [5, 4, 3, 5])
         XCTAssertEqual(ReadyGo.checksText(ReadySummary(done: 1, total: 1)), "1 of 1 check")
     }
 
@@ -52,6 +52,6 @@ final class ReadyGoTests: XCTestCase {
         TripReadiness.useLegacy = false
         TripReadiness.register { c in ReadyGo.evaluate(ReadyFacts(), c.trip, today: c.today) }
         let s = TripReadiness.summary(TripReadiness.run(ReadinessContext(trip: trip(), today: d(2026, 12, 1), input: nil)))
-        XCTAssertEqual(s.total, 16)
+        XCTAssertEqual(s.total, 17)
     }
 }

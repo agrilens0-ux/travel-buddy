@@ -60,12 +60,14 @@ final class NavigationShortcutsTests: XCTestCase {
     }
 
     func testShortcutDefaultsAndEditing() {
-        XCTAssertEqual(Shortcuts.defaults(.holiday), ["speak", "camera", "taxi", "back", "expense", "currency", "food", "maps"])
-        XCTAssertEqual(Shortcuts.defaults(.senior), ["back", "sos", "speak", "taxi", "ask", "docs", "pharmacy", "expense"])
+        XCTAssertEqual(Shortcuts.defaults(.holiday), ["speak", "camera", "taxi", "back", "expense", "currency", "docs", "maps"])
+        XCTAssertEqual(Shortcuts.defaults(.senior), ["back", "sos", "speak", "camera", "taxi", "docs", "pharmacy", "expense"])
+        for m in TravelMode.allCases { XCTAssertTrue(Shortcuts.defaults(m).contains("camera")) }
+        for m in [TravelMode.holiday, .solo, .family] { XCTAssertTrue(Shortcuts.defaults(m).contains("docs")) }
         for m in TravelMode.allCases { XCTAssertEqual(Shortcuts.defaults(m).count, 8); XCTAssertTrue(Shortcuts.defaults(m).allSatisfy { Shortcuts.find($0) != nil }) }
         XCTAssertNil(Shortcuts.parse("  ")); XCTAssertNil(Shortcuts.parse("nonsense"))
         XCTAssertEqual(Shortcuts.parse("maps, bad, maps,sos"), ["maps", "sos"])
-        XCTAssertEqual(Shortcuts.current("", .family), Shortcuts.defaults(.family))
+        XCTAssertEqual(Shortcuts.current("", .family), Shortcuts.defaults(.family, .on))
         XCTAssertEqual(Shortcuts.current("sos,maps", .family), ["sos", "maps"])
         XCTAssertEqual(Shortcuts.encode(["maps", "maps", "zzz", "sos"]), "maps,sos")
         let full = Shortcuts.defaults(.holiday)
