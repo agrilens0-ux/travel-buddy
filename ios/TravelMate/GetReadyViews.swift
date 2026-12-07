@@ -152,6 +152,12 @@ struct GetReadyView: View {
         return places.pins.first(where: { $0.home })
     }
     private var subtitleText: String { if let t = trip { return "Downloads what " + t.name + " is missing, in one go" } else { return "Start a trip first" } }
+    @ViewBuilder private var langHost: some View { if #available(iOS 18.0, *) { LangHost(run: run) } }
+    private var planKey: String {
+        let id: String = trip?.id ?? ""
+        let n: Int = places.pins.count
+        return "\(id)|\(n)|\(settings.wayBackKm)"
+    }
     private var airportPin: Pin? { places.pins.first { $0.kind == "airport" } }
 
     var body: some View {
@@ -166,8 +172,8 @@ struct GetReadyView: View {
                 BrandFooter()
             }.padding(.horizontal, Space.screen).padding(.top, Space.xs)
         }
-        .background { if #available(iOS 18.0, *) { LangHost(run: run) } }
-        .task(id: (trip?.id ?? "") + "|" + String(places.pins.count) + "|" + String(settings.wayBackKm)) { await refreshPlan() }
+        .background(langHost)
+        .task(id: planKey) { await refreshPlan() }
         .onDisappear { if run.running { run.cancel() } }      // iOS pauses the app when it is not on screen, so a download cannot go on without it
     }
 
