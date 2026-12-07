@@ -147,13 +147,17 @@ struct GetReadyView: View {
     @MainActor private var maps: OfflineMaps { SharedMaps.instance }
 
     private var trip: Trip? { trips.active() }
-    private var hotelPin: Pin? { trip?.hotelPinId.flatMap { id in places.pins.first { $0.id == id } } ?? places.pins.first { $0.home } }
+    private var hotelPin: Pin? {
+        if let id = trip?.hotelPinId, let p = places.pins.first(where: { $0.id == id }) { return p }
+        return places.pins.first(where: { $0.home })
+    }
+    private var subtitleText: String { if let t = trip { return "Downloads what " + t.name + " is missing, in one go" } else { return "Start a trip first" } }
     private var airportPin: Pin? { places.pins.first { $0.kind == "airport" } }
 
     var body: some View {
         ScrollView {
             VStack(spacing: Space.between) {
-                BrandHeader(title: "Get ready for this trip", subtitle: trip.map { "Downloads what \($0.name) is missing, in one go" } ?? "Start a trip first", icon: "arrow.down.circle.fill")
+                BrandHeader(title: "Get ready for this trip", subtitle: subtitleText, icon: "arrow.down.circle.fill")
                 if let t = trip { content(t) }
                 else {
                     BrandCard { Text("Get ready works on your active trip. Start a trip with a country and a hotel, then come back.").font(.subheadline).foregroundStyle(Brand.ivory)
