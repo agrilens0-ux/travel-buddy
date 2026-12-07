@@ -27,7 +27,7 @@ public enum ReadyGo {
     public static let passport = "docs.passport", visa = "docs.visa", insurance = "docs.insurance", flight = "docs.flight", hotel = "docs.hotel"
     public static let language = "offline.language", speech = "offline.speech", maps = "offline.maps", itinerary = "offline.itinerary"
     public static let rates = "money.rates", forex = "money.forex", connect = "money.connect"
-    public static let contacts = "safety.contacts", medical = "safety.medical", backup = "safety.backup", notify = "safety.notifications"
+    public static let contacts = "safety.contacts", medical = "safety.medical", backup = "safety.backup", notify = "safety.notifications", kit = "safety.kit"
 
     /// Checks the traveller may tick by hand. For visa and insurance a saved document counts too.
     public static let manualKeys: Set<String> = [visa, insurance, forex, connect]
@@ -45,6 +45,7 @@ public enum ReadyGo {
         case itinerary: return ("Trip", "Plan")
         case rates: return ("Money", "Currency")
         case contacts, medical, backup: return ("More", "Safety")
+        case kit: return ("More", "Kit")
         case notify: return ("System", "Notifications")
         default: return nil
         }
@@ -117,6 +118,8 @@ public enum ReadyGo {
 
         add(contacts, "Emergency contacts", f.contacts > 0, gSafety, f.contacts > 0 ? "\(f.contacts) saved." : "Add at least one person to call, in Menu > Backup and security.")
         add(medical, "Medical information", f.medicalFilled, gSafety, f.medicalFilled ? "Your medical card is filled in." : "Fill in blood group, allergies and medicines on your medical card.")
+        let kitMissing = EmergencyKit.kitMissing(medicalFilled: f.medicalFilled, contacts: f.contacts, hasInsurance: f.hasInsuranceDoc || f.manual.contains(insurance))
+        add(kit, "Emergency kit set up", kitMissing.isEmpty, gSafety, kitMissing.isEmpty ? "Medical card, emergency contact and insurance are all saved." : "Still missing: \(kitMissing.joined(separator: ", ")). Open Menu > Emergency kit.")
         add(backup, "Encrypted backup", f.backupDaysAgo != nil && f.backupDaysAgo! <= 30, gSafety,
             f.backupDaysAgo == nil ? "No backup yet. If the phone is lost, you would lose everything." : f.backupDaysAgo! <= 30 ? "Last backup \(f.backupDaysAgo!) \(days(f.backupDaysAgo!)) ago." : "Last backup was \(f.backupDaysAgo!) days ago.")
         add(notify, "Notifications enabled", f.notificationsOn, gSafety, f.notificationsOn ? "Plan and task reminders will reach you." : "Turn notifications on in phone Settings so reminders can reach you.")

@@ -132,6 +132,15 @@ final class WayBackTests: XCTestCase {
         XCTAssertLessThan(WayBack.project([far], centre: hotel, metersPerUnit: scale, size: 100)[0].1, 50)
     }
 
+    func testWayBackSettingRoundTripsThroughTheBackupAndRefusesBadValues() throws {
+        var f = BackupFile()
+        f.setWayBackKm(10)
+        let back = try BackupFile.parse(try f.toJSON())
+        XCTAssertEqual(back.wayBackKm(), 10)
+        var g = back; g.setWayBackKm(7); XCTAssertNil(g.wayBackKm())
+        g.setWayBackKm(nil); XCTAssertNil(g.wayBackKm())
+    }
+
     func testThinKeepsEnds() {
         let t = (0..<1000).map { LatLon(Double($0) / 1000, 0) }
         let th = WayBack.thin(t, max: 100)

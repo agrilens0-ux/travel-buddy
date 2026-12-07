@@ -81,7 +81,7 @@ struct TakeMeBackView: View {
                     ShareLink("Share where I am", item: here.map { Nav.shareText("My position", $0) } ?? "Position not known yet")
                 }
             }
-            Section("Walking trail") {
+            Section("Steps I walked") {
                 Toggle("Record my walk (so I can retrace it)", isOn: $recording)
                 Text("\(places.crumbs.count) points saved · \(Geo.format(Trail.length(places.trailPoints) / 1000)) walked").font(.footnote)
                 if !places.crumbs.isEmpty {

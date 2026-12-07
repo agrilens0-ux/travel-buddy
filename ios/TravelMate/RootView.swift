@@ -29,6 +29,7 @@ struct RootView: View {
                 }
                 .environment(nav)
                 .modifier(TripLinkHandler())     // destinations package: imports a trip opened from a travelbuddy:// link or a shared trip file
+                .safeAreaInset(edge: .top, spacing: 0) { WayBackBanner() }      // Way back: only shows when offline and far from the hotel
             }
         }
         .brandRoot()
@@ -245,6 +246,9 @@ struct PageScreen: View {
         case "Assistant": AssistantView()
         case "Search": SearchView()
         case "SOS": SosView()
+        case "Kit": EmergencyKitView()
+        case "GetReady": GetReadyView()
+        case "WayBack": WayBackView()
         case "Safety": SecurityView()
         case "Vault": PasswordsInfoView()
         case "Privacy": PrivacyStorageView()
@@ -283,6 +287,8 @@ enum IosPages {
     static let savedPlaces = "SavedPlaces", directions = "Directions", medical = "Medical", tripSheet = "TripSheet", allowance = "Allowance", payCompare = "PayCompare"
     static func title(_ page: String) -> String {
         switch page {
+        case "GetReady": return "Get ready for this trip"
+        case "WayBack": return "Way back"
         case "GuideAsk": return "Ask the guide"
         case "GuidePlanDay": return "Plan my day"
         case "GuideInsight": return "What might they mean?"

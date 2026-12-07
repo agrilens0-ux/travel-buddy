@@ -63,6 +63,10 @@ struct TripDashboardView: View {
                         ForEach(TripHubData.business, id: \.sub) { it in NavRow(icon: it.icon, title: it.title, hint: it.hint) { nav.open("Trip", it.sub) } }
                     }
                 }
+                BrandCard(title: "Offline for this trip") {
+                    NavRow(icon: "arrow.down.circle.fill", title: "Get ready for this trip", hint: "Language, maps around your hotel, one button") { nav.push("GetReady") }.accessibilityIdentifier("get-ready")
+                    NavRow(icon: "location.north.circle.fill", title: "Way back on the map", hint: "Your position, the hotel and where you walked") { nav.push("WayBack") }.accessibilityIdentifier("way-back-map")
+                }
                 BrandCard(title: "More for your trip") {
                     NavRow(icon: "mappin.circle.fill", title: "Saved places", hint: "Your pins on the map") { nav.push(IosPages.savedPlaces) }
                     NavRow(icon: "arrow.triangle.turn.up.right.diamond.fill", title: "Directions", hint: "A route to a saved place") { nav.push(IosPages.directions) }

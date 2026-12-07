@@ -91,6 +91,7 @@ struct HomeView: View {
                 TimelineView(.periodic(from: now, by: 15)) { tl in hero(tl.date) }
                 LiveProgressChip()
                 // the cards below the greeting, in the order the person chose (Edit home); the default order is in HomeCards
+                FreeUpCard()      // after a finished trip: offers to delete the maps Get ready saved for it (hidden when there is nothing)
                 ForEach(HomeCards.visible(settings.homeCards), id: \.self) { c in card(c, ctx) }
                 moreOnHome(ctx)
                 Button { editingHome = true } label: { Label("Edit home", systemImage: "slider.horizontal.3").font(.subheadline.weight(.semibold)).foregroundStyle(Brand.gold).frame(maxWidth: .infinity, minHeight: Space.minTouch) }

@@ -19,6 +19,7 @@ struct SosView: View {
                 }
                 Text("Numbers can change. Confirm locally. This works offline.").font(.footnote).foregroundStyle(.secondary)
             }
+            Section { NavigationLink("Emergency kit: card, location, phrases, lost items") { EmergencyKitView() } }
             Section("Show someone nearby") {
                 ForEach(EmergencyData.helpPhrases, id: \.self) { p in NavigationLink(p) { BigPhrase(text: p) } }
             }
