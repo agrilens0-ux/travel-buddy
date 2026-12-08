@@ -28,8 +28,9 @@ object PageSearch {
     fun find(query: String, limit: Int = 6): List<Shortcut> {
         val q = query.trim().lowercase()
         if (q.length < 2) return emptyList()
-        val typed = q.split(Regex("""\s+""")).filter { it.isNotEmpty() }
         fun tokens(s: String) = s.lowercase().split(Regex("""[^a-z0-9]+""")).filter { it.isNotEmpty() }
+        val typed = tokens(q)   // punctuation such as "go?" is ignored
+        if (typed.isEmpty()) return emptyList()
         return Shortcuts.all.mapNotNull { s ->
             val name = tokens(s.label)
             val extra = tokens(words[s.key].orEmpty())
