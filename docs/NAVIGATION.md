@@ -12,7 +12,7 @@ Top bar on every main page:   [title or Back]  ...  Search   SOS   Menu
   Explore only:   a small "Ask" next to the title (opens the assistant)
 
 Second level (one block of big choices, never a scrolling row, each at least 48 dp):
-  Translate: Speak | Talk | Chat | Camera
+  Translate: Speak | Talk | Type | Camera, and under it one fixed row: Phrases | History | Emergency
   Explore:   Maps | Nearby | Places | Guide | Planner
   Money:     Expenses | Group | Currency | Insights
   Home, Trip: none (Trip is one page that lists everything)
@@ -33,7 +33,7 @@ Why five tabs and these five: the old bar had six tabs and each had a scrolling 
 |---|---|
 | Tabs: Home, Money, Translate, AI, Trip, More | Home, Translate, Explore, Trip, Money |
 | Money > Expenses, Group, Currency, Insights | Money > the same four |
-| Translate > Speak, Talk, Chat, Camera | Translate > the same four (Phrases is inside Chat, as before) |
+| Translate > Speak, Talk, Chat, Camera | Translate > Speak, Talk, Type, Camera (Chat is now Type; the old name still resolves) + one row Phrases | History | Emergency on every one |
 | AI > Assistant | Assistant page: Home gold bar, "Ask" in Explore |
 | AI > Guide, Planner | Explore > Guide, Planner |
 | AI > Places (Destinations) and This month (Seasons) | Explore > Places (one page, switch "All places / This month") |
@@ -97,7 +97,7 @@ Back goes to the previous level. A page opened on top returns to what was under 
 
 Every call is `open(group, page)` (Home tiles, the Assistant, Search, widgets, notifications, "Open" buttons). The page name decides where it lands; the old group name is only used if the page name is unknown. The function is `NavData.resolve` in `ui/MoreMenu.kt`, checked by `NavLayoutTest` for every old pair.
 
-- Phrases opens Chat on its Phrases view. Taxi opens Take me back.
+- Phrases opens the Type tab with the phrasebook sheet on top (the row button does the same on any Translate tab). Chat is the old name of Type. Taxi opens Take me back.
 - Destinations and Seasons open Places (on "All places" and "This month").
 - Docs, Ready, Packing, PickupCard, Trips, Plan, Meetings, Clients, Back open as pages in the Trip tab.
 - SOS, Safety, Vault, Privacy, Notes, Languages, Essentials, Time, Intel, Travels, Settings, MyDetails open as pages with Back.
@@ -168,7 +168,7 @@ Top to bottom, one scrolling page, no numbered instructions:
    - bottom-left **scale bar** (drawn from zoom and latitude, `MapMath.metersPerPixel` + `niceScale`; MapLibre Android has no built-in scale bar).
    - red + in the middle; **tap the map** to drop a gold marker (blue dot = my position, hotel red, other pins blue).
 4. **Route preview card**: destination chips (hotel first), Walking / Driving chips, gold **Directions** button. After the route: "To X", distance, "about 12 min on foot (estimate)", Walking/Driving switch (asks again online), first step, **Start following me** (live GPS, voice, off-route, battery guards unchanged), Clear route, "Voice and all steps". Router: routing.openstreetmap.de, online only; saved route works offline.
-5. **Four tiles** in one row (2 x 2 with big text): **Save Place** (one tap pins the tapped point, else the centre; then a dialog asks the name and type; first pin becomes the hotel), **Offline Map**, **My Places**, **Map Tools** (one menu: Import GPX or KML, Export GPX, Export KML, Open this spot in Google Maps / Organic Maps / any maps app, Get Organic Maps).
+5. **Three tiles** in one row (Save Place, Offline Map, More; 2 x 2 with big text; "Take me back to <hotel>" gold bar above the map when a hotel is saved); More holds My Places and the map tools (the old fourth tile "Map Tools" is now inside More): **Save Place** (one tap pins the tapped point, else the centre; then a dialog asks the name and type; first pin becomes the hotel), **Offline Map**, **More** (My Places, then one menu: Import GPX or KML, Export GPX, Export KML, Open this spot in Google Maps / Organic Maps / any maps app, Get Organic Maps).
 6. **Offline Map panel**: name, estimated size (tiles x 20 KB, capped at the 50 MB rule, labelled estimate), free space, "Allow mobile data", Download this area, progress bar and text, Save area around my hotel.
 7. **My Places panel**: chips Hotel / Airport / Parking (go to that saved place, or say none is saved), then a card per place with Directions and a menu (Show, Rename or change type, Set as my hotel, Save map around it, Delete).
 8. **Saved Maps (Offline)**: count and total size, a row per area with a green tick when complete, real size, country, "N places work offline", delete. "From other countries" card with delete all.

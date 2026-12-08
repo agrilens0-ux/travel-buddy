@@ -80,12 +80,12 @@ Unit tests added: `app/src/test/java/com/travelmate/app/TranslateTabTest.kt` (mi
 
 ## 5. Proposals for the owner (NOT done: structure or product decisions)
 
-1. Second-level tabs and chips. Before: `Speak | Talk | Chat | Camera`, with Phrases, History, SOS (Emergency phrases) as chips inside Speak, Talk and Chat. After: `Speak | Talk | Type | Camera` ("Chat" suggests a messaging app; "Speak" and the Chat mic were confusing), plus one fixed row under the tabs on every page: `Phrases | History | Emergency`. Same pages, fewer places to look. (Matches simplicity audit item 1.)
-2. First-run language pair. Before: English to Hindi for everyone (so the first tap on any page is a "download Hindi" lesson). After: ask once, "Which language will you hear most?" with the trip country's language pre-chosen, or start with English to the language of the active trip.
-3. One permission moment. Before: first mic tap shows the microphone dialog and then a notification dialog. After: ask for the microphone only; ask for notifications only when "Keep listening with the screen off" is used.
-4. Language packs page order. Before: Downloads, Suggested, Prepare, Offline speech, Clearer listening, Other packs. After: "On this phone" (installed packs with size and Delete) first, then "Needed", then Prepare; Offline speech and Clearer listening collapsed under "Listening".
-5. A direct "fix this translation" action. Before: only settings. After: long-press a bubble (or a small "Try better" button) to translate it again with Better (AI) when a key is set, or open in Google Translate when online.
-6. Exact pack size. Google's downloader gives no total, so the percent uses about 30 MB. If the owner wants exact numbers the app must host or verify the pack list itself (out of scope, needs a server).
+1. DONE 2026-12-08 (branch android/proposals-1). Second-level tabs and chips. Before: `Speak | Talk | Chat | Camera`, with Phrases, History, SOS (Emergency phrases) as chips inside Speak, Talk and Chat. After: `Speak | Talk | Type | Camera` ("Chat" suggests a messaging app; "Speak" and the Chat mic were confusing), plus one fixed row under the tabs on every page: `Phrases | History | Emergency`. Same pages, fewer places to look. (Matches simplicity audit item 1.)
+2. DONE 2026-12-08. First-run language pair. Before: English to Hindi for everyone (so the first tap on any page is a "download Hindi" lesson). After: ask once, "Which language will you hear most?" with the trip country's language pre-chosen, or start with English to the language of the active trip.
+3. DONE 2026-12-08 (notification permission asked after Speak listened in the background). One permission moment. Before: first mic tap shows the microphone dialog and then a notification dialog. After: ask for the microphone only; ask for notifications only when "Keep listening with the screen off" is used.
+4. DONE 2026-12-08. Language packs page order. Before: Downloads, Suggested, Prepare, Offline speech, Clearer listening, Other packs. After: "On this phone" (installed packs with size and Delete) first, then "Needed", then Prepare; Offline speech and Clearer listening collapsed under "Listening".
+5. NOT APPROVED, later. A direct "fix this translation" action. Before: only settings. After: long-press a bubble (or a small "Try better" button) to translate it again with Better (AI) when a key is set, or open in Google Translate when online.
+6. NOT APPROVED. Exact pack size. Google's downloader gives no total, so the percent uses about 30 MB. If the owner wants exact numbers the app must host or verify the pack list itself (out of scope, needs a server).
 
 ## 6. Not verified (and why)
 
