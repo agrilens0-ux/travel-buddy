@@ -297,3 +297,4 @@ Page names (same on Android and iPhone): `Offline`, `AllSettings`, `Help`; Help 
 - **Way back banner** (top of every screen, only offline and only when far from the hotel): "You are 30 km from your hotel. Open the way back", Open and Later. The **Way back page** is the saved offline map fitted to you and the hotel, with distance and arrow on top, one line about the map, and one Done button.
 - **Offline Center**: a "Get ready for this trip" button and "Delete the packages of past trips".
 - **All settings > Way back**: one choice, Off / 2 / 5 / 10 / 30 km.
+- **Update 2026-12-08 (android/proposals-2)**: the Get ready page is now the middle of Ready to go? (percent, download part, checklist); route `GetReady` opens Ready. Offline Center: "Suggested for my trip" and the Get ready button are replaced by a card "Ready for my trip" with Open Ready to go?. Country picker is a searchable dialog. Plan form has a More options fold. History rows open an expense for editing.

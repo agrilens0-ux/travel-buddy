@@ -3,8 +3,8 @@
 Short steps for the main things. Everything here works without a Travel Buddy account, and your data stays on this phone.
 
 ## Get ready before you leave
-1. Open Menu, then Offline Center.
-2. Under "Suggested for my trip", tap Download next to the language pack. Do this on Wi-Fi.
+1. Open Trip, then Ready to go?.
+2. Tap "Get ready for this trip" to save the language pack and maps. Do this on Wi-Fi.
 3. Open Maps, move to the place you will stay, tap Offline Map and save the area.
 4. Open Trip, then Ready to go? to see what is still missing.
 
