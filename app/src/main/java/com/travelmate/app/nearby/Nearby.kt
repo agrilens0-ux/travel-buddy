@@ -25,17 +25,19 @@ object Nearby {
 
     // Kinds that need their own small question (fetched when the user opens that tile, saved on the phone like the rest).
     const val HOTEL = "HOTEL"; const val ATTRACTION = "ATTRACTION"; const val SUPERMARKET = "SUPERMARKET"
-    const val EXCHANGE = "EXCHANGE"; const val SHOPPING = "SHOPPING"; const val FIRE = "FIRE"; const val AIRPORT = "AIRPORT"
+    const val EXCHANGE = "EXCHANGE"; const val SHOPPING = "SHOPPING"; const val FIRE = "FIRE"; const val AIRPORT = "AIRPORT"; const val TOILET = "TOILET"
+    /** A view of the saved TRANSPORT places that are taxi stands (nothing extra is stored). */
+    const val TAXI = "TAXI"
     // Views over the saved places (nothing extra is stored for these).
     const val INDIAN = "INDIAN"; const val BANK = "BANK"; const val EMERGENCY = "EMERGENCY"; const val NIGHTLIFE = "NIGHTLIFE"; const val MORE = "MORE"
 
     /** Saved kinds that come from [queryMore], not from [query]. */
-    val moreLabels = linkedMapOf(HOTEL to "Hotels", ATTRACTION to "Attractions", SUPERMARKET to "Supermarkets", EXCHANGE to "Currency exchange", SHOPPING to "Shopping", FIRE to "Fire stations", AIRPORT to "Airports")
+    val moreLabels = linkedMapOf(HOTEL to "Hotels", ATTRACTION to "Attractions", SUPERMARKET to "Supermarkets", EXCHANGE to "Currency exchange", SHOPPING to "Shopping", FIRE to "Fire stations", AIRPORT to "Airports", TOILET to "Toilets")
 
     /** The tiles of the Nearby page, in order. The key is what Home and the Assistant send (see NearbyBus); More opens the extra row [moreTiles]. */
     val tiles = linkedMapOf(FOOD to "Food", VEG to "Veg food", INDIAN to "Indian food", SUPERMARKET to "Supermarkets", HOTEL to "Hotels", ATTRACTION to "Attractions",
         ATM to "ATM", EXCHANGE to "Currency exchange", BANK to "Bank", HOSPITAL to "Hospital", PHARMACY to "Pharmacy", POLICE to "Police",
-        EMERGENCY to "Emergency services", TRANSPORT to "Transport", SHOPPING to "Shopping", NIGHTLIFE to "Nightlife", MORE to "More")
+        EMERGENCY to "Emergency services", TRANSPORT to "Transport", SHOPPING to "Shopping", NIGHTLIFE to "Nightlife", TOILET to "Toilet", TAXI to "Taxi", MORE to "More")
     val moreTiles = linkedMapOf(CLUB to "Clubs", BAR to "Bars and pubs", FIRE to "Fire stations")
     /** Every key NearbyBus may carry. */
     val allKeys: Set<String> get() = labels.keys + tiles.keys + moreTiles.keys
@@ -47,7 +49,7 @@ object Nearby {
 
     /** Which extra kinds must be downloaded for this tile (empty when the base list holds it already). */
     fun moreNeeded(key: String): List<String> = when (key) {
-        HOTEL, ATTRACTION, SUPERMARKET, EXCHANGE, SHOPPING, FIRE -> listOf(key)
+        HOTEL, ATTRACTION, SUPERMARKET, EXCHANGE, SHOPPING, FIRE, TOILET -> listOf(key)
         EMERGENCY -> listOf(FIRE)
         TRANSPORT -> listOf(AIRPORT)
         else -> emptyList()
@@ -60,6 +62,7 @@ object Nearby {
         ATM -> places.filter { it.category == ATM && info(it.extra).kind != "bank" }
         EMERGENCY -> places.filter { (it.category == HOSPITAL && info(it.extra).kind == "emergency") || it.category == POLICE || it.category == FIRE }
         NIGHTLIFE -> places.filter { it.category == CLUB || it.category == BAR }
+        TAXI -> places.filter { it.category == TRANSPORT && info(it.extra).kind == "taxi" }
         TRANSPORT -> places.filter { (it.category == TRANSPORT || it.category == AIRPORT) && (transportKind.isEmpty() || info(it.extra).kind == transportKind) }
         else -> places.filter { it.category == key }
     }
@@ -107,7 +110,7 @@ object Nearby {
 
     /** The most places kept per kind, nearest first, so one busy kind (food) cannot crowd out the others and the saved list stays small. */
     val caps = mapOf(FOOD to 250, BAR to 120, CLUB to 80, HOSPITAL to 100, PHARMACY to 100, ATM to 120, TRANSPORT to 150, POLICE to 60,
-        HOTEL to 150, ATTRACTION to 150, SUPERMARKET to 100, EXCHANGE to 60, SHOPPING to 150, FIRE to 60, AIRPORT to 20)
+        HOTEL to 150, ATTRACTION to 150, SUPERMARKET to 100, EXCHANGE to 60, SHOPPING to 150, FIRE to 60, AIRPORT to 20, TOILET to 100)
 
     private val moreFilters = mapOf(
         HOTEL to listOf("[tourism~\"^(hotel|hostel|guest_house|motel|apartment)$\"]"),
@@ -117,6 +120,7 @@ object Nearby {
         SHOPPING to listOf("[shop~\"^(mall|department_store|clothes|shoes|jewelry|gift|electronics|bag|books|variety_store)$\"]", "[amenity=marketplace]"),
         FIRE to listOf("[amenity=fire_station]"),
         AIRPORT to listOf("[aeroway=aerodrome]"),
+        TOILET to listOf("[amenity=toilets]"),
     )
 
     /** The Overpass question for ONE extra kind (hotels, attractions...). Small, because it asks for a single kind. Same time/size rules as [query]. */
@@ -200,6 +204,7 @@ object Nearby {
             tags.optString("shop").isNotEmpty() && tags.optString("shop") in setOf("mall", "department_store", "clothes", "shoes", "jewelry", "gift", "electronics", "bag", "books", "variety_store") -> SHOPPING to tags.optString("shop")
             amenity == "marketplace" -> SHOPPING to "market"
             tags.optString("aeroway") == "aerodrome" -> AIRPORT to "airport"
+            amenity == "toilets" -> TOILET to "toilets"
             else -> null
         }
     }
@@ -213,6 +218,7 @@ object Nearby {
         category == EXCHANGE -> "Currency exchange"
         category == FIRE -> "Fire station"
         category == AIRPORT -> "Airport"
+        category == TOILET -> "Public toilet"
         category == SHOPPING -> "Shop"
         category == ATTRACTION -> "Attraction"
         category == ATM && kind == "bank" -> "Bank"
@@ -298,6 +304,7 @@ object Nearby {
             SHOPPING -> if (i.kind == "market") "market" else if (i.kind == "mall") "shopping mall" else "shop"
             FIRE -> "fire station"
             AIRPORT -> "airport"
+            TOILET -> "public toilet"
             else -> "place"
         }
         val cuisine = i.cuisine.takeIf { it.isNotBlank() && category == FOOD }

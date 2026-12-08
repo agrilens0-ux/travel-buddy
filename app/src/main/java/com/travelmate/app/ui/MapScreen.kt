@@ -293,12 +293,17 @@ fun MapScreen(maps: MapOffline, country: String?, pinDao: PinDao) {
     fun lastKnown(): LatLng? = Where.lastKnown(ctx)?.let { LatLng(it.lat, it.lon) }
 
     // open on your hotel, or on where you are, instead of the whole continent (once, when the map is ready)
-    var zoomedOnce by remember { mutableStateOf(false) }
-    LaunchedEffect(styleReady, pins) {
+    // (when the map was left somewhere earlier it comes back there instead; with neither, the first saved map area, so offline it is not blank)
+    var zoomedOnce by remember { mutableStateOf(rememberedCamera != null) }
+    LaunchedEffect(styleReady, pins, areas) {
         val m = map ?: return@LaunchedEffect
         if (!styleReady || zoomedOnce) return@LaunchedEffect
-        val target = pins.firstOrNull { it.home }?.let { LatLng(it.lat, it.lon) } ?: lastKnown()
-        if (target != null) { zoomedOnce = true; m.animateCamera(CameraUpdateFactory.newLatLngZoom(target, 12.0)) }
+        val boxes = areas.filter { it.complete }.mapNotNull { a ->
+            runCatching { (a.region.definition as org.maplibre.android.offline.OfflineTilePyramidRegionDefinition).bounds?.let { b -> doubleArrayOf(b.latitudeSouth, b.longitudeWest, b.latitudeNorth, b.longitudeEast) } }.getOrNull()
+        }
+        val v = com.travelmate.app.logic.OfflineCoverage.startView(
+            pins.firstOrNull { it.home }?.let { it.lat to it.lon }, Where.lastKnown(ctx)?.let { it.lat to it.lon }, boxes)
+        if (v != null) { zoomedOnce = true; m.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(v.first, v.second), v.third)) }
     }
 
     fun centerOnMe() {
@@ -619,6 +624,11 @@ fun MapScreen(maps: MapOffline, country: String?, pinDao: PinDao) {
                 val estimate = MapMath.estimateBytes(tiles)
                 val free = ctx.filesDir.usableSpace
                 val roomOk = FreeSpace.enough(free, estimate)
+                // the easiest path first: one tap saves the area around the hotel
+                if (hotel != null && areas.none { it.name == "Around ${hotel.name}" }) {
+                    Button(onClick = { saveAround(hotel) }, enabled = percent < 0, modifier = Modifier.fillMaxWidth().touchTarget()) { Text("Save area around ${hotel.name}", maxLines = 2) }
+                    HintText("One tap, about 4 km wide. Or choose another area below.")
+                }
                 Text("Saves what the map shows now. Zoom in on the city or district you need.", style = MaterialTheme.typography.bodyMedium)
                 OutlinedTextField(name, { name = it }, singleLine = true, label = { Text("Name (e.g. Hanoi centre)") }, modifier = Modifier.fillMaxWidth())
                 when {
@@ -647,9 +657,6 @@ fun MapScreen(maps: MapOffline, country: String?, pinDao: PinDao) {
                 ) { Text("Download this area") }
                 if (percent >= 0) LinearProgressIndicator(progress = { percent / 100f }, modifier = Modifier.fillMaxWidth())
                 if (progress.isNotEmpty()) Text(progress, style = MaterialTheme.typography.bodySmall)
-                if (hotel != null && areas.none { it.name == "Around ${hotel.name}" }) {
-                    OutlinedButton(onClick = { saveAround(hotel) }, modifier = Modifier.fillMaxWidth().touchTarget()) { Text("Save area around ${hotel.name}", maxLines = 2) }
-                }
             }
         }
 
@@ -781,7 +788,16 @@ private fun AreaRow(a: SavedArea, scope: kotlinx.coroutines.CoroutineScope, maps
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            IconButton(onClick = { scope.launch { runCatching { maps.delete(a) }; store.delete(a.name); refresh() } }) { Icon(Icons.Filled.Delete, "Delete ${a.name}") }
+            var ask by remember { mutableStateOf(false) }
+            IconButton(onClick = { ask = true }) { Icon(Icons.Filled.Delete, "Delete ${a.name}") }
+            // a map costs minutes and data to download again, and may be the only one the traveller has: ask first
+            if (ask) AlertDialog(
+                onDismissRequest = { ask = false },
+                title = { Text("Delete this map?") },
+                text = { Text("\"${a.name}\" (${MapMath.mb(a.bytes)}) will be removed from this phone. You can download it again while you have internet.") },
+                confirmButton = { TextButton(onClick = { ask = false; scope.launch { runCatching { maps.delete(a) }; store.delete(a.name); refresh() } }) { Text("Delete it") } },
+                dismissButton = { TextButton(onClick = { ask = false }) { Text("Keep it") } },
+            )
         }
     }
 }

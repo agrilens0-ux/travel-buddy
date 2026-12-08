@@ -343,6 +343,14 @@ object Destinations {
         return search(list.filter { matches(it, f, nowMonth, ids) }, query)
     }
 
+    /** Puts the places of the trip's own country first (a Japan trip must not open on India). The order inside each group is kept. No country: unchanged. */
+    fun countryFirst(list: List<Destination>, countryCode: String?): List<Destination> {
+        val cc = countryCode?.trim().orEmpty()
+        if (cc.length != 2) return list
+        val (mine, rest) = list.partition { it.countryCode.equals(cc, ignoreCase = true) }
+        return mine + rest
+    }
+
     /** Countries that have at least one place, as code to name, sorted by name (accents ignored). */
     fun countries(list: List<Destination>): List<Pair<String, String>> =
         list.map { it.countryCode to it.country }.distinct().sortedBy { fold(it.second) }

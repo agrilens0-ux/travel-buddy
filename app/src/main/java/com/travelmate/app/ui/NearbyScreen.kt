@@ -44,6 +44,8 @@ import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.LocalTaxi
+import androidx.compose.material.icons.filled.Wc
 import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.Button
@@ -111,6 +113,9 @@ object NearbyBus {
     var openId by androidx.compose.runtime.mutableStateOf<Long?>(null)
 }
 
+/** The big one-tap buttons at the top of Nearby, in reading order. */
+private val QUICK = listOf(Nearby.FOOD, Nearby.PHARMACY, Nearby.ATM, Nearby.HOSPITAL, Nearby.TOILET, Nearby.TAXI)
+
 private const val NEAR_GPS = "gps"
 private const val NEAR_HOTEL = "hotel"
 private const val NEAR_AREA = "area:"
@@ -158,7 +163,8 @@ fun NearbyScreen(db: AppDb, onOpen: (String, String) -> Unit = { _, _ -> }) {
     var category by remember { mutableStateOf(NearbyBus.category?.takeIf { it in Nearby.allKeys && it != Nearby.MORE } ?: Nearby.FOOD) }
     LaunchedEffect(Unit) { NearbyBus.category = null }
     var transportKind by remember { mutableStateOf("") }
-    var moreOpen by remember { mutableStateOf(false) }
+    var moreOpen by remember { mutableStateOf(category in Nearby.moreTiles) }
+    var allOpen by remember { mutableStateOf(category !in QUICK) }
     var mapView by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
@@ -287,7 +293,14 @@ fun NearbyScreen(db: AppDb, onOpen: (String, String) -> Unit = { _, _ -> }) {
         // category grid
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Nearby.tiles.entries.toList().chunked(3).forEach { row ->
+                // the six things a traveller looks for most: big buttons, one tap. The rest of the categories open under "More places".
+                QUICK.chunked(3).forEach { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                        row.forEach { k -> CategoryTile(Nearby.tiles[k] ?: k, categoryIcon(k), category == k, Modifier.weight(1f), big = true) { category = k; transportKind = ""; showCount = 30 } }
+                    }
+                }
+                TextButton(onClick = { allOpen = !allOpen }, modifier = Modifier.fillMaxWidth()) { Text(if (allOpen) "Fewer places" else "More places: hotels, sights, veg food, bars...") }
+                if (allOpen) Nearby.tiles.entries.filter { it.key !in QUICK }.chunked(3).forEach { row ->
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                         row.forEach { (k, v) ->
                             val sel = if (k == Nearby.MORE) moreOpen || category in Nearby.moreTiles else category == k
@@ -298,7 +311,7 @@ fun NearbyScreen(db: AppDb, onOpen: (String, String) -> Unit = { _, _ -> }) {
                         repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
-                if (moreOpen) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                if (allOpen && moreOpen) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                     Nearby.moreTiles.forEach { (k, v) -> CategoryTile(v, categoryIcon(k), category == k, Modifier.weight(1f)) { category = k; transportKind = ""; showCount = 30 } }
                     repeat(3 - Nearby.moreTiles.size) { Spacer(Modifier.weight(1f)) }
                 }
@@ -422,18 +435,18 @@ private fun WikiCard(meta: NearbyMeta, ref: LatLon?, online: Boolean) {
 }
 
 @Composable
-private fun CategoryTile(label: String, icon: ImageVector, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun CategoryTile(label: String, icon: ImageVector, selected: Boolean, modifier: Modifier, big: Boolean = false, onClick: () -> Unit) {
     val shape = RoundedCornerShape(12.dp)
     val cs = MaterialTheme.colorScheme
     androidx.compose.material3.Surface(
-        onClick = onClick, modifier = modifier.defaultMinSize(minHeight = 62.dp), shape = shape,
+        onClick = onClick, modifier = modifier.defaultMinSize(minHeight = if (big) 76.dp else 62.dp), shape = shape,
         color = if (selected) cs.primaryContainer else cs.surfaceVariant.copy(alpha = 0.4f),
         border = BorderStroke(if (selected) 1.5.dp else 1.dp, if (selected) cs.primary else cs.outlineVariant),
     ) {
         Column(Modifier.padding(horizontal = 4.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            Icon(icon, contentDescription = null, Modifier.size(22.dp), tint = cs.primary)
+            Icon(icon, contentDescription = null, Modifier.size(if (big) 28.dp else 22.dp), tint = cs.primary)
             Spacer(Modifier.height(2.dp))
-            Text(label, fontSize = 11.sp, lineHeight = 14.sp, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis, color = if (selected) cs.onPrimaryContainer else cs.onSurface)
+            Text(label, fontSize = if (big) 13.sp else 11.sp, lineHeight = if (big) 16.sp else 14.sp, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis, color = if (selected) cs.onPrimaryContainer else cs.onSurface)
         }
     }
 }
@@ -457,6 +470,8 @@ private fun categoryIcon(key: String): ImageVector = when (key) {
     Nearby.NIGHTLIFE, Nearby.CLUB -> Icons.Filled.Celebration
     Nearby.BAR -> Icons.Filled.LocalBar
     Nearby.FIRE -> Icons.Filled.LocalFireDepartment
+    Nearby.TOILET -> Icons.Filled.Wc
+    Nearby.TAXI -> Icons.Filled.LocalTaxi
     Nearby.MORE -> Icons.Filled.MoreHoriz
     else -> Icons.Filled.LocalPolice
 }
@@ -587,6 +602,8 @@ private fun PlaceSheet(
     var wikiBusy by remember(p.id) { mutableStateOf(false) }
     var wikiMsg by remember(p.id) { mutableStateOf("") }
     var fail by remember(p.id) { mutableStateOf("") }
+    val online by rememberOnline()
+    val net = if (online) "" else " (needs internet)"
     fun open(url: String, missing: String) { fail = Launch.start(ctx, android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)), missing) ?: "" }
     androidx.compose.material3.ModalBottomSheet(onDismissRequest = onClose) {
         Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 24.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -604,14 +621,14 @@ private fun PlaceSheet(
             val ref = Nearby.wikipediaRef(info.wikipedia)
             if (ref != null) {
                 if (wikiText != null) Text(wikiText!!, style = MaterialTheme.typography.bodyMedium)
-                else TextButton(enabled = !wikiBusy, onClick = {
+                else TextButton(enabled = !wikiBusy && online, onClick = {
                     wikiBusy = true; wikiMsg = ""
                     scope.launch {
                         try { wikiText = com.travelmate.app.nearby.Wiki.fetchSummary(ref.first, ref.second); if (wikiText == null) wikiMsg = "No Wikipedia text found." }
                         catch (e: NearbyException) { wikiMsg = e.message ?: "Could not load." }
                         wikiBusy = false
                     }
-                }) { Text(if (wikiBusy) "Loading…" else "Read the Wikipedia summary") }
+                }) { Text(if (wikiBusy) "Loading…" else "Read the Wikipedia summary$net") }
                 if (wikiMsg.isNotEmpty()) Text(wikiMsg, style = MaterialTheme.typography.bodySmall)
                 if (wikiText != null) Text("Source: Wikipedia (CC BY-SA).", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -621,10 +638,10 @@ private fun PlaceSheet(
                 if (info.phone.isNotBlank()) OutlinedButton(onClick = { fail = Launch.dial(ctx, info.phone) ?: "" }) { Text("Call") }
                 if (info.website.startsWith("http")) OutlinedButton(onClick = { open(info.website, "No browser is installed.") }) { Text("Website") }
             }
-            OutlinedButton(onClick = { open(Nearby.googleMapsUrl(p.name, p.lat, p.lon), "No browser or maps app is installed.") }) { Text("See reviews on Google Maps") }
+            OutlinedButton(enabled = online, onClick = { open(Nearby.googleMapsUrl(p.name, p.lat, p.lon), "No browser or maps app is installed.") }) { Text("See reviews on Google Maps$net") }
             Text("Travel Buddy has no Google reviews of its own and sends nothing to Google. This button opens Google Maps in your browser or Maps app, and only then Google sees the place name and spot.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             OutlinedButton(enabled = !pinned, onClick = { onSavePin(); pinned = true }) { Text(if (pinned) "Saved in My places" else "Save to my places") }
-            TextButton(onClick = { open(com.travelmate.app.nearby.Wiki.transitUrl(p.lat, p.lon), "No app can open public transport directions.") }) { Text("Public transport there") }
+            TextButton(enabled = online, onClick = { open(com.travelmate.app.nearby.Wiki.transitUrl(p.lat, p.lon), "No app can open public transport directions.") }) { Text("Public transport there$net") }
             if (fail.isNotEmpty()) Text(fail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
 
             Text("My rating and note", style = MaterialTheme.typography.titleMedium)

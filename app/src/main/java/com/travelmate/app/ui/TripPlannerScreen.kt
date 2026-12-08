@@ -113,6 +113,7 @@ fun TripPlannerScreen(
     var budget by remember { mutableStateOf("Medium") }
     var status by remember { mutableStateOf("") }
     var viewing by remember { mutableStateOf<SavedPlan?>(null) }
+    var deleting by remember { mutableStateOf<SavedPlan?>(null) }
     var addDayFor by remember { mutableStateOf<Int?>(null) }
     var aiPending by remember { mutableStateOf<AiPending?>(null) }
     var working by remember { mutableStateOf(false) }
@@ -230,6 +231,7 @@ fun TripPlannerScreen(
 
     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { ScreenHeader("Trip Planner", "Create a day-by-day plan with cost", PageIcons.Plan) }
+        item { com.travelmate.app.ui.theme.HintText("Works offline. The AI plan note is the only part that needs internet.") }
 
         // ---- input rows
         item {
@@ -379,10 +381,19 @@ fun TripPlannerScreen(
                     java.time.Instant.ofEpochMilli(s.savedAt).atZone(ZoneId.systemDefault()).toLocalDate(), style = MaterialTheme.typography.bodySmall)
                 Row {
                     TextButton(onClick = { viewing = s }) { Text("Open") }
-                    TextButton(onClick = { persist(PlannerStore.delete(saved, s.id)) }) { Text("Delete") }
+                    TextButton(onClick = { deleting = s }) { Text("Delete") }
                 }
             }
         }
+    }
+
+    // a saved plan can hold a lot of editing: ask before it is gone
+    deleting?.let { s ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { deleting = null }, title = { Text("Delete this plan?") },
+            text = { Text("\"${s.title}\" will be removed from this phone.") },
+            confirmButton = { TextButton(onClick = { persist(PlannerStore.delete(saved, s.id)); deleting = null }) { Text("Delete it") } },
+            dismissButton = { TextButton(onClick = { deleting = null }) { Text("Keep it") } })
     }
 
     // ---- pickers

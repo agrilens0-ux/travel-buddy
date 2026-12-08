@@ -291,7 +291,11 @@ private fun DestinationList(all: List<Destination>, moods: List<DestinationMood>
     val month = remember { currentMonth() }
     // hearts for places that still exist, in the order they were added
     val hearted = remember(all, wish.ids) { val known = all.map { it.id }.toSet(); wish.ids.filter { it in known } }
-    val shown = remember(all, query, f, hearted) { Destinations.browse(all, f, month, query, hearted) }
+    // a trip to Japan opens the list on Japan, not on India (only when nothing is typed and no filter is on)
+    val tripCountry = remember { com.travelmate.app.data.TripStore(ctx, false).active()?.country }
+    val shown = remember(all, query, f, hearted, tripCountry) {
+        Destinations.browse(all, f, month, query, hearted).let { if (query.isBlank() && f.activeCount == 0) Destinations.countryFirst(it, tripCountry) else it }
+    }
     val onlyWish = f.wishlistOnly
     val names = remember(all, hearted) { hearted.mapNotNull { id -> Destinations.byId(all, id)?.name } }
     Box(Modifier.fillMaxSize()) {
@@ -300,6 +304,7 @@ private fun DestinationList(all: List<Destination>, moods: List<DestinationMood>
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 com.travelmate.app.ui.theme.ScreenHeader("Destinations", "Explore places, plan & get travel ideas.")
+                Text("Works offline. Photos and text are on your phone.", color = Ivory.copy(alpha = 0.55f), fontSize = 12.sp)
                 OutlinedTextField(
                     value = query, onValueChange = { query = it }, singleLine = true, modifier = Modifier.fillMaxWidth().onFocusChanged { searching = it.isFocused },
                     placeholder = { Text("Search a place or country", color = Ivory.copy(alpha = 0.5f)) },
@@ -459,7 +464,6 @@ private fun DestinationDetail(s: Destination, wish: WishState, onBack: () -> Uni
 
             if (iso != null) {
                 GoldButton(if (s.guide.itinerary.isEmpty()) "See a sample itinerary" else "Open the Trip planner for ${s.country}", onClick = { onOpenPlanner(iso) })
-                QuietButton("+ Add to my trip planner", onClick = { onOpenPlanner(iso) })
             }
             // Flights and hotels page, opened with this place filled in (links only, nothing is looked up here)
             val cmp by produceState<com.travelmate.app.logic.compare.PlaceLink?>(null) {

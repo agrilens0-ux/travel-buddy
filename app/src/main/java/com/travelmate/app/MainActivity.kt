@@ -394,7 +394,10 @@ class MainActivity : FragmentActivity() {
         // "Hotels in ..." / "Flights to ..." on a Place or the Planner ask for the Flights and hotels page (never in the decoy)
         val compareAsk = com.travelmate.app.ui.CompareBus.pending
         LaunchedEffect(compareAsk) {
-            if (compareAsk != null) { if (decoy) com.travelmate.app.ui.CompareBus.pending = null else if (stack.lastOrNull() != "Compare") open("Trip", "Compare") }
+            if (compareAsk != null) { if (decoy) com.travelmate.app.ui.CompareBus.pending = null else if (stack.lastOrNull() != "Compare") {
+                // opened from a Place or the Planner (Explore tab): stay on that tab so Back returns to the Place, not to the Trip tab
+                if (groups[g].name == NavData.EXPLORE && stack.isEmpty()) setStack(listOf("Compare")) else open("Trip", "Compare")
+            } }
         }
 
         val group = groups[g]

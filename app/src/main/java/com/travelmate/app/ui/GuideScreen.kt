@@ -243,6 +243,7 @@ fun GuideScreen(settings: AiSettings, gateway: AiGateway, country: String?, even
     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { com.travelmate.app.ui.theme.ScreenHeader("Travel Guide", "Pocket guide, tips, safety and local info", com.travelmate.app.ui.theme.PageIcons.Guide) }
         item { com.travelmate.app.ui.theme.SegmentedTabs(listOf("Country guide", "Ask AI"), guideMode) { guideMode = it } }
+        item { com.travelmate.app.ui.theme.HintText(if (guideMode == 0) "Works offline. Already on your phone." else if (online) "Needs internet and your own AI key." else "Needs internet. You are offline now.") }
         if (guideMode == 0) countryGuideItems(guideIso, { guideIso = it }, guideOpen, onOpenPhrases) else {
         item {
             if (!ready) {
