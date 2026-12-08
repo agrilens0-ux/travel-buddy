@@ -95,3 +95,7 @@ Unit tests added: `app/src/test/java/com/travelmate/app/TranslateTabTest.kt` (mi
 - RTL languages (Arabic, Hebrew) layout: not run. The new picker and pair line use start/end aware components, but this is a code statement, not a test.
 - Airplane mode is set with `cmd connectivity airplane-mode`; Wi-Fi and data were also switched off.
 - iPhone: not touched, not built. Needs the changes in `docs/PARITY.md`.
+
+## 7. Screenshot index (`docs/tabs/translate/`)
+
+01 Speak, no pack (final layout) | 02 language picker | 03b picker, no match | 08 Chat send with missing pack | 09 Language packs with the "Needed" card | 10 phrasebook, no pack | 11 Talk, no pack | 12, 13 camera permission and denied | 14 pack downloading with percent | 15 pack done | 16 Chat online (this is the FIRST build: the full-screen icon was clipped, bug 9) | 17 phrasebook opens on Basics | 18 phrasebook offline | 19, 20 Chat offline (no Google Translate link) | 21 Speak offline | 22 mic denied | 23 Language packs offline | 24 camera offline | 25 listening sheet | 26 Chat history | 27 Chat at 1.6 times text (final build, bubble and Voice button fixed) | 28, 29 Speak and Talk at 1.6 (before the Voice fix, unchanged pages) | 30 Chat back online (link returns) | 31 Clear all history asks first.
