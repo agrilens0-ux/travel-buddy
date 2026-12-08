@@ -545,7 +545,8 @@ fun MapScreen(maps: MapOffline, country: String?, pinDao: PinDao, onTakeMeBack: 
                 val blankNow = camera?.let { cam -> cam.target?.let { t -> com.travelmate.app.logic.OfflineCoverage.blankHere(online, cam.zoom, t.latitude, t.longitude, savedBoxes) } } == true
                 if (blankNow) {
                     Surface(
-                        Modifier.align(Alignment.BottomCenter).padding(Space.S).fillMaxWidth(),
+                        // leaves the zoom buttons on the right free (the card used to sit on top of them)
+                        Modifier.align(Alignment.BottomStart).padding(start = Space.S, bottom = Space.S, end = 76.dp).fillMaxWidth(),
                         shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f), border = BorderStroke(1.dp, Brand.Gold.copy(alpha = 0.4f)),
                     ) {
                         Column(Modifier.padding(Space.M), verticalArrangement = Arrangement.spacedBy(Space.Xs)) {
@@ -562,7 +563,7 @@ fun MapScreen(maps: MapOffline, country: String?, pinDao: PinDao, onTakeMeBack: 
                 camera?.let { cam ->
                     val mpp = MapMath.metersPerPixel(cam.target?.latitude ?: 0.0, cam.zoom)
                     val (meters, label) = MapMath.niceScale(mpp * 90)
-                    if (meters > 0) Column(Modifier.align(Alignment.BottomStart).padding(start = Space.S, bottom = Space.S + Space.L), horizontalAlignment = Alignment.Start) {
+                    if (meters > 0 && !blankNow) Column(Modifier.align(Alignment.BottomStart).padding(start = Space.S, bottom = Space.S + Space.L), horizontalAlignment = Alignment.Start) {
                         Text(label, style = MaterialTheme.typography.labelSmall, color = Color.Black,
                             modifier = Modifier.background(Color.White.copy(alpha = 0.75f)).padding(horizontal = 4.dp))
                         Box(Modifier.width((meters / mpp).dp.coerceAtLeast(8.dp)).height(3.dp).background(Color.Black))
