@@ -214,7 +214,7 @@ fun MiniClock(label: String, time: String, note: String, modifier: Modifier = Mo
     ) {
         Column(Modifier.padding(horizontal = Space.M, vertical = Space.S)) {
             Text(label, style = MaterialTheme.typography.labelSmall, color = Color(0xCCFFFFFF), maxLines = 1)
-            Text(time, style = MaterialTheme.typography.titleLarge, color = Color.White, maxLines = 1)
+            Text(time, style = MaterialTheme.typography.titleMedium, color = Color.White, maxLines = 1)
             Text(note, style = MaterialTheme.typography.bodySmall, color = Color(0xCCFFFFFF), maxLines = 1)
         }
     }

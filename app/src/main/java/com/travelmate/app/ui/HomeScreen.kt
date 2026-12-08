@@ -265,9 +265,9 @@ fun HomeScreen(
     var shortcutTick by remember { mutableStateOf(0) }
     var editing by remember { mutableStateOf(false) }
     val phase = remember(activeTrip, today) { com.travelmate.app.logic.TripPhase.of(activeTrip, today) }
-    val shown = remember(shortcutTick, mode, phase) { Shortcuts.shown(trip.shortcuts, mode, trip.shortcutsUse, UseCounts.read(ctx), phase) }
+    val shown = remember(shortcutTick, mode, phase, activeTrip != null) { Shortcuts.shown(trip.shortcuts, mode, trip.shortcutsUse, UseCounts.read(ctx), phase, hasTrip = activeTrip != null) }
     if (editing) EditShortcutsDialog(
-        start = remember { Shortcuts.current(trip.shortcuts, mode, phase) }, mostUsed = trip.shortcutsUse, mode = mode, suggested = Shortcuts.defaults(mode, phase),
+        start = remember { Shortcuts.current(trip.shortcuts, mode, phase, hasTrip = activeTrip != null) }, mostUsed = trip.shortcutsUse, mode = mode, suggested = Shortcuts.defaults(mode, phase, hasTrip = activeTrip != null),
         onSave = { keys, byUse -> trip.shortcuts = Shortcuts.encode(keys); trip.shortcutsUse = byUse; shortcutTick++; editing = false },
         onDismiss = { editing = false },
     )
@@ -333,6 +333,9 @@ fun HomeScreen(
         }
     }
 
+    // read once, off the main thread (a file and a system call), instead of on every redraw of Home
+    val crashNote by produceStateOnce { com.travelmate.app.diag.CrashLog.read(ctx) != null || com.travelmate.app.diag.ExitReasons.report(ctx).isNotBlank() }
+
     LazyColumn(verticalArrangement = Arrangement.spacedBy(com.travelmate.app.ui.theme.Space.Between)) {
         // a price search started on the Flights and hotels page keeps running; this chip shows it and opens the page (nothing when none runs)
         if (liveRunning) item { LiveProgressChip { onOpen("Trip", "Compare") } }
@@ -367,10 +370,10 @@ fun HomeScreen(
                             else Icon(Icons.Filled.Person, null, tint = androidx.compose.ui.graphics.Color.White)
                         }
                         Column(Modifier.weight(1f)) {
-                            Text(if (first.isNotEmpty()) "$greeting, $first" else greeting, style = MaterialTheme.typography.headlineSmall, color = androidx.compose.ui.graphics.Color.White, maxLines = 1)
+                            Text(if (first.isNotEmpty()) "$greeting, $first" else greeting, style = MaterialTheme.typography.headlineSmall, color = androidx.compose.ui.graphics.Color.White, maxLines = 2)
                             Text(
                                 java.time.ZonedDateTime.ofInstant(nowI, here).format(java.time.format.DateTimeFormatter.ofPattern("EEE, d MMM")) + (countryName?.let { " · $flag $it" } ?: ""),
-                                style = MaterialTheme.typography.bodySmall, color = androidx.compose.ui.graphics.Color(0xCCFFFFFF), maxLines = 1,
+                                style = MaterialTheme.typography.bodySmall, color = androidx.compose.ui.graphics.Color(0xCCFFFFFF), maxLines = 2,
                             )
                         }
                         androidx.compose.material3.IconButton(onClick = { editingHome = true }, Modifier.size(com.travelmate.app.ui.theme.Space.MinTouch)) {
@@ -378,20 +381,22 @@ fun HomeScreen(
                         }
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(com.travelmate.app.ui.theme.Space.S)) {
-                        MiniClock("HERE · ${com.travelmate.app.logic.HomeClock.city(here.id)}", com.travelmate.app.logic.HomeClock.time(nowI, here, h24), com.travelmate.app.logic.HomeClock.day(nowI, here), Modifier.weight(1f))
                         val hz = homeZoneNow
+                        // the gap sits under HERE ("you are 1 h 30 min ahead of home"); under HOME the date there
+                        MiniClock("HERE · ${com.travelmate.app.logic.HomeClock.city(here.id)}", com.travelmate.app.logic.HomeClock.time(nowI, here, h24),
+                            if (homeSavedNow && hz != null) com.travelmate.app.logic.HomeClock.difference(nowI, here, hz) else com.travelmate.app.logic.HomeClock.day(nowI, here), Modifier.weight(1f))
                         if (homeSavedNow && hz != null) MiniClock(
                             "HOME · ${com.travelmate.app.logic.HomeClock.city(hz.id)}", com.travelmate.app.logic.HomeClock.time(nowI, hz, h24),
-                            com.travelmate.app.logic.HomeClock.difference(nowI, here, hz), Modifier.weight(1f),
+                            com.travelmate.app.logic.HomeClock.day(nowI, hz), Modifier.weight(1f),
                         ) { showHomeSetup = true }
-                        else MiniClock("HOME", "Set home", "Tap to save", Modifier.weight(1f)) { showHomeSetup = true }
+                        else MiniClock("HOME TIME", "Add", "time back home", Modifier.weight(1f)) { showHomeSetup = true }
                     }
                 }
             }
         }
 
         // ---- the app closed unexpectedly last time ----
-        if (com.travelmate.app.diag.CrashLog.read(ctx) != null || com.travelmate.app.diag.ExitReasons.report(ctx).isNotBlank()) item {
+        if (crashNote == true) item {
             AppCard(title = "The app closed unexpectedly last time", accent = MaterialTheme.colorScheme.errorContainer) {
                 Text("The details were saved on this phone. Open them, copy them, and send them to whoever is fixing the app.", style = MaterialTheme.typography.bodyMedium)
                 TextButton(onClick = { onOpen("More", "Safety") }) { Text("Open the crash report") }
@@ -438,20 +443,24 @@ fun HomeScreen(
         }
 
         // ---- the cards, in the order the traveller chose (Edit home). Cards below the fold are only built when scrolled to. ----
-        if (!decoy && maps != null) item {
-            Column(verticalArrangement = Arrangement.spacedBy(com.travelmate.app.ui.theme.Space.Between)) {
-                GetReadyCard(maps, onOpen, showWhenReady = false)
-                FreeUpCard(lang, maps)
-            }
-        }
+        // (the separate "Get ready" download card is gone from Home: the trip hero below leads to the Ready page, which holds the download button)
         val renderCard: androidx.compose.foundation.lazy.LazyListScope.(com.travelmate.app.logic.HomeCards.Card) -> Unit = { card -> when (card) {
 
         // ---- the trip hero ----
         com.travelmate.app.logic.HomeCards.Card.TRIP -> item {
+          Column(verticalArrangement = Arrangement.spacedBy(com.travelmate.app.ui.theme.Space.Between)) {
             HomeTripHero(
                 trip = activeTrip, today = today, summary = readyChecks?.let { com.travelmate.app.logic.TripReadiness.summary(it) }, flag = activeTrip?.let { ArrivalLogic.flag(it.country) }.orEmpty(),
                 onOpenTrip = { onOpen("Trip", "TripHub") }, onStart = { TripUi.startForm = true; onOpen("Trip", "Trips") },
+                onPrimary = when (phase) {
+                    com.travelmate.app.logic.TripPhase.BEFORE -> ({ onOpen("Trip", "Ready") })
+                    com.travelmate.app.logic.TripPhase.ON -> ({ onOpen("Trip", "Back") })
+                    com.travelmate.app.logic.TripPhase.AFTER -> ({ TripUi.startForm = true; onOpen("Trip", "Trips") })
+                },
             )
+            // what can be deleted from the phone after a past trip (the card only appears when there is something)
+            if (maps != null) FreeUpCard(lang, maps)
+          }
         }
 
         // ---- 2. Do it now: one-tap shortcuts (never waits for the database) ----
@@ -461,7 +470,7 @@ fun HomeScreen(
         }
 
         // ---- Today: the next three things of the trip, plus the saved weather ----
-        com.travelmate.app.logic.HomeCards.Card.TODAY -> item {
+        com.travelmate.app.logic.HomeCards.Card.TODAY -> if (activeTrip != null && phase != com.travelmate.app.logic.TripPhase.AFTER) item {
             val zoneNote = if (activeTrip != null && !com.travelmate.app.logic.PlanLogic.sameClock(tripZone, zone, java.time.Instant.now()))
                 "Times are in ${com.travelmate.app.logic.HomeClock.city(tripZone.id)} time (${com.travelmate.app.logic.PlanLogic.offsetText(tripZone, java.time.Instant.now())})" else ""
             HomeTodayCard(
@@ -572,7 +581,12 @@ fun HomeScreen(
             AppCard {
                 val todo = items.count { !it.ok }
                 Text(if (todo == 0) "All set. Everything important is ready." else "$todo thing${if (todo == 1) "" else "s"} to do", style = MaterialTheme.typography.titleSmall, color = if (todo == 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
-                items.forEach { it0 -> ReadyRow(it0) { onOpen(it0.fixGroup ?: "Home", it0.fixSub ?: "Home") } }
+                // the things to fix first (three at most, so a new phone is not a wall of warnings), what is fine in one quiet line
+                val problems = items.filter { !it.ok }
+                problems.take(3).forEach { it0 -> ReadyRow(it0) { onOpen(it0.fixGroup ?: "Home", it0.fixSub ?: "Home") } }
+                if (problems.size > 3) TextButton(onClick = { onOpen("Trip", "Ready") }, Modifier.defaultMinSize(minHeight = com.travelmate.app.ui.theme.Space.MinTouch)) { Text("${problems.size - 3} more to check") }
+                val fine = items.filter { it.ok }
+                if (fine.isNotEmpty()) Text((if (problems.isEmpty()) "" else "Fine: ") + fine.joinToString(". ") { it.text }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
 

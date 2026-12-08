@@ -52,13 +52,17 @@ class HomeDashboardTest {
     }
 
     @Test fun phaseSetsFollowTheAudit() {
-        assertEquals(listOf("newtrip", "ready", "compare", "docs", "maps", "languages", "packing", "currency"), Shortcuts.defaults(TravelMode.HOLIDAY, TripPhase.BEFORE))
+        assertEquals(listOf("ready", "languages", "packing", "docs", "compare", "currency", "maps", "speak"), Shortcuts.defaults(TravelMode.HOLIDAY, TripPhase.BEFORE))
+        assertEquals("no trip yet: translate first, then start a trip", listOf("speak", "camera", "phrases", "currency", "maps", "docs", "compare", "languages"), Shortcuts.defaults(TravelMode.HOLIDAY, TripPhase.BEFORE, hasTrip = false))
+        TravelMode.entries.forEach { m -> assertEquals(8, Shortcuts.defaults(m, TripPhase.BEFORE, hasTrip = false).size) }
+        assertEquals("a saved choice is never touched", listOf("maps"), Shortcuts.current("maps", TravelMode.HOLIDAY, TripPhase.BEFORE, hasTrip = false))
+        assertTrue("every set with a trip but not started keeps translate within reach", TravelMode.entries.all { "speak" in Shortcuts.defaults(it, TripPhase.BEFORE) })
         assertEquals(listOf("speak", "camera", "back", "taxi", "expense", "currency", "food", "plan"), Shortcuts.defaults(TravelMode.HOLIDAY, TripPhase.ON))
         assertEquals("maps stands in for the plan without one", "maps", Shortcuts.defaults(TravelMode.SOLO, TripPhase.ON, hasPlan = false).last())
         val biz = Shortcuts.defaults(TravelMode.BUSINESS, TripPhase.ON)
         assertTrue("docs" in biz && "meetings" in biz && "food" !in biz)
         assertEquals("senior keeps its own set", Shortcuts.defaults(TravelMode.SENIOR), Shortcuts.defaults(TravelMode.SENIOR, TripPhase.ON))
-        assertEquals(listOf("expenses", "group", "docs", "trips", "notes", "backup", "newtrip", "compare"), Shortcuts.defaults(TravelMode.FAMILY, TripPhase.AFTER))
+        assertEquals(listOf("expenses", "group", "docs", "trips", "notes", "backup", "currency", "compare"), Shortcuts.defaults(TravelMode.FAMILY, TripPhase.AFTER))
         assertTrue("camera on the trip for everyone", TravelMode.entries.all { "camera" in Shortcuts.defaults(it, TripPhase.ON) })
     }
 

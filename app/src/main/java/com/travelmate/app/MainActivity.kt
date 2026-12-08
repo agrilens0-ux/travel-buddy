@@ -480,7 +480,7 @@ class MainActivity : FragmentActivity() {
                 }
                 if (!decoy && page != "WayBack") com.travelmate.app.ui.WayBackBanner(db, online) { open("Trip", "WayBack") }
                 if (page == "Search") {
-                    com.travelmate.app.ui.SearchScreen(db, ::open)
+                    com.travelmate.app.ui.SearchScreen(db, ::open, includeTrips = !decoy)
                 } else {
                     // the second level of a tab: a few big choices in one block, never a scrolling row
                     if (!decoy && stack.isEmpty() && shownSubs.size > 1) com.travelmate.app.ui.theme.SegmentedTabs(
