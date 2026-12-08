@@ -31,14 +31,16 @@ final class RateStore {
         message = "Updated \(rates.count) currencies."; return true
     }
 
-    func refresh() async {
-        if !rates.isEmpty && Date() < nextUpdate { message = "Rates are already up to date (the source updates once a day)."; return }
+    /// `silent` is the automatic update when the Currency page opens: no message, errors ignored.
+    func refresh(silent: Bool = false) async {
+        func say(_ t: String) { if !silent { message = t } }
+        if !rates.isEmpty && Date() < nextUpdate { say("Rates are already up to date (the source updates once a day)."); return }
         do {
             var req = URLRequest(url: Rates.url, timeoutInterval: 15); req.setValue("TravelMate/0.1 (iOS)", forHTTPHeaderField: "User-Agent")
             let (data, resp) = try await URLSession.shared.data(for: req)
-            guard (resp as? HTTPURLResponse)?.statusCode == 200 else { message = "Rate service unavailable. Try later."; return }
+            guard (resp as? HTTPURLResponse)?.statusCode == 200 else { say("Rate service unavailable. Try later."); return }
             _ = accept(data)
-        } catch { message = "Could not download rates. Saved rates are kept." }
+        } catch { say("Could not download rates. Saved rates are kept.") }
     }
 }
 
@@ -135,6 +137,9 @@ final class ExpenseStore {
 
     /// The id the next saved expense will get, so a receipt photo can be filed right after saving.
     var upcomingId: Int64 { nextId }
+
+    /// Replaces a saved expense (same id) after an edit. The date, the receipt photo and the group links stay.
+    func replace(_ e: Expense) { if let i = expenses.firstIndex(where: { $0.id == e.id }) { expenses[i] = e; save() } }
 
     func delete(_ id: Int64) { expenses.removeAll { $0.id == id }; receipts.remove(id); save() }
 

@@ -83,3 +83,35 @@ struct MoneyOverviewCard: View {
         else { settings.budget = amount ?? 0 }
     }
 }
+
+
+/// The short totals line above the Expenses pages (everything but Summary): Today, This trip (or the folder name, or All folders), the budget share and amounts with no rate.
+struct MoneyStrip: View {
+    @Environment(ExpenseStore.self) private var store
+    @Environment(RateStore.self) private var rates
+    @Environment(TripSettings.self) private var settings
+    let heading: String?
+    private func money(_ v: Double, _ home: String) -> String { CurrencyLogic.format(v, code: home) + " " + home }
+
+    var body: some View {
+        let home = rates.homeCurrency, rateMap = rates.rates
+        let budgetHome = MoneyOverviewCard.budgetHome(heading: heading, ledgers: store.ledgers, settings: settings, home: home, rates: rateMap)
+        let o = MoneyOverview.build(store.expenses, heading: heading, home: home, rates: rateMap, budgetHome: budgetHome, today: DocumentReminders.localToday())
+        let trip = ActiveTripBridge.source.active(today: DocumentReminders.localToday())
+        let label: String = {
+            if let h = heading { if let t = trip, t.ledger.lowercased() == h.lowercased() { return "This trip" }; return h }
+            return "All folders"
+        }()
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .firstTextBaseline) {
+                VStack(alignment: .leading, spacing: 0) { Text("Today").font(.caption).foregroundStyle(Brand.muted); Text(money(o.today, home)).font(.headline).foregroundStyle(Brand.ivory).accessibilityIdentifier("strip-today") }
+                Spacer(minLength: Space.m)
+                VStack(alignment: .trailing, spacing: 0) { Text(label).font(.caption).foregroundStyle(Brand.muted).lineLimit(1); Text(money(o.spent, home)).font(.headline).foregroundStyle(Brand.ivory).accessibilityIdentifier("strip-total") }
+            }
+            if let b = o.budget { Text("Budget \(Int(min(max(o.used, 0), 9.99) * 100))% used of \(money(b, home))").font(.caption).foregroundStyle(o.level == .over ? Brand.danger : Brand.gold) }
+            if !o.unconverted.isEmpty { Text("Not added in (no \(home) rate known): " + o.unconverted.map { "\(Splitter.format($0.minor)) \($0.code)" }.joined(separator: ", ")).font(.caption).foregroundStyle(Brand.danger) }
+        }
+        .padding(Space.m).frame(maxWidth: .infinity, alignment: .leading)
+        .background(Brand.card, in: RoundedRectangle(cornerRadius: 20)).overlay(RoundedRectangle(cornerRadius: 20).stroke(Brand.gold.opacity(0.3), lineWidth: 1))
+    }
+}

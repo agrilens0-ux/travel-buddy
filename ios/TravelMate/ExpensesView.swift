@@ -79,6 +79,7 @@ struct ExpensesView: View {
     @FocusState private var titleFocus: Bool
 
     @Environment(AppModel.self) private var model
+    @Environment(AppNav.self) private var nav
     @Environment(ExpenseStore.self) private var store
     @Environment(RateStore.self) private var rates
     @AppStorage("tm_allowance") private var allowanceRaw = ""
@@ -105,6 +106,11 @@ struct ExpensesView: View {
     @State private var viewReceipt: Int64? = nil
     @State private var newHeading = ""
     @State private var didPickTrip = false
+    @State private var moreOpen = false
+    @State private var yesterday = false
+    @State private var savedLine = ""
+    @State private var editingId: Int64? = nil
+    @State private var confirmDelete: Expense? = nil
     @State private var error = ""
     // the report
     @State private var period = ExpenseReport.Period.month
@@ -123,8 +129,7 @@ struct ExpensesView: View {
         let items = Ledgers.filter(all, ledger: selected)
         ScrollView {
             VStack(spacing: 12) {
-                MoneyHeader(title: "Expenses", subtitle: "Add what you spend, split it, see where it goes")
-                MoneyOverviewCard(heading: selected)
+                if mode == .summary { MoneyOverviewCard(heading: selected) } else { MoneyStrip(heading: selected) }
                 chips(all: all, created: created, home: home, rateMap: rateMap)
                 switch mode {
                 case .summary: summaryCard(items: items, home: home, rateMap: rateMap)
@@ -140,6 +145,10 @@ struct ExpensesView: View {
         .scrollDismissesKeyboard(.interactively)
         .background(Brand.obsidian.ignoresSafeArea())
         .navigationTitle("Expenses").navigationBarTitleDisplayMode(.inline)
+        .confirmationDialog("Delete this expense?", isPresented: Binding(get: { confirmDelete != nil }, set: { if !$0 { confirmDelete = nil } }), titleVisibility: .visible) {
+            Button("Delete", role: .destructive) { if let e = confirmDelete { store.delete(e.id); if editingId == e.id { resetForm() } }; confirmDelete = nil }
+            Button("Keep it", role: .cancel) { confirmDelete = nil }
+        } message: { Text(confirmDelete.map { "\"\($0.title)\"? \(Splitter.format($0.amountMinor)) \($0.currency). This cannot be undone." } ?? "") }
         .sheet(item: $share) { MoneyShareSheet(url: $0.url) }
         .sheet(isPresented: $showCamera) { MoneyCameraPicker { img in showCamera = false; if let img { Task { await readReceipt(img) } } }.ignoresSafeArea() }
         .sheet(item: Binding(get: { viewReceipt.map { ReceiptRef(id: $0) } }, set: { viewReceipt = $0?.id })) { r in receiptSheet(r.id) }
@@ -149,7 +158,7 @@ struct ExpensesView: View {
         }
         .task { await rates.refresh() }
         .onAppear { if selected == nil, let t = ActiveTripBridge.source.active(today: DocumentReminders.localToday()), !t.ledger.isEmpty, !didPickTrip { didPickTrip = true; selected = t.ledger; formLedger = t.ledger }
-            if formLedger.isEmpty { formLedger = store.ledgers.last }; if currency.isEmpty { currency = rates.homeCurrency }; if focusAdd { mode = .add; Task { try? await Task.sleep(nanoseconds: 400_000_000); titleFocus = true } } }
+            if formLedger.isEmpty { formLedger = store.ledgers.last }; if currency.isEmpty { currency = startCurrency() }; if focusAdd { mode = .add; Task { try? await Task.sleep(nanoseconds: 400_000_000); titleFocus = true } } }
     }
 
     // MARK: heading chips and modes
@@ -206,20 +215,47 @@ struct ExpensesView: View {
 
     // MARK: add form
 
+    /// The currency a new expense starts in: the trip's currency, else the last one used, else the phone's country, else home, else USD.
+    private func startCurrency() -> String {
+        let trip = ActiveTripBridge.source.active(today: DocumentReminders.localToday())
+        return CurrencyPick.initial(trip: CurrencyLogic.currencyOf(trip?.countryIso), lastUsed: UserDefaults.standard.string(forKey: "tm_last_currency"),
+                                    phone: CurrencyLogic.currencyOf(Locale.current.region?.identifier), home: rates.homeCurrency)
+    }
+
+    /// One line for what is set in "More details" while it is closed.
+    private func moreSummary(home: String) -> String {
+        var p: [String] = []
+        if yesterday { p.append("yesterday") }
+        if let c = catChoice { p.append(c.rawValue.lowercased()) }
+        if !payment.isEmpty { p.append(payment.lowercased()) }
+        if !feeText.trimmingCharacters(in: .whitespaces).isEmpty { p.append("fee") }
+        if paidBy.trimmingCharacters(in: .whitespaces).lowercased() != "me" && !paidBy.trimmingCharacters(in: .whitespaces).isEmpty { p.append("paid by \(paidBy)") }
+        if people.trimmingCharacters(in: .whitespaces).lowercased() != "me" { p.append("shared") }
+        if !formLedger.isEmpty && formLedger.lowercased() != Ledgers.defaultName.lowercased() { p.append("in \(formLedger)") }
+        if business { p.append("business") }
+        if pendingPhoto != nil { p.append("receipt") }
+        return p.isEmpty ? "" : "Set: " + p.joined(separator: ", ")
+    }
+
+    private func resetForm() {
+        editingId = nil; title = ""; amount = ""; feeText = ""; pendingPhoto = nil; scanMsg = ""; catChoice = nil; yesterday = false
+        paidBy = "Me"; people = "Me"; payment = ""; business = false; error = ""; moreOpen = false
+    }
+
+    /// Opens a saved expense in the Add form for changing (the id, the date and the receipt photo stay).
+    private func beginEdit(_ e: Expense) {
+        editingId = e.id; title = e.title; amount = Splitter.format(e.amountMinor); currency = e.currency; catChoice = Cat.fromLabel(e.category); payment = e.payment
+        paidBy = e.paidBy; people = e.participants; formLedger = Ledgers.of(e); business = e.business; error = ""; savedLine = ""; yesterday = false; moreOpen = true
+        mode = .add
+    }
+
     @ViewBuilder private func addForm(headings: [String], items: [Expense], home: String) -> some View {
         let decoy = model.mode == .decoy
         let recent = QuickAdd.recent(store.expenses)
         let typed = QuickAdd.matching(store.expenses, typed: title)
         let guess = Insights.categorize(title)
         let local = CurrencyLogic.currencyOf(Locale.current.region?.identifier)
-        BrandCard(title: "Add expense") {
-            HStack(spacing: 8) {
-                Button { if MoneyCameraPicker.available { showCamera = true } else { scanMsg = "This phone has no camera here. Use From a photo." } } label: { Text("Scan receipt").font(.subheadline.weight(.semibold)).foregroundStyle(Brand.gold).frame(minHeight: Space.minTouch) }.buttonStyle(.plain).accessibilityIdentifier("scan-receipt")
-                PhotosPicker(selection: $pickerItem, matching: .images) { Text("From a photo").font(.subheadline.weight(.semibold)).foregroundStyle(Brand.gold).frame(minHeight: Space.minTouch) }.accessibilityIdentifier("receipt-from-photo")
-            }
-            if !decoy { Toggle("Keep a scanned receipt photo with the expense", isOn: $keepPhoto).tint(Brand.gold).foregroundStyle(Brand.ivory) }
-            if !scanMsg.isEmpty { Text(scanMsg).font(.footnote).foregroundStyle(Brand.muted) }
-            if pendingPhoto != nil { Text(keepPhoto && !decoy ? "A receipt photo will be kept on this phone only, privately." : "The photo is used to read the amount and then dropped.").font(.footnote).foregroundStyle(Brand.muted) }
+        BrandCard(title: editingId == nil ? "Add expense" : "Changing a saved expense") {
             HStack(alignment: .bottom, spacing: Space.m) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Amount").font(.footnote.weight(.semibold)).foregroundStyle(Brand.muted)
@@ -233,41 +269,67 @@ struct ExpensesView: View {
                 }
             }
             MoneyChipRow {
-                ForEach(Array(Set([home, local ?? home])).sorted(), id: \.self) { c in MoneyChip(text: c, selected: currency == c) { currency = c } }
+                ForEach(Array(Set([home, local ?? home, currency].filter { $0.count == 3 })).sorted(), id: \.self) { c in MoneyChip(text: c, selected: currency == c) { currency = c } }
             }
-            NumberPad(text: $amount)
-            TextField("What for", text: $title).moneyField().focused($titleFocus)
+            NumberPad(text: $amount).onChange(of: amount) { _, _ in savedLine = "" }
+            TextField("What for (optional)", text: $title).moneyField().focused($titleFocus).submitLabel(.done).onSubmit { save(headings: headings) }
+                .onChange(of: title) { _, _ in savedLine = "" }
             if !typed.isEmpty {
                 Text("Did you mean").font(.footnote).foregroundStyle(Brand.muted)
                 MoneyChipRow { ForEach(typed, id: \.title) { s in MoneyChip(text: s.title, selected: false) { pick(s) } } }
-            } else if title.trimmingCharacters(in: .whitespaces).isEmpty && !recent.isEmpty {
+            } else if title.trimmingCharacters(in: .whitespaces).isEmpty && !recent.isEmpty && editingId == nil {
                 Text("Recent").font(.footnote).foregroundStyle(Brand.muted)
                 MoneyChipRow { ForEach(recent, id: \.title) { s in MoneyChip(text: s.title, selected: false) { pick(s) } } }
             }
-            Text("Category").font(.footnote).foregroundStyle(Brand.muted)
-            MoneyChipRow {
-                MoneyChip(text: title.trimmingCharacters(in: .whitespaces).isEmpty ? "Auto" : "Auto: \(guess.rawValue)", selected: catChoice == nil) { catChoice = nil }
-                ForEach(Cat.allCases, id: \.self) { c in MoneyChip(text: c.rawValue, selected: catChoice == c) { catChoice = c } }
-            }
-            Text("Paid with").font(.footnote).foregroundStyle(Brand.muted)
-            MoneyChipRow { ForEach(["Cash", "Card", "Other"], id: \.self) { p in MoneyChip(text: p, selected: payment == p) { payment = payment == p ? "" : p } } }
-            TextField("ATM or exchange fee, in \(currency.isEmpty ? home : currency) (optional)", text: $feeText).keyboardType(.decimalPad).moneyField()
-            TextField("Paid by", text: $paidBy).moneyField()
-            TextField("Shared by (comma separated)", text: $people).moneyField()
-            Text("Which folder?").font(.footnote).foregroundStyle(Brand.muted)
-            MoneyChipRow { ForEach(headings, id: \.self) { h in MoneyChip(text: h, selected: formLedger.lowercased() == h.lowercased()) { formLedger = h } } }
-            HStack(spacing: 8) {
-                TextField("New folder, e.g. Group: Goa trip", text: $newHeading).moneyField()
-                    .onChange(of: newHeading) { _, v in if v.count > Ledgers.maxLen { newHeading = String(v.prefix(Ledgers.maxLen)) } }
-                Button("Add folder") {
-                    if let n = store.ledgers.create(newHeading, known: headings) { formLedger = n; selected = n }
-                    newHeading = ""
-                }.disabled(newHeading.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty).foregroundStyle(Brand.gold)
-            }
-            Toggle("Business expense", isOn: $business).tint(Brand.gold).foregroundStyle(Brand.ivory)
+            if !savedLine.isEmpty && editingId == nil { Text(savedLine).font(.subheadline.weight(.semibold)).foregroundStyle(Brand.gold).accessibilityIdentifier("saved-line") }
             if !error.isEmpty { Text(error).foregroundStyle(Brand.danger) }
-            Button("Save expense") { save(headings: headings) }.buttonStyle(GoldButtonStyle()).accessibilityIdentifier("save-expense")
+            Button(editingId == nil ? "Save expense" : "Save changes") { save(headings: headings) }.buttonStyle(GoldButtonStyle()).accessibilityIdentifier("save-expense")
+            if let id = editingId, let e = store.expenses.first(where: { $0.id == id }) {
+                HStack(spacing: Space.s) {
+                    Button("Delete") { confirmDelete = e }.buttonStyle(SoftButtonStyle()).accessibilityIdentifier("edit-delete")
+                    Button("Cancel") { resetForm() }.buttonStyle(SoftButtonStyle()).accessibilityIdentifier("edit-cancel")
+                }
+            }
+            Button { moreOpen.toggle() } label: { Text(moreOpen ? "Hide details" : "More details: who paid, folder, receipt, date").frame(maxWidth: .infinity) }
+                .buttonStyle(SoftButtonStyle()).accessibilityIdentifier("expense-more")
+            if !moreOpen && !moreSummary(home: home).isEmpty { Text(moreSummary(home: home)).font(.footnote).foregroundStyle(Brand.muted) }
+            if moreOpen { moreDetails(headings: headings, home: home, decoy: decoy, guess: guess) }
         }
+    }
+
+    @ViewBuilder private func moreDetails(headings: [String], home: String, decoy: Bool, guess: Cat) -> some View {
+        HStack(spacing: 8) {
+            Button { if MoneyCameraPicker.available { showCamera = true } else { scanMsg = "This phone has no camera here. Use From a photo." } } label: { Text("Scan receipt").font(.subheadline.weight(.semibold)).foregroundStyle(Brand.gold).frame(minHeight: Space.minTouch) }.accessibilityIdentifier("receipt-scan")
+            PhotosPicker(selection: $pickerItem, matching: .images) { Text("From a photo").font(.subheadline.weight(.semibold)).foregroundStyle(Brand.gold).frame(minHeight: Space.minTouch) }.accessibilityIdentifier("receipt-from-photo")
+        }
+        if !decoy { Toggle("Keep a scanned receipt photo with the expense", isOn: $keepPhoto).tint(Brand.gold).foregroundStyle(Brand.ivory) }
+        if !scanMsg.isEmpty { Text(scanMsg).font(.footnote).foregroundStyle(Brand.muted) }
+        if pendingPhoto != nil { Text(keepPhoto && !decoy ? "A receipt photo will be kept on this phone only, privately." : "The photo is used to read the amount and then dropped.").font(.footnote).foregroundStyle(Brand.muted) }
+        if editingId == nil {
+            Text("When").font(.footnote).foregroundStyle(Brand.muted)
+            MoneyChipRow { MoneyChip(text: "Today", selected: !yesterday) { yesterday = false }; MoneyChip(text: "Yesterday", selected: yesterday) { yesterday = true } }
+        }
+        Text("Category").font(.footnote).foregroundStyle(Brand.muted)
+        MoneyChipRow {
+            MoneyChip(text: title.trimmingCharacters(in: .whitespaces).isEmpty ? "Auto" : "Auto: \(guess.rawValue)", selected: catChoice == nil) { catChoice = nil }
+            ForEach(Cat.allCases, id: \.self) { c in MoneyChip(text: c.rawValue, selected: catChoice == c) { catChoice = c } }
+        }
+        Text("Paid with").font(.footnote).foregroundStyle(Brand.muted)
+        MoneyChipRow { ForEach(["Cash", "Card", "Other"], id: \.self) { p in MoneyChip(text: p, selected: payment == p) { payment = payment == p ? "" : p } } }
+        if editingId == nil { TextField("ATM or exchange fee, in \(currency.isEmpty ? home : currency) (optional)", text: $feeText).keyboardType(.decimalPad).moneyField() }
+        TextField("Paid by", text: $paidBy).moneyField()
+        TextField("Shared by (comma separated)", text: $people).moneyField()
+        Text("Which folder?").font(.footnote).foregroundStyle(Brand.muted)
+        MoneyChipRow { ForEach(headings, id: \.self) { h in MoneyChip(text: h, selected: formLedger.lowercased() == h.lowercased()) { formLedger = h } } }
+        HStack(spacing: 8) {
+            TextField("New folder, e.g. Group: Goa trip", text: $newHeading).moneyField()
+                .onChange(of: newHeading) { _, v in if v.count > Ledgers.maxLen { newHeading = String(v.prefix(Ledgers.maxLen)) } }
+            Button("Add folder") {
+                if let n = store.ledgers.create(newHeading, known: headings) { formLedger = n; selected = n }
+                newHeading = ""
+            }.disabled(newHeading.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty).foregroundStyle(Brand.gold)
+        }
+        Toggle("Business expense", isOn: $business).tint(Brand.gold).foregroundStyle(Brand.ivory)
     }
 
     private func pick(_ s: QuickAdd.Suggestion) {
@@ -298,30 +360,44 @@ struct ExpensesView: View {
 
     private func save(headings: [String]) {
         let minor = Splitter.parseMinor(amount)
-        if title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { error = "Enter what it was for"; return }
         guard let m = minor else { error = "Enter a valid amount, like 12.50"; return }
         if currency.count != 3 { error = "Currency is 3 letters, like USD"; return }
         if Splitter.names(people).isEmpty { error = "Add at least one person"; return }
         error = ""
+        let what = title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Expense" : title
         // a typed new heading counts even if "Add folder" was not tapped; the Business heading always means a business expense
         let typed = newHeading.trimmingCharacters(in: .whitespacesAndNewlines)
         let heading = Ledgers.canonical(typed.isEmpty ? formLedger : newHeading, known: headings) ?? Ledgers.defaultName
         if !typed.isEmpty { store.ledgers.create(heading, known: headings); formLedger = heading; newHeading = "" }
         let who = paidBy.trimmingCharacters(in: .whitespacesAndNewlines)
+        let cur = currency.uppercased()
+        if let id = editingId, let old = store.expenses.first(where: { $0.id == id }) {
+            // changing a saved expense: the saved home value stays when amount, currency and home are unchanged (ExpenseEdit.updated)
+            let upd = ExpenseEdit.updated(old, title: what, amountMinor: m, currency: cur, categoryLabel: ExpenseEdit.keepCategory(old, picked: catChoice), paidBy: who, participants: people,
+                                          business: business || heading.lowercased() == Ledgers.business.lowercased(), payment: payment, ledgerStored: Ledgers.stored(heading), home: rates.homeCurrency, rates: rates.rates)
+            store.replace(upd)
+            store.ledgers.setLast(heading); UserDefaults.standard.set(cur, forKey: "tm_last_currency")
+            savedLine = "Changed: \(upd.title), \(Splitter.format(m)) \(cur)."
+            resetForm(); mode = .history
+            return
+        }
         var feeMinor: Int64? = nil
         if !feeText.trimmingCharacters(in: .whitespaces).isEmpty {
             guard let f = Splitter.parseMinor(feeText.replacingOccurrences(of: ",", with: ".")) else { error = "Enter the fee like 2.50, or leave it empty"; return }
             feeMinor = f
         }
         let newId = store.upcomingId
-        if store.add(title: title, amountMinor: m, currency: currency, category: (catChoice ?? Insights.categorize(title)).rawValue, paidBy: who.isEmpty ? "Me" : who, participants: people, business: business, payment: payment, home: rates.homeCurrency, rates: rates.rates, heading: heading) {
-            store.ledgers.setLast(heading)
+        let at = Int64(Date().timeIntervalSince1970 * 1000) - (yesterday ? 86_400_000 : 0)
+        if store.add(title: what, amountMinor: m, currency: cur, category: (catChoice ?? Insights.categorize(what)).rawValue, paidBy: who.isEmpty ? "Me" : who, participants: people, business: business, payment: payment, home: rates.homeCurrency, rates: rates.rates, at: at, heading: heading) {
+            store.ledgers.setLast(heading); UserDefaults.standard.set(cur, forKey: "tm_last_currency")
             // the fee is a second expense under Fees: same heading, payment and currency, shared only by the payer
             if let f = feeMinor, let main = store.expenses.last(where: { $0.id == newId }) { store.append(Fees.expenseFor(main, feeMinor: f, home: rates.homeCurrency, rates: rates.rates)) }
             // the receipt photo stays private on this phone (never in the decoy, never in a backup)
             if keepPhoto, model.mode != .decoy, let img = pendingPhoto { store.receipts.save(img, for: newId) }
-            title = ""; amount = ""; feeText = ""; pendingPhoto = nil; scanMsg = ""; catChoice = nil
-            mode = .history
+            let folder = heading.lowercased() == Ledgers.defaultName.lowercased() ? "" : " in \(heading)"
+            savedLine = "Saved: \(what), \(Splitter.format(m)) \(cur)\(folder)\(yesterday ? " (yesterday)" : "")."
+            title = ""; amount = ""; feeText = ""; pendingPhoto = nil; scanMsg = ""; catChoice = nil; yesterday = false
+            // stay on Add so the next one is quick; the Today / This trip strip above shows the new total
         } else { error = "Enter what it was for" }
     }
 
@@ -349,6 +425,7 @@ struct ExpensesView: View {
         let transfers = Splitter.settle(items)
         BrandCard(title: "Who pays whom") {
             MoneyHint(SettleText.shortList)
+            Button("Friends without the app? Split a bill") { nav.open("Money", "Group") }.font(.subheadline.weight(.semibold)).foregroundStyle(Brand.gold).frame(minHeight: Space.minTouch).accessibilityIdentifier("who-pays-split")
             if transfers.isEmpty { Text("Everyone is even.").foregroundStyle(Brand.ivory) }
             ForEach(Array(transfers.enumerated()), id: \.offset) { _, t in
                 HStack {
@@ -366,18 +443,19 @@ struct ExpensesView: View {
 
     @ViewBuilder private func historyCards(items: [Expense], home: String, rateMap: [String: Double]) -> some View {
         Text("History").font(Brand.display(24)).foregroundStyle(Brand.gold).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 4)
-        MoneyHint("Expenses shared with a group in Groups are kept in that group, separate from these folders.")
+        MoneyHint("Tap an expense to change it. Expenses shared with a group are kept in that group, separate from these folders.")
         if items.isEmpty { MoneyHint(selected == nil ? "Nothing spent yet." : "Nothing under \"\(selected!)\" yet.") }
         ForEach(items.reversed()) { e in
             BrandCard {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("\(e.title)\(e.business ? "  [business]" : "")\(e.payment.isEmpty ? "" : "  [\(e.payment.lowercased())]")\(selected == nil ? "  {\(Ledgers.of(e))}" : "")").font(.subheadline.weight(.semibold)).foregroundStyle(Brand.ivory)
+                        Text([e.title, e.business ? "business" : nil, e.payment.isEmpty ? nil : e.payment.lowercased(), selected == nil ? Ledgers.of(e) : nil].compactMap { $0 }.joined(separator: " \u{00B7} ")).font(.subheadline.weight(.semibold)).foregroundStyle(Brand.ivory)
                         Text("\(Splitter.format(e.amountMinor)) \(e.currency)\(approx(e, home, rateMap)), paid by \(e.paidBy)").font(.footnote).foregroundStyle(Brand.muted)
                     }
                     Spacer()
-                    Button("Delete") { store.delete(e.id) }.foregroundStyle(Brand.gold).frame(minHeight: Space.minTouch)
+                    Button("Delete") { confirmDelete = e }.foregroundStyle(Brand.gold).frame(minHeight: Space.minTouch)
                 }
+                .contentShape(Rectangle()).onTapGesture { beginEdit(e) }          // tapping a row opens it in the Add form for changing
                 if store.receipts.has(e.id) { Button("View receipt photo") { viewReceipt = e.id }.font(.footnote.weight(.semibold)).foregroundStyle(Brand.gold).frame(minHeight: Space.minTouch) }
             }
         }

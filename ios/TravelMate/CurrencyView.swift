@@ -20,6 +20,7 @@ struct CurrencyView: View {
     @State private var tipPercent = 10.0
     @State private var tipPeople = 1
     @State private var tipRoundUp = false
+    @State private var recentPairs: [RateTrend.Pair] = RateTrend.parseFavourites(UserDefaults.standard.string(forKey: "tm_recent_pairs"))
 
     enum Pick: String, Identifiable { case from = "From", to = "To"; var id: String { rawValue } }
 
@@ -48,7 +49,8 @@ struct CurrencyView: View {
                 BrandCard(title: "Rates") {
                     Text(RateAge.text(age) + (rates.fetchedAt.map { " (\(RateAge.dateLabel(Int64($0.timeIntervalSince1970 * 1000))))" } ?? "")).font(.subheadline.weight(.semibold)).foregroundStyle(Brand.ivory).accessibilityIdentifier("rate-age")
                     if let w = RateAge.warning(age) { Text(w).font(.footnote).foregroundStyle(RateAge.level(age) == .stale ? Brand.danger : Brand.muted).accessibilityIdentifier("rate-warning") }
-                    Button(busy ? "Updating…" : "Update rates") { Task { await update() } }.buttonStyle(GoldButtonStyle()).disabled(busy)
+                    if table.isEmpty { Text("No exchange rates are saved on this phone yet. Tap Update rates once while online. After that it works offline.").font(.footnote).foregroundStyle(Brand.danger) }
+                    Button(busy ? "Updating…" : ((age ?? 0) >= 3 ? "Update rates (needs internet)" : "Update rates")) { Task { await update() } }.buttonStyle(GoldButtonStyle()).disabled(busy)
                     if !rates.message.isEmpty { Text(rates.message).font(.footnote).foregroundStyle(Brand.muted) }
                 }
                 convertCard(codes: codes, table: table, favs: favs, value: value, forward: forward, back: back)
@@ -71,6 +73,11 @@ struct CurrencyView: View {
         .scrollDismissesKeyboard(.interactively)
         .background(Brand.obsidian.ignoresSafeArea())
         .navigationTitle("Currency").navigationBarTitleDisplayMode(.inline)
+        .onChange(of: local + ">" + home) { _, _ in
+            guard CurrencyLogic.isCode(local), CurrencyLogic.isCode(home) else { return }
+            recentPairs = RecentPairs.push(recentPairs, RateTrend.Pair(local, home))
+            UserDefaults.standard.set(recentPairs.map { $0.key }.joined(separator: ","), forKey: "tm_recent_pairs")
+        }
         .sheet(isPresented: $showCamera) { MoneyCameraPicker { img in showCamera = false; if let img { Task { await readPrice(img) } } }.ignoresSafeArea() }
         .onChange(of: pickerItem) { _, item in
             guard let item else { return }
@@ -78,12 +85,20 @@ struct CurrencyView: View {
         }
         .sheet(item: $picking) { p in
             CurrencyPickerSheet(label: p.rawValue, codes: codes, prefer: [local, home]) { c in
-                if p == .from { local = c } else { home = c; rates.homeCurrency = c }
+                if p == .from { local = c } else { home = c }          // the To currency does NOT change the home currency (a button below does)
             }
         }
         .task {
-            if !started { started = true; home = rates.homeCurrency; local = CurrencyLogic.currencyOf(country.current) ?? "USD" }
-            await rates.refresh(); record()
+            if !started {
+                started = true; home = rates.homeCurrency
+                let trip = ActiveTripBridge.source.active(today: DocumentReminders.localToday())
+                local = CurrencyLogic.currencyOf(trip?.countryIso) ?? CurrencyLogic.currencyOf(country.current) ?? "USD"
+                if local == home { local = ["USD", "EUR", "GBP"].first { $0 != home } ?? "USD" }
+            }
+            // on opening: when online and the saved rates are missing or older than a day, update once, quietly
+            let at = Int64((rates.fetchedAt?.timeIntervalSince1970 ?? 0) * 1000)
+            if RateAge.shouldAutoUpdate(fetchedAtMillis: at, nowMillis: Int64(Date().timeIntervalSince1970 * 1000), online: NetState.shared.up) { await rates.refresh(silent: true) }
+            record()
         }
     }
 
@@ -124,6 +139,12 @@ struct CurrencyView: View {
                 Button("Swap") { let t = local; local = home; home = t }.foregroundStyle(Brand.gold)
                 pickerButton("To", home) { picking = .to }
             }
+            if !recentPairs.isEmpty {
+                MoneyChipRow { ForEach(recentPairs, id: \.key) { p in MoneyChip(text: "\(p.from) to \(p.to)", selected: p.from == local && p.to == home) { local = p.from; home = p.to } } }
+            }
+            if home != rates.homeCurrency {
+                Button("Make \(home) my home currency") { rates.homeCurrency = home }.font(.footnote.weight(.semibold)).foregroundStyle(Brand.gold).frame(minHeight: Space.minTouch).accessibilityIdentifier("make-home")
+            }
             let already = favs.contains(RateTrend.Pair(local, home))
             HStack(spacing: 8) {
                 Button(already ? "Pair saved" : "Save pair") {
@@ -135,6 +156,20 @@ struct CurrencyView: View {
             }
             Text("Amount in \(local)").font(.footnote.weight(.semibold)).foregroundStyle(Brand.muted)
             Text(amount.isEmpty ? "0" : amount).font(Brand.display(44, weight: .bold)).foregroundStyle(amount.isEmpty ? Brand.muted : Brand.ivory).lineLimit(1).minimumScaleFactor(0.4).accessibilityIdentifier("convert-amount")
+            // the answers sit directly under the amount in a fixed-height area, so the keypad never moves
+            VStack(alignment: .leading, spacing: 4) {
+                if table.isEmpty { Text("No exchange rates are saved on this phone yet. Tap Update rates once while online. After that it works offline.").font(.footnote).foregroundStyle(Brand.muted) }
+                else if value == nil { Text("Enter a number.").foregroundStyle(Brand.ivory) }
+                else if forward == nil || back == nil { Text("Currency code not found. Use 3 letters like USD, INR, VND.").foregroundStyle(Brand.ivory) }
+                else if let v = value, let f = forward, let b = back {
+                    Text("\(CurrencyLogic.format(v, code: local)) \(local) = \(CurrencyLogic.format(f, code: home)) \(home)").font(.headline).foregroundStyle(Brand.ivory)
+                    Text("\(CurrencyLogic.format(v, code: home)) \(home) = \(CurrencyLogic.format(b, code: local)) \(local)").font(.headline).foregroundStyle(Brand.ivory)
+                    if let pc = PriceCheck.check(v, from: local, home: home, rates: table) {
+                        let age = ageDays()
+                        Text("Rate: 1 \(local) = \(CurrencyLogic.format(pc.rateOne, code: home)) \(home). \(RateAge.text(age))").font(.footnote).foregroundStyle(RateAge.level(age) == .stale || RateAge.level(age) == .old ? Brand.danger : Brand.muted)
+                    }
+                }
+            }.frame(maxWidth: .infinity, minHeight: 92, alignment: .topLeading)
             NumberPad(text: $amount)
             HStack(spacing: Space.s) {
                 Button { if MoneyCameraPicker.available { showCamera = true } else { priceMsg = "This phone has no camera here. Use From a photo." } } label: { Text("Read a price with the camera").font(.subheadline.weight(.semibold)).foregroundStyle(Brand.gold).multilineTextAlignment(.center).frame(maxWidth: .infinity, minHeight: Space.minTouch) }
@@ -142,17 +177,6 @@ struct CurrencyView: View {
                 PhotosPicker(selection: $pickerItem, matching: .images) { Text("From a photo").font(.subheadline.weight(.semibold)).foregroundStyle(Brand.gold).frame(maxWidth: .infinity, minHeight: Space.minTouch) }
             }
             if !priceMsg.isEmpty { Text(priceMsg).font(.footnote).foregroundStyle(Brand.muted) }
-            if table.isEmpty {
-            } else if value == nil { Text("Enter a number.").foregroundStyle(Brand.ivory) }
-            else if forward == nil || back == nil { Text("Currency code not found. Use 3 letters like USD, INR, VND.").foregroundStyle(Brand.ivory) }
-            else if let v = value, let f = forward, let b = back {
-                Text("\(CurrencyLogic.format(v, code: local)) \(local) = \(CurrencyLogic.format(f, code: home)) \(home)").font(.headline).foregroundStyle(Brand.ivory)
-                Text("\(CurrencyLogic.format(v, code: home)) \(home) = \(CurrencyLogic.format(b, code: local)) \(local)").font(.headline).foregroundStyle(Brand.ivory)
-                if let pc = PriceCheck.check(v, from: local, home: home, rates: table) {
-                    let age = ageDays()
-                    Text("Rate: 1 \(local) = \(CurrencyLogic.format(pc.rateOne, code: home)) \(home). \(RateAge.text(age))").font(.footnote).foregroundStyle(RateAge.level(age) == .stale || RateAge.level(age) == .old ? Brand.danger : Brand.muted)
-                }
-            }
         }
     }
 

@@ -16,7 +16,7 @@ public enum WipeList {
         "tm_pin_delay",                                                   // the PIN wait (also reset by a right PIN)
         "placeFilter",                                                    // the Places filter choices
         "tm_wayback_km",                                                  // Way back distance
-        "tm_country_pick", "tm_maps_last_view",                           // the countries picked lately, where the map was left (a position)
+        "tm_country_pick", "tm_maps_last_view", "tm_last_currency", "tm_recent_pairs",                           // the countries picked lately, where the map was left (a position)
         "tr_cam_hist",                                                // the camera translation history (holds the text that was read)
     ]
     /// Settings key prefixes erased as a group (the AI choices and counters).

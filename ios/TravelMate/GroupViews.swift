@@ -31,10 +31,12 @@ struct GroupListView: View {
 
     var body: some View {
         List {
+            // the first card: split one bill with people who do not have the app (nothing to set up, nothing saved, a plain message to share)
+            Section { SplitBillCard() }
             if profile.profile.name.isEmpty {
                 Section { Text("First add your name in My details, so friends can see who you are.").foregroundStyle(.orange) }
             }
-            Section("My groups") {
+            Section("Share with friends who have the app") {
                 if store.groups.isEmpty { Text("No groups yet.").foregroundStyle(.secondary) }
                 ForEach(store.groups, id: \.meta.groupId) { g in
                     NavigationLink { GroupDetailView(groupId: g.meta.groupId) } label: {
@@ -48,7 +50,7 @@ struct GroupListView: View {
             }
             if !store.lastMessage.isEmpty { Text(store.lastMessage).foregroundStyle(.red) }
         }
-        .navigationTitle("Group")
+        .navigationTitle("Split")
         .sheet(isPresented: $showCreate) { CreateGroupSheet() }
         .sheet(isPresented: $showJoin) { JoinGroupSheet() }
     }
@@ -305,5 +307,47 @@ struct NoticesTab: View {
                 if !store.lastMessage.isEmpty { Text(store.lastMessage).foregroundStyle(.red) }
             }
         }
+    }
+}
+
+
+/// Split a bill: what for, the currency, a row per person (name and what they paid), equal shares of the total and who pays whom, with the plain message to share.
+/// The rule is `SplitBill` in the Core (the same as Android); nothing is saved.
+struct SplitBillCard: View {
+    @Environment(RateStore.self) private var rates
+    struct Row: Identifiable { let id = UUID(); var name: String; var paid: String }
+    @State private var what = ""
+    @State private var currency = ""
+    @State private var rows: [Row] = SplitBill.defaultNames(3).map { Row(name: $0, paid: "") }
+
+    private var people: [SplitBill.Person] { rows.map { SplitBill.Person($0.name, Splitter.parseMinor($0.paid.replacingOccurrences(of: ",", with: ".")) ?? 0) } }
+    private var cur: String { currency.isEmpty ? rates.homeCurrency : currency }
+
+    var body: some View {
+        let p = people
+        let t = SplitBill.transfers(p, currency: cur)
+        VStack(alignment: .leading, spacing: Space.s) {
+            Text("Split a bill").font(.headline).foregroundStyle(Brand.gold)
+            Text("For friends who do not have the app. Nothing is saved.").font(.footnote).foregroundStyle(Brand.muted)
+            TextField("What for (optional)", text: $what).moneyField()
+            TextField("Currency", text: Binding(get: { cur }, set: { currency = String($0.uppercased().prefix(3)) })).textInputAutocapitalization(.characters).autocorrectionDisabled().moneyField()
+            ForEach($rows) { $r in
+                HStack(spacing: Space.s) {
+                    TextField("Name", text: $r.name).moneyField()
+                    TextField("Paid", text: $r.paid).keyboardType(.decimalPad).moneyField().frame(width: 96)
+                }
+            }
+            HStack(spacing: Space.s) {
+                Button("Add a person") { if rows.count < 12 { rows.append(Row(name: "Friend \(rows.count + 1)", paid: "")) } }.buttonStyle(SoftButtonStyle()).disabled(rows.count >= 12)
+                if rows.count > 2 { Button("Remove last") { rows.removeLast() }.buttonStyle(SoftButtonStyle()) }
+            }
+            if SplitBill.total(p) > 0 {
+                Text("Total \(Splitter.format(SplitBill.total(p))) \(cur), \(Splitter.format(SplitBill.share(p))) \(cur) each").font(.subheadline.weight(.semibold)).foregroundStyle(Brand.ivory)
+                if t.isEmpty { Text("Everyone is even. Nothing to pay.").font(.footnote).foregroundStyle(Brand.ivory) }
+                ForEach(Array(t.enumerated()), id: \.offset) { _, x in Text("\(x.from) pays \(x.to) \(Splitter.format(x.amountMinor)) \(x.currency)").font(.footnote).foregroundStyle(Brand.ivory) }
+                ShareLink(item: SplitBill.message(title: what, people: p, currency: cur)) { Text("Share as a message").font(.subheadline.weight(.semibold)).foregroundStyle(Brand.ink).frame(maxWidth: .infinity, minHeight: Space.minTouch).background(Brand.goldGradient, in: Capsule()) }
+                    .accessibilityIdentifier("split-share")
+            } else { Text("Type what each person paid. Leave a box empty if they paid nothing.").font(.footnote).foregroundStyle(Brand.muted) }
+        }.padding(.vertical, Space.xs)
     }
 }
