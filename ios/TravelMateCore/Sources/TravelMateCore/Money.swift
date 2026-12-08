@@ -245,7 +245,7 @@ public enum ExpenseReport {
 
     /// `withHeading` adds a "heading" column at the end; the default file keeps its original columns.
     public static func csv(_ r: Report, timeZone: TimeZone = .current, withHeading: Bool = false) -> String {
-        var s = "date,description,category,business,paid with,amount,currency,amount in \(r.homeCurrency)" + (withHeading ? ",heading" : "") + "\r\n"
+        var s = "date,description,category,business,paid with,amount,currency,amount in \(r.homeCurrency)" + (withHeading ? ",folder" : "") + "\r\n"
         for l in r.lines {
             let e = l.expense
             var row = [day(e, timeZone), e.title, Insights.categoryOf(e).rawValue, e.business ? "yes" : "no", e.payment, Splitter.format(e.amountMinor), e.currency.uppercased(), l.homeMinor.map { Splitter.format($0) } ?? ""]

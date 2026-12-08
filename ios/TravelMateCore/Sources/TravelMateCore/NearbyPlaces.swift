@@ -82,12 +82,13 @@ public enum Nearby {
         if ["mall", "department_store", "clothes", "shoes", "jewelry", "gift", "electronics", "bag", "books", "variety_store"].contains(shop) { return (SHOPPING, shop) }
         if amenity == "marketplace" { return (SHOPPING, "market") }
         if s(tags, "aeroway") == "aerodrome" { return (AIRPORT, "airport") }
+        if amenity == "toilets" { return (TOILET, "toilets") }
         return nil
     }
 
     static func fallbackName(_ category: String, _ kind: String) -> String {
         if category == HOTEL { return "Hotel" }; if category == SUPERMARKET { return "Supermarket" }; if category == EXCHANGE { return "Currency exchange" }
-        if category == FIRE { return "Fire station" }; if category == AIRPORT { return "Airport" }; if category == SHOPPING { return "Shop" }; if category == ATTRACTION { return "Attraction" }
+        if category == FIRE { return "Fire station" }; if category == AIRPORT { return "Airport" }; if category == TOILET { return "Public toilet" }; if category == SHOPPING { return "Shop" }; if category == ATTRACTION { return "Attraction" }
         if category == TRANSPORT && kind == "bus" { return "Bus stop" }
         if category == TRANSPORT && kind == "rail" { return "Station" }
         if category == TRANSPORT { return "Taxi stand" }
@@ -185,6 +186,7 @@ public enum Nearby {
         case SHOPPING: noun = i.kind == "market" ? "market" : (i.kind == "mall" ? "shopping mall" : "shop")
         case FIRE: noun = "fire station"
         case AIRPORT: noun = "airport"
+        case TOILET: noun = "public toilet"
         default: noun = "place"
         }
         let cuisine: String? = (!blank(i.cuisine) && category == FOOD) ? i.cuisine : nil

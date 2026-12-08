@@ -138,7 +138,7 @@ final class ListenChoiceTests: XCTestCase {
         XCTAssertEqual(ListenChoice.Mode.fromPref("system"), .online); XCTAssertEqual(ListenChoice.Mode.fromPref("offline"), .offline)
         XCTAssertTrue(ListenChoice.noticeNeeded(alreadyAccepted: false)); XCTAssertFalse(ListenChoice.noticeNeeded(alreadyAccepted: true))
         XCTAssertEqual(ListenChoice.name(.googleOnline), "Online (Google)"); XCTAssertEqual(ListenChoice.name(.gemini), "Online (Gemini)")
-        XCTAssertEqual(ListenChoice.name(.onDevice), "On this phone"); XCTAssertEqual(ListenChoice.name(.vosk), "Offline model")
+        XCTAssertEqual(ListenChoice.name(.onDevice), "On this phone"); XCTAssertEqual(ListenChoice.name(.vosk), "On this phone, works offline")
         for s in ListenChoice.Step.allCases { XCTAssertEqual(ListenChoice.fromKey(ListenChoice.key(s)), s) }
     }
 }

@@ -10,7 +10,7 @@ public enum ListenChoice {
         /// The stored value. The old "system" value (phone service only) now means Online.
         public static func fromPref(_ v: String?) -> Mode { switch v { case "system", "online": return .online; case "offline": return .offline; default: return .auto } }
         public var pref: String { rawValue }
-        public var label: String { switch self { case .auto: return "Auto"; case .online: return "Online"; case .offline: return "Offline" } }
+        public var label: String { switch self { case .auto: return "Automatic"; case .online: return "Online"; case .offline: return "On this phone" } }
     }
     public enum OnlineEngine: String { case google, gemini }
     public enum Step: Equatable, CaseIterable { case whisper, gemini, googleOnline, onDevice, vosk }
@@ -76,11 +76,11 @@ public enum ListenChoice {
 
     /// Plain words for the Android screen.
     public static func name(_ s: Step) -> String {
-        switch s { case .googleOnline: return "Online (Google)"; case .gemini: return "Online (Gemini)"; case .onDevice: return "On this phone"; case .vosk: return "Offline model"; case .whisper: return "Offline model (clearer listening)" }
+        switch s { case .googleOnline: return "Online (Google)"; case .gemini: return "Online (Gemini)"; case .onDevice: return "On this phone"; case .vosk: return "On this phone, works offline"; case .whisper: return "On this phone, clearer listening" }
     }
     /// Plain words for the iPhone screen: the online recogniser is Apple's.
     public static func iphoneName(_ s: Step) -> String {
-        switch s { case .googleOnline: return "Online (Apple)"; case .gemini: return "Online (Gemini)"; case .onDevice: return "On this phone"; case .vosk: return "Offline model"; case .whisper: return "Offline model (clearer listening)" }
+        switch s { case .googleOnline: return "Online (Apple)"; case .gemini: return "Online (Gemini)"; case .onDevice: return "On this phone"; case .vosk: return "On this phone, works offline"; case .whisper: return "On this phone, clearer listening" }
     }
     public static func label(_ s: Step, language: String) -> String { "Understanding \(language) with \(iphoneName(s))." }
 
@@ -93,9 +93,9 @@ public enum ListenChoice {
 
     public static func modeHelp(_ m: Mode) -> String {
         switch m {
-        case .auto: return "Auto uses the best online listening when you have internet, and the listening on this phone when you do not."
-        case .online: return "Online uses the best online listening. If the internet fails, it falls back to the phone."
-        case .offline: return "Offline never uses the internet. Words are understood only on this phone, which can be less accurate."
+        case .auto: return "Automatic uses the best online listening when you have internet, and the listening on this phone when you do not."
+        case .online: return "Online uses the best online listening. If the internet fails, it switches to this phone."
+        case .offline: return "On this phone never uses the internet. Words are understood only on this phone, which can be less accurate."
         }
     }
 }

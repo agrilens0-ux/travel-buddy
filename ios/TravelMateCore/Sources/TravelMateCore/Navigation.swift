@@ -20,7 +20,7 @@ public enum Dest: Equatable {
 public enum NavData {
     public static let HOME = "Home", TRANSLATE = "Translate", EXPLORE = "Explore", TRIP = "Trip", MONEY = "Money"
     public static let tabNames = [HOME, TRANSLATE, EXPLORE, TRIP, MONEY]
-    public static let translateSubs = ["Speak", "Talk", "Chat", "Camera"]
+    public static let translateSubs = ["Speak", "Talk", "Type", "Camera"]
     public static let exploreSubs = ["Maps", "Nearby", "Places", "Guide", "Planner"]
     public static let moneySubs = ["Expenses", "Group", "Currency", "Insights"]
     public static let TRIP_HUB = "TripHub"
@@ -39,7 +39,7 @@ public enum NavData {
     }
 
     public static func tabLabel(_ sub: String) -> String {
-        switch sub { case "Destinations": return "Places"; case "Seasons": return "This month"; case "Trips": return "My trips"; case "Docs": return "Documents"; default: return sub }
+        switch sub { case "Destinations": return "Places"; case "Seasons": return "This month"; case "Trips": return "My trips"; case "Docs": return "Documents"; case "Group": return "Split"; default: return sub }
     }
 
     public static func pageTitle(_ page: String) -> String {
@@ -67,7 +67,7 @@ public enum NavData {
         if sub == "Search" { return .search }
         let s: String
         switch sub {
-        case "Phrases": s = "Chat"
+        case "Phrases", "Chat": s = "Type"
         case "Taxi": s = "Back"
         case "Destinations", "Seasons": s = "Places"
         default: s = sub

@@ -12,6 +12,8 @@ public struct ReadyFacts: Equatable {
     public var currencyNeeded = false; public var ratesAgeDays: Int64? = nil
     /// Latest expiry day of a saved passport, or nil.
     public var passportExpiry: Int64? = nil
+    /// A passport is saved (with or without an expiry date).
+    public var hasPassportDoc = false
     public var hasVisaDoc = false, hasInsuranceDoc = false, hasFlightBooking = false, hasHotelDoc = false, hasHotelPin = false
     public var contacts = 0; public var medicalFilled = false
     public var backupDaysAgo: Int64? = nil; public var notificationsOn = false
@@ -69,9 +71,9 @@ public enum ReadyGo {
     private static func days(_ n: Int64) -> String { n == 1 ? "day" : "days" }
     private static func countryLabel(_ t: Trip) -> String { t.country.isEmpty ? "This country" : t.country.uppercased() }
 
-    public static func passportCheck(_ expiry: Int64?, _ trip: Trip, today: Int64, rules: [String: Int] = verifiedPassportMonths) -> ReadyCheck {
+    public static func passportCheck(_ expiry: Int64?, _ trip: Trip, today: Int64, rules: [String: Int] = verifiedPassportMonths, hasDoc: Bool = false) -> ReadyCheck {
         let title = "Passport valid for this trip"
-        guard let e = expiry else { return ReadyCheck(key: passport, title: title, ok: false, group: gDocs, detail: "No passport saved. Add it in Documents with its expiry date.") }
+        guard let e = expiry else { return ReadyCheck(key: passport, title: title, ok: false, group: gDocs, detail: hasDoc ? "Your passport is saved, but it has no expiry date. Open it in Documents and add the date." : "No passport saved. Add it in Documents with its expiry date.") }
         let fmt = ExpiryLogic.format(e)
         if e <= today { return ReadyCheck(key: passport, title: title, ok: false, group: gDocs, detail: "Your passport expired on \(fmt).") }
         guard let end = tripEnd(trip, today: today) else {
@@ -93,7 +95,7 @@ public enum ReadyGo {
         let place = f.countryName.isEmpty ? "this trip" : f.countryName
         var out: [ReadyCheck] = []
         func add(_ k: String, _ t: String, _ ok: Bool, _ g: String, _ d: String) { out.append(ReadyCheck(key: k, title: t, ok: ok, group: g, detail: d)) }
-        out.append(passportCheck(f.passportExpiry, trip, today: today))
+        out.append(passportCheck(f.passportExpiry, trip, today: today, hasDoc: f.hasPassportDoc))
         let visaOk = f.hasVisaDoc || f.manual.contains(visa)
         add(visa, "Visa and entry requirements checked", visaOk, gDocs, f.hasVisaDoc ? "A visa is saved in Documents." : f.manual.contains(visa) ? "You ticked this as checked." : "Check the entry rules for \(place) on the official government site, then tick this or save the visa.")
         let insOk = f.hasInsuranceDoc || f.manual.contains(insurance)

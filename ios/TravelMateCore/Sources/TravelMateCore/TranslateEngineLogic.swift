@@ -27,13 +27,13 @@ public struct Translated: Equatable {
 public enum TransMode: String, CaseIterable {
     case offline, better, auto
     public var id: String { rawValue }
-    public var label: String { switch self { case .offline: return "Offline"; case .better: return "Better"; case .auto: return "Auto" } }
+    public var label: String { switch self { case .offline: return "On this phone"; case .better: return "Better (AI)"; case .auto: return "Automatic" } }
     public static func fromId(_ s: String?) -> TransMode { TransMode(rawValue: s ?? "") ?? .offline }
     public var help: String {
         switch self {
-        case .offline: return "Offline uses the translator on this phone. Nothing is sent anywhere."
+        case .offline: return "On this phone uses the translator built into the phone. Nothing is sent anywhere."
         case .better: return "Better sends each sentence to your own AI key for a more natural, contextual translation. If it is slow or fails, the phone translates instead."
-        case .auto: return "Auto uses your AI key when you have internet and the phone's translator when you do not."
+        case .auto: return "Automatic uses your AI key when you have internet and the phone's translator when you do not."
         }
     }
 }

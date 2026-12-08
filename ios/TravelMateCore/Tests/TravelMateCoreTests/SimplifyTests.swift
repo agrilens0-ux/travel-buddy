@@ -40,13 +40,13 @@ final class SimplifyTests: XCTestCase {
     }
 
     func testPhaseSetsFollowTheAudit() {
-        XCTAssertEqual(Shortcuts.defaults(.holiday, .before), ["newtrip", "ready", "compare", "docs", "maps", "languages", "packing", "currency"])
+        XCTAssertEqual(Shortcuts.defaults(.holiday, .before), ["ready", "languages", "packing", "docs", "compare", "currency", "maps", "speak"])
         XCTAssertEqual(Shortcuts.defaults(.holiday, .on), ["speak", "camera", "back", "taxi", "expense", "currency", "food", "plan"])
         XCTAssertEqual(Shortcuts.defaults(.solo, .on, hasPlan: false).last, "maps")
         let biz = Shortcuts.defaults(.business, .on)
         XCTAssertTrue(biz.contains("docs") && biz.contains("meetings") && !biz.contains("food"))
         XCTAssertEqual(Shortcuts.defaults(.senior), Shortcuts.defaults(.senior, .on))
-        XCTAssertEqual(Shortcuts.defaults(.family, .after), ["expenses", "group", "docs", "trips", "notes", "backup", "newtrip", "compare"])
+        XCTAssertEqual(Shortcuts.defaults(.family, .after), ["expenses", "group", "docs", "trips", "notes", "backup", "currency", "compare"])
         for m in TravelMode.allCases { XCTAssertTrue(Shortcuts.defaults(m, .on).contains("camera")) }
     }
 

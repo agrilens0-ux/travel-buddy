@@ -89,9 +89,9 @@ final class MoneyPlusTests: XCTestCase {
 
     func testRateAgeWords() {
         XCTAssertEqual(RateAge.text(nil), "No rates saved yet")
-        XCTAssertEqual(RateAge.text(0), "Rates updated today")
-        XCTAssertEqual(RateAge.text(1), "Rates updated 1 day ago")
-        XCTAssertEqual(RateAge.text(5), "Rates updated 5 days ago")
+        XCTAssertEqual(RateAge.text(0), "Rates from today")
+        XCTAssertEqual(RateAge.text(1), "Rates from yesterday")
+        XCTAssertEqual(RateAge.text(5), "Rates from 5 days ago")
         XCTAssertEqual(RateAge.level(2), .fresh); XCTAssertEqual(RateAge.level(3), .old); XCTAssertEqual(RateAge.level(7), .stale)
         XCTAssertNil(RateAge.warning(1)); XCTAssertTrue(RateAge.warning(10)!.contains("far off")); XCTAssertTrue(RateAge.warning(nil)!.contains("Update rates"))
         XCTAssertEqual(RateAge.dateLabel(ms(20785), zone: utc), "28 Nov 2026")

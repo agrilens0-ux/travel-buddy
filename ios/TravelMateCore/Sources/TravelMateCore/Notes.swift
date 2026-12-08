@@ -146,7 +146,7 @@ public enum ConvSummary {
         "The text may contain translation mistakes; do not invent details that are not in it."
     public static let aiMaxTokens: Int64 = 700
 
-    private static func kindName(_ k: ConvKind) -> String { switch k { case .speak: return "Speak"; case .talk: return "Talk"; case .chat: return "Chat" } }
+    private static func kindName(_ k: ConvKind) -> String { switch k { case .speak: return "Speak"; case .talk: return "Talk"; case .chat: return "Type" } }
 
     public static func title(kind: ConvKind, langName: String, endedAt: Int64, fmt: (Int64) -> String) -> String { "\(kindName(kind)) conversation, \(langName), \(fmt(endedAt))" }
 

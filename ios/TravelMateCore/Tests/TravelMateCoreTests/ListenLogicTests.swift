@@ -68,7 +68,7 @@ final class ListenLogicTests: XCTestCase {
         list = ConvLogic.add(list, kind: .talk, lang: "es", lines: [ConvLine(mine: false, spoken: "a", translated: "b", timeMillis: 3)], now: 6).list
         XCTAssertEqual(ConvLogic.of(list, kind: .chat).count, 1); XCTAssertEqual(ConvLogic.of(list, kind: .talk).count, 1); XCTAssertEqual(ConvLogic.of(list, kind: .speak).count, 0)
         let c = ConvLogic.of(list, kind: .chat)[0]
-        XCTAssertEqual(ConvSummary.title(kind: .chat, langName: "Spanish", endedAt: c.endedAt, fmt: { "T\($0)" }), "Chat conversation, Spanish, T5")
+        XCTAssertEqual(ConvSummary.title(kind: .chat, langName: "Spanish", endedAt: c.endedAt, fmt: { "T\($0)" }), "Type conversation, Spanish, T5")
         XCTAssertTrue(ConvSummary.offline(c, langName: "Spanish", fmt: { "T\($0)" }).contains("(them 1, you 1)"))
         // the saved format keeps the kind
         XCTAssertEqual(ConvLogic.fromJSON(ConvLogic.toJSON(list)).map { $0.kind }, list.map { $0.kind })

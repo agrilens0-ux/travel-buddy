@@ -6,7 +6,7 @@ final class NavigationShortcutsTests: XCTestCase {
     func testFiveTabsAndShortSecondLevel() {
         XCTAssertEqual(NavData.tabNames, ["Home", "Translate", "Explore", "Trip", "Money"])
         for t in NavData.tabNames { XCTAssertLessThanOrEqual(NavData.subsOf(t).count, 5) }
-        XCTAssertEqual(NavData.translateSubs, ["Speak", "Talk", "Chat", "Camera"])
+        XCTAssertEqual(NavData.translateSubs, ["Speak", "Talk", "Type", "Camera"])
         XCTAssertEqual(NavData.exploreSubs, ["Maps", "Nearby", "Places", "Guide", "Planner"])
         XCTAssertEqual(NavData.moneySubs, ["Expenses", "Group", "Currency", "Insights"])
         for s in NavData.tabNames.flatMap({ NavData.subsOf($0) }) { XCTAssertLessThanOrEqual(NavData.tabLabel(s).count, 10) }
@@ -29,7 +29,7 @@ final class NavigationShortcutsTests: XCTestCase {
     func testEveryOldLinkStillLands() {
         let old: [(String, String)] = [
             ("Money", "Expenses"), ("Money", "Group"), ("More", "Expenses"), ("More", "Currency"), ("Money", "Insights"),
-            ("Translate", "Speak"), ("Translate", "Talk"), ("Translate", "Chat"), ("Translate", "Camera"), ("Translate", "Phrases"), ("Translate", "Languages"),
+            ("Translate", "Speak"), ("Translate", "Talk"), ("Translate", "Type"), ("Translate", "Chat"), ("Translate", "Camera"), ("Translate", "Phrases"), ("Translate", "Languages"),
             ("AI", "Assistant"), ("AI", "Guide"), ("AI", "Planner"), ("AI", "Destinations"), ("AI", "Seasons"), ("AI", "Trips"),
             ("Trip", "Maps"), ("Trip", "Nearby"), ("Trip", "Back"), ("Trip", "Taxi"), ("Trip", "Plan"), ("Trip", "Meetings"), ("Trip", "Clients"),
             ("Trip", "Docs"), ("Trip", "Ready"), ("Trip", "Packing"), ("Trip", "Essentials"), ("Trip", "Time"), ("Trip", "Intel"),
@@ -45,7 +45,7 @@ final class NavigationShortcutsTests: XCTestCase {
     }
 
     func testMovedPagesAndFallbacks() {
-        XCTAssertEqual(NavData.resolve("Translate", "Phrases"), .tab("Translate", "Chat"))
+        XCTAssertEqual(NavData.resolve("Translate", "Phrases"), .tab("Translate", "Type"))
         XCTAssertEqual(NavData.resolve("Trip", "Taxi"), .page("Back", "Trip"))
         XCTAssertEqual(NavData.resolve("AI", "Destinations"), .tab("Explore", "Places"))
         XCTAssertEqual(NavData.resolve("AI", "Seasons"), .tab("Explore", "Places"))

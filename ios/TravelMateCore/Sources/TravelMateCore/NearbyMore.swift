@@ -3,15 +3,15 @@ import Foundation
 // Tiles, extra kinds and big radii: port of the Android additions in nearby/Nearby.kt (proven by docs/ios/nearby-vectors.json).
 
 extension Nearby {
-    public static let HOTEL = "HOTEL", ATTRACTION = "ATTRACTION", SUPERMARKET = "SUPERMARKET", EXCHANGE = "EXCHANGE", SHOPPING = "SHOPPING", FIRE = "FIRE", AIRPORT = "AIRPORT"
+    public static let HOTEL = "HOTEL", ATTRACTION = "ATTRACTION", SUPERMARKET = "SUPERMARKET", EXCHANGE = "EXCHANGE", SHOPPING = "SHOPPING", FIRE = "FIRE", AIRPORT = "AIRPORT", TOILET = "TOILET", TAXI = "TAXI"
     public static let INDIAN = "INDIAN", BANK = "BANK", EMERGENCY = "EMERGENCY", NIGHTLIFE = "NIGHTLIFE", MORE = "MORE"
 
     /// Saved kinds that come from `queryMore`, not from `query`.
-    public static let moreLabels: [(String, String)] = [(HOTEL, "Hotels"), (ATTRACTION, "Attractions"), (SUPERMARKET, "Supermarkets"), (EXCHANGE, "Currency exchange"), (SHOPPING, "Shopping"), (FIRE, "Fire stations"), (AIRPORT, "Airports")]
+    public static let moreLabels: [(String, String)] = [(HOTEL, "Hotels"), (ATTRACTION, "Attractions"), (SUPERMARKET, "Supermarkets"), (EXCHANGE, "Currency exchange"), (SHOPPING, "Shopping"), (FIRE, "Fire stations"), (AIRPORT, "Airports"), (TOILET, "Toilets")]
     /// The tiles of the Nearby page, in order. The key is what Home and the Assistant send.
     public static let tiles: [(String, String)] = [(FOOD, "Food"), (VEG, "Veg food"), (INDIAN, "Indian food"), (SUPERMARKET, "Supermarkets"), (HOTEL, "Hotels"), (ATTRACTION, "Attractions"),
         (ATM, "ATM"), (EXCHANGE, "Currency exchange"), (BANK, "Bank"), (HOSPITAL, "Hospital"), (PHARMACY, "Pharmacy"), (POLICE, "Police"),
-        (EMERGENCY, "Emergency services"), (TRANSPORT, "Transport"), (SHOPPING, "Shopping"), (NIGHTLIFE, "Nightlife"), (MORE, "More")]
+        (EMERGENCY, "Emergency services"), (TRANSPORT, "Transport"), (SHOPPING, "Shopping"), (NIGHTLIFE, "Nightlife"), (TOILET, "Toilet"), (TAXI, "Taxi"), (MORE, "More")]
     public static let moreTiles: [(String, String)] = [(CLUB, "Clubs"), (BAR, "Bars and pubs"), (FIRE, "Fire stations")]
     public static var allKeys: Set<String> { Set(labels.map { $0.0 } + tiles.map { $0.0 } + moreTiles.map { $0.0 }) }
     /// The distance chips.
@@ -21,7 +21,7 @@ extension Nearby {
 
     /// Which extra kinds must be downloaded for this tile (empty when the base list holds it already).
     public static func moreNeeded(_ key: String) -> [String] {
-        switch key { case HOTEL, ATTRACTION, SUPERMARKET, EXCHANGE, SHOPPING, FIRE: return [key]; case EMERGENCY: return [FIRE]; case TRANSPORT: return [AIRPORT]; default: return [] }
+        switch key { case HOTEL, ATTRACTION, SUPERMARKET, EXCHANGE, SHOPPING, FIRE, TOILET: return [key]; case EMERGENCY: return [FIRE]; case TRANSPORT: return [AIRPORT]; default: return [] }
     }
 
     /// The saved places a tile shows. `transportKind` narrows Transport to one kind.
@@ -32,6 +32,7 @@ extension Nearby {
         case ATM: return places.filter { $0.category == ATM && info($0.extra).kind != "bank" }
         case EMERGENCY: return places.filter { ($0.category == HOSPITAL && info($0.extra).kind == "emergency") || $0.category == POLICE || $0.category == FIRE }
         case NIGHTLIFE: return places.filter { $0.category == CLUB || $0.category == BAR }
+        case TAXI: return places.filter { $0.category == TRANSPORT && info($0.extra).kind == "taxi" }
         case TRANSPORT: return places.filter { ($0.category == TRANSPORT || $0.category == AIRPORT) && (transportKind.isEmpty || info($0.extra).kind == transportKind) }
         default: return places.filter { $0.category == key }
         }
@@ -48,7 +49,7 @@ extension Nearby {
     public static func readTimeoutMs(_ r: Int) -> Int { r <= 1000 ? 15_000 : (r <= SMALL_RADIUS_M ? 25_000 : (r <= 5000 ? 45_000 : 70_000)) }
 
     public static let caps: [String: Int] = [FOOD: 250, BAR: 120, CLUB: 80, HOSPITAL: 100, PHARMACY: 100, ATM: 120, TRANSPORT: 150, POLICE: 60,
-        HOTEL: 150, ATTRACTION: 150, SUPERMARKET: 100, EXCHANGE: 60, SHOPPING: 150, FIRE: 60, AIRPORT: 20]
+        HOTEL: 150, ATTRACTION: 150, SUPERMARKET: 100, EXCHANGE: 60, SHOPPING: 150, FIRE: 60, AIRPORT: 20, TOILET: 100]
 
     static let moreFilters: [String: [String]] = [
         HOTEL: ["[tourism~\"^(hotel|hostel|guest_house|motel|apartment)$\"]"],
@@ -58,6 +59,7 @@ extension Nearby {
         SHOPPING: ["[shop~\"^(mall|department_store|clothes|shoes|jewelry|gift|electronics|bag|books|variety_store)$\"]", "[amenity=marketplace]"],
         FIRE: ["[amenity=fire_station]"],
         AIRPORT: ["[aeroway=aerodrome]"],
+        TOILET: ["[amenity=toilets]"],
     ]
 
     /// The Overpass question for ONE extra kind (hotels, attractions...). Same time and size rules as `query`.

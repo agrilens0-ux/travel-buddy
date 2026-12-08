@@ -20,7 +20,7 @@ public enum HotelBack {
     }
 
     /// iPhone wording: this app has no turn-by-turn engine here either. Always shown, whatever the map status is.
-    public static let navStatus = "Offline TURN-BY-TURN: not available in this app. Use the compass arrow and the straight-line distance below, or open Organic Maps (free) which can navigate with no signal once its map is downloaded."
+    public static let navStatus = "Offline TURN-BY-TURN: not available in this app. Use the compass arrow and the straight-line distance at the top of this page, or open Organic Maps (free) which can navigate with no signal once its map is downloaded."
 
     public static func distanceText(meters: Double, ageMinutes: Int64?) -> String {
         let d: String

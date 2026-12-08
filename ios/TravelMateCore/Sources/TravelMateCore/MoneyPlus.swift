@@ -86,8 +86,13 @@ public enum RateAge {
 
     public static func text(_ ageDays: Int64?) -> String {
         guard let a = ageDays else { return "No rates saved yet" }
-        if a <= 0 { return "Rates updated today" }
-        return a == 1 ? "Rates updated 1 day ago" : "Rates updated \(a) days ago"
+        if a <= 0 { return "Rates from today" }
+        return a == 1 ? "Rates from yesterday" : "Rates from \(a) days ago"
+    }
+
+    /// True when opening the Currency page should quietly fetch rates: online, and the saved ones are missing or older than one day.
+    public static func shouldAutoUpdate(fetchedAtMillis: Int64, nowMillis: Int64, online: Bool) -> Bool {
+        online && (fetchedAtMillis <= 0 || nowMillis - fetchedAtMillis > 86_400_000)
     }
 
     /// The extra line shown when the rates are old, or nil when they are fresh.
