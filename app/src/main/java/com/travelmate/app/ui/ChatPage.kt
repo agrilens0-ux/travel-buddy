@@ -357,12 +357,12 @@ fun ChatBubble(text: String, caption: String, gold: Boolean, onSpeak: () -> Unit
                 Column(Modifier.weight(1f, fill = false)) {
                     Text(text, style = MaterialTheme.typography.titleMedium, color = ink)
                     if (!extra.isNullOrBlank()) Text(extra, style = MaterialTheme.typography.bodySmall, color = soft)
-                    Text(caption, style = MaterialTheme.typography.labelSmall, color = soft)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(caption, style = MaterialTheme.typography.labelSmall, color = soft, modifier = Modifier.weight(1f, fill = false))
+                        if (onFull != null) IconButton(onClick = onFull, Modifier.size(Space.MinTouch)) { Icon(Icons.Filled.Fullscreen, "Show full screen", tint = ink) }
+                    }
                 }
-                Column {
-                    IconButton(onClick = onSpeak, Modifier.size(Space.MinTouch)) { Icon(Icons.AutoMirrored.Filled.VolumeUp, "Play", tint = ink) }
-                    if (onFull != null) IconButton(onClick = onFull, Modifier.size(Space.MinTouch)) { Icon(Icons.Filled.Fullscreen, "Show full screen", tint = ink) }
-                }
+                IconButton(onClick = onSpeak, Modifier.size(Space.MinTouch)) { Icon(Icons.AutoMirrored.Filled.VolumeUp, "Play", tint = ink) }
             }
         }
     }
