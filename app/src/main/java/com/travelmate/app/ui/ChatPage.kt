@@ -258,6 +258,12 @@ fun ChatPage(
         if (speechFix && message.isNotEmpty()) FilledTonalButton(onClick = { com.travelmate.app.speech.SpeechHelp.openSettings(ctx)?.let { message = it; speechFix = false } }) { Text("Open speech settings") }
 
         // ----- shortcuts: phrases, SOS, history, end and save, and the voice choices -----
+        val quick = remember(chatLines.size, showPhrases, pair.from) {
+            if (pair.from != LangData.BASE) emptyList() else {
+                val p = ctx.getSharedPreferences("tm_prefs", Context.MODE_PRIVATE)
+                PhrasebookData.quick(PhrasebookData.parseOwn(p.getString("own_phrases", "")), p.getStringSet("fav_phrases", emptySet()).orEmpty(), limit = 8)
+            }
+        }
         LazyRow(horizontalArrangement = Arrangement.spacedBy(Space.S)) {
             item { AssistChip(onClick = { showPhrases = true }, label = { Text("Phrases") }) }
             item { AssistChip(onClick = { showSos = true }, label = { Text("SOS") }, leadingIcon = { Icon(Icons.Filled.Warning, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.error) }) }
@@ -266,10 +272,6 @@ fun ChatPage(
             item { FilterChip(selected = ChatUi.autoSpeak, onClick = { ChatUi.autoSpeak = !ChatUi.autoSpeak }, label = { Text("Speak aloud") }) }
             item { FilterChip(selected = ChatUi.slow, onClick = { ChatUi.slow = !ChatUi.slow }, label = { Text("Slow voice") }) }
             if (pair.from == LangData.BASE) {
-                val quick = remember(chatLines.size, showPhrases) {
-                    val p = ctx.getSharedPreferences("tm_prefs", Context.MODE_PRIVATE)
-                    PhrasebookData.quick(PhrasebookData.parseOwn(p.getString("own_phrases", "")), p.getStringSet("fav_phrases", emptySet()).orEmpty(), limit = 8)
-                }
                 items(quick) { q -> AssistChip(enabled = !working, onClick = { say(q) }, label = { Text(q) }) }
             }
         }
