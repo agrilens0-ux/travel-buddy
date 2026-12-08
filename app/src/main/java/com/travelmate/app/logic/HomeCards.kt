@@ -152,6 +152,12 @@ object HomeCards {
         return a + " · " + if (left >= 0) "${m(left)} left of ${m(budget)}" else "${m(-left)} over the ${m(budget)} budget"
     }
 
+    /** The one "Money today" line under the trip hero: only on the trip, and only when the full Money card is not already on Home. */
+    fun showMoneyLine(phase: TripPhase, hasTrip: Boolean, moneyCardVisible: Boolean): Boolean = hasTrip && phase == TripPhase.ON && !moneyCardVisible
+
+    /** The text of that line: what was spent (with the budget left), or "Nothing spent yet today". */
+    fun moneyLineText(hasExpenses: Boolean, line: String): String = if (hasExpenses) line else "Nothing spent yet"
+
     /** The budget for the Money line: the heading's budget in home money when there is one, else the old trip-wide budget (0 = none). */
     fun effectiveBudget(headingBudgetHome: Double?, legacy: Double): Double =
         headingBudgetHome?.takeIf { it > 0.0 && it.isFinite() } ?: legacy.takeIf { it > 0.0 && it.isFinite() } ?: 0.0

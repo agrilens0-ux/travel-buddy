@@ -110,8 +110,9 @@ object Shortcuts {
         TripPhase.AFTER -> listOf("expenses", "group", "docs", "trips", "notes", "backup", "currency", "compare")
         TripPhase.ON -> when (mode) {
             TravelMode.SENIOR -> defaults(mode)
-            TravelMode.BUSINESS -> listOf("speak", "camera", "back", "taxi", "expense", "currency", "docs", "meetings")
-            else -> listOf("speak", "camera", "back", "taxi", "expense", "currency", "food", if (hasPlan) "plan" else "maps")
+            TravelMode.BUSINESS -> listOf("speak", "camera", "back", "taxi", "expense", "weather", "docs", "meetings")
+            // Weather is on the tiles on the trip (it took the place of Food near me; Food is still in Edit shortcuts)
+            else -> listOf("speak", "camera", "back", "taxi", "expense", "currency", "weather", if (hasPlan) "plan" else "maps")
         }
     }
 

@@ -97,3 +97,11 @@ Speed (debug build, software-rendered emulator with another Gradle build and oth
 ## 7. Screenshot index (`docs/tabs/home/`)
 
 01 no trip | 02 on the trip (top) | 03 before the trip | 04 after the trip | 05 on the trip (Ready, Safety, More on Home) | 06 Search "passport" | 07 large font | 08 Translate tabs | 09 Maps | 10 Maps More menu | 11 Places | 12 Money expense form | 13 Money converter
+
+## 8. Done 2026-12-09 (branch `android/polish-1`): owner-approved proposals
+
+- Proposal 4 DONE: only one "Edit home" entry. The header icon was removed; the labelled text button "Edit home: reorder or hide cards" at the bottom stays (less clutter at the top, and it has words).
+- Proposal 3 DONE: Weather is a default tile on the trip (replaces "Food near me"; business replaces Currency; senior unchanged). Saved tile choices are never touched.
+- Proposal 5 DONE: "Money today" shows as one tap-through line under the hero on the trip ("Spent today ..." or "Nothing spent yet"). The full card stays under "More on Home" and is not doubled if a saved layout shows it.
+- Not done (still open): proposals 1 and 2 (drop the Take me back tile; merge Ready to go and the hero percent).
+- Unit tests: `HomeDashboardTest` (tile sets), `HomeCardsTest.moneyLineUnderTheHeroOnlyOnTheTripAndNotTwice`. iPhone list: `docs/PARITY.md`, "Home proposals applied".

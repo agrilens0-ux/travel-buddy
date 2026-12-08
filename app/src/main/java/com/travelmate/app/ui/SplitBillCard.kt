@@ -57,10 +57,11 @@ fun SplitBillCard(defaultCurrency: String, otherCurrencies: List<String>) {
         HintText("Your friends do not need the app. Type what each person paid, then send the result as a message.")
         OutlinedTextField(title, { title = it.take(40) }, label = { Text("What for, e.g. Dinner (optional)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            (listOf(currency, defaultCurrency) + otherCurrencies).distinct().filter { CurrencyLogic.isCode(it) }.take(4).forEach { c ->
+            // one chip alone would only repeat the box beside it, so chips show only when there is a choice
+            (listOf(currency, defaultCurrency) + otherCurrencies).distinct().filter { CurrencyLogic.isCode(it) }.take(4).let { if (it.size > 1) it else emptyList() }.forEach { c ->
                 FilterChip(selected = currency == c, onClick = { currency = c }, label = { Text(c) })
             }
-            OutlinedTextField(currency, { currency = it.uppercase().filter { ch -> ch.isLetter() }.take(3) }, label = { Text("Currency") }, singleLine = true, modifier = Modifier.width(104.dp))
+            OutlinedTextField(currency, { currency = it.uppercase().filter { ch -> ch.isLetter() }.take(3) }, label = { Text("Currency", maxLines = 1, softWrap = false) }, singleLine = true, modifier = Modifier.width(140.dp))
         }
         Text("People and what each one paid", style = MaterialTheme.typography.labelMedium)
         names.forEachIndexed { i, n ->
