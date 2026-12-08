@@ -57,7 +57,10 @@ class HomeDashboardTest {
         TravelMode.entries.forEach { m -> assertEquals(8, Shortcuts.defaults(m, TripPhase.BEFORE, hasTrip = false).size) }
         assertEquals("a saved choice is never touched", listOf("maps"), Shortcuts.current("maps", TravelMode.HOLIDAY, TripPhase.BEFORE, hasTrip = false))
         assertTrue("every set with a trip but not started keeps translate within reach", TravelMode.entries.all { "speak" in Shortcuts.defaults(it, TripPhase.BEFORE) })
-        assertEquals(listOf("speak", "camera", "back", "taxi", "expense", "currency", "food", "plan"), Shortcuts.defaults(TravelMode.HOLIDAY, TripPhase.ON))
+        assertEquals(listOf("speak", "camera", "back", "taxi", "expense", "currency", "weather", "plan"), Shortcuts.defaults(TravelMode.HOLIDAY, TripPhase.ON))
+        assertTrue("weather is on the trip tiles (not senior, not before/after)", listOf(TravelMode.HOLIDAY, TravelMode.BUSINESS, TravelMode.FAMILY, TravelMode.SOLO).all { "weather" in Shortcuts.defaults(it, TripPhase.ON) })
+        assertEquals("a saved tile choice is never touched", listOf("food", "sos"), Shortcuts.current("food,sos", TravelMode.HOLIDAY, TripPhase.ON))
+        assertEquals(8, Shortcuts.defaults(TravelMode.HOLIDAY, TripPhase.ON).size)
         assertEquals("maps stands in for the plan without one", "maps", Shortcuts.defaults(TravelMode.SOLO, TripPhase.ON, hasPlan = false).last())
         val biz = Shortcuts.defaults(TravelMode.BUSINESS, TripPhase.ON)
         assertTrue("docs" in biz && "meetings" in biz && "food" !in biz)

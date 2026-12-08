@@ -32,6 +32,14 @@ class HomeCardsTest {
         assertFalse(Card.TODAY in HomeCards.visible("trip,-today"))
     }
 
+    @Test fun moneyLineUnderTheHeroOnlyOnTheTripAndNotTwice() {
+        assertTrue(HomeCards.showMoneyLine(TripPhase.ON, hasTrip = true, moneyCardVisible = false))
+        assertFalse("the full card is already shown", HomeCards.showMoneyLine(TripPhase.ON, true, true))
+        assertFalse(HomeCards.showMoneyLine(TripPhase.BEFORE, true, false)); assertFalse(HomeCards.showMoneyLine(TripPhase.AFTER, true, false))
+        assertFalse(HomeCards.showMoneyLine(TripPhase.ON, false, false))
+        assertEquals("Nothing spent yet", HomeCards.moneyLineText(false, "x")); assertEquals("Spent today 5.00 EUR", HomeCards.moneyLineText(true, "Spent today 5.00 EUR"))
+    }
+
     @Test fun editHomeCanBringAnyCardBack() {
         val e = HomeCards.setVisible(HomeCards.decode(null), Card.MONEY, true)
         val saved = HomeCards.encode(e)

@@ -155,6 +155,14 @@ fun HomeMoneyCard(line: String, fraction: Float?, hasExpenses: Boolean, onOpenMo
     }
 }
 
+/** "Money today" as one quiet line under the trip hero; tapping it opens Money. */
+@Composable
+fun HomeMoneyLine(text: String, onOpen: () -> Unit) {
+    androidx.compose.material3.TextButton(onClick = onOpen, Modifier.fillMaxWidth().defaultMinSize(minHeight = Space.MinTouch)) {
+        Text(text, style = MaterialTheme.typography.bodyMedium, maxLines = 2)
+    }
+}
+
 /** One offline readiness chip: a tick when ready, a warning when not (then tapping it opens the fix). */
 data class OfflineChip(val label: String, val ok: Boolean, val onFix: () -> Unit)
 

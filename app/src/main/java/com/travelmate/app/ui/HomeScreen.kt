@@ -376,9 +376,6 @@ fun HomeScreen(
                                 style = MaterialTheme.typography.bodySmall, color = androidx.compose.ui.graphics.Color(0xCCFFFFFF), maxLines = 2,
                             )
                         }
-                        androidx.compose.material3.IconButton(onClick = { editingHome = true }, Modifier.size(com.travelmate.app.ui.theme.Space.MinTouch)) {
-                            Icon(Icons.Filled.Tune, "Edit home: reorder or hide cards", tint = androidx.compose.ui.graphics.Color.White)
-                        }
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(com.travelmate.app.ui.theme.Space.S)) {
                         val hz = homeZoneNow
@@ -459,6 +456,11 @@ fun HomeScreen(
                 },
             )
             // what can be deleted from the phone after a past trip (the card only appears when there is something)
+            // one line of money under the hero on the trip (the full Money card sits under "More on Home")
+            if (com.travelmate.app.logic.HomeCards.showMoneyLine(phase, activeTrip != null, com.travelmate.app.logic.HomeCards.Card.MONEY in order)) {
+                val hasExp = loaded && spend[4] > 0.0
+                HomeMoneyLine(com.travelmate.app.logic.HomeCards.moneyLineText(hasExp, com.travelmate.app.logic.HomeCards.moneyLine(spend[3], spend[2], tripBudget, home))) { onOpen("Money", "Expenses") }
+            }
             if (maps != null) FreeUpCard(lang, maps)
           }
         }
