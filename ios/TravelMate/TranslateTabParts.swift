@@ -7,8 +7,8 @@ import TravelMateCore
 // The pure rules are in TravelMateCore (LangPick, FirstPair, TranslateQuick). All of this is UNVERIFIED on a device.
 
 /// Which languages are already on the phone. Apple's translator keeps them; iOS asks before the first download of a language.
-@MainActor @Observable
-final class PackStatus {
+@Observable
+final class PackStatus: @unchecked Sendable {
     static let shared = PackStatus()
     private(set) var installed: Set<String> = ["en"]
     private(set) var checked = false
@@ -20,7 +20,7 @@ final class PackStatus {
             let s = await LanguageAvailability().status(from: Locale.Language(identifier: "en"), to: Locale.Language(identifier: AppleLang.code(c)))
             if s == .installed { have.insert(c) }
         }
-        installed = have; checked = true
+        await MainActor.run { installed = have; checked = true }
     }
     func works(_ code: String) -> Bool { code == "en" || installed.contains(code) }
 }
