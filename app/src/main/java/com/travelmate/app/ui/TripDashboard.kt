@@ -165,7 +165,7 @@ fun TripDashboardScreen(
                 scope.launch { runCatching { TripActions.applyHotel(db, t) } }
             }, onAll = { onOpen("Trips") }, onNew = { TripUi.startForm = true; onOpen("Trips") }) }
             item { Hero(active, today, summary, onEdit = { TripUi.editId = active.id; onOpen("Trips") }, onChecklist = { onOpen("Ready") }) }
-            val phase = TripMath.phase(active, today)
+            val phase = TripPhase.of(active, today)
             val takeBack = { scope.launch { runCatching { TripActions.applyHotel(db, active) }; onTakeMeBack() }; Unit }
             // ONE obvious next action for where the traveller is in the trip
             when (phase) {

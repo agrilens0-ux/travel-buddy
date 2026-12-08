@@ -27,9 +27,6 @@ enum class TripSource { MANUAL, IMPORTED, PLANNER;
 }
 
 /** Where a trip is in time. ARCHIVED wins over the dates. */
-/** Where the traveller is in the trip story: decides the ONE obvious action on the Trip tab. */
-enum class TripPhase { NONE, BEFORE, ON, AFTER }
-
 enum class TripSection(val label: String) { ACTIVE("Active"), UPCOMING("Upcoming"), PAST("Past"), ARCHIVED("Archived") }
 
 /**
@@ -180,15 +177,6 @@ object TripMath {
         today.isAfter(t.endDay) -> TripSection.PAST
         today.isBefore(t.startDay) -> TripSection.UPCOMING
         else -> TripSection.ACTIVE
-    }
-
-    /** No trip = NONE; dates in the future or none = BEFORE; today inside the dates = ON; after the last day = AFTER. */
-    fun phase(t: Trip?, today: LocalDate): TripPhase = when {
-        t == null -> TripPhase.NONE
-        !t.hasDates -> TripPhase.BEFORE
-        today.isAfter(t.endDay) -> TripPhase.AFTER
-        today.isBefore(t.startDay) -> TripPhase.BEFORE
-        else -> TripPhase.ON
     }
 
     /** "Starts in 12 days", "Starts tomorrow", "Day 2 of 7", "Ended", "No dates yet". */

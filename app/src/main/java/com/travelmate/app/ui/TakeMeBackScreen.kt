@@ -57,6 +57,7 @@ import com.travelmate.app.logic.SafePlace
 import com.travelmate.app.logic.SafePlaces
 import com.travelmate.app.logic.Trail
 import com.travelmate.app.ui.theme.AppCard
+import com.travelmate.app.ui.theme.touchTarget
 import kotlinx.coroutines.launch
 
 /**
@@ -83,6 +84,7 @@ fun TakeMeBackScreen(db: AppDb, lang: com.travelmate.app.lang.LangManager, count
     val retrace = st.retrace
     val recording = st.recording
     var message by remember { mutableStateOf("") }
+    var more by remember { mutableStateOf(false) }
 
     // keep the screen awake while this is open and on, so the arrow keeps working while you walk
     val view = LocalView.current
@@ -112,20 +114,18 @@ fun TakeMeBackScreen(db: AppDb, lang: com.travelmate.app.lang.LangManager, count
             com.travelmate.app.ui.theme.ScreenHeader("Take me back", "GPS only: no internet, map or signal needed", com.travelmate.app.ui.theme.PageIcons.Back)
             com.travelmate.app.ui.theme.HintText("Your position never leaves the phone.")
         }
-        item {
-            if (st.enabled) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("Take me back is ON. It only runs while this screen is open.", Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
-                    androidx.compose.material3.OutlinedButton(onClick = { setState(st.turnedOff()); message = "Turned off. The GPS, compass and breadcrumbs are stopped." }) { Text("Turn off") }
-                }
-            } else AppCard(title = "Take me back is OFF") {
+        // when it is off, say so first; the on/off switch itself is under "More" at the bottom
+        if (!st.enabled) item {
+            AppCard(title = "Take me back is OFF") {
                 Text("Nothing is running: no GPS, no compass, no breadcrumbs, and the screen can turn off as usual. It stays off until you turn it on again.", style = MaterialTheme.typography.bodyMedium)
                 Button(onClick = { setState(st.turnedOn()); message = "" }) { Text("Turn on") }
             }
         }
 
-        // the hotel first: name, both addresses, directions, distance estimate, call, taxi card and the honest offline status
-        item { HotelBackSection(lang, country, pins, if (st.enabled) fix else null, onOpen) }
+        // the hotel card: name, both addresses, directions, distance, call, taxi card and the honest offline status. It comes right after the arrow
+        // (arrow and distance first, then the map, call and taxi); while the arrow is not showing it comes first
+        val hotelItem: androidx.compose.foundation.lazy.LazyListScope.() -> Unit = { item { HotelBackSection(lang, country, pins, if (st.enabled) fix else null, onOpen) } }
+        if (!(granted && st.enabled && pins.isNotEmpty())) hotelItem()
 
         if (!granted && st.enabled) item {
             AppCard(title = "Location needed") {
@@ -190,8 +190,21 @@ fun TakeMeBackScreen(db: AppDb, lang: com.travelmate.app.lang.LangManager, count
                 }
             }
 
-            // breadcrumb trail
+            if (pins.isNotEmpty()) hotelItem()
+
             item {
+                androidx.compose.material3.OutlinedButton(onClick = { more = !more }, modifier = Modifier.fillMaxWidth().touchTarget()) {
+                    Text(if (more) "Hide more" else "More: steps I walked, where I am, turn off")
+                }
+            }
+            if (more) item {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("Take me back is ON. It only runs while this screen is open.", Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+                    androidx.compose.material3.OutlinedButton(onClick = { setState(st.turnedOff()); message = "Turned off. The GPS, compass and breadcrumbs are stopped." }) { Text("Turn off") }
+                }
+            }
+            // breadcrumb trail
+            if (more) item {
                 AppCard(title = "Steps I walked") {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                         Column(Modifier.weight(1f)) {
@@ -214,7 +227,7 @@ fun TakeMeBackScreen(db: AppDb, lang: com.travelmate.app.lang.LangManager, count
             }
 
             // where am I
-            item {
+            if (more) item {
                 AppCard(title = "Where I am") {
                     val f = fix
                     if (f == null) Text("No position yet.", style = MaterialTheme.typography.bodyMedium)
