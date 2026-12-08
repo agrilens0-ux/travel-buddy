@@ -18,6 +18,7 @@ struct ExploreMapsView: View {
     @Environment(PlacesStore.self) private var places
     @Environment(NearbyStore.self) private var nearby
     @Environment(\.dynamicTypeSize) private var type
+    @Environment(AppNav.self) private var nav
     @State private var loc = LocationService()
     @State private var offline = OfflineMaps()
     @State private var net = PlannerOnline()
@@ -40,6 +41,8 @@ struct ExploreMapsView: View {
     @State private var share: ShareItems?
     @State private var importing = false
     @State private var stepsOpen = false
+    @State private var startedView = false
+    @State private var deleting: OfflineMaps.Area?
 
     private struct ShareItems: Identifiable { let id = UUID(); let items: [Any] }
 
@@ -66,6 +69,10 @@ struct ExploreMapsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.between) {
                 BrandHeader(title: "Maps & Navigation", subtitle: "Search, navigate, save & use offline", icon: "map")
+                if let h = hotel, MapsLayout.showTakeMeBack(true) {
+                    Button { nav.open("Trip", "Back") } label: { Text(MapsLayout.takeMeBackLabel(h.name)).lineLimit(2).multilineTextAlignment(.center) }
+                        .buttonStyle(GoldButtonStyle()).accessibilityIdentifier("maps-take-me-back")
+                }
                 searchBox(hits)
                 mapBlock
                 routeCard
@@ -79,11 +86,34 @@ struct ExploreMapsView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .background(Brand.obsidian.ignoresSafeArea())
-        .onAppear { loc.start() }.onDisappear { loc.stop() }
+        .onAppear { loc.start(); openStartView() }
+        .onDisappear { loc.stop(); saveView() }
+        .onChange(of: loc.here?.lat) { _, _ in if !startedView { openStartView() } }
+        .confirmationDialog("Delete this map?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), titleVisibility: .visible) {
+            Button("Delete it", role: .destructive) { if let a = deleting { nearby.deleteArea(named: a.name); offline.delete(a) }; deleting = nil }
+            Button("Keep it", role: .cancel) { deleting = nil }
+        } message: { Text(deleting.map { "\($0.name), " + MapMath.mb($0.bytes) + "." } ?? "") }
         .sheet(isPresented: $showStatus) { StatusSheet(lines: OfflineStatus.lines(online: net.online, readyAreas: readyAreas, areasWithPlaces: nearby.areaSets.count, savedPlaces: places.pins.count)) }
         .sheet(item: $draft) { d in PlaceDraftSheet(draft: d) { name, kind in saveDraft(d, name, kind) } }
         .sheet(item: $share) { s in ActivityView(items: s.items) }
         .fileImporter(isPresented: $importing, allowedContentTypes: importTypes, allowsMultipleSelection: false) { r in importFile(r) }
+    }
+
+    /// Where Maps opens: where it was left, else the hotel (zoom 12), else the last known position, else the first saved area, else the world.
+    private func openStartView() {
+        if startedView { return }
+        let d = UserDefaults.standard
+        if let raw = d.string(forKey: "maps_last_view") {
+            let p = raw.split(separator: ",").compactMap { Double($0) }
+            if p.count == 3 { startedView = true; go(p[0], p[1], zoom: p[2]); return }
+        }
+        let boxes: [[Double]] = offline.areas.filter { $0.complete }.compactMap { a in a.box.map { [$0[1], $0[0], $0[3], $0[2]] } }       // box is west, south, east, north; the rule wants south, west, north, east
+        let v = MapStart.startView(hotel: hotel.map { ($0.lat, $0.lon) }, lastKnown: loc.here.map { ($0.lat, $0.lon) }, savedBoxes: boxes)
+        if let v { startedView = true; go(v.lat, v.lon, zoom: v.zoom) }
+    }
+    private func saveView() {
+        guard startedView, zoom > 1 else { return }
+        UserDefaults.standard.set("\(center.latitude),\(center.longitude),\(zoom)", forKey: "maps_last_view")
     }
 
     private var readyAreas: Int { offline.areas.filter { $0.complete }.count }
@@ -233,12 +263,13 @@ struct ExploreMapsView: View {
     // MARK: tiles
 
     private var tiles: some View {
-        let cols = type >= .xxLarge ? 2 : 4
-        return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Space.s), count: cols), spacing: Space.s) {
+        // three tiles: Save Place | Offline Map | More (My Places and all the old Map Tools)
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Space.s), count: 3), spacing: Space.s) {
             tile("mappin.and.ellipse", "Save Place", id: "save") { draft = PlaceDraft(editing: nil, name: "", kind: places.pins.isEmpty ? "hotel" : "other", at: spot) }
             tile("arrow.down.circle", "Offline Map", id: "offline", on: panel == .offline) { panel = panel == .offline ? nil : .offline }
-            tile("star", "My Places", id: "places", on: panel == .places) { panel = panel == .places ? nil : .places }
             Menu {
+                Button { panel = panel == .places ? nil : .places } label: { Label("My Places", systemImage: "star") }
+                Divider()
                 Button { importing = true } label: { Label("Import GPX or KML", systemImage: "square.and.arrow.down") }
                 Button { exportFile(gpx: true) } label: { Label("Export GPX", systemImage: "square.and.arrow.up") }
                 Button { exportFile(gpx: false) } label: { Label("Export KML", systemImage: "square.and.arrow.up") }
@@ -246,7 +277,7 @@ struct ExploreMapsView: View {
                 Button { openOrganic() } label: { Label("Open this spot in Organic Maps", systemImage: "map") }
                 Button { openSpot("http://maps.apple.com/?ll=\(JFormat.fixed(spot.lat, 6)),\(JFormat.fixed(spot.lon, 6))&q=Marked%20spot") } label: { Label("Open this spot in Apple Maps", systemImage: "map") }
                 Button { openURLString("https://apps.apple.com/app/organic-maps-offline-map/id1567437057") } label: { Label("Get Organic Maps", systemImage: "arrow.down.app") }
-            } label: { tileLabel("wrench.and.screwdriver", "Map Tools", on: false) }.accessibilityIdentifier("maps-tile-tools")
+            } label: { tileLabel("ellipsis.circle", "More", on: panel == .places) }.accessibilityIdentifier("maps-tile-tools")
         }
     }
 
@@ -275,15 +306,24 @@ struct ExploreMapsView: View {
 
     private var offlinePanel: some View {
         BrandCard(title: "Offline Map") {
+            if let h = hotel {
+                Button("Save area around \(h.name)") { downloadBox(MapMath.boxAround(lat: h.lat, lon: h.lon, radiusKm: 2), "Around \(h.name)") }.buttonStyle(GoldButtonStyle()).accessibilityIdentifier("maps-save-hotel-area")
+                Text("One tap, about 4 km wide. Or choose another area below.").font(.footnote).foregroundStyle(Brand.muted)
+            }
+            Text("Works offline once saved. Saving needs internet.").font(.caption2).foregroundStyle(Brand.muted)
             TextField("Name", text: $areaName).brandField().foregroundStyle(Brand.ivory).accessibilityIdentifier("maps-area-name")
             Text(estimate.text).font(.footnote).foregroundStyle(Brand.ivory).accessibilityIdentifier("maps-estimate")
             Text("Free space on this phone: \(MapMath.mb(freeBytes))").font(.footnote).foregroundStyle(Brand.muted)
-            Button("Download this area") { downloadVisible() }.buttonStyle(GoldButtonStyle()).disabled(!estimate.ok).opacity(estimate.ok ? 1 : 0.5).accessibilityIdentifier("maps-download")
-            if let h = hotel { Button("Save area around my hotel") { downloadBox(MapMath.boxAround(lat: h.lat, lon: h.lon, radiusKm: 3), "Around \(h.name)") }.buttonStyle(SoftButtonStyle()) }
+            downloadButton
             if let a = offline.areas.first(where: { !$0.complete }) { ProgressView(value: Double(a.percent), total: 100).tint(Brand.gold); Text("Downloading \"\(a.name)\": \(a.percent)%").font(.footnote).foregroundStyle(Brand.ivory) }
             if !offline.message.isEmpty { Text(offline.message).font(.footnote).foregroundStyle(Brand.ivory) }
             Text("Up to 3,000 tiles and 50 MB per download, only when you ask. The map data is free (OpenFreeMap). iOS decides whether downloads may use mobile data.").font(.caption2).foregroundStyle(Brand.muted)
         }
+    }
+
+    @ViewBuilder private var downloadButton: some View {
+        let b = Button("Download this area") { downloadVisible() }.disabled(!estimate.ok).opacity(estimate.ok ? 1 : 0.5).accessibilityIdentifier("maps-download")
+        if hotel == nil { b.buttonStyle(GoldButtonStyle()) } else { b.buttonStyle(SoftButtonStyle()) }
     }
 
     private func downloadVisible() {
@@ -348,15 +388,23 @@ struct ExploreMapsView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(a.name).font(.subheadline.weight(.semibold)).foregroundStyle(Brand.ivory)
                         let n = nearby.areaSets.first { $0.name == a.name }?.places.count ?? 0
-                        Text((a.complete ? MapMath.mb(a.bytes) : "Downloading \(a.percent)%") + (n > 0 ? " · \(n) places work offline" : "")).font(.caption).foregroundStyle(Brand.muted)
+                        Text((a.complete ? MapMath.mb(a.bytes) : "Downloading \(a.percent)%") + (n > 0 ? " · \(n) places work offline" : "") + countryText(a)).font(.caption).foregroundStyle(Brand.muted)
                     }
                     Spacer(minLength: 0)
                     if let b = a.box { Button { go((b[1] + b[3]) / 2, (b[0] + b[2]) / 2, zoom: 12) } label: { Image(systemName: "scope").foregroundStyle(Brand.gold).frame(width: Space.minTouch, height: Space.minTouch) }.accessibilityLabel("Show \(a.name)") }
-                    Button { nearby.deleteArea(named: a.name); offline.delete(a) } label: { Image(systemName: "trash").foregroundStyle(Brand.gold).frame(width: Space.minTouch, height: Space.minTouch) }.accessibilityLabel("Delete \(a.name)")
+                    Button { deleting = a } label: { Image(systemName: "trash").foregroundStyle(Brand.gold).frame(width: Space.minTouch, height: Space.minTouch) }.accessibilityLabel("Delete \(a.name)")
                 }
             }
             Text("Offline areas are saved in the Standard style. The Bright and Light styles need internet.").font(.caption2).foregroundStyle(Brand.muted)
         }
+    }
+
+    /// The country of the CENTRE of a saved map (nearest bundled city, an approximation), as " · Vietnam". Nothing when unknown.
+    private func countryText(_ a: OfflineMaps.Area) -> String {
+        guard let b = a.box, b.count == 4 else { return "" }
+        let iso = CountryAt.forSavedMap(box: [b[1], b[0], b[3], b[2]], fallback: "")
+        if iso.isEmpty { return "" }
+        return Locale(identifier: "en").localizedString(forRegionCode: iso.uppercased()).map { " · " + $0 } ?? ""
     }
 
     // MARK: map tools

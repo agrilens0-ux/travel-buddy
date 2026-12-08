@@ -29,6 +29,8 @@ private func tileIcon(_ key: String) -> String {
     case Nearby.CLUB: return "party.popper"
     case Nearby.BAR: return "wineglass"
     case Nearby.FIRE: return "flame.fill"
+    case Nearby.TOILET: return "toilet"
+    case Nearby.TAXI: return "car"
     default: return "mappin"
     }
 }
@@ -128,7 +130,7 @@ struct NearbyView: View {
         .onAppear {
             loc.stopAfterFix = true; loc.start()
             if let i = initial, Nearby.allKeys.contains(i) { openKey(i) }
-            if let id = openId, let p = store.saved.places.first(where: { $0.id == id }) { key = Nearby.tiles.first { Nearby.select($0.0, [p]).count == 1 }?.0 ?? Nearby.FOOD; selected = p }
+            if let id = openId, let p = store.saved.places.first(where: { $0.id == id }) { key = Nearby.tiles.first { Nearby.select($0.0, [p]).count == 1 }?.0 ?? Nearby.FOOD; if !Self.quick.contains(key) { moreOpen = true }; selected = p }
         }.onDisappear { loc.stop() }
         .sheet(item: $selected) { p in
             let d = ref.map { Nav.distanceM($0, LatLon(p.lat, p.lon)) }
@@ -137,13 +139,13 @@ struct NearbyView: View {
     }
 
     private func openKey(_ k: String) {
-        if Nearby.moreTiles.contains(where: { $0.0 == k }) { moreOpen = true }
+        if !Self.quick.contains(k) { moreOpen = true }       // a tile that is not one of the six big buttons lives under "More places"
         key = k; transportKind = ""
     }
 
     private func emptyText(_ none: Bool) -> String {
         if !Nearby.moreNeeded(key).isEmpty && !none && !store.saved.places.contains(where: { Nearby.moreNeeded(key).contains($0.category) }) { return "Not downloaded yet. Use the button above to download this kind of place near you." }
-        if none { return "Press update while online to save places in this category." }
+        if none { return NetState.shared.up ? "Tap \"Update places\" above. The list is then saved on your phone and works with no internet." : "Connect to the internet, then tap \"Update places\". The list is then saved and works offline." }
         if key == Nearby.VEG { return "No food place nearby is marked vegetarian or vegan on the map, and no other food places are saved. Try a wider distance." }
         return "No place of this kind in the saved list. Try a wider distance."
     }
@@ -165,22 +167,36 @@ struct NearbyView: View {
         }
     }
 
+    /// The six big buttons first (Food, Pharmacy, ATM, Hospital, Toilet, Taxi). Every other tile opens under "More places".
+    private static let quick = [Nearby.FOOD, Nearby.PHARMACY, Nearby.ATM, Nearby.HOSPITAL, Nearby.TOILET, Nearby.TAXI]
+
     private func tileGrid() -> some View {
-        let all = Nearby.tiles.map { (key: $0.0, label: $0.1) } + (moreOpen ? Nearby.moreTiles.map { (key: $0.0, label: $0.1) } : [])
-        return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Space.s), count: 3), spacing: Space.s) {
-            ForEach(all, id: \.key) { t in
-                let on = t.key == key || (t.key == Nearby.MORE && moreOpen)
-                Button {
-                    if t.key == Nearby.MORE { moreOpen.toggle() } else { key = t.key; transportKind = "" }
-                } label: {
+        let labels = Dictionary((Nearby.tiles + Nearby.moreTiles).map { ($0.0, $0.1) }, uniquingKeysWith: { a, _ in a })
+        let others = Nearby.tiles.map { $0.0 }.filter { !Self.quick.contains($0) && $0 != Nearby.MORE } + Nearby.moreTiles.map { $0.0 }
+        return VStack(spacing: Space.s) {
+            tileRows(Self.quick, labels)
+            Button { moreOpen.toggle() } label: {
+                HStack { Image(systemName: moreOpen ? "chevron.up" : "ellipsis"); Text(moreOpen ? "Fewer places" : "More places: hotels, sights, veg food, bars...").lineLimit(2).multilineTextAlignment(.leading) }
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(Brand.ivory).frame(maxWidth: .infinity, minHeight: Space.minTouch)
+                    .background(RoundedRectangle(cornerRadius: 16).stroke(Brand.gold.opacity(0.5), lineWidth: 1))
+            }.buttonStyle(.plain).accessibilityIdentifier("nearby-tile-MORE")
+            if moreOpen { tileRows(others, labels) }
+        }
+    }
+
+    private func tileRows(_ keys: [String], _ labels: [String: String]) -> some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Space.s), count: 3), spacing: Space.s) {
+            ForEach(keys, id: \.self) { k in
+                let on = k == key
+                Button { key = k; transportKind = "" } label: {
                     VStack(spacing: 4) {
-                        Image(systemName: tileIcon(t.key)).font(.title3)
-                        Text(t.label).font(.caption.weight(.semibold)).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.8)
+                        Image(systemName: tileIcon(k)).font(.title3)
+                        Text(labels[k] ?? k).font(.caption.weight(.semibold)).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.8)
                     }
                     .foregroundStyle(on ? Brand.ink : Brand.ivory).frame(maxWidth: .infinity, minHeight: 72).padding(.horizontal, 4)
                     .background(on ? AnyShapeStyle(Brand.goldGradient) : AnyShapeStyle(Brand.card), in: RoundedRectangle(cornerRadius: 16))
                     .overlay(RoundedRectangle(cornerRadius: 16).stroke(Brand.gold.opacity(on ? 0 : 0.18), lineWidth: 1))
-                }.buttonStyle(.plain).accessibilityIdentifier("nearby-tile-" + t.key).accessibilityAddTraits(on ? .isSelected : [])
+                }.buttonStyle(.plain).accessibilityIdentifier("nearby-tile-" + k).accessibilityAddTraits(on ? .isSelected : [])
             }
         }
     }
@@ -398,14 +414,14 @@ struct PlaceSheet: View {
                     if let r = wref {
                         if let t = wikiText { Text(t).foregroundStyle(Brand.ivory) }
                         else {
-                            Button(wikiBusy ? "Loading…" : "Read the Wikipedia summary") {
+                            Button(wikiBusy ? "Loading…" : (NetState.shared.up ? "Read the Wikipedia summary" : "Read the Wikipedia summary (needs internet)")) {
                                 wikiBusy = true; wikiMsg = ""
                                 Task {
                                     do { wikiText = try await store.fetchWikiSummary(lang: r.0, title: r.1); if wikiText == nil { wikiMsg = "No Wikipedia text found." } }
                                     catch let e as NearbyError { wikiMsg = e.message } catch { wikiMsg = "Could not load." }
                                     wikiBusy = false
                                 }
-                            }.foregroundStyle(Brand.gold).disabled(wikiBusy)
+                            }.foregroundStyle(Brand.gold).disabled(wikiBusy || !NetState.shared.up)
                         }
                         if !wikiMsg.isEmpty { Text(wikiMsg).font(.footnote).foregroundStyle(Brand.muted) }
                         if wikiText != nil { Text("Source: Wikipedia (CC BY-SA).").font(.caption2).foregroundStyle(Brand.muted) }
@@ -416,12 +432,12 @@ struct PlaceSheet: View {
                         if !info.phone.isEmpty { Button("Call") { openLink("tel://" + info.phone.filter { $0.isNumber || $0 == "+" }, "This phone cannot make calls.") }.buttonStyle(outlined) }
                         if info.website.hasPrefix("http") { Button("Website") { openLink(info.website, "No browser is installed.") }.buttonStyle(outlined) }
                     }
-                    Button("See reviews on Google Maps") { openLink(Nearby.googleMapsUrl(p.name, lat: p.lat, lon: p.lon), "No browser or maps app is installed.") }.buttonStyle(outlined)
+                    Button(NetState.shared.up ? "See reviews on Google Maps" : "See reviews on Google Maps (needs internet)") { openLink(Nearby.googleMapsUrl(p.name, lat: p.lat, lon: p.lon), "No browser or maps app is installed.") }.buttonStyle(outlined).disabled(!NetState.shared.up)
                     Text("Travel Buddy has no Google reviews of its own and sends nothing to Google. This button opens Google Maps in your browser or Maps app, and only then Google sees the place name and spot.").font(.caption2).foregroundStyle(Brand.muted)
                     Button(pinned ? "Saved in My places" : "Save to my places") {
                         if pinsStore.add(name: p.name, at: LatLon(p.lat, p.lon), kind: "other", note: Nearby.describe(p.name, p.category, info)) { pinned = true }
                     }.buttonStyle(outlined).disabled(pinned)
-                    Button("Public transport there") { openLink(Wiki.transitUrl(lat: p.lat, lon: p.lon), "No app can open public transport directions.") }.foregroundStyle(Brand.gold)
+                    Button(NetState.shared.up ? "Public transport there" : "Public transport there (needs internet)") { openLink(Wiki.transitUrl(lat: p.lat, lon: p.lon), "No app can open public transport directions.") }.foregroundStyle(Brand.gold).disabled(!NetState.shared.up)
                     if !fail.isEmpty { Text(fail).font(.footnote).foregroundStyle(Brand.danger) }
 
                     Text("My rating and note").font(Brand.display(22)).foregroundStyle(Brand.ivory).padding(.top, 8)

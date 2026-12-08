@@ -39,7 +39,7 @@ struct GuideTab: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(name(iso)).font(Brand.display(24, weight: .bold)).foregroundStyle(Brand.ivory).accessibilityIdentifier("guide-country")
-                    Text("Works offline, already on your phone").font(.footnote).foregroundStyle(Brand.muted)
+                    Text("Works offline. Already on your phone.").font(.footnote).foregroundStyle(Brand.muted)
                 }
                 Spacer(minLength: 8)
                 Menu {
@@ -68,6 +68,7 @@ struct GuideTab: View {
     // MARK: Ask AI
 
     @ViewBuilder private func askAi() -> some View {
+        Text(NetState.shared.up ? "Needs internet and your own AI key." : "Needs internet. You are offline now.").font(.footnote).foregroundStyle(Brand.muted)
         if !ai.hasKey() {
             BrandCard(title: "Optional") {
                 Text("Add your key in AI settings to ask questions, plan your day and more. The Country guide works without it.").foregroundStyle(Brand.ivory)

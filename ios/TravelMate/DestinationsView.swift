@@ -151,6 +151,7 @@ private struct PageHeader: View {
 /// and the Filters sheet. The last filter (not the typed search) is remembered.
 struct DestinationsView: View {
     @Environment(AppModel.self) private var model
+    @Environment(TripsModel.self) private var trips
     /// Opens the Trip planner for a country code. Places show the planner buttons only when this is given.
     var onOpenPlanner: ((String) -> Void)? = nil
     /// Opened from the old Seasons link: start on the This month chip.
@@ -167,12 +168,15 @@ struct DestinationsView: View {
         let wish = WishlistStore.shared(directory: model.stores?.root ?? FileManager.default.temporaryDirectory)
         let known = Set(all.map { $0.id })
         let hearted = wish.ids.filter { known.contains($0) }                 // places that still exist, in the order they were added
-        let shown = Destinations.browse(all, filter, nowMonth: month, query: query, wishIds: hearted)
+        let browsed = Destinations.browse(all, filter, nowMonth: month, query: query, wishIds: hearted)
+        // with an active trip, the places of the trip's country come first (only when nothing is typed or filtered)
+        let shown = (query.trimmingCharacters(in: .whitespaces).isEmpty && filter.activeCount == 0 && !filter.wishlistOnly) ? Destinations.countryFirst(browsed, trips.active()?.country) : browsed
         let names = hearted.compactMap { Destinations.byId(all, $0)?.name }
         ScrollView {
             LazyVStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 10) {
-                    BrandHeader(title: "Destinations", subtitle: "Explore places, plan & get travel ideas", icon: "globe.europe.africa")
+                    BrandHeader(title: "Places", subtitle: "Explore places, plan & get travel ideas", icon: "globe.europe.africa")
+                    Text("Works offline. Photos and text are on your phone.").font(.footnote).foregroundStyle(Brand.muted)
                     searchField
                     chipRow(heartedCount: hearted.count)
                     if filter.activeCount > 0 || !query.isEmpty {
@@ -194,10 +198,7 @@ struct DestinationsView: View {
                         HeartButton(on: wish.contains(s.id), name: s.name) { wish.toggle(s.id) }.padding(10)
                     }
                 }
-                NavigationLink { MonthGuideView(onOpenPlanner: onOpenPlanner) } label: {
-                    Text("Where to go, month by month").font(.system(size: 15, weight: .medium)).foregroundStyle(Brand.goldBright).frame(maxWidth: .infinity, minHeight: Space.minTouch)
-                        .overlay(Capsule().stroke(Brand.gold.opacity(0.5), lineWidth: 1))
-                }.buttonStyle(.plain).accessibilityIdentifier("places-month-guide")
+                // the old "Where to go, month by month" screen is not reachable any more: the Filters sheet picks any month
                 DestinationFooter().padding(.top, 8)
             }
             .padding(16)
@@ -440,8 +441,8 @@ struct DestinationDetailView: View {
                         }.buttonStyle(.plain)
                     }
                     if let p = CompareStores.data()?.place(s.id) {
-                        Button("Hotels in \(p.hotelText)") { nav.compareRequest = .hotelsInPlace(id: s.id, name: s.name); nav.open("Trip", "Compare") }.buttonStyle(SoftButtonStyle()).accessibilityIdentifier("place-hotels")
-                        if !p.iata.isEmpty { Button("Flights to \(p.hotelText)") { nav.compareRequest = .flightsToPlace(id: s.id, name: s.name); nav.open("Trip", "Compare") }.buttonStyle(SoftButtonStyle()).accessibilityIdentifier("place-flights") }
+                        Button("Hotels in \(p.hotelText)") { nav.compareRequest = .hotelsInPlace(id: s.id, name: s.name); nav.push("Compare") }.buttonStyle(SoftButtonStyle()).accessibilityIdentifier("place-hotels")
+                        if !p.iata.isEmpty { Button("Flights to \(p.hotelText)") { nav.compareRequest = .flightsToPlace(id: s.id, name: s.name); nav.push("Compare") }.buttonStyle(SoftButtonStyle()).accessibilityIdentifier("place-flights") }
                     }
                     ShareLink(item: Destinations.shareText(s), subject: Text("Share \(s.name)")) {
                         HStack(spacing: 8) { Image(systemName: "square.and.arrow.up").foregroundStyle(Brand.gold); Text("Share").font(.system(size: 15)).foregroundStyle(Brand.goldBright) }

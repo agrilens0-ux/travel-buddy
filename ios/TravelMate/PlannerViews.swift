@@ -98,6 +98,7 @@ struct TripPlannerView: View {
     @State private var open: [Int: Bool] = [:]
     @State private var status = ""
     @State private var viewing: SavedPlan?
+    @State private var deleting: SavedPlan?
     @State private var addDayFor: Int?
     @State private var aiPending: AiPending?
     @State private var working = false
@@ -128,6 +129,7 @@ struct TripPlannerView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 12) {
                 header
+                Text("Works offline. The AI plan note is the only part that needs internet.").font(.footnote).foregroundStyle(Brand.muted)
                 Text(planner.honestNote).font(.footnote).foregroundStyle(Brand.muted)
                 chooser(iso: iso, name: name)
                 if let plan {
@@ -152,7 +154,7 @@ struct TripPlannerView: View {
                         saved.add(SavedPlan(id: 0, country: iso, title: "\(name), \(plan.days.count) days", days: plan.days.count, travellers: travellers, ai: false, text: text, savedAt: nowMs()))
                         status = saved.saveFailed ? "Could not save on this phone." : "Saved. Find it under Saved plans below."
                     }.buttonStyle(GoldButtonStyle())
-                    Button("Compare flights and hotels") { nav.compareRequest = .fromPlanner(kind: .flights, cc: iso, cities: [], start: nil, end: nil, adults: travellers); nav.open("Trip", "Compare") }
+                    Button("Compare flights and hotels") { nav.compareRequest = .fromPlanner(kind: .flights, cc: iso, cities: [], start: nil, end: nil, adults: travellers); nav.push("Compare") }      // opened on top of the Planner: Back returns to the Planner, not to the Trip tab
                         .buttonStyle(SoftButtonStyle()).accessibilityIdentifier("planner-compare")
                 } else {
                     BrandCard(title: "No built-in plan for \(name) yet") {
@@ -171,6 +173,10 @@ struct TripPlannerView: View {
         .navigationTitle("Trip Planner").navigationBarTitleDisplayMode(.inline)
         .onAppear { if let c = initialCountry, !c.isEmpty { country = c.lowercased() } }
         .sheet(item: $viewing) { s in viewer(s) }
+        .confirmationDialog("Delete this plan?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), titleVisibility: .visible) {
+            Button("Delete it", role: .destructive) { if let d = deleting { saved.delete(d.id) }; deleting = nil }
+            Button("Keep it", role: .cancel) { deleting = nil }
+        } message: { Text(deleting?.title ?? "") }
         .sheet(isPresented: Binding(get: { addDayFor != nil }, set: { if !$0 { addDayFor = nil } })) {
             if let idx = addDayFor, let d = planner.forCountry(iso, days: days)?.days[safe: idx] {
                 AddDaySheet(dayNumber: idx + 1, defaultDate: Calendar.current.date(byAdding: .day, value: idx, to: Date()) ?? Date()) { dateText in
@@ -280,7 +286,7 @@ struct TripPlannerView: View {
             Text((s.ai ? "AI plan note" : "Built-in plan") + " · \(s.travellers) traveller\(plural(s.travellers)) · saved " + dateText(Date(timeIntervalSince1970: Double(s.savedAt) / 1000))).font(.footnote).foregroundStyle(Brand.muted)
             HStack(spacing: 18) {
                 Button("Open") { viewing = s }.foregroundStyle(Brand.gold)
-                Button("Delete") { saved.delete(s.id) }.foregroundStyle(Brand.gold)
+                Button("Delete") { deleting = s }.foregroundStyle(Brand.gold)
             }
         }
     }
