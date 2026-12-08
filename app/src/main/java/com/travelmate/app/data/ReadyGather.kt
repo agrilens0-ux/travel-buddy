@@ -73,6 +73,7 @@ object ReadyGather {
             planCount = myEvents.size,
             currencyNeeded = cur != null && cur != rates.homeCurrency, ratesAgeDays = rates.ageDays(),
             passportExpiry = mine.filter { it.type.equals("Passport", true) && it.expiryDay != null }.maxOfOrNull { it.expiryDay!! }?.let { LocalDate.ofEpochDay(it) },
+            hasPassportDoc = has("Passport"),
             hasVisaDoc = has("Visa"),
             hasInsuranceDoc = has("Insurance") || titled("insurance"),
             hasFlightBooking = has("Ticket") || titled("flight", "boarding") || myEvents.any { it.title.contains("flight", true) || it.title.contains("fly ", true) },

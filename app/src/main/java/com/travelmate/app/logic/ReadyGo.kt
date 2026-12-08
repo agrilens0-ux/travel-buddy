@@ -19,6 +19,8 @@ data class ReadyFacts(
     val currencyNeeded: Boolean = false, val ratesAgeDays: Long? = null,
     /** Latest expiry day of a saved passport, or null. */
     val passportExpiry: LocalDate? = null,
+    /** A passport is saved (with or without an expiry date). */
+    val hasPassportDoc: Boolean = false,
     val hasVisaDoc: Boolean = false, val hasInsuranceDoc: Boolean = false, val hasFlightBooking: Boolean = false,
     val hasHotelDoc: Boolean = false, val hasHotelPin: Boolean = false,
     val contacts: Int = 0, val medicalFilled: Boolean = false,
@@ -68,9 +70,10 @@ object ReadyGo {
         if (trip.hasDates) trip.endDay else if (trip.plannedDays > 0) today.plusDays(trip.plannedDays.toLong() - 1) else null
 
     /** Compares the passport expiry with the END of the trip. Never a universal rule: says "check this country's rule" unless one is verified. */
-    fun passport(expiry: LocalDate?, trip: Trip, today: LocalDate, rules: Map<String, Int> = verifiedPassportMonths): ReadyCheck {
+    fun passport(expiry: LocalDate?, trip: Trip, today: LocalDate, rules: Map<String, Int> = verifiedPassportMonths, hasDoc: Boolean = false): ReadyCheck {
         val title = "Passport valid for this trip"
-        if (expiry == null) return ReadyCheck(PASSPORT, title, false, G_DOCS, "No passport saved. Add it in Documents with its expiry date.")
+        if (expiry == null) return ReadyCheck(PASSPORT, title, false, G_DOCS,
+            if (hasDoc) "Your passport is saved, but it has no expiry date. Open it in Documents and add the date." else "No passport saved. Add it in Documents with its expiry date.")
         val fmt = expiry.toString()
         if (!expiry.isAfter(today)) return ReadyCheck(PASSPORT, title, false, G_DOCS, "Your passport expired on $fmt.")
         val end = tripEnd(trip, today)
@@ -91,7 +94,7 @@ object ReadyGo {
     fun evaluate(f: ReadyFacts, trip: Trip, today: LocalDate): List<ReadyCheck> {
         val place = f.countryName.ifBlank { "this trip" }
         val out = ArrayList<ReadyCheck>()
-        out += passport(f.passportExpiry, trip, today)
+        out += passport(f.passportExpiry, trip, today, hasDoc = f.hasPassportDoc)
         val visaOk = f.hasVisaDoc || VISA in f.manual
         out += ReadyCheck(VISA, "Visa and entry requirements checked", visaOk, G_DOCS,
             if (f.hasVisaDoc) "A visa is saved in Documents." else if (VISA in f.manual) "You ticked this as checked." else "Check the entry rules for $place on the official government site, then tick this or save the visa.")

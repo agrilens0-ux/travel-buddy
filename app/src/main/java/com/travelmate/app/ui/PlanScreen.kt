@@ -220,8 +220,10 @@ fun PlanScreen(db: AppDb, remind: Boolean, onOpen: (String, String) -> Unit = { 
     // ---- actions ----
     fun openAdd(day: LocalDate = selDay) {
         val d = PlanDraft(null, viewZone)
-        d.day = if (day.isBefore(today)) today else day
-        d.start = java.time.LocalTime.now().plusHours(1).withMinute(0).toString().take(5)
+        // the next full hour on the clock the form shows (destination or phone), not always the phone's
+        val (dd, tt) = PlanLogic.defaultStart(Instant.now(), viewZone, day.takeIf { !it.isBefore(today) })
+        d.day = dd
+        d.start = tt.toString().take(5)
         draft = d; openKey = null
     }
     fun openEdit(o: PlanOcc) {

@@ -31,7 +31,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.travelmate.app.data.DocumentItem
 import com.travelmate.app.logic.PlanFile
@@ -71,6 +74,18 @@ class PlanDraft(val editingId: Long?, val zone: ZoneId) {
     var leaveAlert by mutableStateOf(false)
     var error by mutableStateOf("")
     var oldStatusKeep by mutableStateOf(false)
+}
+
+/** A time box that selects what is in it when tapped, so typing replaces the suggested time instead of being added to it; "1430" becomes 14:30. */
+@Composable
+private fun TimeField(value: String, onChange: (String) -> Unit, label: String, modifier: Modifier) {
+    var tf by remember { mutableStateOf(TextFieldValue(value)) }
+    if (tf.text != value) tf = TextFieldValue(value, TextRange(value.length))
+    OutlinedTextField(
+        tf, { n -> val t = PlanLogic.autoColon(n.text); tf = if (t == n.text) n else TextFieldValue(t, TextRange(t.length)); onChange(t) },
+        label = { Text(label) }, singleLine = true,
+        modifier = modifier.onFocusChanged { if (it.isFocused) tf = tf.copy(selection = TextRange(0, tf.text.length)) },
+    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -119,8 +134,8 @@ internal fun PlanForm(
             }, modifier = Modifier.touchTarget()) { Text("Other date") }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(Space.S), modifier = Modifier.fillMaxWidth()) {
-            OutlinedTextField(d.start, { d.start = it }, label = { Text("Starts, e.g. 14:30") }, singleLine = true, modifier = Modifier.weight(1f))
-            OutlinedTextField(d.end, { d.end = it }, label = { Text("Ends (optional)") }, singleLine = true, modifier = Modifier.weight(1f))
+            TimeField(d.start, { d.start = it }, "Starts, e.g. 14:30", Modifier.weight(1f))
+            TimeField(d.end, { d.end = it }, "Ends (optional)", Modifier.weight(1f))
         }
         Text("Length", style = MaterialTheme.typography.labelLarge)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.S)) {
@@ -131,6 +146,8 @@ internal fun PlanForm(
                 }, modifier = Modifier.touchTarget()) { Text(PlanLogic.durationLabel(m.toLong())) }
             }
         }
+        val shownZone = zones.firstOrNull { it.id == d.zoneId } ?: zones.first()
+        HintText("Times are on the clock of ${if (shownZone.id == dest.id && zones.size > 1) "your destination" else "your phone"} (${shownZone.id.substringAfter('/').replace('_', ' ')}).")
         if (zones.size > 1) {
             Text("These times are in", style = MaterialTheme.typography.labelLarge)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.S)) {

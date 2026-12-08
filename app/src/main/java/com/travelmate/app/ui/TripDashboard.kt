@@ -76,6 +76,8 @@ import com.travelmate.app.logic.ReadinessInput
 import com.travelmate.app.logic.ReadyCheck
 import com.travelmate.app.logic.Trip
 import com.travelmate.app.logic.TripMath
+import com.travelmate.app.logic.TripPhase
+import androidx.compose.ui.text.style.TextAlign
 import com.travelmate.app.logic.TripReadiness
 import com.travelmate.app.maps.MapOffline
 import com.travelmate.app.money.RateStore
@@ -140,24 +142,8 @@ fun TripDashboardScreen(
         val t = active ?: run { ready = null; return@LaunchedEffect }
         com.travelmate.app.data.ReadyGather.install(ctx, maps)      // the Ready-to-go checks: the hero, the tile and the Ready page share them
         ready = withContext(Dispatchers.IO) {
-            runCatching {
-                val code = t.country.ifBlank { country.orEmpty() }
-                val first = LangData.suggest(code).firstOrNull()
-                val have = runCatching { lang.downloaded() }.getOrDefault(emptySet())
-                val areas = runCatching { maps.list() }.getOrDefault(emptyList())
-                val passport = db.documents().all().first().filter { it.type == "Passport" && it.expiryDay != null }.maxOfOrNull { it.expiryDay!! }
-                val cur = CurrencyLogic.currencyOf(code)
-                val input = ReadinessInput(
-                    needsLanguage = first != null, languageReady = first != null && first in have,
-                    speechApplicable = first != null && VoskModels.entry(first) != null, speechReady = first != null && VoskModels.isInstalled(ctx, first),
-                    mapSaved = areas.any { it.complete && it.country.equals(code, true) },
-                    currencyNeeded = cur != null && cur != rates.homeCurrency, ratesAgeDays = rates.ageDays(),
-                    passportDaysLeft = passport?.let { ExpiryLogic.daysLeft(it, LocalDate.now()) },
-                    contacts = db.contacts().all().first().size, backupDaysAgo = BackupInfo.daysAgo(ctx),
-                    notificationsOn = NotificationManagerCompat.from(ctx).areNotificationsEnabled(),
-                )
-                TripReadiness.run(ReadinessContext(t, LocalDate.now(), input))
-            }.getOrNull()
+            // the Ready page's own checks (installed above) are the whole list, so nothing else needs gathering here
+            runCatching { TripReadiness.run(ReadinessContext(t, LocalDate.now(), null)) }.getOrNull()
         }
     }
 
@@ -179,9 +165,26 @@ fun TripDashboardScreen(
                 scope.launch { runCatching { TripActions.applyHotel(db, t) } }
             }, onAll = { onOpen("Trips") }, onNew = { TripUi.startForm = true; onOpen("Trips") }) }
             item { Hero(active, today, summary, onEdit = { TripUi.editId = active.id; onOpen("Trips") }, onChecklist = { onOpen("Ready") }) }
-            item { GoldButton("Take me back to my hotel", Icons.Filled.Navigation) { scope.launch { runCatching { TripActions.applyHotel(db, active) }; onTakeMeBack() } } }
-            item { OutlinedButton(onClick = { onOpen("WayBack") }, modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = Space.MinTouch)) { Text("Way back on the map") } }
-            item { GetReadyCard(maps, { _, s -> onOpen(s) }, showWhenReady = true) }
+            val phase = TripMath.phase(active, today)
+            val takeBack = { scope.launch { runCatching { TripActions.applyHotel(db, active) }; onTakeMeBack() }; Unit }
+            // ONE obvious next action for where the traveller is in the trip
+            when (phase) {
+                TripPhase.ON -> {
+                    item { GoldButton("Take me back to my hotel", Icons.Filled.Navigation, takeBack) }
+                    item { OutlinedButton(onClick = { onOpen("WayBack") }, modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = Space.MinTouch)) { Text("Way back on the map") } }
+                    item { NextCard(next, onOpen = { onOpen("Plan") }, title = "Next up today") }
+                    item { DaysBlock(active, myEvents, today, onAdd = { onOpen("Plan") }, title = "Today's plan") }
+                }
+                TripPhase.AFTER -> {
+                    item { FreeUpCard(lang, maps) }
+                    item { GoldButton("Start a new trip", Icons.Filled.Luggage) { TripUi.startForm = true; onOpen("Trips") } }
+                    item { BackRow(takeBack) { onOpen("WayBack") } }
+                }
+                else -> {
+                    item { GoldButton("Get ready for this trip", Icons.Filled.Luggage) { onOpen("Ready") } }
+                    item { BackRow(takeBack) { onOpen("WayBack") } }
+                }
+            }
             item {
                 val tiles = listOf(
                     Tile(Icons.Filled.CalendarMonth, "My plan", if (eventsN == null) "Checking..." else count(myEvents.size, "activity", "activities", "Nothing yet")) { onOpen("Plan") },
@@ -206,11 +209,13 @@ fun TripDashboardScreen(
                     }
                 }
             }
-            item { NextCard(next, onOpen = { onOpen("Plan") }) }
-            item { DaysBlock(active, myEvents, today, onAdd = { onOpen("Plan") }) }
+            if (phase != TripPhase.ON) {
+                item { NextCard(next, onOpen = { onOpen("Plan") }) }
+                item { DaysBlock(active, myEvents, today, onAdd = { onOpen("Plan") }) }
+            }
         } else {
             item { EmptyState(hasTrips = trips.isNotEmpty(), onStart = { TripUi.startForm = true; onOpen("Trips") }, onImport = { onOpen("Trips") }) }
-            item { GoldButton("Take me back to my hotel", Icons.Filled.Navigation) { onTakeMeBack() } }
+            item { OutlinedButton(onClick = onTakeMeBack, modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = Space.MinTouch)) { Icon(Icons.Filled.Navigation, null); Text("  Take me back to my hotel") } }
             item {
                 AppCard(title = "My trip tools") {
                     TripHubData.items.filter { it.sub != "PickupCard" }.forEach { NavRow(it.icon, it.title, it.hint) { onOpen(it.sub) } }
@@ -333,11 +338,19 @@ private fun TileBox(t: Tile, modifier: Modifier) {
 }
 
 @Composable
-private fun NextCard(next: com.travelmate.app.logic.NextActivity?, onOpen: () -> Unit) {
+private fun BackRow(onBack: () -> Unit, onWayBack: () -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Space.S), modifier = Modifier.fillMaxWidth()) {
+        OutlinedButton(onClick = onBack, modifier = Modifier.weight(1f).defaultMinSize(minHeight = Space.MinTouch)) { Text("Take me back", textAlign = TextAlign.Center) }
+        OutlinedButton(onClick = onWayBack, modifier = Modifier.weight(1f).defaultMinSize(minHeight = Space.MinTouch)) { Text("Way back (map)", textAlign = TextAlign.Center) }
+    }
+}
+
+@Composable
+private fun NextCard(next: com.travelmate.app.logic.NextActivity?, onOpen: () -> Unit, title: String = "Next scheduled activity") {
     AppCard(accent = Color(0xFF17140D)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S)) {
             Icon(Icons.Filled.CalendarMonth, null, tint = Brand.Gold)
-            Text("Next scheduled activity", style = MaterialTheme.typography.titleSmall, color = Brand.Gold, modifier = Modifier.weight(1f))
+            Text(title, style = MaterialTheme.typography.titleSmall, color = Brand.Gold, modifier = Modifier.weight(1f))
             if (next != null) Text(next.whenText, style = MaterialTheme.typography.labelLarge, color = Brand.GoldBright, modifier = Modifier.clip(RoundedCornerShape(50)).background(Color(0x33D8B768)).padding(horizontal = Space.M, vertical = Space.Xs))
         }
         if (next == null) {
@@ -358,12 +371,12 @@ private fun NextCard(next: com.travelmate.app.logic.NextActivity?, onOpen: () ->
 }
 
 @Composable
-private fun DaysBlock(t: Trip, events: List<com.travelmate.app.data.Event>, today: LocalDate, onAdd: () -> Unit) {
+private fun DaysBlock(t: Trip, events: List<com.travelmate.app.data.Event>, today: LocalDate, onAdd: () -> Unit, title: String = "Day by day") {
     val days = remember(t.id, t.startDay, t.endDay, t.plannedDays) { TripMath.dayList(t) }
     if (days.isEmpty()) return
     var sel by remember(t.id) { mutableIntStateOf((TripMath.currentDay(t, today) ?: 1) - 1) }
     val d = days[sel.coerceIn(0, days.lastIndex)]
-    AppCard(title = "Day by day") {
+    AppCard(title = title) {
         LazyRow(horizontalArrangement = Arrangement.spacedBy(Space.S)) {
             items(days, key = { it.number }) { day ->
                 val on = day.number - 1 == sel
