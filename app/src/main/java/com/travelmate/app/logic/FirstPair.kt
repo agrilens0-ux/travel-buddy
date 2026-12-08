@@ -2,6 +2,19 @@ package com.travelmate.app.logic
 
 import com.travelmate.app.lang.LangData
 
+/** One permission moment: the first tap on the mic asks for the microphone only; the notification permission is asked later. */
+object ListenPermissions {
+    /** What the first mic tap asks for (never the notification permission). */
+    fun atFirstMicTap(sdk: Int): List<String> = listOf("microphone")
+
+    /**
+     * Ask for notifications once, and only after listening really went on in the background (the screen went off, or the app was left,
+     * while listening). Android 13 and later only; never again after one ask.
+     */
+    fun askNotificationsNow(sdk: Int, granted: Boolean, leftWhileListening: Boolean, alreadyAsked: Boolean): Boolean =
+        sdk >= 33 && !granted && leftWhileListening && !alreadyAsked
+}
+
 /**
  * The language pair a brand new user starts with. Before: English to Hindi for everyone. Now: the language of the trip country when a
  * trip exists, otherwise ask once (short, skippable). People who already use the app keep what they have. Pure rules, no Android.

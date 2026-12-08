@@ -52,6 +52,23 @@ object PhrasebookStart {
 }
 
 /** The one line that says how far a language pack download is. */
+/** The Language packs page, top to bottom: what is on the phone, then what Speak/Talk/Type need, then Prepare; listening cards fold away. */
+object LangPackLayout {
+    /** The sections in the order shown. [installed] and [needed] only appear when they have something to list. */
+    fun sections(installed: Collection<String>, needed: Collection<String>, suggestedToDownload: Collection<String>): List<String> = buildList {
+        if (installed.isNotEmpty()) add("installed")
+        add("downloads")
+        if (needed.isNotEmpty()) add("needed")
+        if (suggestedToDownload.isNotEmpty()) add("suggested")
+        add("prepare"); add("listening"); add("translate")
+    }
+
+    /** One line per installed pack, in name order: the pack, its size and, when this country does not need it, a plain note. */
+    data class Row(val code: String, val note: String)
+    fun installedRows(installed: Collection<String>, unused: Collection<String>, name: (String) -> String): List<Row> =
+        installed.sortedBy(name).map { Row(it, if (it in unused) "Not needed in this country. Keep it for your trip, or delete to free space." else "") }
+}
+
 object PackProgress {
     /** About 30 MB is what the page promises; the real total is used when the phone tells it. Never shows 100 before it is done. */
     fun percent(soFarBytes: Long, totalBytes: Long, guessBytes: Long = 30L * 1024 * 1024): Int? {

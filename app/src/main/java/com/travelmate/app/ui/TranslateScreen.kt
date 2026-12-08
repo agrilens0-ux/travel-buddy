@@ -3,6 +3,11 @@ package com.travelmate.app.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -112,6 +117,7 @@ fun TranslateScreen(lang: LangManager) {
     /** One button for a language: Download, or Cancel while it is downloading (a stalled download can be stopped and retried). */
     fun toggle(code: String) { if (code in busy) jobs[code]?.cancel() else run(code, { lang.download(code, mobileData) }, "${LangData.name(code)} downloaded") }
 
+    var listeningOpen by remember { mutableStateOf(false) }
     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             com.travelmate.app.ui.theme.ScreenHeader(
@@ -119,6 +125,21 @@ fun TranslateScreen(lang: LangManager) {
                 if (country == null) "Country not detected" else "You appear to be in ${LangData.countryName(country!!)}",
                 com.travelmate.app.ui.theme.PageIcons.Languages,
             )
+        }
+        // 1. what is on this phone (with a Delete), so the page starts with what you already have
+        val installedRows = com.travelmate.app.logic.LangPackLayout.installedRows(have, unused) { LangData.name(it) }
+        if (installedRows.isNotEmpty()) item {
+            com.travelmate.app.ui.theme.AppCard(title = "On this phone") {
+                installedRows.forEach { r ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("${LangData.name(r.code)}  (about 30 MB)")
+                            if (r.note.isNotEmpty()) Text(r.note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        TextButton(enabled = r.code !in busy, onClick = { run(r.code, { lang.delete(r.code) }, "${LangData.name(r.code)} deleted") }) { Text("Delete") }
+                    }
+                }
+            }
         }
         item {
           com.travelmate.app.ui.theme.AppCard(title = "Downloads") {
@@ -137,9 +158,9 @@ fun TranslateScreen(lang: LangManager) {
           }
         }
 
-        // the languages the Speak, Talk and Chat pairs need, first: "Download Hindi" on those pages must land on a page that offers Hindi
+        // the languages the Speak, Talk and Type pairs need, first: "Download Hindi" on those pages must land on a page that offers Hindi
         if (needed.isNotEmpty()) item {
-            com.travelmate.app.ui.theme.AppCard(title = "Needed for Speak, Talk and Chat") {
+            com.travelmate.app.ui.theme.AppCard(title = "Needed for Speak, Talk and Type") {
                 needed.forEach { code ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Text("${LangData.name(code)}  (about 30 MB)")
@@ -183,6 +204,16 @@ fun TranslateScreen(lang: LangManager) {
           }
         }
 
+        // 4. listening cards (offline speech, clearer listening) fold away: nothing removed, one tap opens them
+        item {
+            com.travelmate.app.ui.theme.AppCard(title = "Listening") {
+                Row(Modifier.fillMaxWidth().then(Modifier.clickable { listeningOpen = !listeningOpen }), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text("Offline speech and clearer listening", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                    Icon(if (listeningOpen) Icons.Filled.KeyboardArrowDown else Icons.AutoMirrored.Filled.KeyboardArrowRight, if (listeningOpen) "Hide" else "Show")
+                }
+            }
+        }
+        if (listeningOpen) {
         // Offline speech: so listening works with no internet and without Google's own offline pack.
         item {
             var speechHave by remember { mutableStateOf(com.travelmate.app.speech.VoskModels.installed(ctx)) }
@@ -227,20 +258,6 @@ fun TranslateScreen(lang: LangManager) {
 
         // Optional high accuracy listening (Whisper): a separate download, off by default
         item { WhisperSettings(mobileData) { status = it } }
-
-        if (unused.isNotEmpty()) item {
-            com.travelmate.app.ui.theme.AppCard(title = "Other packs on this phone") {
-                com.travelmate.app.ui.theme.HintText("Not needed in this country. Keep them for your trip, or delete to free space.")
-                unused.forEach { code ->
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically) {
-                        Text("${LangData.name(code)}  (frees about 30 MB)")
-                        TextButton(enabled = code !in busy, onClick = {
-                            run(code, { lang.delete(code) }, "${LangData.name(code)} deleted")
-                        }) { Text("Delete") }
-                    }
-                }
-            }
         }
 
         item {

@@ -185,10 +185,10 @@ private fun ChatLogPage(
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 Text("Saved on this phone: ${saved.size}", style = MaterialTheme.typography.bodyMedium)
             }
-            TextButton(enabled = saved.isNotEmpty() || chatLines.isNotEmpty(), onClick = { confirmClear = true }) { Text("Clear all (live text and the history of Speak, Talk and Chat)") }
+            TextButton(enabled = saved.isNotEmpty() || chatLines.isNotEmpty(), onClick = { confirmClear = true }) { Text("Clear all (live text and the history of Speak, Talk and Type)") }
             if (confirmClear) AlertDialog(
                 onDismissRequest = { confirmClear = false }, title = { Text("Clear all history?") },
-                text = { Text("The conversation on screen and the saved history of Speak, Talk and Chat are deleted from this phone. This cannot be undone.") },
+                text = { Text("The conversation on screen and the saved history of Speak, Talk and Type are deleted from this phone. This cannot be undone.") },
                 confirmButton = { TextButton(onClick = {
                     confirmClear = false
                     SessionChat.clear()

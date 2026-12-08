@@ -158,9 +158,29 @@ fun LiveListenScreen(
     }
     fun start() {
         message = ""
-        val need = buildList { add(Manifest.permission.RECORD_AUDIO); if (Build.VERSION.SDK_INT >= 33) add(Manifest.permission.POST_NOTIFICATIONS) }
+        // one permission moment: the microphone only. Notifications are asked later, when listening goes on in the background.
         if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) { micDenied = false; startListening() }
-        else askPermissions.launch(need.toTypedArray())
+        else askPermissions.launch(arrayOf(Manifest.permission.RECORD_AUDIO))
+    }
+    val askNotify = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    val runningNow by androidx.compose.runtime.rememberUpdatedState(running)
+    val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
+        var left = false
+        val obs = androidx.lifecycle.LifecycleEventObserver { _, e ->
+            if (e == androidx.lifecycle.Lifecycle.Event.ON_STOP && runningNow) left = true
+            if (e == androidx.lifecycle.Lifecycle.Event.ON_START && left) {
+                left = false
+                val p = ctx.getSharedPreferences(SPEAK_PREFS, Context.MODE_PRIVATE)
+                val granted = Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+                if (com.travelmate.app.logic.ListenPermissions.askNotificationsNow(Build.VERSION.SDK_INT, granted, true, p.getBoolean("notif.asked", false))) {
+                    p.edit().putBoolean("notif.asked", true).apply()
+                    askNotify.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(obs)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(obs) }
     }
     fun stop() { ctx.startService(Intent(ctx, ConversationService::class.java).setAction(ConversationService.ACTION_STOP)) }
 
