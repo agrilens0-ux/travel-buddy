@@ -72,12 +72,12 @@ States: no trip (screens 01, 03), active trip in JPY (12, 13), no people (defaul
 
 ## 5. Proposals for the owner (NOT done)
 
-1. **Fewer Money pages.** Before: Expenses (5 modes), Split, Currency, Insights = 4 + 5 pages. After: Expenses (Add, History, Totals), Split, Currency, with Summary + Report + Insights merged into one "Totals" page (period, folder, charts, PDF/CSV). Gain: no overlap; cost: a rewrite of Insights and Report.
-2. **Edit a saved expense** (tap a row to change amount, what for, folder). Needs a form reuse and `dao.update`; small DB use but no schema change.
-3. **Unequal split** in Split (each person's own share) plus "Save my share as an expense".
-4. **Groups simplified**: drop the Small/Large size question, create the group from the Split result ("keep this group").
-5. **Note field** on expenses (needs a Room migration and the decoy seed SQL).
-6. **Rates auto-update on opening Currency** when online and older than a day (a foreground download, not new background work, but new network use; the app already syncs rates in the background).
+1. NOT approved, not done: **Fewer Money pages.** Before: Expenses (5 modes), Split, Currency, Insights = 4 + 5 pages. After: Expenses (Add, History, Totals), Split, Currency, with Summary + Report + Insights merged into one "Totals" page (period, folder, charts, PDF/CSV). Gain: no overlap; cost: a rewrite of Insights and Report.
+2. **DONE 2026-12-08 (branch android/proposals-2).** **Edit a saved expense**: tap a History row, the Add form opens prefilled (amount, currency, what for, category, paid with, paid by, shared by, folder, business) with the title "Changing a saved expense"; Save changes, Delete (same confirm), Cancel. The date, the id, the receipt photo and group links stay. The home-currency value saved with the expense is kept unless the amount or currency changed (then worked out again at today's rates, `ExpenseEdit.updated`). No schema change (existing `updateAll`). The fee, "When" and "send to group" parts are hidden while editing. Works in the decoy (same screen, its own database).
+3. NOT approved, not done: **Unequal split** in Split (each person's own share) plus "Save my share as an expense".
+4. NOT approved (needs an owner decision), not done: **Groups simplified**: drop the Small/Large size question, create the group from the Split result ("keep this group").
+5. NOT approved, not done: **Note field** on expenses (needs a Room migration and the decoy seed SQL).
+6. **DONE 2026-12-08.** **Rates auto-update on opening Currency**: when the Currency page opens, online, and the saved rates are missing or older than one day (`RateAge.shouldAutoUpdate`), one quiet `RateStore.refresh()` runs (it keeps its own once-a-day limit); no spinner, the keypad is never blocked, failures stay silent, the Update rates button still works.
 
 ## 6. Not verified
 
