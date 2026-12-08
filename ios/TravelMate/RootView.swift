@@ -143,17 +143,12 @@ struct TranslateContent: View {
     let sub: String
     var body: some View {
         if #available(iOS 18.0, *) {
-            switch sub {
-            case "Talk": TalkView()
-            case "Chat": ChatView()
-            case "Camera": CameraTranslateView()
-            default: SpeakView()
-            }
+            TranslateShell(sub: sub)        // the fixed row Phrases | History | Emergency, the pair status line and the page of the chosen tab
         } else { Needs18() }
     }
 }
 
-/// Chat: type a sentence to translate it, or pick a ready-made phrase (Phrases lives inside Chat, as on Android).
+/// Type (was Chat): type a sentence to translate it, or pick a ready-made phrase (Phrases lives inside Chat, as on Android).
 @available(iOS 18.0, *)
 struct ChatTab: View {
     @Environment(AppNav.self) private var nav

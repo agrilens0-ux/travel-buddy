@@ -251,11 +251,9 @@ struct LangPill: View {
     @Binding var code: String
     var allowAuto = false
     var id = "lang"
+    @State private var open = false
     var body: some View {
-        Menu {
-            if allowAuto { Button("Auto detect") { code = CameraLang.auto } }
-            ForEach(AppleLang.codes, id: \.self) { c in Button(LangData.name(c)) { code = c } }
-        } label: {
+        Button { open = true } label: {
             HStack(spacing: 6) {
                 Text(code == CameraLang.auto ? "Auto" : LangData.name(code)).font(.headline).foregroundStyle(Brand.ivory).lineLimit(1).minimumScaleFactor(0.7)
                 Image(systemName: "chevron.down").font(.caption.weight(.bold)).foregroundStyle(Brand.gold)
@@ -263,6 +261,8 @@ struct LangPill: View {
             .padding(.horizontal, Space.m).frame(maxWidth: .infinity, minHeight: Space.minTouch)
             .background(Brand.cardRaised, in: Capsule()).overlay(Capsule().stroke(Brand.gold.opacity(0.35), lineWidth: 1))
         }.accessibilityLabel("Language \(code == CameraLang.auto ? "Auto detect" : LangData.name(code))").accessibilityIdentifier(id)
+        // the list has a search box, the languages used lately first, and says "Works offline" or "Needs download" on every row
+        .sheet(isPresented: $open) { LanguageListSheet(title: "Choose a language", allowAuto: allowAuto, current: code) { code = $0 } }
     }
 }
 
@@ -362,9 +362,9 @@ struct ListeningSettingsSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.m) {
                 Text("Clearer listening is Android-only for now").font(Brand.display(26, weight: .bold)).foregroundStyle(Brand.ivory).accessibilityAddTraits(.isHeader)
-                Text("Whisper clearer listening is Android-only for now. On iPhone, Speak, Talk and Chat use Apple's own speech recognition, which is built in, and optionally Gemini listening with your own key.").font(.body).foregroundStyle(Brand.muted)
+                Text("Whisper clearer listening is Android-only for now. On iPhone, Speak, Talk and Type use Apple's own speech recognition, which is built in, and optionally Gemini listening with your own key.").font(.body).foregroundStyle(Brand.muted)
 
-                BrandCard(title: "Listening quality") {
+                BrandCard(title: "Listening") {
                     SegmentedTabs(labels: ListenChoice.Mode.allCases.map { $0.label }, selected: p.listenMode.label) { l in if let m = ListenChoice.Mode.allCases.first(where: { $0.label == l }) { p.listenMode = m } }
                     Text(ListenChoice.modeHelp(p.listenMode)).font(.footnote).foregroundStyle(Brand.muted)
                     Toggle(isOn: Binding(get: { p.geminiListening }, set: { on in if on && !p.geminiConsent { pendingHelp = false; showNotice = true } else { p.geminiListening = on } })) {
@@ -377,7 +377,7 @@ struct ListeningSettingsSheet: View {
                         Text("Let Gemini help when Apple hears nothing twice").foregroundStyle(Brand.ivory)
                     }.tint(Brand.gold).frame(minHeight: Space.minTouch)
                 }
-                BrandCard(title: "Translation quality") {
+                BrandCard(title: "Translation") {
                     SegmentedTabs(labels: TransMode.allCases.map { $0.label }, selected: p.transMode.label) { l in if let m = TransMode.allCases.first(where: { $0.label == l }) { p.transMode = m } }
                     Text(p.transMode.help).font(.footnote).foregroundStyle(Brand.muted)
                     if p.transMode != .offline && !TranslateAi.ready(ai) { Text("No AI key is switched on yet (Menu > AI settings), so the phone's translator is used.").font(.footnote).foregroundStyle(Brand.danger) }

@@ -91,6 +91,7 @@ struct PhrasebookView: View {
     @State private var lang = "vi"
     @State private var category = PhrasebookData.categories[0].0
     @State private var shown: String?
+    @State private var started = false
     @State private var draft = ""; @State private var note = ""; @State private var busy = false; @State private var problem = ""
 
     private var phrases: [String] {
@@ -122,7 +123,11 @@ struct PhrasebookView: View {
         }
         .navigationTitle("Phrasebook")
         .translationTask(bridge.configuration) { session in await bridge.run(session) }
-        .onAppear { load() }.onChange(of: lang) { load() }.onChange(of: category) { load() }
+        .onAppear {
+            // opens on the first ready-made group (Basics); the Saved tab opens first only when a phrase is saved
+            if !started { started = true; category = PhrasebookStart.category(requested: chat.starred.isEmpty ? nil : PhrasebookData.favourites, savedCount: chat.starred.count, ownCount: chat.own.count, first: PhrasebookData.categories[0].0, favourites: PhrasebookData.favourites, own: PhrasebookData.own) }
+            load()
+        }.onChange(of: lang) { load() }.onChange(of: category) { load() }
         .fullScreenCover(item: Binding(get: { shown.map { Shown(text: $0) } }, set: { if $0 == nil { shown = nil } })) { FullScreenPhrase(text: $0.text, language: lang) }
     }
 

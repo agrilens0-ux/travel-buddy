@@ -34,6 +34,7 @@ struct SpeakView: View {
     @State private var query = ""
     @State private var sessionLines: [ChatLog.Line] = []
     @State private var ended: PastConversation?
+    @State private var confirmClear = false
 
     private var lines: [ChatLog.Line] { chat.retentionDays > 0 ? chat.lines : sessionLines }
     private var steps: [ListenChoice.Step] { listener.plan(language: prefs.from, ai: ai) }
@@ -75,7 +76,7 @@ struct SpeakView: View {
                         HStack(spacing: Space.s) {
                             ChipButton(title: "Slow voice", icon: "tortoise") { listener.speech.speak(trans, language: shownTo, slow: true) }.disabled(trans.isEmpty)
                             ChipButton(title: "Read aloud", icon: "arrow.up.left.and.arrow.down.right") { big = true }.disabled(trans.isEmpty)
-                            if let u = URL(string: GoogleTranslateLink.web(from: shownFrom, to: shownTo, text: orig)), !orig.isEmpty { Link(destination: u) { Text("Open in Google Translate").font(.subheadline.weight(.semibold)).foregroundStyle(Brand.ivory).padding(.horizontal, Space.m).frame(minHeight: Space.minTouch).background(Capsule().stroke(Brand.gold.opacity(0.5), lineWidth: 1)) } }
+                            if let u = URL(string: GoogleTranslateLink.web(from: shownFrom, to: shownTo, text: orig)), !orig.isEmpty, NetState.shared.up { Link(destination: u) { Text("Open in Google Translate").font(.subheadline.weight(.semibold)).foregroundStyle(Brand.ivory).padding(.horizontal, Space.m).frame(minHeight: Space.minTouch).background(Capsule().stroke(Brand.gold.opacity(0.5), lineWidth: 1)) } }
                         }
                     }
                     autoDetectRow(ad)
@@ -97,7 +98,7 @@ struct SpeakView: View {
                         ShareLink("Export", item: ChatLog.export(lines, dateFormat: { Self.fmt("d MMM yyyy").string(from: Date(timeIntervalSince1970: Double($0) / 1000)) }, timeFormat: { Self.fmt("HH:mm").string(from: Date(timeIntervalSince1970: Double($0) / 1000)) })).foregroundStyle(Brand.gold)
                     }
                     Text("Saved on this phone: \(chat.lines.count)").foregroundStyle(Brand.ivory)
-                    Button("Clear all (also past Speak and Talk conversations)") { chat.clear(); sessionLines = []; convs.clearAll(); talk.clear() }.buttonStyle(NotesLinkStyle(danger: true)).disabled(lines.isEmpty && convs.all.isEmpty)
+                    Button("Clear all (also past Speak, Talk and Type conversations)") { confirmClear = true }.buttonStyle(NotesLinkStyle(danger: true)).disabled(lines.isEmpty && convs.all.isEmpty)
                     Picker("Delete saved text after", selection: Binding(get: { chat.retentionDays }, set: { chat.retentionDays = $0 })) {
                         Text("Do not save").tag(-1); Text("1 day").tag(1); Text("7 days").tag(7); Text("30 days").tag(30)
                     }.tint(Brand.gold).foregroundStyle(Brand.ivory)
@@ -108,6 +109,10 @@ struct SpeakView: View {
         .translationTask(pt.bridge.configuration) { session in await pt.bridge.run(session) }
         .onChange(of: listener.heard) { _, v in schedulePartial(v) }
         .sheet(isPresented: $showSettings) { ListeningSettingsSheet() }
+        .confirmationDialog("Clear all history?", isPresented: $confirmClear, titleVisibility: .visible) {
+            Button("Delete everything", role: .destructive) { chat.clear(); sessionLines = []; convs.clearAll(); talk.clear() }
+            Button("Keep it", role: .cancel) {}
+        } message: { Text("This clears the saved history of Speak, Talk and Type.") }
         .sheet(item: $ended) { c in SummarySheet(conv: c, ended: true, onMessage: { message = $0 }, onClose: { ended = nil }) }
         .fullScreenCover(isPresented: $big) { FullScreenPhrase(text: trans, language: shownTo) }
     }

@@ -154,7 +154,7 @@ struct PastConversationsCard: View {
 
     var body: some View {
         let list = convs.list(kind)
-        BrandCard(title: kind == .speak ? "Past Speak conversations" : "Past Talk conversations") {
+        BrandCard(title: kind == .speak ? "Past Speak conversations" : kind == .talk ? "Past Talk conversations" : "Past Type conversations") {
             if list.isEmpty { Text("None yet. When you press End conversation, it is kept here.").font(.footnote).foregroundStyle(Brand.muted) }
             ForEach(list) { c in
                 VStack(alignment: .leading, spacing: 4) {

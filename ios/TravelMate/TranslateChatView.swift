@@ -2,7 +2,7 @@ import SwiftUI
 import Translation
 import TravelMateCore
 
-// Chat: WhatsApp-style bubbles (your words grey on the left, the translation gold on the right), typed or spoken, with Phrases, SOS, History and
+// Type (was Chat): WhatsApp-style bubbles (your words grey on the left, the translation gold on the right), typed or spoken, with
 // "End and save". Same idea as Android (ChatPage.kt).
 
 struct ChatMsg: Identifiable, Equatable {
@@ -10,7 +10,7 @@ struct ChatMsg: Identifiable, Equatable {
     var orig: String, trans: String, roman: String?, from: String, to: String, time: Int64, badge: String?
 }
 
-/// The messages stay while you switch between Speak, Talk, Chat and Camera.
+/// The messages stay while you switch between Speak, Talk, Type and Camera.
 @Observable final class ChatSession {
     static let shared = ChatSession()
     var msgs: [ChatMsg] = []
@@ -26,11 +26,8 @@ struct ChatView: View {
     @State private var pt = PageTranslator()
     @State private var listener = Listener()
     @State private var draft = ""; @State private var busy = false; @State private var problem = ""; @State private var note = ""
-    @State private var sheet: Sheet?
     @State private var ended: PastConversation?
     @FocusState private var focused: Bool
-
-    private enum Sheet: String, Identifiable { case phrases, sos, history; var id: String { rawValue } }
 
     var body: some View {
         VStack(spacing: Space.s) {
@@ -44,13 +41,6 @@ struct ChatView: View {
         }
         .padding(.bottom, Space.s)
         .translationTask(pt.bridge.configuration) { s in await pt.bridge.run(s) }
-        .sheet(item: $sheet) { s in
-            switch s {
-            case .phrases: NavigationStack { PhrasebookView().toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Done") { sheet = nil }.accessibilityIdentifier("chat-sheet-done") } } }.preferredColorScheme(.dark)
-            case .sos: SosPhrasesSheet(to: prefs.to) { sheet = nil }
-            case .history: NavigationStack { ScrollView { PastConversationsCard(kind: .chat, onMessage: { note = $0 }, onSpeak: { t, c in listener.speech.speak(t, language: c) }).padding(Space.screen) }.background(Brand.obsidian.ignoresSafeArea()).navigationTitle("History").navigationBarTitleDisplayMode(.inline).toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Done") { sheet = nil } } } }.preferredColorScheme(.dark)
-            }
-        }
         .sheet(item: $ended) { c in SummarySheet(conv: c, ended: true, onMessage: { note = $0 }, onClose: { ended = nil }) }
     }
 
@@ -112,15 +102,12 @@ struct ChatView: View {
         .background(gold ? Brand.gold : Brand.cardRaised, in: RoundedRectangle(cornerRadius: 20))
     }
 
+    /// Phrases, History and Emergency are the fixed row of the whole Translate tab now; only "End and save" is left here.
     private var chips: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: Space.s) {
-                ChipButton(title: "Phrases", icon: "text.bubble") { focused = false; sheet = .phrases }.accessibilityIdentifier("chat-phrases")
-                ChipButton(title: "Emergency phrases", icon: "exclamationmark.triangle.fill", danger: true) { focused = false; sheet = .sos }.accessibilityIdentifier("chat-sos")
-                ChipButton(title: "History", icon: "clock.arrow.circlepath") { focused = false; sheet = .history }.accessibilityIdentifier("chat-history")
-                ChipButton(title: "End and save", icon: "square.and.arrow.down") { endAndSave() }.disabled(session.msgs.isEmpty).accessibilityIdentifier("chat-end")
-            }.padding(.horizontal, Space.screen)
-        }
+        HStack {
+            ChipButton(title: "End and save", icon: "square.and.arrow.down") { endAndSave() }.disabled(session.msgs.isEmpty).accessibilityIdentifier("chat-end")
+            Spacer()
+        }.padding(.horizontal, Space.screen)
     }
 
     private var inputBar: some View {
@@ -140,10 +127,10 @@ struct ChatView: View {
         return HStack(spacing: Space.s) {
             HStack(spacing: 0) {
                 Button { speakToggle() } label: {
-                    VStack(spacing: 2) { Image(systemName: listener.listening ? "stop.fill" : "mic.fill").foregroundStyle(listener.listening ? Brand.danger : Brand.gold); Text(listener.listening ? "Stop" : "Speak").font(.footnote).foregroundStyle(Brand.ivory) }.frame(maxWidth: .infinity, minHeight: 56)
+                    VStack(spacing: 2) { Image(systemName: listener.listening ? "stop.fill" : "mic.fill").foregroundStyle(listener.listening ? Brand.danger : Brand.gold); Text(listener.listening ? "Stop" : "Voice").font(.footnote).foregroundStyle(Brand.ivory) }.frame(maxWidth: .infinity, minHeight: 56)
                 }.accessibilityIdentifier("chat-speak")
                 Menu {
-                    Picker("Listening quality", selection: $prefs.listenMode) { ForEach(ListenChoice.Mode.allCases, id: \.self) { Text($0.label).tag($0) } }
+                    Picker("Listening", selection: $prefs.listenMode) { ForEach(ListenChoice.Mode.allCases, id: \.self) { Text($0.label).tag($0) } }
                     Toggle("Gemini listening", isOn: Binding(get: { prefs.geminiListening && prefs.geminiConsent }, set: { prefs.geminiListening = $0 && prefs.geminiConsent }))
                     Text(prefs.geminiConsent ? "Gemini needs your key in AI settings." : "Turn on Gemini listening once from the HQ microphone at the top.")
                 } label: { Image(systemName: "chevron.down").foregroundStyle(Brand.gold).frame(width: 32, height: 56) }.accessibilityLabel("Listening engine").accessibilityIdentifier("chat-engine")
