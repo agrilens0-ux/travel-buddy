@@ -295,7 +295,7 @@ fun ChatPage(
 
         // ----- Speak / Copy / Share / Clear -----
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.S)) {
-            Box(Modifier.weight(1f)) {
+            Box(Modifier.weight(1.4f)) {                   // wider: the word Voice and the arrow must fit at large text sizes
                 ChatActionBox(Modifier.fillMaxWidth()) {
                     Row(Modifier.fillMaxWidth().defaultMinSize(minHeight = 56.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f).clickable(onClickLabel = "Talk instead of typing") { dictate() }.padding(vertical = Space.S), horizontalAlignment = Alignment.CenterHorizontally) {
