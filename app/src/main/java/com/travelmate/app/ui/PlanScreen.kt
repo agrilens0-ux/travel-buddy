@@ -132,7 +132,7 @@ internal fun PlanGoldButton(text: String, icon: ImageVector? = null, onClick: ()
 }
 
 /** The time zones of a country, current names, from the phone's own zone data. Empty when unknown. */
-private fun countryZones(iso: String): List<String> =
+internal fun countryZones(iso: String): List<String> =
     if (iso.length != 2) emptyList() else runCatching { HomeClock.cleanZones(android.icu.util.TimeZone.getAvailableIDs(iso.uppercase()).toList()) }.getOrDefault(emptyList())
 
 private val VIEWS = listOf("Day", "Week", "Agenda")

@@ -126,7 +126,12 @@ fun TripDashboardScreen(
     val today = rememberToday()
     val trips = remember(tick) { store.list() }
     val links = remember(tick) { store.links() }
-    val active = remember(tick) { TripMath.effectiveActive(trips, store.activeId, today) }
+    // a trip without its own time zone uses the zone of its country, like My plan does, so both pages put an activity on the same day and hour
+    val active = remember(tick) {
+        TripMath.effectiveActive(trips, store.activeId, today)?.let { t ->
+            if (t.tz.isNotBlank()) t else t.copy(tz = com.travelmate.app.logic.PlanLogic.destinationZone("", countryZones(t.country), java.time.ZoneId.systemDefault()).id)
+        }
+    }
     // null = the first read from the database is still on its way; the tiles then say "Checking..." instead of a wrong "Nothing yet"
     val eventsN by db.events().all().collectAsState(initial = null)
     val docsN by db.documents().all().collectAsState(initial = null)
@@ -265,7 +270,7 @@ private fun Hero(t: Trip, today: LocalDate, summary: com.travelmate.app.logic.Re
     val shape = RoundedCornerShape(Space.Corner)
     Box(Modifier.fillMaxWidth().clip(shape).background(Brush.linearGradient(Brand.HeroGradient)).border(1.dp, Brand.Gold.copy(alpha = 0.5f), shape).padding(Space.L)) {
         Column(verticalArrangement = Arrangement.spacedBy(Space.S)) {
-            Text(if (TripMath.currentDay(t, today) != null) "ACTIVE TRIP  ·  ${TripMath.statusText(t, today).uppercase()}" else "ACTIVE TRIP", color = Brand.Gold, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.5.sp, modifier = Modifier.padding(end = 48.dp))
+            Text(if (t.hasDates) "${if (com.travelmate.app.logic.TripPhase.of(t, today) == com.travelmate.app.logic.TripPhase.AFTER) "FINISHED TRIP" else "ACTIVE TRIP"}  ·  ${TripMath.statusText(t, today).uppercase()}" else "ACTIVE TRIP", color = Brand.Gold, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.5.sp, modifier = Modifier.padding(end = 48.dp))
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S), modifier = Modifier.padding(end = 40.dp)) {
                 ArrivalLogic.flag(t.country).takeIf { it.isNotEmpty() }?.let { Text(it, fontSize = 28.sp) }
                 Text(t.name, color = Brand.GoldBright, fontFamily = Brand.Display, fontSize = 26.sp, fontWeight = FontWeight.SemiBold)
@@ -273,7 +278,7 @@ private fun Hero(t: Trip, today: LocalDate, summary: com.travelmate.app.logic.Re
             HeroLine(Icons.Filled.CalendarMonth, "${TripMath.rangeText(t)}${if (t.hasDates) " · ${t.dayCount} day${if (t.dayCount == 1) "" else "s"}" else ""}")
             if (t.cities.isNotEmpty()) HeroLine(Icons.Filled.Place, TripMath.citiesLine(t))
             HeroLine(Icons.Filled.Group, if (t.travellers.isNotEmpty()) t.travellers.joinToString(", ") else "${t.adults} adult${if (t.adults == 1) "" else "s"}" + if (t.children > 0) ", ${t.children} child${if (t.children == 1) "" else "ren"}" else "")
-            Column(
+            if (com.travelmate.app.logic.TripPhase.of(t, today) != com.travelmate.app.logic.TripPhase.AFTER) Column(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color(0x66000000)).border(1.dp, Brand.Gold.copy(alpha = 0.25f), RoundedCornerShape(20.dp)).padding(Space.M),
                 verticalArrangement = Arrangement.spacedBy(Space.S),
             ) {
