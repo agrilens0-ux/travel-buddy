@@ -129,7 +129,8 @@ fun CurrencyScreen(store: RateStore, country: String?) {
                 Text(amount.ifEmpty { "0" }, style = MaterialTheme.typography.displaySmall.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.SansSerif), maxLines = 1,
                     color = if (amount.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
                 // the answer sits right under the number, above the pad, so it is seen while typing
-                when {
+                // a fixed-height answer area, so the number pad does not jump while you type
+                Column(Modifier.heightIn(min = 112.dp)) { when {
                     rates.isEmpty() -> {
                         Text("No exchange rates are saved on this phone yet. Tap Update rates once while online. After that it works offline.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
                         androidx.compose.material3.OutlinedButton(enabled = !busy, onClick = { updateRates() }) { Text(if (busy) "Updating…" else "Update rates") }
@@ -149,7 +150,7 @@ fun CurrencyScreen(store: RateStore, country: String?) {
                         if (RateAge.level(age) != RateAge.Level.FRESH) androidx.compose.material3.OutlinedButton(enabled = !busy, onClick = { updateRates() }) { Text(if (busy) "Updating…" else "Update rates (needs internet)") }
                         if (status.isNotEmpty()) Text(status, style = MaterialTheme.typography.bodySmall)
                     }
-                }
+                } }
                 com.travelmate.app.ui.AmountKeypad(amount, { amount = it })
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                     val already = com.travelmate.app.logic.RateTrend.Pair(local, home) in favs
