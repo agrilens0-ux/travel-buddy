@@ -61,7 +61,7 @@ fun SplitBillCard(defaultCurrency: String, otherCurrencies: List<String>) {
             (listOf(currency, defaultCurrency) + otherCurrencies).distinct().filter { CurrencyLogic.isCode(it) }.take(4).let { if (it.size > 1) it else emptyList() }.forEach { c ->
                 FilterChip(selected = currency == c, onClick = { currency = c }, label = { Text(c) })
             }
-            OutlinedTextField(currency, { currency = it.uppercase().filter { ch -> ch.isLetter() }.take(3) }, label = { Text("Currency") }, singleLine = true, modifier = Modifier.width(104.dp))
+            OutlinedTextField(currency, { currency = it.uppercase().filter { ch -> ch.isLetter() }.take(3) }, label = { Text("Currency", maxLines = 1, softWrap = false) }, singleLine = true, modifier = Modifier.width(140.dp))
         }
         Text("People and what each one paid", style = MaterialTheme.typography.labelMedium)
         names.forEachIndexed { i, n ->

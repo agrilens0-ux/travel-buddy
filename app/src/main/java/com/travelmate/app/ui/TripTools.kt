@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -91,7 +92,8 @@ fun CountryPicker(selected: String, label: String, onSelect: (String) -> Unit) {
             text = {
                 Column {
                     OutlinedTextField(query, { query = it }, label = { Text("Type a country") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                    LazyColumn(Modifier.height(320.dp)) {
+                    // shorter while typing (the keyboard is up) and no taller than the matches, so Cancel stays visible at large text sizes
+                    LazyColumn(Modifier.heightIn(max = if (query.isBlank()) 320.dp else 200.dp)) {
                         items(shown.first, key = { "f-$it" }) { c -> CountryRow(c) { pick(c) } }
                         if (shown.first.isNotEmpty()) item(key = "sep") { androidx.compose.material3.HorizontalDivider(Modifier.padding(vertical = 4.dp)) }
                         items(shown.rest, key = { "r-$it" }) { c -> CountryRow(c) { pick(c) } }
