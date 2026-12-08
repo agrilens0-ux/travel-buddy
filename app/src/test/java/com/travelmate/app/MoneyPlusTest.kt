@@ -107,9 +107,9 @@ class MoneyPlusTest {
 
     @Test fun rateAgeWords() {
         assertEquals("No rates saved yet", RateAge.text(null))
-        assertEquals("Rates updated today", RateAge.text(0))
-        assertEquals("Rates updated 1 day ago", RateAge.text(1))
-        assertEquals("Rates updated 5 days ago", RateAge.text(5))
+        assertEquals("Rates from today", RateAge.text(0))
+        assertEquals("Rates from yesterday", RateAge.text(1))
+        assertEquals("Rates from 5 days ago", RateAge.text(5))
         assertEquals(RateAge.Level.FRESH, RateAge.level(2)); assertEquals(RateAge.Level.OLD, RateAge.level(3)); assertEquals(RateAge.Level.STALE, RateAge.level(7))
         assertNull(RateAge.warning(1)); assertTrue(RateAge.warning(10)!!.contains("far off")); assertTrue(RateAge.warning(null)!!.contains("Update rates"))
         assertEquals("28 Nov 2026", RateAge.dateLabel(ms(LocalDate.of(2026, 11, 28)), utc))

@@ -116,9 +116,9 @@ object RateAge {
 
     fun text(ageDays: Long?): String = when {
         ageDays == null -> "No rates saved yet"
-        ageDays <= 0 -> "Rates updated today"
-        ageDays == 1L -> "Rates updated 1 day ago"
-        else -> "Rates updated $ageDays days ago"
+        ageDays <= 0 -> "Rates from today"
+        ageDays == 1L -> "Rates from yesterday"
+        else -> "Rates from $ageDays days ago"
     }
 
     /** The extra line shown when the rates are old, or null when they are fresh. */
