@@ -214,8 +214,11 @@ fun MiniClock(label: String, time: String, note: String, modifier: Modifier = Mo
     ) {
         Column(Modifier.padding(horizontal = Space.M, vertical = Space.S)) {
             Text(label, style = MaterialTheme.typography.labelSmall, color = Color(0xCCFFFFFF), maxLines = 1)
-            Text(time, style = MaterialTheme.typography.titleLarge, color = Color.White, maxLines = 1)
-            Text(note, style = MaterialTheme.typography.bodySmall, color = Color(0xCCFFFFFF), maxLines = 1)
+            // time and note on one line: one text line less than before, so the trip card and tiles sit higher
+            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Space.S)) {
+                Text(time, style = MaterialTheme.typography.titleMedium, color = Color.White, maxLines = 1)
+                Text(note, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.bodySmall, color = Color(0xCCFFFFFF), maxLines = 1)
+            }
         }
     }
 }

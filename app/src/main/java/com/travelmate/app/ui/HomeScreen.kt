@@ -265,9 +265,9 @@ fun HomeScreen(
     var shortcutTick by remember { mutableStateOf(0) }
     var editing by remember { mutableStateOf(false) }
     val phase = remember(activeTrip, today) { com.travelmate.app.logic.TripPhase.of(activeTrip, today) }
-    val shown = remember(shortcutTick, mode, phase) { Shortcuts.shown(trip.shortcuts, mode, trip.shortcutsUse, UseCounts.read(ctx), phase) }
+    val shown = remember(shortcutTick, mode, phase, activeTrip != null) { Shortcuts.shown(trip.shortcuts, mode, trip.shortcutsUse, UseCounts.read(ctx), phase, hasTrip = activeTrip != null) }
     if (editing) EditShortcutsDialog(
-        start = remember { Shortcuts.current(trip.shortcuts, mode, phase) }, mostUsed = trip.shortcutsUse, mode = mode, suggested = Shortcuts.defaults(mode, phase),
+        start = remember { Shortcuts.current(trip.shortcuts, mode, phase, hasTrip = activeTrip != null) }, mostUsed = trip.shortcutsUse, mode = mode, suggested = Shortcuts.defaults(mode, phase, hasTrip = activeTrip != null),
         onSave = { keys, byUse -> trip.shortcuts = Shortcuts.encode(keys); trip.shortcutsUse = byUse; shortcutTick++; editing = false },
         onDismiss = { editing = false },
     )
@@ -384,7 +384,7 @@ fun HomeScreen(
                             "HOME · ${com.travelmate.app.logic.HomeClock.city(hz.id)}", com.travelmate.app.logic.HomeClock.time(nowI, hz, h24),
                             com.travelmate.app.logic.HomeClock.difference(nowI, here, hz), Modifier.weight(1f),
                         ) { showHomeSetup = true }
-                        else MiniClock("HOME", "Set home", "Tap to save", Modifier.weight(1f)) { showHomeSetup = true }
+                        else MiniClock("HOME TIME", "Add", "time back home", Modifier.weight(1f)) { showHomeSetup = true }
                     }
                 }
             }
@@ -438,20 +438,24 @@ fun HomeScreen(
         }
 
         // ---- the cards, in the order the traveller chose (Edit home). Cards below the fold are only built when scrolled to. ----
-        if (!decoy && maps != null) item {
-            Column(verticalArrangement = Arrangement.spacedBy(com.travelmate.app.ui.theme.Space.Between)) {
-                GetReadyCard(maps, onOpen, showWhenReady = false)
-                FreeUpCard(lang, maps)
-            }
-        }
+        // (the separate "Get ready" download card is gone from Home: the trip hero below leads to the Ready page, which holds the download button)
         val renderCard: androidx.compose.foundation.lazy.LazyListScope.(com.travelmate.app.logic.HomeCards.Card) -> Unit = { card -> when (card) {
 
         // ---- the trip hero ----
         com.travelmate.app.logic.HomeCards.Card.TRIP -> item {
+          Column(verticalArrangement = Arrangement.spacedBy(com.travelmate.app.ui.theme.Space.Between)) {
             HomeTripHero(
                 trip = activeTrip, today = today, summary = readyChecks?.let { com.travelmate.app.logic.TripReadiness.summary(it) }, flag = activeTrip?.let { ArrivalLogic.flag(it.country) }.orEmpty(),
                 onOpenTrip = { onOpen("Trip", "TripHub") }, onStart = { TripUi.startForm = true; onOpen("Trip", "Trips") },
+                onPrimary = when (phase) {
+                    com.travelmate.app.logic.TripPhase.BEFORE -> ({ onOpen("Trip", "Ready") })
+                    com.travelmate.app.logic.TripPhase.ON -> ({ onOpen("Trip", "Back") })
+                    com.travelmate.app.logic.TripPhase.AFTER -> ({ TripUi.startForm = true; onOpen("Trip", "Trips") })
+                },
             )
+            // what can be deleted from the phone after a past trip (the card only appears when there is something)
+            if (maps != null) FreeUpCard(lang, maps)
+          }
         }
 
         // ---- 2. Do it now: one-tap shortcuts (never waits for the database) ----
@@ -461,7 +465,7 @@ fun HomeScreen(
         }
 
         // ---- Today: the next three things of the trip, plus the saved weather ----
-        com.travelmate.app.logic.HomeCards.Card.TODAY -> item {
+        com.travelmate.app.logic.HomeCards.Card.TODAY -> if (activeTrip != null) item {
             val zoneNote = if (activeTrip != null && !com.travelmate.app.logic.PlanLogic.sameClock(tripZone, zone, java.time.Instant.now()))
                 "Times are in ${com.travelmate.app.logic.HomeClock.city(tripZone.id)} time (${com.travelmate.app.logic.PlanLogic.offsetText(tripZone, java.time.Instant.now())})" else ""
             HomeTodayCard(

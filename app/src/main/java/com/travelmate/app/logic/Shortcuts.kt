@@ -98,15 +98,22 @@ object Shortcuts {
      * Business swaps "Food near me" for Documents and the plan tile for Meetings; Senior keeps its own set on the trip.
      * [hasPlan] false puts Maps where "My plan" would be. Sets the traveller edited are never touched (see [current]).
      */
-    fun defaults(mode: TravelMode, phase: TripPhase, hasPlan: Boolean = true): List<String> = when (phase) {
-        TripPhase.BEFORE -> listOf("newtrip", "ready", "compare", "docs", "maps", "languages", "packing", "currency")
+    fun defaults(mode: TravelMode, phase: TripPhase, hasPlan: Boolean = true, hasTrip: Boolean = true): List<String> = when {
+        // no trip yet: the first thing people want is to translate; the hero above already offers "Start a trip", the tile is a second way in
+        !hasTrip -> listOf("speak", "camera", "newtrip", "currency", "maps", "docs", "compare", "languages")
+        else -> byPhase(mode, phase, hasPlan)
+    }.filter { it in byKey }
+
+    private fun byPhase(mode: TravelMode, phase: TripPhase, hasPlan: Boolean): List<String> = when (phase) {
+        // a trip exists but is far away: get ready (the hero holds "Start a trip" only when there is none)
+        TripPhase.BEFORE -> listOf("ready", "languages", "packing", "docs", "compare", "currency", "maps", "speak")
         TripPhase.AFTER -> listOf("expenses", "group", "docs", "trips", "notes", "backup", "newtrip", "compare")
         TripPhase.ON -> when (mode) {
             TravelMode.SENIOR -> defaults(mode)
             TravelMode.BUSINESS -> listOf("speak", "camera", "back", "taxi", "expense", "currency", "docs", "meetings")
             else -> listOf("speak", "camera", "back", "taxi", "expense", "currency", "food", if (hasPlan) "plan" else "maps")
         }
-    }.filter { it in byKey }
+    }
 
     /** Reads the saved text. Unknown or repeated names are dropped, the rest keep their order, at most [MAX]. Blank means "not changed". */
     fun parse(saved: String?): List<String>? {
@@ -119,8 +126,8 @@ object Shortcuts {
     fun encode(keys: List<String>): String = keys.filter { it in byKey }.distinct().take(MAX).joinToString(",")
 
     /** What is shown now: the saved choice, else the suggestion for the trip kind. */
-    fun current(saved: String?, mode: TravelMode, phase: TripPhase = TripPhase.ON, hasPlan: Boolean = true): List<String> =
-        parse(saved) ?: defaults(mode, phase, hasPlan)
+    fun current(saved: String?, mode: TravelMode, phase: TripPhase = TripPhase.ON, hasPlan: Boolean = true, hasTrip: Boolean = true): List<String> =
+        parse(saved) ?: defaults(mode, phase, hasPlan, hasTrip)
 
     /** Adds [key] at the end unless it is already there or the grid is full. */
     fun add(keys: List<String>, key: String): List<String> = if (key !in byKey || key in keys || keys.size >= MAX) keys else keys + key
@@ -149,8 +156,8 @@ object Shortcuts {
     fun bump(c: Map<String, Int>, key: String): Map<String, Int> = if (key !in byKey) c else c + (key to ((c[key] ?: 0) + 1).coerceAtMost(100_000))
 
     /** The tiles to draw, in order, with "most used first" applied when the traveller asked for it. */
-    fun shown(saved: String?, mode: TravelMode, mostUsedFirst: Boolean, counts: Map<String, Int>, phase: TripPhase = TripPhase.ON, hasPlan: Boolean = true): List<Shortcut> {
-        val keys = current(saved, mode, phase, hasPlan)
+    fun shown(saved: String?, mode: TravelMode, mostUsedFirst: Boolean, counts: Map<String, Int>, phase: TripPhase = TripPhase.ON, hasPlan: Boolean = true, hasTrip: Boolean = true): List<Shortcut> {
+        val keys = current(saved, mode, phase, hasPlan, hasTrip)
         return (if (mostUsedFirst) byUse(keys, counts) else keys).mapNotNull { byKey[it] }
     }
 }

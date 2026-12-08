@@ -115,4 +115,13 @@ class HomeCardsTest {
         assertTrue(HomeCards.moneyLine(0.0, 1200.0, 1000.0, "EUR").contains("200.00 EUR over"))
         assertNull(HomeCards.budgetFraction(5.0, 0.0)); assertEquals(1f, HomeCards.budgetFraction(2000.0, 1000.0)!!, 0f)
     }
+
+    @Test fun heroPrimaryActionFollowsThePhase() {
+        val part = com.travelmate.app.logic.ReadySummary(3, 10); val full = com.travelmate.app.logic.ReadySummary(10, 10)
+        assertEquals("Get ready for this trip", HomeCards.primaryLabel(com.travelmate.app.logic.TripPhase.BEFORE, part))
+        assertEquals("Get ready for this trip", HomeCards.primaryLabel(com.travelmate.app.logic.TripPhase.BEFORE, null))
+        assertEquals("nothing left to get ready", null, HomeCards.primaryLabel(com.travelmate.app.logic.TripPhase.BEFORE, full))
+        assertEquals("Take me back to my hotel", HomeCards.primaryLabel(com.travelmate.app.logic.TripPhase.ON, part))
+        assertEquals("Start a new trip", HomeCards.primaryLabel(com.travelmate.app.logic.TripPhase.AFTER, full))
+    }
 }

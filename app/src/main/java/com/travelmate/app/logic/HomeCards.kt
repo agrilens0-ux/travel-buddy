@@ -83,6 +83,16 @@ object HomeCards {
         return if (ago <= 1L) "Ended yesterday" else "Ended $ago days ago"
     }
 
+    /**
+     * The one gold button on the trip hero. Before the trip: get ready (nothing once everything is ready); on the trip: take me back to the hotel;
+     * after: start a new trip. Null = no button. The same rule as the Trip tab.
+     */
+    fun primaryLabel(phase: TripPhase, summary: ReadySummary?): String? = when (phase) {
+        TripPhase.BEFORE -> if (summary != null && summary.total > 0 && summary.percent >= 100) null else "Get ready for this trip"
+        TripPhase.ON -> "Take me back to my hotel"
+        TripPhase.AFTER -> "Start a new trip"
+    }
+
     /** "Ready 62%" or "" when there are no checks. */
     fun readinessText(s: ReadySummary?): String = if (s == null || s.total == 0) "" else "Ready ${s.percent}%"
 

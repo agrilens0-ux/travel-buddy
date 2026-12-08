@@ -55,14 +55,14 @@ import java.time.LocalDate
 
 /** The trip hero on Home: the active trip (name, "Day N of M" or a countdown, readiness) or a friendly "Start a trip" invitation. */
 @Composable
-fun HomeTripHero(trip: Trip?, today: LocalDate, summary: ReadySummary?, flag: String, onOpenTrip: () -> Unit, onStart: () -> Unit) {
+fun HomeTripHero(trip: Trip?, today: LocalDate, summary: ReadySummary?, flag: String, onOpenTrip: () -> Unit, onStart: () -> Unit, onPrimary: () -> Unit = onOpenTrip) {
     val shape = RoundedCornerShape(Space.Corner)
     val base = Modifier.fillMaxWidth().clip(shape).background(Brush.linearGradient(Brand.HeroGradient)).border(1.dp, Brand.Gold.copy(alpha = 0.5f), shape)
     if (trip == null) {
         Column(base.padding(Space.L), verticalArrangement = Arrangement.spacedBy(Space.S)) {
             Text("NO TRIP YET", color = Brand.Gold, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.5.sp)
             Text("Where to next?", color = Brand.GoldBright, fontFamily = Brand.Display, fontSize = 26.sp, fontWeight = FontWeight.SemiBold)
-            Text("Add where you are going and when. Home then shows your day, your plan and how ready you are.", color = Brand.Ivory, style = MaterialTheme.typography.bodyMedium)
+            Text("Add where you are going and when. Home then shows your day and your plan.", color = Brand.Ivory, style = MaterialTheme.typography.bodyMedium)
             GoldAction("Start a trip", onStart)
         }
         return
@@ -74,13 +74,18 @@ fun HomeTripHero(trip: Trip?, today: LocalDate, summary: ReadySummary?, flag: St
             Text(trip.name, Modifier.weight(1f), color = Brand.GoldBright, fontFamily = Brand.Display, fontSize = 26.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
         }
         Text(HomeCards.tripLine(trip, today), color = Brand.Ivory, style = MaterialTheme.typography.titleMedium)
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.M)) {
+        val phase = com.travelmate.app.logic.TripPhase.of(trip, today)
+        // once the trip is over the readiness bar means nothing
+        if (phase != com.travelmate.app.logic.TripPhase.AFTER) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.M)) {
             LinearProgressIndicator(
                 progress = { (summary?.percent ?: 0) / 100f }, modifier = Modifier.weight(1f).height(8.dp).clip(RoundedCornerShape(4.dp)),
                 color = Brand.Gold, trackColor = androidx.compose.ui.graphics.Color(0x33FFFFFF),
             )
             Text(summary?.takeIf { it.total > 0 }?.let { "Ready ${it.percent}%" } ?: "Checking…", color = Brand.Gold, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
         }
+        // the ONE gold button of Home: what to do now. Same rule as the Trip tab.
+        val label = HomeCards.primaryLabel(phase, summary)
+        if (label != null) GoldAction(label, onPrimary)
     }
 }
 
