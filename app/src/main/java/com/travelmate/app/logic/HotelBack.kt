@@ -17,7 +17,7 @@ object HotelBack {
     }
 
     /** The app has no turn-by-turn engine. This text is always shown, whatever the map status is. */
-    const val NAV_STATUS = "Offline TURN-BY-TURN: not available in this app. Use the compass arrow and the straight-line distance below, or open Organic Maps (free) which can navigate with no signal once its map is downloaded."
+    const val NAV_STATUS = "Offline TURN-BY-TURN: not available in this app. Use the compass arrow and the straight-line distance at the top of this page, or open Organic Maps (free) which can navigate with no signal once its map is downloaded."
 
     /** "About 1.2 km in a straight line", with how old the position is. Always an estimate: roads are longer than the straight line. */
     fun distanceText(meters: Double, ageMinutes: Long?): String {

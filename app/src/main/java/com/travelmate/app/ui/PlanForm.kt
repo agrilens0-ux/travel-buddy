@@ -79,12 +79,19 @@ class PlanDraft(val editingId: Long?, val zone: ZoneId) {
 /** A time box that selects what is in it when tapped, so typing replaces the suggested time instead of being added to it; "1430" becomes 14:30. */
 @Composable
 private fun TimeField(value: String, onChange: (String) -> Unit, label: String, modifier: Modifier) {
-    var tf by remember { mutableStateOf(TextFieldValue(value)) }
-    if (tf.text != value) tf = TextFieldValue(value, TextRange(value.length))
+    // the text always comes from the form's own state (a copy kept here lost fast keystrokes); only the cursor is kept here
+    var sel by remember { mutableStateOf(TextRange(value.length)) }
+    var fresh by remember { mutableStateOf(false) }      // just tapped: the first typed characters replace the suggested time
     OutlinedTextField(
-        tf, { n -> val t = PlanLogic.autoColon(n.text); tf = if (t == n.text) n else TextFieldValue(t, TextRange(t.length)); onChange(t) },
+        TextFieldValue(value, sel.let { TextRange(it.start.coerceAtMost(value.length), it.end.coerceAtMost(value.length)) }), { n ->
+            val typed = PlanLogic.typedOverSuggestion(value, n.text, fresh)
+            if (n.text != value) fresh = false           // a tap only moves the cursor: it is not typing yet
+            val t = PlanLogic.autoColon(typed)
+            sel = if (t == n.text) n.selection else TextRange(t.length)
+            onChange(t)
+        },
         label = { Text(label) }, singleLine = true,
-        modifier = modifier.onFocusChanged { if (it.isFocused) tf = tf.copy(selection = TextRange(0, tf.text.length)) },
+        modifier = modifier.onFocusChanged { if (it.isFocused) { fresh = true; sel = TextRange(0, value.length) } },
     )
 }
 

@@ -38,6 +38,14 @@ class TripTabTest {
         assertEquals(LocalDate.of(2026, 12, 12) to LocalTime.of(9, 0), PlanLogic.defaultStart(now, ZoneId.of("UTC"), LocalDate.of(2026, 12, 12)))
     }
 
+    @Test fun typingReplacesTheSuggestedTime() {
+        assertEquals("1", PlanLogic.typedOverSuggestion("21:00", "21:001", true))
+        assertEquals("1530", PlanLogic.typedOverSuggestion("21:00", "21:001530", true))
+        assertEquals("21:001", PlanLogic.typedOverSuggestion("21:00", "21:001", false))   // already typing: normal
+        assertEquals("21:0", PlanLogic.typedOverSuggestion("21:00", "21:0", true))         // delete: normal
+        assertEquals("", PlanLogic.typedOverSuggestion("", "", true))
+    }
+
     @Test fun autoColon() {
         assertEquals("14:30", PlanLogic.autoColon("1430"))
         assertEquals("09:05", PlanLogic.autoColon("0905"))

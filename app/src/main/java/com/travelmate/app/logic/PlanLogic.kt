@@ -91,6 +91,13 @@ data class PlanOcc(val event: Event, val extra: PlanExtra, val startMillis: Long
 object PlanLogic {
     const val DEFAULT_LEAD = 15
 
+    /**
+     * A time box was just tapped ([fresh]) and characters were added after the suggested time ("21:00" became "21:001530"): keep only what was
+     * typed. Deleting, or editing in the middle of the text, is left alone.
+     */
+    fun typedOverSuggestion(old: String, new: String, fresh: Boolean): String =
+        if (fresh && old.isNotEmpty() && new.length > old.length && new.startsWith(old)) new.substring(old.length) else new
+
     /** Four typed digits become a clock time: "1430" gives "14:30". Anything else is left as typed. */
     fun autoColon(text: String): String = if (text.length == 4 && text.all { it.isDigit() }) text.substring(0, 2) + ":" + text.substring(2) else text
 

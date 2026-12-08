@@ -172,7 +172,8 @@ fun TripDashboardScreen(
                 TripPhase.ON -> {
                     item { GoldButton("Take me back to my hotel", Icons.Filled.Navigation, takeBack) }
                     item { OutlinedButton(onClick = { onOpen("WayBack") }, modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = Space.MinTouch)) { Text("Way back on the map") } }
-                    item { NextCard(next, onOpen = { onOpen("Plan") }, title = "Next up today") }
+                    // the day card below already says "Nothing planned", so the Next card only shows when there is something to say
+                    if (next != null) item { NextCard(next, onOpen = { onOpen("Plan") }, title = "Next up", zone = active.zone) }
                     item { DaysBlock(active, myEvents, today, onAdd = { onOpen("Plan") }, title = "Today's plan") }
                 }
                 TripPhase.AFTER -> {
@@ -210,7 +211,7 @@ fun TripDashboardScreen(
                 }
             }
             if (phase != TripPhase.ON) {
-                item { NextCard(next, onOpen = { onOpen("Plan") }) }
+                item { NextCard(next, onOpen = { onOpen("Plan") }, zone = active.zone) }
                 item { DaysBlock(active, myEvents, today, onAdd = { onOpen("Plan") }) }
             }
         } else {
@@ -346,7 +347,7 @@ private fun BackRow(onBack: () -> Unit, onWayBack: () -> Unit) {
 }
 
 @Composable
-private fun NextCard(next: com.travelmate.app.logic.NextActivity?, onOpen: () -> Unit, title: String = "Next scheduled activity") {
+private fun NextCard(next: com.travelmate.app.logic.NextActivity?, onOpen: () -> Unit, title: String = "Next scheduled activity", zone: java.time.ZoneId = java.time.ZoneId.systemDefault()) {
     AppCard(accent = Color(0xFF17140D)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S)) {
             Icon(Icons.Filled.CalendarMonth, null, tint = Brand.Gold)
@@ -357,12 +358,13 @@ private fun NextCard(next: com.travelmate.app.logic.NextActivity?, onOpen: () ->
             HintText("Nothing is planned yet. Add flights, hotel check-in and meetings to My plan and the next one shows here.")
             OutlinedButton(onClick = onOpen, modifier = Modifier.touchTarget()) { Text("Open my plan") }
         } else {
-            val at = Instant.ofEpochMilli(next.event.timeMillis).atZone(java.time.ZoneId.systemDefault())
+            val at = Instant.ofEpochMilli(next.event.timeMillis).atZone(zone)
+            val away = !com.travelmate.app.logic.PlanLogic.sameClock(zone, java.time.ZoneId.systemDefault(), Instant.ofEpochMilli(next.event.timeMillis))
             Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen).touchTarget(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(next.event.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Text(at.format(longFmt), style = MaterialTheme.typography.bodyMedium)
-                    Text(at.format(timeFmt) + (next.event.placeName?.takeIf { it.isNotBlank() }?.let { "  ·  $it" } ?: ""), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(at.format(timeFmt) + (if (away) " (" + zone.id.substringAfter('/').replace('_', ' ') + " time)" else "") + (next.event.placeName?.takeIf { it.isNotBlank() }?.let { "  ·  $it" } ?: ""), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Open", tint = Brand.Gold)
             }
