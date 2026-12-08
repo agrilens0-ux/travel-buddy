@@ -99,15 +99,15 @@ object Shortcuts {
      * [hasPlan] false puts Maps where "My plan" would be. Sets the traveller edited are never touched (see [current]).
      */
     fun defaults(mode: TravelMode, phase: TripPhase, hasPlan: Boolean = true, hasTrip: Boolean = true): List<String> = when {
-        // no trip yet: the first thing people want is to translate; the hero above already offers "Start a trip", the tile is a second way in
-        !hasTrip -> listOf("speak", "camera", "newtrip", "currency", "maps", "docs", "compare", "languages")
+        // no trip yet: the first thing people want is to translate; the hero above already holds "Start a trip", so no second tile for it
+        !hasTrip -> listOf("speak", "camera", "phrases", "currency", "maps", "docs", "compare", "languages")
         else -> byPhase(mode, phase, hasPlan)
     }.filter { it in byKey }
 
     private fun byPhase(mode: TravelMode, phase: TripPhase, hasPlan: Boolean): List<String> = when (phase) {
         // a trip exists but is far away: get ready (the hero holds "Start a trip" only when there is none)
         TripPhase.BEFORE -> listOf("ready", "languages", "packing", "docs", "compare", "currency", "maps", "speak")
-        TripPhase.AFTER -> listOf("expenses", "group", "docs", "trips", "notes", "backup", "newtrip", "compare")
+        TripPhase.AFTER -> listOf("expenses", "group", "docs", "trips", "notes", "backup", "currency", "compare")
         TripPhase.ON -> when (mode) {
             TravelMode.SENIOR -> defaults(mode)
             TravelMode.BUSINESS -> listOf("speak", "camera", "back", "taxi", "expense", "currency", "docs", "meetings")
