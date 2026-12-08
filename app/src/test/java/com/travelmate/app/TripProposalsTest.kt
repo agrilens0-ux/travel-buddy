@@ -23,8 +23,9 @@ class TripProposalsTest {
 
     @Test fun searchByCodeAndStartsWithFirst() {
         assertEquals(listOf("jp"), CountryChoices.shown(all, name, "jp", emptyList()).rest)
-        val r = CountryChoices.shown(all, name, "an", emptyList()).rest   // France, Japan (contains), Ireland no
-        assertEquals(listOf("fr", "jp"), r.sorted())
+        val r = CountryChoices.shown(all, name, "an", emptyList()).rest   // France, Ireland, Japan all contain "an"
+        assertEquals(listOf("fr", "ie", "jp"), r.sorted())
+        assertEquals("ie", CountryChoices.shown(all, name, "ire", emptyList()).rest.first())
     }
 
     @Test fun nothingTypedPutsRecentThenCommonFirst() {

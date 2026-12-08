@@ -7,7 +7,7 @@ package com.travelmate.app.data
 internal object WipeList {
     /** Settings files that can hold personal data (trip details, names, places, phrases, plans) and are emptied on wipe. */
     val prefs = listOf(
-        "tm_trip", "tm_intel", "tm_backup", "tm_nearby", "tm_weather", "tm_route", "tm_checkin", "tm_lostphone", "tm_ledgers", "tm_trips",
+        "tm_trip", "tm_intel", "tm_backup", "tm_nearby", "tm_weather", "tm_route", "tm_checkin", "tm_lostphone", "tm_ledgers", "tm_country_pick", "tm_trips",
         "tm_tready", "tm_plan", "tm_offline", "tm_packages", "tm_freeup", "tm_wayback",
         "tm_ekit",                          // emergency kit: lock-screen card copy, last known position
         "tm_people", "tm_gxlinks",          // saved names of travelling companions, links between personal and group expenses
