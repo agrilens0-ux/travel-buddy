@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Share
@@ -215,6 +216,11 @@ fun LiveListenScreen(
     )
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Space.Between)) {
+        // a missing language comes first, so the button is never hidden under the fold
+        if (missing.isNotEmpty()) com.travelmate.app.ui.theme.AppCard(title = "Download a language first") {
+            Text("${missing.joinToString(" and ") { LangData.name(it) }} ${if (missing.size == 1) "is" else "are"} not on this phone yet. Download once, then Speak translates with no internet.", style = MaterialTheme.typography.bodyMedium)
+            Button(onClick = onNeedPack) { Text("Download " + missing.joinToString(" and ") { LangData.name(it) }) }
+        }
         // ---------- the hero card: mic orb, languages, result, actions, auto detect ----------
         Surface(
             shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, Brand.Gold.copy(alpha = 0.3f)),
@@ -294,6 +300,7 @@ fun LiveListenScreen(
                     RoundAction(Icons.AutoMirrored.Filled.VolumeUp, "Play", { speak(result!!.translated, dir.second)?.let { message = it } }, Modifier.weight(1f), enabled = has)
                     RoundAction(Icons.Filled.ContentCopy, "Copy", { clip.setText(AnnotatedString(result!!.translated)); message = "Copied." }, Modifier.weight(1f), enabled = has)
                     RoundAction(Icons.Filled.Share, "Share", { shareText(ctx, "${result!!.original}\n${result.translated}") }, Modifier.weight(1f), enabled = has)
+                    RoundAction(Icons.Filled.Fullscreen, "Big", { notice = result!!.translated }, Modifier.weight(1f), enabled = has)
                     RoundAction(if (savedPhrase) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder, if (savedPhrase) "Saved" else "Save", {
                         val p = ctx.getSharedPreferences("tm_prefs", Context.MODE_PRIVATE)
                         val r = Favourites.save(
@@ -334,10 +341,6 @@ fun LiveListenScreen(
         }
 
         // ---------- plain messages ----------
-        if (missing.isNotEmpty()) com.travelmate.app.ui.theme.AppCard(title = "Download a language first") {
-            Text("${missing.joinToString(" and ") { LangData.name(it) }} ${if (missing.size == 1) "is" else "are"} not on this phone yet. Download once, then Speak translates with no internet.", style = MaterialTheme.typography.bodyMedium)
-            Button(onClick = onNeedPack) { Text("Choose a language") }
-        }
         if (running) Text("● Microphone ON, also with the screen off. Tell people you are using a translator.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
         if (running && status.isNotEmpty()) Text(status, style = MaterialTheme.typography.bodySmall)
         // why listening stopped by itself (for example no speech service on the phone)

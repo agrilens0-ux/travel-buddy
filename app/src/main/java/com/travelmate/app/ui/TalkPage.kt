@@ -226,6 +226,11 @@ fun TalkPage(
     )
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Space.Between)) {
+        // a missing language comes first, so the button is never hidden under the fold
+        if (missing.isNotEmpty()) com.travelmate.app.ui.theme.AppCard(title = "Download a language first") {
+            Text("${missing.joinToString(" and ") { LangData.name(it) }} ${if (missing.size == 1) "is" else "are"} not on this phone yet. Download once, then Talk translates with no internet.", style = MaterialTheme.typography.bodyMedium)
+            Button(onClick = onNeedPack) { Text("Download " + missing.joinToString(" and ") { LangData.name(it) }) }
+        }
         // ---------- Talk to someone ----------
         Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, Brand.Gold.copy(alpha = 0.3f)), modifier = Modifier.fillMaxWidth()) {
             Column(
@@ -267,6 +272,12 @@ fun TalkPage(
                     }
                 }
 
+                Button(
+                    onClick = { if (missing.isEmpty()) fullScreen = true else message = "Download ${missing.joinToString(" and ") { LangData.name(it) }} first." },
+                    modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 56.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Brand.Gold, contentColor = Color(0xFF1A1405)),
+                ) { Icon(Icons.Filled.PlayArrow, null); Text("  Start Conversation", style = MaterialTheme.typography.titleMedium) }
+
                 // honest checklist
                 Surface(shape = MaterialTheme.shapes.medium, color = Brand.Obsidian.copy(alpha = 0.45f), border = BorderStroke(1.dp, Brand.Gold.copy(alpha = 0.2f)), modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(Space.M), verticalArrangement = Arrangement.spacedBy(Space.S)) {
@@ -282,19 +293,10 @@ fun TalkPage(
                     }
                 }
 
-                Button(
-                    onClick = { if (missing.isEmpty()) fullScreen = true else message = "Download ${missing.joinToString(" and ") { LangData.name(it) }} first." },
-                    modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 56.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Brand.Gold, contentColor = Color(0xFF1A1405)),
-                ) { Icon(Icons.Filled.PlayArrow, null); Text("  Start Conversation", style = MaterialTheme.typography.titleMedium) }
             }
         }
 
         // ---------- plain messages ----------
-        if (missing.isNotEmpty()) com.travelmate.app.ui.theme.AppCard(title = "Download a language first") {
-            Text("${missing.joinToString(" and ") { LangData.name(it) }} ${if (missing.size == 1) "is" else "are"} not on this phone yet. Download once, then Talk translates with no internet.", style = MaterialTheme.typography.bodyMedium)
-            Button(onClick = onNeedPack) { Text("Choose a language") }
-        }
         val engineLine = remember(pair.from, pair.to, who, prefsTick) {
             val code = if (who == Who.OTHER || who == null) pair.to else pair.from
             ListenPlan.idleLabel(ctx, code, LangData.name(code))
