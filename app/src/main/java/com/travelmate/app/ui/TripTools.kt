@@ -1,7 +1,9 @@
 package com.travelmate.app.ui
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -65,19 +67,48 @@ import java.util.Locale
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-/** A dropdown of the countries the app has information for. */
+/** A button that opens a country list with a search box. Countries used lately, then the common ones, come first. */
 @Composable
 fun CountryPicker(selected: String, label: String, onSelect: (String) -> Unit) {
     var open by remember { mutableStateOf(false) }
+    val ctx = LocalContext.current
     val list = remember { Essentials.byCountry.keys.sortedBy { LangData.countryName(it) } }
-    androidx.compose.foundation.layout.Box {
-        OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) {
-            Text(if (selected.isBlank()) label else "$label: ${ArrivalFlag.of(selected)} ${LangData.countryName(selected)}", modifier = Modifier.weight(1f)); Icon(Icons.Filled.ArrowDropDown, null)
-        }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            list.forEach { c -> DropdownMenuItem(text = { Text("${ArrivalFlag.of(c)} ${LangData.countryName(c)}") }, onClick = { open = false; onSelect(c) }) }
-        }
+    OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) {
+        Text(if (selected.isBlank()) label else "$label: ${ArrivalFlag.of(selected)} ${LangData.countryName(selected)}", modifier = Modifier.weight(1f)); Icon(Icons.Filled.ArrowDropDown, null)
     }
+    if (open) {
+        val prefs = remember { ctx.getSharedPreferences("tm_country_pick", android.content.Context.MODE_PRIVATE) }
+        var query by remember { mutableStateOf("") }
+        val recent = remember { com.travelmate.app.logic.CountryChoices.parse(prefs.getString("recent", "")) }
+        val shown = remember(query) { com.travelmate.app.logic.CountryChoices.shown(list, { LangData.countryName(it) }, query, recent) }
+        fun pick(c: String) {
+            prefs.edit().putString("recent", com.travelmate.app.logic.CountryChoices.encode(com.travelmate.app.logic.CountryChoices.pushRecent(recent, c))).apply()
+            open = false; onSelect(c)
+        }
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { open = false },
+            title = { Text(label) },
+            text = {
+                Column {
+                    OutlinedTextField(query, { query = it }, label = { Text("Type a country") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    LazyColumn(Modifier.height(320.dp)) {
+                        items(shown.first, key = { "f-$it" }) { c -> CountryRow(c) { pick(c) } }
+                        if (shown.first.isNotEmpty()) item(key = "sep") { androidx.compose.material3.HorizontalDivider(Modifier.padding(vertical = 4.dp)) }
+                        items(shown.rest, key = { "r-$it" }) { c -> CountryRow(c) { pick(c) } }
+                        if (shown.first.isEmpty() && shown.rest.isEmpty()) item { Text("No country with that name.", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(8.dp)) }
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = { androidx.compose.material3.TextButton(onClick = { open = false }) { Text("Cancel") } },
+        )
+    }
+}
+
+@Composable
+private fun CountryRow(c: String, onClick: () -> Unit) {
+    Text("${ArrivalFlag.of(c)} ${LangData.countryName(c)}", style = MaterialTheme.typography.bodyLarge,
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 8.dp, vertical = 12.dp))
 }
 
 private object ArrivalFlag { fun of(iso: String) = com.travelmate.app.logic.ArrivalLogic.flag(iso) }
