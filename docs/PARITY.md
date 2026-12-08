@@ -304,3 +304,11 @@ Details and screenshots: `docs/tabs/HOME.md`. iOS files were NOT touched. No gol
 6. **Ready to go card**: show at most 3 problems (with fix button), "N more to check" opens Ready, the fine items in one grey line starting "Fine:".
 7. **Search**: keyboard opens at once; empty-box hint; pages by what you want to do (`PageSearch.find`, words per tile in `PageSearch.words`; every result is a Home tile page); saved trips are searched (not in decoy mode).
 8. Startup: crash log and exit-reason checks run once off the main thread.
+
+## Home proposals applied (Android branch `android/polish-1`, 2026-12-09): copy this on iPhone
+
+iOS files were NOT touched. No golden vector changed.
+
+1. **One "Edit home" entry.** The header icon next to the greeting is gone. The text button "Edit home: reorder or hide cards" at the bottom of Home stays. ("Edit shortcuts" beside "Do it now" is a different thing and stays.)
+2. **Weather is a default tile on the trip** (`Shortcuts.byPhase`, phase ON): holiday, family and solo set = speak, camera, back, taxi, expense, currency, weather, plan (Weather took the place of "Food near me"); business = speak, camera, back, taxi, expense, weather, docs, meetings (Weather took Currency). Senior set unchanged. Before/after/no-trip sets unchanged. A saved tile choice is never touched. Weather opens the Ready page (the forecast card lives there).
+3. **"Money today" as one line under the trip hero**, on the trip only (`HomeCards.showMoneyLine(phase, hasTrip, moneyCardVisible)`): the text from `HomeCards.moneyLine` ("Spent today 45.00 EUR · 755.00 EUR left of 1,000.00 EUR") or "Nothing spent yet" when the trip heading has no expense; one tap opens Money > Expenses. Not shown if the full Money card is already on Home (a saved layout that shows it). The full card is still under "More on Home".
