@@ -84,6 +84,13 @@ fun CurrencyScreen(store: RateStore, country: String?) {
     val pickShot = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) readPrice(uri, null) }
 
     fun updateRates() { busy = true; scope.launch { status = store.refresh(); rates = store.rates(); busy = false } }
+    // opening the page when online and the saved rates are over a day old: one quiet download (the keypad is never blocked; failures stay silent)
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        if (RateAge.shouldAutoUpdate(store.fetchedAtMillis(), System.currentTimeMillis(), Net.online(ctx))) {
+            runCatching { store.refresh() }
+            rates = store.rates()
+        }
+    }
     val value = CurrencyLogic.parseAmount(amount)
     // the pair is remembered once a number has been typed for it (not on every key)
     val hasNumber = value != null && value > 0

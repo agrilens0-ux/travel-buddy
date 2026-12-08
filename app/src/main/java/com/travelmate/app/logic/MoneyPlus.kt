@@ -105,6 +105,10 @@ object Budgets {
 
 /** How old the saved exchange rates are, in plain words, with a stronger warning when they are old. */
 object RateAge {
+    /** True when opening the Currency page should quietly fetch rates: online, and the saved ones are missing or older than one day. */
+    fun shouldAutoUpdate(fetchedAtMillis: Long, nowMillis: Long, online: Boolean): Boolean =
+        online && (fetchedAtMillis <= 0L || nowMillis - fetchedAtMillis > 86_400_000L)
+
     enum class Level { NONE, FRESH, OLD, STALE }
 
     fun level(ageDays: Long?): Level = when {
