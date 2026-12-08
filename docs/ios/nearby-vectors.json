@@ -147,6 +147,14 @@
       "key": "NIGHTLIFE"
     },
     {
+      "ids": [],
+      "key": "TOILET"
+    },
+    {
+      "ids": [9],
+      "key": "TAXI"
+    },
+    {
       "ids": [17],
       "key": "CLUB"
     },
@@ -1617,6 +1625,16 @@
       "key": "NIGHTLIFE"
     },
     {
+      "fetch": ["TOILET"],
+      "label": "Toilet",
+      "key": "TOILET"
+    },
+    {
+      "fetch": [],
+      "label": "Taxi",
+      "key": "TAXI"
+    },
+    {
       "fetch": [],
       "label": "More",
       "key": "MORE"
@@ -2110,6 +2128,10 @@
     {
       "label": "Airports",
       "key": "AIRPORT"
+    },
+    {
+      "label": "Toilets",
+      "key": "TOILET"
     }
   ],
   "queryMore": [
@@ -2147,6 +2169,11 @@
       "category": "AIRPORT",
       "r1000": "[out:json][timeout:25];(node(around:1000,21.02850,105.85420)[aeroway=aerodrome];way(around:1000,21.02850,105.85420)[aeroway=aerodrome];);out center body 300;",
       "r10000": "[out:json][timeout:90][maxsize:268435456];(node(around:10000,21.02850,105.85420)[aeroway=aerodrome];way(around:10000,21.02850,105.85420)[aeroway=aerodrome];);out center body 3000;"
+    },
+    {
+      "category": "TOILET",
+      "r1000": "[out:json][timeout:25];(node(around:1000,21.02850,105.85420)[amenity=toilets];way(around:1000,21.02850,105.85420)[amenity=toilets];);out center body 300;",
+      "r10000": "[out:json][timeout:90][maxsize:268435456];(node(around:10000,21.02850,105.85420)[amenity=toilets];way(around:10000,21.02850,105.85420)[amenity=toilets];);out center body 3000;"
     }
   ],
   "fresh": [

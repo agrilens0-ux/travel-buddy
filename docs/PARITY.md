@@ -216,3 +216,17 @@ Details and screenshots: `docs/tabs/TRANSLATE.md`. iOS files were NOT touched.
 10. **Chat history "Clear all"** asks first: "Clear all history?" ("Delete everything" / "Keep it").
 11. **Connectivity (Android only, FYI)**: the online watcher treats "default network lost" as offline without asking `activeNetwork` (it could still name the lost network). iPhone's `NWPathMonitor` does not have this problem.
 12. Chat: the Voice (dictate) button is wider so its label fits at large text sizes; the full-screen button sits beside the time line of the translation bubble.
+
+## Explore tab pass (Android branch `android/tab-explore`, 2026-12-08): copy this on iPhone
+
+Details and screenshots: `docs/tabs/EXPLORE.md`. iOS files were NOT touched.
+
+1. **Nearby quick buttons**: six big buttons first (Food, Pharmacy, ATM, Hospital, Toilet, Taxi); the other tiles open under "More places: hotels, sights, veg food, bars...". New keys: `TOILET` (extra kind, Overpass `[amenity=toilets]`, cap 100, label "Toilets", tile "Toilet", fallback name "Public toilet", description "public toilet", classify `amenity=toilets`) and `TAXI` (view of TRANSPORT places with kind `taxi`, tile "Taxi"). `docs/ios/nearby-vectors.json` was regenerated (tiles, moreLabels, caps): the Swift test must reproduce it.
+2. **Maps start view** (`OfflineCoverage.startView`): hotel (zoom 12), else last known position (12), else centre of the first complete saved area (11), else world view. A map left earlier reopens where it was.
+3. **Offline Map panel**: "Save area around <hotel>" is the first (gold) button, hint "One tap, about 4 km wide. Or choose another area below."
+4. **Confirmations**: deleting a saved map area ("Delete this map?" with size) and a saved Planner plan ("Delete this plan?"); buttons "Delete it" / "Keep it".
+5. **Back from Flights and hotels** opened from a Place or the Planner returns to that Place or the Planner (stay on the Explore tab), not to the Trip tab.
+6. **Places**: with an active trip, places of the trip's country are listed first (only when nothing is typed or filtered; `Destinations.countryFirst`, order kept). The duplicate "+ Add to my trip planner" button was removed (same action as the gold button).
+7. **Offline / online lines**: Places "Works offline. Photos and text are on your phone."; Guide "Works offline. Already on your phone." (Country guide) / "Needs internet and your own AI key." (Ask AI; "Needs internet. You are offline now." when offline); Planner "Works offline. The AI plan note is the only part that needs internet."
+8. **Nearby place sheet offline**: "See reviews on Google Maps", "Read the Wikipedia summary", "Public transport there" are disabled and end with "(needs internet)".
+9. **Nearby empty state**: online "Tap "Update places" above. The list is then saved on your phone and works with no internet."; offline "Connect to the internet, then tap "Update places". The list is then saved and works offline."

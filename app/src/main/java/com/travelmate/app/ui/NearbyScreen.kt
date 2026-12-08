@@ -370,7 +370,7 @@ fun NearbyScreen(db: AppDb, onOpen: (String, String) -> Unit = { _, _ -> }) {
         }
         if (shown.isEmpty() && unknownVeg.isEmpty()) item {
             val empty = if (needMore.isNotEmpty()) "Press the download button above to look for these near $refName."
-            else if (places.isEmpty()) "Press update while online to save places."
+            else if (places.isEmpty()) if (online) "Tap \"Update places\" above. The list is then saved on your phone and works with no internet." else "Connect to the internet, then tap \"Update places\". The list is then saved and works offline."
             else if (category == Nearby.VEG) "No food place nearby is marked vegetarian or vegan on the map. Try a wider distance."
             else "None in the saved list. Try a wider distance."
             AppCard(title = "Nothing saved") { Text(empty, style = MaterialTheme.typography.bodyMedium) }
