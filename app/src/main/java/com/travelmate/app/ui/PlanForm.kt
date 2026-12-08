@@ -166,6 +166,36 @@ internal fun PlanForm(
             HintText("Reminders fire at the right moment whichever clock you pick.")
         }
 
+        Text("Place (optional)", style = MaterialTheme.typography.labelLarge)
+        d.place?.let { p ->
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                Text(p.name + if (p.lat == null) "  (name only)" else "", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                TextButton(onClick = { d.place = null; d.leaveAlert = false }, modifier = Modifier.touchTarget()) { Icon(Icons.Filled.Close, null); Text(" Remove") }
+            }
+        }
+        OutlinedTextField(d.placeQuery, { d.placeQuery = it }, label = { Text("Search saved places or type a name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.S)) {
+            hotel?.takeIf { q.isEmpty() || it.name.contains(q, true) }?.let { h ->
+                FilterChip(selected = d.place?.name == h.name, onClick = { d.place = h }, modifier = Modifier.touchTarget(), label = { Text("My hotel: ${h.name}") })
+            }
+            matches.filter { it.name != hotel?.name }.forEach { p ->
+                FilterChip(selected = d.place?.name == p.name, onClick = { d.place = if (d.place?.name == p.name) null else p }, modifier = Modifier.touchTarget(),
+                    label = { Text(p.name + if (p.tag.isNotEmpty()) " (${p.tag})" else "") })
+            }
+            if (q.isNotEmpty() && places.none { it.name.equals(q, true) })
+                FilterChip(selected = false, onClick = { d.place = PlacePick(q, null, null); d.placeQuery = "" }, modifier = Modifier.touchTarget(), label = { Text("Use \"$q\" as the place") })
+        }
+        if (places.isEmpty()) HintText("No saved places yet. Pin a place on the map and it shows here.")
+        TextButton(onClick = onSavePlace, modifier = Modifier.touchTarget()) { Text("Pin a place on the map") }
+        // the rest is folded away: repeat, reminders, leave alert, booking, files, notes (nothing removed)
+        val hasMore = PlanLogic.hasMoreOptions(d.repeat != RepeatKind.NONE, d.leads, d.confirmation, d.docIds.isNotEmpty() || d.files.isNotEmpty(), d.notes, d.leaveAlert)
+        var moreOpen by remember(d) { mutableStateOf(d.editingId != null && hasMore) }
+        OutlinedButton(onClick = { moreOpen = !moreOpen }, modifier = Modifier.fillMaxWidth().touchTarget()) { Text(if (moreOpen) "Hide more options" else "More options: repeat, reminders, booking, notes") }
+        if (!moreOpen && hasMore) HintText("Set in More options: " + listOfNotNull(
+            "repeats".takeIf { d.repeat != RepeatKind.NONE }, "reminders".takeIf { d.leads.sorted() != listOf(PlanLogic.DEFAULT_LEAD) },
+            "leave alert".takeIf { d.leaveAlert }, "booking".takeIf { d.confirmation.isNotBlank() || d.docIds.isNotEmpty() || d.files.isNotEmpty() }, "notes".takeIf { d.notes.isNotBlank() },
+        ).joinToString(", "))
+        if (moreOpen) {
         Text("Repeat", style = MaterialTheme.typography.labelLarge)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.S)) {
             RepeatKind.entries.forEach { k ->
@@ -203,27 +233,6 @@ internal fun PlanForm(
             HintText(if (d.leads.isEmpty()) "No reminder will be set." else "You will be reminded: " + d.leads.sortedDescending().joinToString(", ") { PlanLogic.leadLabel(it).lowercase() } + ". Up to ${PlanLogic.MAX_LEADS}.")
         } else HintText("Reminders are off in this mode.")
 
-        Text("Place (optional)", style = MaterialTheme.typography.labelLarge)
-        d.place?.let { p ->
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                Text(p.name + if (p.lat == null) "  (name only)" else "", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                TextButton(onClick = { d.place = null; d.leaveAlert = false }, modifier = Modifier.touchTarget()) { Icon(Icons.Filled.Close, null); Text(" Remove") }
-            }
-        }
-        OutlinedTextField(d.placeQuery, { d.placeQuery = it }, label = { Text("Search saved places or type a name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.S)) {
-            hotel?.takeIf { q.isEmpty() || it.name.contains(q, true) }?.let { h ->
-                FilterChip(selected = d.place?.name == h.name, onClick = { d.place = h }, modifier = Modifier.touchTarget(), label = { Text("My hotel: ${h.name}") })
-            }
-            matches.filter { it.name != hotel?.name }.forEach { p ->
-                FilterChip(selected = d.place?.name == p.name, onClick = { d.place = if (d.place?.name == p.name) null else p }, modifier = Modifier.touchTarget(),
-                    label = { Text(p.name + if (p.tag.isNotEmpty()) " (${p.tag})" else "") })
-            }
-            if (q.isNotEmpty() && places.none { it.name.equals(q, true) })
-                FilterChip(selected = false, onClick = { d.place = PlacePick(q, null, null); d.placeQuery = "" }, modifier = Modifier.touchTarget(), label = { Text("Use \"$q\" as the place") })
-        }
-        if (places.isEmpty()) HintText("No saved places yet. Pin a place on the map and it shows here.")
-        TextButton(onClick = onSavePlace, modifier = Modifier.touchTarget()) { Text("Pin a place on the map") }
         if (remind) {
             val can = d.place?.lat != null && hotel != null && hotel.lat != null
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().touchTarget()) {
@@ -254,6 +263,7 @@ internal fun PlanForm(
         HintText("A link only: the document or file stays where it is. Nothing is uploaded.")
 
         OutlinedTextField(d.notes, { d.notes = it }, label = { Text("Notes (optional)") }, modifier = Modifier.fillMaxWidth())
+        }
         if (d.error.isNotEmpty()) Text(d.error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
         PlanGoldButton(if (d.editingId == null) "Save activity" else "Save changes", onClick = onSave)
         TextButton(onClick = onCancel, modifier = Modifier.fillMaxWidth().touchTarget()) { Text("Cancel") }

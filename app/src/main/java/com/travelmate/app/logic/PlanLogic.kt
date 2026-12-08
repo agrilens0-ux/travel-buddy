@@ -91,6 +91,10 @@ data class PlanOcc(val event: Event, val extra: PlanExtra, val startMillis: Long
 object PlanLogic {
     const val DEFAULT_LEAD = 15
 
+    /** True when something in the "More options" fold of the plan form is already set, so the fold opens by itself and nothing is hidden. */
+    fun hasMoreOptions(repeats: Boolean, leads: List<Int>, confirmation: String, hasDocsOrFiles: Boolean, notes: String, leaveAlert: Boolean): Boolean =
+        repeats || leads.sorted() != listOf(DEFAULT_LEAD) || confirmation.isNotBlank() || hasDocsOrFiles || notes.isNotBlank() || leaveAlert
+
     /**
      * A time box was just tapped ([fresh]) and characters were added after the suggested time ("21:00" became "21:001530"): keep only what was
      * typed. Deleting, or editing in the middle of the text, is left alone.
