@@ -65,6 +65,7 @@ enum ReadyGather {
         let mine = TripMath.documentsFor(trip, e.docs.live, links)
         func has(_ type: String) -> Bool { mine.contains { $0.type.caseInsensitiveCompare(type) == .orderedSame } }
         func titled(_ words: [String]) -> Bool { mine.contains { d in words.contains { d.title.range(of: $0, options: .caseInsensitive) != nil } } }
+        f.hasPassportDoc = mine.contains { $0.type.caseInsensitiveCompare("Passport") == .orderedSame }
         f.passportExpiry = mine.filter { $0.type.caseInsensitiveCompare("Passport") == .orderedSame }.compactMap { $0.expiryDay }.max()
         f.hasVisaDoc = has("Visa")
         f.hasInsuranceDoc = has("Insurance") || titled(["insurance"])

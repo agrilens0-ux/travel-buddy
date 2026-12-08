@@ -74,6 +74,12 @@ private struct WalletBody: View {
         let names = DocFields.travellerNames(store.live, trip)
         List {
             Section {
+                if store.live.contains(where: { $0.type.caseInsensitiveCompare("Passport") == .orderedSame && $0.expiryDay == nil }) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Passport needs its expiry date").font(.subheadline.weight(.semibold)).foregroundStyle(Brand.gold)
+                        Text("Open the passport below, tap Edit and add the date. Ready to go? uses it.").font(.footnote).foregroundStyle(Brand.ivory)
+                    }
+                }
                 if let t = trip { ForEach(store.live.compactMap { DocFields.passportTripAlert($0, t, today: today) }, id: \.self) { Text($0).font(.footnote).foregroundStyle(Brand.gold) } }
                 if names.count > 0 {
                     ScrollView(.horizontal, showsIndicators: false) {
@@ -217,7 +223,8 @@ struct AddDocumentSheet: View {
                 TextField("Title (for example Ninad's passport)", text: $title)
                 TextField("Traveller name", text: $holder)
                 if let nl = spec.numberLabel { TextField(nl, text: $number) }
-                if let el = spec.expiryLabel { TextField("\(el) (2027-03-15 or 15/03/2027)", text: $expiry).keyboardType(.numbersAndPunctuation) }
+                if let el = spec.expiryLabel { TextField("\(el), year-month-day, e.g. 2029-03-15", text: $expiry).keyboardType(.numbersAndPunctuation)
+                    Text("You get a reminder before it runs out. Leave it empty if there is no date.").font(.footnote).foregroundStyle(Brand.muted) }
                 if !spec.fields.isEmpty {
                     Section("Details") {
                         ForEach(spec.fields, id: \.key) { f in

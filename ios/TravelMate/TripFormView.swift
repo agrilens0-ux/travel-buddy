@@ -52,6 +52,7 @@ struct TripFormView: View {
     @State private var state: TripFormState
     let onSave: (TripFormState) -> Void
     @State private var problem: String?
+    @State private var pickCountry = false
 
     init(state: TripFormState, onSave: @escaping (TripFormState) -> Void) { _state = State(initialValue: state); self.onSave = onSave }
 
@@ -65,10 +66,14 @@ struct TripFormView: View {
             Form {
                 Section("Trip") {
                     TextField("Trip name", text: $state.name)
-                    Picker("Country", selection: $state.country) {
-                        Text("Not set").tag("")
-                        ForEach(Self.regions, id: \.code) { r in Text("\(ArrivalLogic.flag(r.code)) \(r.name)").tag(r.code) }
-                    }
+                    Button { pickCountry = true } label: {
+                        HStack {
+                            Text("Country").foregroundStyle(Brand.ivory)
+                            Spacer()
+                            Text(state.country.isEmpty ? "Not set" : "\(ArrivalLogic.flag(state.country)) \(Self.regions.first { $0.code == state.country }?.name ?? state.country.uppercased())").foregroundStyle(Brand.muted)
+                            Image(systemName: "chevron.right").font(.footnote).foregroundStyle(Brand.muted)
+                        }.frame(minHeight: Space.minTouch)
+                    }.accessibilityIdentifier("trip-country")
                     TextField("Cities (comma between)", text: $state.cities)
                     Picker("Trip style", selection: $state.purpose) { ForEach(TripPurpose.allCases, id: \.self) { Text($0.label).tag($0) } }
                 }
@@ -109,6 +114,42 @@ struct TripFormView: View {
             }
         }
         .preferredColorScheme(.dark)
+        .sheet(isPresented: $pickCountry) { CountryPickerSheet(all: Self.regions, code: $state.country) }
+    }
+}
+
+/// The country list: a box to type in (accents and capitals do not matter; the name or the 2-letter code), the countries picked lately first, then the common ones, then all the others A to Z.
+struct CountryPickerSheet: View {
+    let all: [(code: String, name: String)]
+    @Binding var code: String
+    @Environment(\.dismiss) private var dismiss
+    @State private var query = ""
+    private static let key = "tm_country_pick"
+
+    var body: some View {
+        let names = Dictionary(all.map { ($0.code, $0.name) }, uniquingKeysWith: { a, _ in a })
+        let r = CountryChoices.shown(all: all.map { $0.code }, name: { names[$0] ?? $0 }, query: query, recent: CountryChoices.parse(UserDefaults.standard.string(forKey: Self.key)))
+        NavigationStack {
+            List {
+                if query.isEmpty { Button("Not set") { code = ""; dismiss() } }
+                if !r.first.isEmpty { Section { ForEach(r.first, id: \.self) { row($0, names) } } }
+                Section { ForEach(r.rest, id: \.self) { row($0, names) } }
+                if r.first.isEmpty && r.rest.isEmpty { Text("No country with that name.").foregroundStyle(Brand.muted) }
+            }
+            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Type a country")
+            .navigationTitle("Country").navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
+        }.preferredColorScheme(.dark).presentationDetents([.large])
+    }
+
+    private func row(_ c: String, _ names: [String: String]) -> some View {
+        Button {
+            let list = CountryChoices.pushRecent(CountryChoices.parse(UserDefaults.standard.string(forKey: Self.key)), c)
+            UserDefaults.standard.set(CountryChoices.encode(list), forKey: Self.key)
+            code = c; dismiss()
+        } label: {
+            HStack { Text("\(ArrivalLogic.flag(c)) \(names[c] ?? c.uppercased())").foregroundStyle(Brand.ivory); Spacer(); if c == code { Image(systemName: "checkmark").foregroundStyle(Brand.gold) } }.frame(minHeight: Space.minTouch)
+        }.accessibilityIdentifier("country-" + c)
     }
 }
 

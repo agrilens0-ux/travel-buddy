@@ -34,6 +34,8 @@ struct ReadinessView: View {
                 BrandHeader(title: "Ready to go?", subtitle: active?.name ?? "Check that everything works even with no signal", icon: "checkmark.circle.fill")
                 if let list = checks {
                     summaryCard(list, trip: trip)
+                    // the Get ready part: shown only when something is missing (there is no separate Get ready page any more)
+                    if TripReadiness.summary(list).percent < 100 && active != nil { GetReadyPanel() }
                     ForEach(ReadyGo.groups, id: \.self) { g in
                         let inGroup = list.filter { $0.group == g }
                         if !inGroup.isEmpty { groupCard(g, inGroup, list: list, trip: trip) }

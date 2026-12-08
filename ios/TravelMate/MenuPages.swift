@@ -76,22 +76,12 @@ struct OfflineCenterView: View {
                     Text(!gate.online ? "This phone is offline right now." : gate.unmetered ? "Now on a connection with no data cost (Wi-Fi)." : "Now on mobile data or Low Data Mode.").font(.footnote).foregroundStyle(Brand.muted)
                     if !note.isEmpty { Text(note).font(.footnote).foregroundStyle(Brand.danger) }
                 }
-                BrandCard(title: "Get ready for this trip") {
-                    Text("One button: the maps around your hotel and the trip's languages. You see the size first, and nothing starts by itself.").font(.footnote).foregroundStyle(Brand.muted)
-                    Button("Get ready for this trip") { nav.push("GetReady") }.buttonStyle(GoldButtonStyle()).accessibilityIdentifier("offline-get-ready")
+                BrandCard(title: "Ready for my trip") {
+                    if trip == nil { Text("Add a trip with a country and a hotel, and Ready to go? shows what to get. Nothing downloads by itself.").font(.footnote).foregroundStyle(Brand.muted) }
+                    else { Text("The maps around your hotel and the trip's languages, with the size shown first, are on the Ready to go? page.").font(.footnote).foregroundStyle(Brand.muted) }
+                    Button("Open Ready to go?") { nav.open("Trip", "Ready") }.buttonStyle(GoldButtonStyle()).accessibilityIdentifier("offline-get-ready")
                 }
                 FreeUpCard(always: true)
-                BrandCard(title: "Suggested for my trip") {
-                    if trip == nil { Text("Start a trip with a country and suggestions show here. Nothing is ever downloaded by itself.").font(.footnote).foregroundStyle(Brand.muted) }
-                    else if suggestions.isEmpty { Text("Nothing more to get for \(trip?.name ?? "your trip").").font(.subheadline).foregroundStyle(Brand.ivory) }
-                    ForEach(Array(suggestions.enumerated()), id: \.element.id) { i, s in
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(s.title).font(.subheadline.weight(.semibold)).foregroundStyle(Brand.ivory)
-                            Text(s.detail + " About \(s.approxMb) MB.").font(.footnote).foregroundStyle(Brand.muted)
-                            if i == 0 { Button("Get it") { act(s) }.buttonStyle(GoldButtonStyle()) } else { Button("Get it") { act(s) }.buttonStyle(SoftButtonStyle()) }
-                        }.padding(.vertical, Space.xs)
-                    }
-                }
                 kindCard("Offline maps", all.filter { $0.kind == .map }, empty: "No saved map areas. Open Maps, choose the area and save it.", action: ("Open Maps", { nav.open("Explore", "Maps") }))
                 BrandCard(title: "Language packs") {
                     Text("iOS keeps the translation languages itself, so this app cannot read their size. Manage them in Settings > Apps > Translate.").font(.footnote).foregroundStyle(Brand.muted)

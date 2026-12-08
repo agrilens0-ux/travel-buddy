@@ -44,16 +44,25 @@ struct TripDashboardView: View {
                     let myPack = TripMath.packingFor(t, packing.items, trips.links, activeId: t.id)
                     let pp = TripMath.packingProgress(myPack)
                     let summary = checks.map { TripReadiness.summary($0) }
+                    let phase = TripPhase.of(t, today: today)
+                    let next = TripMath.nextActivity(myEvents, nowMillis: Int64(Date().timeIntervalSince1970 * 1000), zone: t.zone)
                     switcher(t, today: today)
-                    hero(t, today: today, summary: summary)
-                    goldButton(t)
-                    tiles(t, events: myEvents.count, docs: myDocs.count, pack: pp, summary: summary)
-                    nextCard(TripMath.nextActivity(myEvents, nowMillis: Int64(Date().timeIntervalSince1970 * 1000), zone: t.zone))
-                    daysBlock(t, events: myEvents, today: today)
+                    hero(t, today: today, summary: summary, phase: phase)
+                    actions(t, phase: phase)          // ONE obvious next action by phase (same rule as Home)
+                    if phase == .on {
+                        // on the trip: what is next today and today's plan come ABOVE the tiles
+                        if next != nil { nextCard(next, zone: t.zone) }
+                        daysBlock(t, events: myEvents, today: today, phase: phase)
+                        tiles(t, events: myEvents.count, docs: myDocs.count, pack: pp, summary: summary)
+                    } else {
+                        tiles(t, events: myEvents.count, docs: myDocs.count, pack: pp, summary: summary)
+                        if next != nil { nextCard(next, zone: t.zone) }          // only when something is planned
+                        daysBlock(t, events: myEvents, today: today, phase: phase)
+                    }
                 } else {
                     emptyState(hasTrips: !trips.trips.isEmpty)
-                    Button { nav.open("Trip", "Back") } label: { Label("Take me back to my hotel", systemImage: "location.north.fill") }
-                        .buttonStyle(GoldButtonStyle()).accessibilityIdentifier("take-me-back")
+                    Button { nav.open("Trip", "Back") } label: { Label("Take me back", systemImage: "location.north.fill") }
+                        .buttonStyle(SoftButtonStyle()).accessibilityIdentifier("take-me-back")
                     BrandCard(title: "My trip tools") {
                         ForEach(TripHubData.items, id: \.sub) { it in NavRow(icon: it.icon, title: it.title, hint: it.hint) { nav.open("Trip", it.sub) } }
                     }
@@ -62,10 +71,6 @@ struct TripDashboardView: View {
                     BrandCard(title: "Business") {
                         ForEach(TripHubData.business, id: \.sub) { it in NavRow(icon: it.icon, title: it.title, hint: it.hint) { nav.open("Trip", it.sub) } }
                     }
-                }
-                BrandCard(title: "Offline for this trip") {
-                    NavRow(icon: "arrow.down.circle.fill", title: "Get ready for this trip", hint: "Language, maps around your hotel, one button") { nav.push("GetReady") }.accessibilityIdentifier("get-ready")
-                    NavRow(icon: "location.north.circle.fill", title: "Way back on the map", hint: "Your position, the hotel and where you walked") { nav.push("WayBack") }.accessibilityIdentifier("way-back-map")
                 }
                 BrandCard(title: "More for your trip") {
                     NavRow(icon: "mappin.circle.fill", title: "Saved places", hint: "Your pins on the map") { nav.push(IosPages.savedPlaces) }
@@ -109,11 +114,11 @@ struct TripDashboardView: View {
         .frame(maxWidth: .infinity, alignment: .leading).accessibilityLabel("Switch trip").accessibilityIdentifier("trip-switcher")
     }
 
-    private func hero(_ t: Trip, today: Int64, summary: ReadySummary?) -> some View {
-        let running = TripMath.currentDay(t, today: today) != nil
+    private func hero(_ t: Trip, today: Int64, summary: ReadySummary?, phase: TripPhase) -> some View {
+        let finished = phase == .after && t.hasDates
         return ZStack(alignment: .topTrailing) {
             VStack(alignment: .leading, spacing: Space.s) {
-                Text(running ? "ACTIVE TRIP  \u{00B7}  \(TripMath.statusText(t, today: today).uppercased())" : "ACTIVE TRIP")
+                Text(finished ? "FINISHED TRIP  \u{00B7}  \(TripMath.statusText(t, today: today).uppercased())" : t.hasDates ? "ACTIVE TRIP  \u{00B7}  \(TripMath.statusText(t, today: today).uppercased())" : "ACTIVE TRIP")
                     .font(.system(size: 13, weight: .semibold)).tracking(1.5).foregroundStyle(Brand.gold).padding(.trailing, 48)
                 HStack(spacing: Space.s) {
                     let flag = ArrivalLogic.flag(t.country)
@@ -123,7 +128,7 @@ struct TripDashboardView: View {
                 heroLine("calendar", TripMath.rangeText(t) + (t.hasDates ? " \u{00B7} \(t.dayCount) day\(t.dayCount == 1 ? "" : "s")" : ""))
                 if !t.cities.isEmpty { heroLine("mappin.and.ellipse", TripMath.citiesLine(t)) }
                 heroLine("person.2.fill", t.travellers.isEmpty ? "\(t.adults) adult\(t.adults == 1 ? "" : "s")" + (t.children > 0 ? ", \(t.children) child\(t.children == 1 ? "" : "ren")" : "") : t.travellers.joined(separator: ", "))
-                VStack(alignment: .leading, spacing: Space.s) {
+                if !finished { VStack(alignment: .leading, spacing: Space.s) {
                     HStack {
                         Text("Trip readiness").font(.headline).foregroundStyle(Brand.gold)
                         Spacer()
@@ -141,7 +146,7 @@ struct TripDashboardView: View {
                     }
                 }
                 .padding(Space.m).background(Color.black.opacity(0.4), in: RoundedRectangle(cornerRadius: 20))
-                .overlay(RoundedRectangle(cornerRadius: 20).stroke(Brand.gold.opacity(0.25), lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: 20).stroke(Brand.gold.opacity(0.25), lineWidth: 1)) }
             }
             Button { TripUi.shared.editId = t.id; nav.open("Trip", "Trips") } label: {
                 Image(systemName: "pencil").foregroundStyle(Brand.goldBright).frame(width: Space.minTouch, height: Space.minTouch).background(Color.black.opacity(0.33), in: Circle())
@@ -159,9 +164,34 @@ struct TripDashboardView: View {
         }
     }
 
-    private func goldButton(_ t: Trip) -> some View {
-        Button { trips.applyHotel(t, places: places); nav.open("Trip", "Back") } label: { Label("Take me back to my hotel", systemImage: "location.north.fill") }
-            .buttonStyle(GoldButtonStyle()).accessibilityIdentifier("take-me-back")
+    private func backAction(_ t: Trip) { trips.applyHotel(t, places: places); nav.open("Trip", "Back") }
+
+    /// The gold button and the two outline buttons, by phase. Before: get ready (opens the one Ready page). On the trip: take me back to the hotel.
+    /// After: free up space, start a new trip.
+    @ViewBuilder private func actions(_ t: Trip, phase: TripPhase) -> some View {
+        switch phase {
+        case .before:
+            Button { nav.open("Trip", "Ready") } label: { Label("Get ready for this trip", systemImage: "checkmark.circle.fill") }
+                .buttonStyle(GoldButtonStyle()).accessibilityIdentifier("get-ready")
+            outlineRow(t, backTitle: "Take me back")
+        case .on:
+            Button { backAction(t) } label: { Label("Take me back to my hotel", systemImage: "location.north.fill") }
+                .buttonStyle(GoldButtonStyle()).accessibilityIdentifier("take-me-back")
+            Button { nav.push("WayBack") } label: { Label("Way back on the map", systemImage: "location.north.circle.fill") }
+                .buttonStyle(SoftButtonStyle()).accessibilityIdentifier("way-back-map")
+        case .after:
+            FreeUpCard()
+            Button { TripUi.shared.startForm = true; nav.open("Trip", "Trips") } label: { Label("Start a new trip", systemImage: "suitcase.fill") }
+                .buttonStyle(GoldButtonStyle()).accessibilityIdentifier("start-trip")
+            outlineRow(t, backTitle: "Take me back")
+        }
+    }
+
+    private func outlineRow(_ t: Trip, backTitle: String) -> some View {
+        HStack(spacing: Space.s) {
+            Button { backAction(t) } label: { Text(backTitle).frame(maxWidth: .infinity) }.buttonStyle(SoftButtonStyle()).accessibilityIdentifier("take-me-back")
+            Button { nav.push("WayBack") } label: { Text("Way back (map)").frame(maxWidth: .infinity) }.buttonStyle(SoftButtonStyle()).accessibilityIdentifier("way-back-map")
+        }
     }
 
     private func count(_ n: Int, _ one: String, _ many: String, _ none: String) -> String { n == 0 ? none : n == 1 ? "1 \(one)" : "\(n) \(many)" }
@@ -198,21 +228,25 @@ struct TripDashboardView: View {
         return f.string(from: Date(timeIntervalSince1970: Double(ms) / 1000))
     }
 
-    private func nextCard(_ next: NextActivity?) -> some View {
-        BrandCard {
+    /// "Ho Chi Minh" from "Asia/Ho_Chi_Minh".
+    private func zoneCity(_ z: TimeZone) -> String { (z.identifier.split(separator: "/").last.map(String.init) ?? z.identifier).replacingOccurrences(of: "_", with: " ") }
+
+    private func nextCard(_ next: NextActivity?, zone: TimeZone) -> some View {
+        let differs = !PlanLogic.sameClock(zone, .current, at: Date())
+        return BrandCard {
             HStack(spacing: Space.s) {
                 Image(systemName: "calendar").foregroundStyle(Brand.gold)
-                Text("Next scheduled activity").font(.subheadline.weight(.semibold)).foregroundStyle(Brand.gold)
+                Text("Next up").font(.subheadline.weight(.semibold)).foregroundStyle(Brand.gold)
                 Spacer(minLength: 0)
-                if let n = next { Text(n.whenText).font(.footnote.weight(.semibold)).foregroundStyle(Brand.goldBright).padding(.horizontal, Space.m).padding(.vertical, Space.xs).background(Brand.gold.opacity(0.2), in: Capsule()) }
+                if let n = next { Text(n.whenText + (differs ? " (\(zoneCity(zone)) time)" : "")).font(.footnote.weight(.semibold)).foregroundStyle(Brand.goldBright).padding(.horizontal, Space.m).padding(.vertical, Space.xs).background(Brand.gold.opacity(0.2), in: Capsule()) }
             }
             if let n = next {
                 Button { nav.open("Trip", "Plan") } label: {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(n.event.title).font(.headline).foregroundStyle(Brand.ivory)
-                            Text(clock(n.event.timeMillis, .current, "EEE, d MMM yyyy")).font(.subheadline).foregroundStyle(Brand.ivory)
-                            Text(clock(n.event.timeMillis, .current, "HH:mm") + (n.event.placeName.flatMap { $0.isEmpty ? nil : "  \u{00B7}  " + $0 } ?? "")).font(.subheadline).foregroundStyle(Brand.muted)
+                            Text(clock(n.event.timeMillis, zone, "EEE, d MMM yyyy")).font(.subheadline).foregroundStyle(Brand.ivory)
+                            Text(clock(n.event.timeMillis, zone, "HH:mm") + (n.event.placeName.flatMap { $0.isEmpty ? nil : "  \u{00B7}  " + $0 } ?? "")).font(.subheadline).foregroundStyle(Brand.muted)
                         }
                         Spacer(minLength: 0)
                         Image(systemName: "chevron.right").foregroundStyle(Brand.gold)
@@ -226,12 +260,12 @@ struct TripDashboardView: View {
     }
 
     @ViewBuilder
-    private func daysBlock(_ t: Trip, events: [PlanEvent], today: Int64) -> some View {
+    private func daysBlock(_ t: Trip, events: [PlanEvent], today: Int64, phase: TripPhase) -> some View {
         let days = TripMath.dayList(t)
         if !days.isEmpty {
             let sel = min(max(selectedDay == 0 ? (TripMath.currentDay(t, today: today) ?? 1) - 1 : selectedDay - 1, 0), days.count - 1)
             let d = days[sel]
-            BrandCard(title: "Day by day") {
+            BrandCard(title: phase == .on ? "Today's plan" : "Day by day") {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: Space.s) {
                         ForEach(days, id: \.number) { day in

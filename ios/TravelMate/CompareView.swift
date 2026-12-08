@@ -29,6 +29,7 @@ struct CompareView: View {
         ScrollView {
             VStack(spacing: Space.between) {
                 BrandHeader(title: "Flights and hotels", subtitle: "Open travel sites with your trip filled in", icon: "airplane")
+                if !NetState.shared.up { Text("You are offline. Prices and the travel sites need internet. Your search is kept, so you can fill it in now and open the sites when you are back online.").font(.footnote).foregroundStyle(Brand.gold) }
                 SegmentedTabs(labels: ["Flights", "Hotels"], selected: form.kind == .flights ? "Flights" : "Hotels") { form.kind = $0 == "Flights" ? .flights : .hotels; form.opened = [] }
                 formCard(q, problems)
                 if !decoy { CompareLiveCard(q: q, data: data, links: links, problems: problems) }

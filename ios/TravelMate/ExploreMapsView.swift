@@ -103,7 +103,7 @@ struct ExploreMapsView: View {
     private func openStartView() {
         if startedView { return }
         let d = UserDefaults.standard
-        if let raw = d.string(forKey: "maps_last_view") {
+        if let raw = d.string(forKey: "tm_maps_last_view") {
             let p = raw.split(separator: ",").compactMap { Double($0) }
             if p.count == 3 { startedView = true; go(p[0], p[1], zoom: p[2]); return }
         }
@@ -113,7 +113,7 @@ struct ExploreMapsView: View {
     }
     private func saveView() {
         guard startedView, zoom > 1 else { return }
-        UserDefaults.standard.set("\(center.latitude),\(center.longitude),\(zoom)", forKey: "maps_last_view")
+        UserDefaults.standard.set("\(center.latitude),\(center.longitude),\(zoom)", forKey: "tm_maps_last_view")
     }
 
     private var readyAreas: Int { offline.areas.filter { $0.complete }.count }

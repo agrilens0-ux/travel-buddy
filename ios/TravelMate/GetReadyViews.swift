@@ -137,7 +137,8 @@ private struct LangHost: View {
     }
 }
 
-struct GetReadyView: View {
+/// The Get ready part of the ONE Ready page (it sits under the percentage on "Ready to go?"): what will be saved with sizes, the Wi-Fi only switch, ONE download button and the progress.
+struct GetReadyPanel: View {
     @Environment(TripsModel.self) private var trips
     @Environment(PlacesStore.self) private var places
     @Environment(TripSettings.self) private var settings
@@ -161,16 +162,12 @@ struct GetReadyView: View {
     private var airportPin: Pin? { places.pins.first { $0.kind == "airport" } }
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: Space.between) {
-                BrandHeader(title: "Get ready for this trip", subtitle: subtitleText, icon: "arrow.down.circle.fill")
-                if let t = trip { content(t) }
-                else {
-                    BrandCard { Text("Get ready works on your active trip. Start a trip with a country and a hotel, then come back.").font(.subheadline).foregroundStyle(Brand.ivory)
-                        Button("Start a trip") { TripUi.shared.startForm = true; nav.open("Trip", "Trips") }.buttonStyle(GoldButtonStyle()) }
-                }
-                BrandFooter()
-            }.padding(.horizontal, Space.screen).padding(.top, Space.xs)
+        VStack(spacing: Space.between) {
+            if let t = trip { content(t) }
+            else {
+                BrandCard { Text("Get ready works on your active trip. Start a trip with a country and a hotel, then come back.").font(.subheadline).foregroundStyle(Brand.ivory)
+                    Button("Start a trip") { TripUi.shared.startForm = true; nav.open("Trip", "Trips") }.buttonStyle(GoldButtonStyle()) }
+            }
         }
         .background(langHost)
         .task(id: planKey) { await refreshPlan() }

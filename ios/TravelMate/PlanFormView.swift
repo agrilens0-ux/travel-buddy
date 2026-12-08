@@ -26,8 +26,10 @@ struct PlanFormState: Identifiable {
     var tripTz = ""
 
     init(day: Int64, zone: TimeZone, tripTz: String) {
-        self.day = TripDays.date(day); until = TripDays.date(day + 7); self.tripTz = tripTz
+        let st = PlanLogic.defaultStart(now: Date(), zone: zone, wantedDay: day)         // the next full hour on the clock the form shows
+        self.day = TripDays.date(st.day); until = TripDays.date(st.day + 7); self.tripTz = tripTz
         tz = tripTz.isEmpty || zone.identifier == TimeZone.current.identifier ? "" : zone.identifier
+        startText = String(format: "%02d:%02d", st.minutes / 60, st.minutes % 60)
     }
 
     init(editing o: PlanOcc, zone: TimeZone) {
@@ -79,8 +81,36 @@ struct PlanFormView: View {
     @State private var s: PlanFormState
     let onSave: (PlanFormState) -> Void
     @State private var problem: String?
+    /// The "More options" fold: closed for a new activity, open by itself when something in it is already set.
+    @State private var more: Bool
+    private enum Field { case start, end }
+    @FocusState private var focus: Field?
+    @State private var fresh: Field?
 
-    init(state: PlanFormState, onSave: @escaping (PlanFormState) -> Void) { _s = State(initialValue: state); self.onSave = onSave }
+    init(state: PlanFormState, onSave: @escaping (PlanFormState) -> Void) {
+        _s = State(initialValue: state); self.onSave = onSave
+        _more = State(initialValue: state.editId != nil && PlanLogic.hasMoreOptions(repeats: state.repeatKind != .none, leads: state.leads, confirmation: state.confirmation, hasDocsOrFiles: !state.docIds.isEmpty || !state.files.isEmpty, notes: state.notes, leaveAlert: state.leaveAlert))
+    }
+
+    /// "Set in More options: repeats, reminders, ..." for what is set while the fold is closed.
+    private var moreSummary: String {
+        var p: [String] = []
+        if s.repeatKind != .none { p.append("repeats") }
+        if s.leads != [PlanLogic.defaultLead] { p.append("reminders") }
+        if s.leaveAlert { p.append("leave alert") }
+        if !s.confirmation.trimmingCharacters(in: .whitespaces).isEmpty || !s.docIds.isEmpty || !s.files.isEmpty { p.append("booking") }
+        if !s.notes.trimmingCharacters(in: .whitespaces).isEmpty { p.append("notes") }
+        return p.isEmpty ? "" : "Set in More options: " + p.joined(separator: ", ")
+    }
+
+    private func cityOf(_ z: TimeZone) -> String { (z.identifier.split(separator: "/").last.map(String.init) ?? z.identifier).replacingOccurrences(of: "_", with: " ") }
+
+    /// Typing replaces the suggested time (the box is "fresh" on the first edit after it gets the cursor); four digits become a time.
+    private func typed(_ field: Field, old: String, new: String) -> String {
+        let fixed = PlanLogic.typedOverSuggestion(old: old, new: new, fresh: fresh == field)
+        if fresh == field { fresh = nil }
+        return PlanLogic.autoColon(fixed)
+    }
 
     var body: some View {
         NavigationStack {
@@ -91,12 +121,14 @@ struct PlanFormView: View {
                 }
                 Section("When") {
                     DatePicker("Day", selection: $s.day, displayedComponents: .date)
-                    TextField("Start (for example 14:30 or 2:30pm)", text: $s.startText).keyboardType(.numbersAndPunctuation).accessibilityIdentifier("plan-start")
+                    TextField("Start (for example 14:30 or 2:30pm)", text: $s.startText).keyboardType(.numbersAndPunctuation).focused($focus, equals: .start).accessibilityIdentifier("plan-start")
+                        .onChange(of: s.startText) { o, n in let v = typed(.start, old: o, new: n); if v != n { s.startText = v } }
                     Picker("Length", selection: Binding(get: { s.lengthMin ?? 0 }, set: { s.lengthMin = $0 == 0 ? nil : $0; if $0 != 0 { s.endText = "" } })) {
                         Text("Set an end time instead").tag(0)
                         ForEach(PlanLogic.durations, id: \.self) { Text(PlanLogic.durationLabel(Int64($0))).tag($0) }
                     }
-                    if s.lengthMin == nil { TextField("End (optional)", text: $s.endText).keyboardType(.numbersAndPunctuation) }
+                    if s.lengthMin == nil { TextField("End (optional)", text: $s.endText).keyboardType(.numbersAndPunctuation).focused($focus, equals: .end)
+                        .onChange(of: s.endText) { o, n in let v = typed(.end, old: o, new: n); if v != n { s.endText = v } } }
                     if !s.tripTz.isEmpty || !s.tz.isEmpty {
                         Picker("Time zone", selection: $s.tz) {
                             Text("Phone time").tag("")
@@ -104,11 +136,55 @@ struct PlanFormView: View {
                             if !s.tz.isEmpty && s.tz != s.tripTz { Text(s.tz).tag(s.tz) }
                         }
                     }
+                    Text(s.tz.isEmpty ? "Times are on the clock of your phone (\(cityOf(.current)))." : "Times are on the clock of your destination (\(cityOf(s.zoneValue))).").font(.footnote).foregroundStyle(Brand.muted)
                 }
-                Section("Repeat") {
-                    Picker("Repeat", selection: $s.repeatKind) { ForEach(RepeatKind.allCases, id: \.self) { Text($0.label).tag($0) } }
-                    if s.repeatKind != .none { DatePicker("Until", selection: $s.until, in: s.day..., displayedComponents: .date) }
+                Section("Place") {
+                    TextField("Where (optional)", text: $s.place)
+                    Menu("Choose from my saved places") {
+                        ForEach(places.pins.sorted { $0.home && !$1.home }) { p in Button(p.name) { s.place = p.name; s.lat = p.lat; s.lon = p.lon } }
+                    }
+                    if s.lat != nil { Button("Forget the pinned spot", role: .destructive) { s.lat = nil; s.lon = nil } }
                 }
+                Section {
+                    Button { more.toggle() } label: { Text(more ? "Hide more options" : "More options: repeat, reminders, booking, notes").frame(maxWidth: .infinity) }
+                        .accessibilityIdentifier("plan-more")
+                    if !more && !moreSummary.isEmpty { Text(moreSummary).font(.footnote).foregroundStyle(Brand.muted) }
+                }
+                if more {
+                    Section("Leave") {
+                        Toggle("Remind me when to leave (an estimate)", isOn: $s.leaveAlert).tint(Brand.gold).disabled(s.lat == nil)
+                        Text(s.lat == nil ? "Pick a saved place to get a leave-by estimate." : "A rough guide from the distance to where you stay, with no live traffic.").font(.footnote).foregroundStyle(Brand.muted)
+                    }
+                    Section("Repeat") {
+                        Picker("Repeat", selection: $s.repeatKind) { ForEach(RepeatKind.allCases, id: \.self) { Text($0.label).tag($0) } }
+                        if s.repeatKind != .none { DatePicker("Until", selection: $s.until, in: s.day..., displayedComponents: .date) }
+                    }
+                    remindersSection
+                    Section("Booking") {
+                        TextField("Confirmation number (kept on this phone only)", text: $s.confirmation)
+                        if !docs.live.isEmpty {
+                            DisclosureGroup("Link documents (\(s.docIds.count))") {
+                                ForEach(docs.live) { d in
+                                    Toggle(d.title, isOn: Binding(get: { s.docIds.contains(d.id) }, set: { on in if on { s.docIds.append(d.id) } else { s.docIds.removeAll { $0 == d.id } } })).tint(Brand.gold)
+                                }
+                            }
+                        }
+                    }
+                    Section("Notes") { TextField("Notes (optional)", text: $s.notes, axis: .vertical).lineLimit(2...6) }
+                }
+                if let problem { Section { Text(problem).foregroundStyle(Brand.danger) } }
+            }
+            .scrollContentBackground(.hidden).background(Brand.obsidian)
+            .onChange(of: focus) { _, f in fresh = f }          // the first typing after the cursor lands replaces the suggested time
+            .navigationTitle(s.editId == nil ? "Add activity" : "Edit activity").navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { Button("Save") { save() }.accessibilityIdentifier("plan-save") }
+            }
+        }.preferredColorScheme(.dark)
+    }
+
+    @ViewBuilder private var remindersSection: some View {
                 Section("Reminders") {
                     ForEach(PlanLogic.leadChoices, id: \.self) { m in
                         Toggle(PlanLogic.leadLabel(m), isOn: Binding(get: { s.leads.contains(m) }, set: { _ in s.leads = PlanLogic.toggleLead(s.leads, m) })).tint(Brand.gold)
@@ -123,35 +199,6 @@ struct PlanFormView: View {
                     }
                     Text(s.leads.count >= PlanLogic.maxLeads ? "That is the most (\(PlanLogic.maxLeads) reminders)." : "Up to \(PlanLogic.maxLeads) reminders. Alerts reach you on this phone, with no internet.").font(.footnote).foregroundStyle(Brand.muted)
                 }
-                Section("Place") {
-                    TextField("Where (optional)", text: $s.place)
-                    Menu("Choose from my saved places") {
-                        ForEach(places.pins.sorted { $0.home && !$1.home }) { p in Button(p.name) { s.place = p.name; s.lat = p.lat; s.lon = p.lon } }
-                    }
-                    if s.lat != nil { Button("Forget the pinned spot", role: .destructive) { s.lat = nil; s.lon = nil } }
-                    Toggle("Remind me when to leave (an estimate)", isOn: $s.leaveAlert).tint(Brand.gold).disabled(s.lat == nil)
-                    Text(s.lat == nil ? "Pick a saved place to get a leave-by estimate." : "A rough guide from the distance to where you stay, with no live traffic.").font(.footnote).foregroundStyle(Brand.muted)
-                }
-                Section("Booking") {
-                    TextField("Confirmation number (kept on this phone only)", text: $s.confirmation)
-                    if !docs.live.isEmpty {
-                        DisclosureGroup("Link documents (\(s.docIds.count))") {
-                            ForEach(docs.live) { d in
-                                Toggle(d.title, isOn: Binding(get: { s.docIds.contains(d.id) }, set: { on in if on { s.docIds.append(d.id) } else { s.docIds.removeAll { $0 == d.id } } })).tint(Brand.gold)
-                            }
-                        }
-                    }
-                }
-                Section("Notes") { TextField("Notes (optional)", text: $s.notes, axis: .vertical).lineLimit(2...6) }
-                if let problem { Section { Text(problem).foregroundStyle(Brand.danger) } }
-            }
-            .scrollContentBackground(.hidden).background(Brand.obsidian)
-            .navigationTitle(s.editId == nil ? "Add activity" : "Edit activity").navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) { Button("Save") { save() }.accessibilityIdentifier("plan-save") }
-            }
-        }.preferredColorScheme(.dark)
     }
 
     private func save() {

@@ -53,12 +53,12 @@ struct TakeMeBackView: View {
     @State private var loc = LocationService()
     @State private var retrace = false
     @State private var recording = false
+    @State private var moreOpen = false
 
     var body: some View {
         let here = loc.here
         let target = SafePlaces.choose(places.safePlaces, here: here)
         List {
-            HotelBackSections(loc: loc)
             if places.pins.isEmpty { Section { Text("Save your hotel first in Saved places.").foregroundStyle(.orange); NavigationLink("Saved places") { PlacesView() } } }
             if let t = target {
                 Section(retrace ? "Retracing your steps" : "Back to \(t.name)") {
@@ -78,17 +78,25 @@ struct TakeMeBackView: View {
                 }
                 Section {
                     Button("Open in Maps") { open(t.at, t.name) }
-                    ShareLink("Share where I am", item: here.map { Nav.shareText("My position", $0) } ?? "Position not known yet")
                 }
             }
-            Section("Steps I walked") {
+            // the arrow and the distance come first, then the hotel card, then "More"
+            HotelBackSections(loc: loc)
+            Section {
+                Button { moreOpen.toggle() } label: { Label(moreOpen ? "Hide: steps I walked, where I am, turn off" : "More: steps I walked, where I am, turn off", systemImage: moreOpen ? "chevron.up" : "ellipsis") }
+                    .accessibilityIdentifier("back-more")
+            }
+            if moreOpen, let t = target {
+                Section("Where I am") { ShareLink("Share where I am", item: here.map { Nav.shareText("My position", $0) } ?? "Position not known yet"); Text("Back to \(t.name)").font(.footnote).foregroundStyle(.secondary) }
+            }
+            if moreOpen { Section("Steps I walked") {
                 Toggle("Record my walk (so I can retrace it)", isOn: $recording)
                 Text("\(places.crumbs.count) points saved · \(Geo.format(Trail.length(places.trailPoints) / 1000)) walked").font(.footnote)
                 if !places.crumbs.isEmpty {
                     if let gpx = Gpx.build(places.crumbs, waypoint: target.map { ($0.name, $0.at) }), let f = try? gpxFile(gpx) { ShareLink("Share the trail as a GPX file", item: f) }
                     Button("Clear the trail", role: .destructive) { places.clearTrail() }
                 }
-            }
+            } }
             Section { NavigationLink("Show address (taxi card)") { TaxiCardView() }; NavigationLink("Saved places") { PlacesView() }; NavigationLink("Directions") { DirectionsView() } }
         }
         .navigationTitle("Take me back")

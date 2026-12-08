@@ -242,7 +242,7 @@ struct PageScreen: View {
         case "Search": SearchView()
         case "SOS": SosView()
         case "Kit": EmergencyKitView()
-        case "GetReady": GetReadyView()
+        case "GetReady": ReadinessView()        // one Ready page: every old Get ready link opens Ready to go?
         case "WayBack": WayBackView()
         case "Safety": SecurityView()
         case "Vault": PasswordsInfoView()
