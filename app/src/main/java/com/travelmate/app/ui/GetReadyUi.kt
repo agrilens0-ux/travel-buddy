@@ -65,9 +65,12 @@ import java.util.Locale
 
 private fun Modifier.bigButton() = this.fillMaxWidth().defaultMinSize(minHeight = 56.dp)
 
-/** "Get ready for this trip": ONE button, one progress view, one finished view. The work itself runs in [GetReadyWorker]. */
+/**
+ * "Get ready for this trip": ONE button, one progress view, one finished view. The work itself runs in [GetReadyWorker].
+ * It is the middle of the "Ready to go?" page (one page: percent, this download part, the checklist), and the old Get ready entry points open that page.
+ */
 @Composable
-fun GetReadyScreen(maps: MapOffline, onOpen: (String, String) -> Unit) {
+fun GetReadyPanel(maps: MapOffline, onOpen: (String, String) -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var inputs by remember { mutableStateOf<GetReadyInputs?>(null) }
@@ -85,24 +88,23 @@ fun GetReadyScreen(maps: MapOffline, onOpen: (String, String) -> Unit) {
     val inp = inputs
     val haveSpeech = remember(tick, running) { VoskModels.installed(ctx) }
 
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(Space.Between)) {
-        item { ScreenHeader("Get ready", inp?.trip?.name?.let { "for $it" } ?: "for this trip", Icons.Filled.CloudDownload) }
+    Column(verticalArrangement = Arrangement.spacedBy(Space.Between)) {
         val u = ui
         when {
-            !loaded -> item { Text("Looking at what is on the phone…", style = MaterialTheme.typography.bodyMedium) }
-            inp == null -> item {
+            !loaded -> Block { Text("Looking at what is on the phone…", style = MaterialTheme.typography.bodyMedium) }
+            inp == null -> Block {
                 AppCard(title = "No trip yet") {
                     Text("Start a trip with a country first. Then one button here saves the languages and maps for it.", style = MaterialTheme.typography.bodyMedium)
                     Button(onClick = { TripUi.startForm = true; onOpen("Trip", "Trips") }, modifier = Modifier.bigButton()) { Text("Start a trip") }
                 }
             }
-            running || queued -> item { ProgressView(u, queued && !running, onCancel = { GetReadyWorker.cancel(ctx); note = "Stopped. What was downloaded is kept." }) }
-            u != null && u.finished && u.tripId == inp.trip.id -> item {
+            running || queued -> Block { ProgressView(u, queued && !running, onCancel = { GetReadyWorker.cancel(ctx); note = "Stopped. What was downloaded is kept." }) }
+            u != null && u.finished && u.tripId == inp.trip.id -> Block {
                 FinishedView(u, onTryAgain = { GetReadyWorker.start(ctx, inp.trip.id, ticked, wifiOnly) }, onDone = { GetReadyState.ui.value = null; tick++ })
             }
             else -> {
                 val missing = inp.missing(ticked, haveSpeech)
-                item {
+                Block {
                     if (!GetReady.needsWork(missing) && missing.none { it.kind == GetReady.Kind.SPEECH }) AppCard(title = "Ready") {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S)) {
                             Icon(Icons.Filled.CheckCircle, null, tint = MaterialTheme.colorScheme.primary)
@@ -122,7 +124,7 @@ fun GetReadyScreen(maps: MapOffline, onOpen: (String, String) -> Unit) {
                         if (inp.hotel == null) Text("No hotel with a position is saved yet, so street maps and the way back map are left out. Save your hotel in Maps first for those.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                     }
                 }
-                if (inp.speechOffered.isNotEmpty() && inp.speechOffered.keys.any { it !in haveSpeech }) item {
+                if (inp.speechOffered.isNotEmpty() && inp.speechOffered.keys.any { it !in haveSpeech }) Block {
                     AppCard(title = "Optional") {
                         inp.speechOffered.filterKeys { it !in haveSpeech }.forEach { (code, bytes) ->
                             Row(Modifier.fillMaxWidth().touchTarget(), verticalAlignment = Alignment.CenterVertically) {
@@ -132,7 +134,7 @@ fun GetReadyScreen(maps: MapOffline, onOpen: (String, String) -> Unit) {
                         }
                     }
                 }
-                item {
+                Block {
                     Row(Modifier.fillMaxWidth().touchTarget(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.M)) {
                         Column(Modifier.weight(1f)) {
                             Text("Wi-Fi only", style = MaterialTheme.typography.titleSmall)
@@ -141,7 +143,7 @@ fun GetReadyScreen(maps: MapOffline, onOpen: (String, String) -> Unit) {
                         Switch(checked = wifiOnly, onCheckedChange = { wifiOnly = it; OfflinePrefs.setWifiOnly(ctx, it) })
                     }
                 }
-                if (GetReady.needsWork(missing) || missing.any { it.kind == GetReady.Kind.SPEECH }) item {
+                if (GetReady.needsWork(missing) || missing.any { it.kind == GetReady.Kind.SPEECH }) Block {
                     Button(modifier = Modifier.bigButton(), onClick = {
                         val why = GetReady.blocked(wifiOnly, Net.online(ctx), Net.unmetered(ctx), ctx.filesDir.usableSpace, GetReady.totalBytes(missing))
                         if (why != null) note = why else { note = ""; GetReadyState.ui.value = null; GetReadyWorker.start(ctx, inp.trip.id, ticked, wifiOnly) }
@@ -149,10 +151,12 @@ fun GetReadyScreen(maps: MapOffline, onOpen: (String, String) -> Unit) {
                 }
             }
         }
-        if (note.isNotEmpty()) item { Text(note, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary) }
-        item { com.travelmate.app.ui.theme.BrandFooter() }
+        if (note.isNotEmpty()) Block { Text(note, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary) }
     }
 }
+
+@Composable
+private inline fun Block(content: @Composable () -> Unit) = content()
 
 @Composable
 private fun ProgressView(u: com.travelmate.app.getready.GetReadyUi?, waiting: Boolean, onCancel: () -> Unit) {
@@ -161,7 +165,7 @@ private fun ProgressView(u: com.travelmate.app.getready.GetReadyUi?, waiting: Bo
             Text(if (waiting) "The download starts as soon as the phone is on Wi-Fi. You can leave the app." else "Starting…", style = MaterialTheme.typography.bodyMedium)
             LinearProgressIndicator(Modifier.fillMaxWidth())
         } else {
-            Text("${u.percent}%", style = MaterialTheme.typography.headlineMedium)
+            Text("Saved so far: ${u.percent}%", style = MaterialTheme.typography.titleSmall)
             LinearProgressIndicator(progress = { u.percent / 100f }, modifier = Modifier.fillMaxWidth())
             val packs = u.states.filter { it.item.kind == GetReady.Kind.LANGUAGE }
             u.states.forEach { r -> RowLine(r, packs) }

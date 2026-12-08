@@ -208,41 +208,15 @@ fun OfflineCenterScreen(db: AppDb, lang: LangManager, maps: MapOffline, onOpen: 
             }
         }
 
+        // one page for "am I ready?": the Ready to go? page holds the percent, the one download button and the checklist
         item {
-            val suggestions = if (s == null || trip == null || trip.country.isBlank()) emptyList() else OfflineLogic.suggestions(
-                trip.country, s.languages, s.areas.values.map { it.country }, WhisperModels.installed(ctx).isNotEmpty(),
-                WhisperNative.lib()?.let { WhisperNative.downloadMb(it) + (WhisperModels.entry("base")?.mb ?: 0) } ?: 0,
-            )
-            AppCard(title = "Suggested for my trip") {
-                when {
-                    trip == null || trip.country.isBlank() -> HintText("Add a trip with a country (Trip tab, My trips) and I will suggest what to download. Nothing downloads by itself.")
-                    s == null -> Text("Looking…", style = MaterialTheme.typography.bodyMedium)
-                    suggestions.isEmpty() -> Text("You are ready for ${trip.name}. Nothing more to suggest.", style = MaterialTheme.typography.bodyMedium)
-                    else -> {
-                        HintText("For ${trip.name}. These are only suggestions: a download starts when you tap its button.")
-                        suggestions.forEachIndexed { i, sg ->
-                            val running = sg.id in busy
-                            val pct = whisperProgress[sg.code]
-                            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.Xs)) {
-                                Text("${sg.title}  (about ${sg.approxMb} MB)", style = MaterialTheme.typography.titleSmall)
-                                Text(sg.detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                val label = when {
-                                    running && pct != null && sg.action == OfflineLogic.Action.DOWNLOAD_WHISPER -> "Downloading ${pct.coerceAtLeast(0)}%. Tap to cancel"
-                                    running -> "Downloading… tap to cancel"
-                                    sg.action == OfflineLogic.Action.OPEN_MAPS -> "Open Maps"
-                                    else -> "Download"
-                                }
-                                val click: () -> Unit = { if (running) { jobs[sg.id]?.cancel() } else download(sg) }
-                                if (i == 0) Button(onClick = click, modifier = Modifier.touchTarget()) { Text(label) }
-                                else OutlinedButton(onClick = click, modifier = Modifier.touchTarget()) { Text(label) }
-                            }
-                        }
-                    }
-                }
+            AppCard(title = "Ready for my trip") {
+                if (trip == null || trip.country.isBlank()) HintText("Add a trip with a country (Trip tab, My trips) and Ready to go? will show what to save. Nothing downloads by itself.")
+                else Text("For ${trip.name}: see how ready you are and save what is missing, all in one place.", style = MaterialTheme.typography.bodyMedium)
+                Button(onClick = { onOpen("Trip", "Ready") }, modifier = Modifier.fillMaxWidth().touchTarget()) { Text("Open Ready to go?") }
             }
         }
 
-        item { OutlinedButton(onClick = { onOpen("Trip", "GetReady") }, modifier = Modifier.fillMaxWidth().touchTarget()) { Text("Get ready for this trip (one button)") } }
         item { FreeUpCard(lang, maps, manual = true, onChanged = { tick++ }) }
 
         groupTitles.forEach { (kind, title) ->

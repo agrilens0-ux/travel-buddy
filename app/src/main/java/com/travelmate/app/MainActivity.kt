@@ -534,7 +534,7 @@ class MainActivity : FragmentActivity() {
                         "Meetings" -> com.travelmate.app.ui.MeetingsScreen(db, ::open)
                         "Clients" -> com.travelmate.app.ui.ClientsScreen(db)
                         "Ready" -> com.travelmate.app.ui.ReadinessScreen(lang, maps, rateStore, country, ::open)
-                        "GetReady" -> com.travelmate.app.ui.GetReadyScreen(maps, ::open)
+                        "GetReady" -> com.travelmate.app.ui.ReadinessScreen(lang, maps, rateStore, country, ::open)   // the old Get ready page is now part of Ready to go?
                         "WayBack" -> com.travelmate.app.ui.WayBackScreen(db, maps) { setStack(stack.dropLast(1)) }
                         "Packing" -> com.travelmate.app.ui.PackingScreen(db)
                         "Menu" -> com.travelmate.app.ui.MoreMenuScreen(::openFromMenu)
