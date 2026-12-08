@@ -106,10 +106,10 @@ public enum CurrencyPick {
 
 /// The last few currency pairs used in the converter, newest first.
 public enum RecentPairs {
-    public static let max = 3
+    public static let limit = 3
     public static func push(_ list: [RateTrend.Pair], _ pair: RateTrend.Pair) -> [RateTrend.Pair] {
         if pair.from == pair.to { return list }
-        return Array(([pair] + list.filter { $0 != pair }).prefix(max))
+        return Array(([pair] + list.filter { $0 != pair }).prefix(limit))
     }
 }
 
@@ -304,7 +304,7 @@ public enum PageSearch {
     ]
 
     static func tokens(_ s: String) -> [String] {
-        s.lowercased().split(whereSeparator: { !(($0 >= "a" && $0 <= "z") || ($0 >= "0" && $0 <= "9")) }).map(String.init)
+        s.lowercased().split(whereSeparator: { !($0.isASCII && ($0.isLetter || $0.isNumber)) }).map(String.init)
     }
 
     /// The pages that match `query` (at least two letters), best first, at most `limit`. Every word typed must match the start of a word of the page name or its extra words.

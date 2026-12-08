@@ -7,8 +7,7 @@ import Foundation
 public enum CountryAt {
     public static let maxKm = 300.0
 
-    private static let cities: [(String, Double, Double)] = table.split(separator: "
-").compactMap { l in
+    private static let cities: [(String, Double, Double)] = table.split(whereSeparator: { $0 == "\n" }).compactMap { l in
         let p = l.split(separator: " ")
         guard p.count == 3, let a = Double(p[1]), let b = Double(p[2]) else { return nil }
         return (String(p[0]), a, b)
