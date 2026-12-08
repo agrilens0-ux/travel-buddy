@@ -84,8 +84,11 @@ class LangPair(private val ctx: Context, private val key: String, defFrom: Strin
 @Composable
 fun rememberLangPair(key: String, defFrom: String = LangData.BASE, defTo: String = "hi"): LangPair {
     val ctx = LocalContext.current
-    return remember(key) { LangPair(ctx, key, defFrom, defTo) }
+    return remember(key, PairEpoch.n) { LangPair(ctx, key, defFrom, defTo) }
 }
+
+/** Goes up when the first-run language question (or the trip language) writes new pairs, so every page re-reads them. */
+object PairEpoch { var n by mutableStateOf(0) }
 
 /** Every language the phone can translate (English first) and which of them have a pack on the phone. */
 class LangChoices(val all: List<String>, val packs: Set<String>, val loaded: Boolean = true) {

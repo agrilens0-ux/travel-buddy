@@ -33,7 +33,7 @@ object Shortcuts {
     val all: List<Shortcut> = listOf(
         Shortcut("speak", "Translate speech", "Translate", "Speak", icon = "speak"),
         Shortcut("talk", "Talk", "Translate", "Talk", icon = "talk"),
-        Shortcut("chat", "Chat", "Translate", "Chat", icon = "chat"),
+        Shortcut("chat", "Type", "Translate", "Type", icon = "chat"),
         Shortcut("camera", "Camera translate", "Translate", "Camera", icon = "camera"),
         Shortcut("phrases", "Phrases", "Translate", "Phrases", icon = "phrases"),
         Shortcut("taxi", "Show address", "Trip", "Taxi", icon = "taxi"),

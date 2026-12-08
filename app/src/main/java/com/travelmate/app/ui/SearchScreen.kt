@@ -35,7 +35,7 @@ private fun route(t: Target): Pair<String, String> = when (t) {
     Target.DOCS -> "Trip" to "Docs"
     Target.CLIENTS -> "Trip" to "Clients"
     Target.MEETINGS -> "Trip" to "Meetings"
-    Target.CHAT -> "Translate" to "Chat"
+    Target.CHAT -> "Translate" to "Type"
     Target.PACKING -> "Trip" to "Packing"
     Target.TRAVELS -> "More" to "Travels"
     Target.SAFETY -> "More" to "Safety"
@@ -57,7 +57,7 @@ fun SearchScreen(db: AppDb, onOpen: (String, String) -> Unit) {
                 db.events().all().first().forEach { add(SearchItem("Plan", it.title, fmt.format(Date(it.timeMillis)) + if (it.notes.isNotBlank()) " · " + it.notes.take(80) else "", Target.PLAN)) }
                 db.documents().all().first().forEach { add(SearchItem("Document", it.title, it.type + if (it.holder.isNotBlank()) " · " + it.holder else "", Target.DOCS)) }
                 db.clients().all().first().forEach { add(SearchItem("Client", it.name, listOf(it.company, it.role, it.tags).filter(String::isNotBlank).joinToString(" · "), Target.CLIENTS)) }
-                db.transcripts().all().first().forEach { add(SearchItem("Chat", it.english.take(80), it.original.take(80), Target.CHAT)) }
+                db.transcripts().all().first().forEach { add(SearchItem("Type", it.english.take(80), it.original.take(80), Target.CHAT)) }
                 db.packing().all().first().forEach { add(SearchItem("Checklist", it.text, it.category, Target.PACKING)) }
                 db.pins().all().first().forEach { add(SearchItem("Place", it.name, "Saved place", Target.MAPS)) }
             }

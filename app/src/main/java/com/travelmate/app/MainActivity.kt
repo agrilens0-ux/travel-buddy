@@ -314,7 +314,7 @@ class MainActivity : FragmentActivity() {
                 Group("Trip", Icons.Filled.Explore, listOf("Plan", "Docs")),
                 Group("More", Icons.Filled.MoreHoriz, listOf("Safety", "Vault")),
             ) else listOf(
-                // Five tabs. Phrases live inside Chat, Destinations and This month are one Places page, everything about your own trip is on
+                // Five tabs. Phrases, History and Emergency are one row on every Translate page, Destinations and This month are one Places page, everything about your own trip is on
                 // the Trip page, and the rest (notes, packs, safety, settings) is in the Menu in the top bar. See docs/NAVIGATION.md.
                 Group(NavData.HOME, Icons.Filled.Home, NavData.subsOf(NavData.HOME)),
                 Group(NavData.TRANSLATE, Icons.Filled.Translate, NavData.translateSubs),
@@ -340,9 +340,9 @@ class MainActivity : FragmentActivity() {
                 if (gi >= 0) { g = gi; s = groups[gi].subs.indexOf(sub).coerceAtLeast(0) }
                 return
             }
-            // pages that moved keep working from every old button: Phrases is inside Chat, the taxi card is inside Take me back,
+            // pages that moved keep working from every old button: Phrases opens the phrasebook sheet, the taxi card is inside Take me back,
             // Destinations and This month are the Places page
-            if (sub == "Phrases") com.travelmate.app.ui.ChatView.tab = com.travelmate.app.ui.ChatTab.PHRASES
+            if (sub == "Phrases") com.travelmate.app.ui.QuickView.phrases = true
             if (sub == "Destinations") placesMonth = false
             if (sub == "Seasons") placesMonth = true
             when (val d = NavData.resolve(requested, sub)) {
@@ -486,6 +486,11 @@ class MainActivity : FragmentActivity() {
                     if (!decoy && stack.isEmpty() && shownSubs.size > 1) com.travelmate.app.ui.theme.SegmentedTabs(
                         shownSubs.map { NavData.tabLabel(it) }, s.coerceIn(0, shownSubs.lastIndex), Modifier.padding(bottom = Space.S),
                     ) { s = it }
+                    // one fixed row on every Translate page: Phrases | History | Emergency
+                    if (!decoy && stack.isEmpty() && com.travelmate.app.ui.TranslateQuick.shownOn(tab)) {
+                        com.travelmate.app.ui.TranslateQuickRow(lang, aiSettings, gateway, tab, activeTripCountry(decoy), onNeedPack = { open("More", "Languages") })
+                        androidx.compose.foundation.layout.Spacer(Modifier.padding(bottom = Space.S))
+                    }
                     // A trip that arrived as a link or a shared file is imported once, on the activity's scope, so a re-composition (lock check, rotation) cannot cancel it half way.
                     val incomingTrip = com.travelmate.app.ui.TripLink.pending
                     if (!decoy && incomingTrip != null) {
@@ -511,8 +516,8 @@ class MainActivity : FragmentActivity() {
                         "Home" -> HomeScreen(db, lang, rateStore, decoy, country, ::open, maps, aiSettings)
                         "Speak" -> com.travelmate.app.ui.LiveListenScreen(lang, db.transcripts()) { open("More", "Languages") }
                         "Talk" -> ConversationScreen(lang, db.transcripts(), { open("More", "Languages") }, aiSettings, gateway, country,
-                            section = com.travelmate.app.ui.ChatSection.TALK, onGoOther = { com.travelmate.app.ui.ChatView.tab = com.travelmate.app.ui.ChatTab.HISTORY; open("Translate", "Chat") })
-                        "Chat" -> com.travelmate.app.ui.ChatHub(lang, db.transcripts(), { open("Translate", "Languages") }, aiSettings, gateway, country) { open("Translate", "Talk") }
+                            section = com.travelmate.app.ui.ChatSection.TALK, onGoOther = { com.travelmate.app.ui.QuickView.history = true })
+                        "Type" -> com.travelmate.app.ui.ChatHub(lang, db.transcripts(), { open("Translate", "Languages") }, aiSettings, gateway, country) { open("Translate", "Talk") }
                         "Camera" -> CameraScreen(lang, { open("More", "Languages") }, rateStore, country)
                         "Languages" -> TranslateScreen(lang)
                         "Assistant" -> com.travelmate.app.ui.AssistantScreen(db, rateStore, country, ::open, lang, maps, aiSettings)

@@ -15,7 +15,7 @@ object ConvSummary {
         "The text may contain translation mistakes; do not invent details that are not in it."
     const val AI_MAX_TOKENS = 700L
 
-    fun kindName(kind: ConvKind) = when (kind) { ConvKind.SPEAK -> "Speak"; ConvKind.TALK -> "Talk"; ConvKind.CHAT -> "Chat" }
+    fun kindName(kind: ConvKind) = when (kind) { ConvKind.SPEAK -> "Speak"; ConvKind.TALK -> "Talk"; ConvKind.CHAT -> "Type" }
 
     fun title(kind: ConvKind, langName: String, endedAt: Long, fmt: (Long) -> String): String =
         "${kindName(kind)} conversation, $langName, ${fmt(endedAt)}"

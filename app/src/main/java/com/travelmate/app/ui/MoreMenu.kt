@@ -29,7 +29,7 @@ data class MoreItem(val sub: String, val title: String, val hint: String, val ic
 
 /** Where a request to open a page ends up. See docs/NAVIGATION.md. */
 sealed interface Dest {
-    /** A page shown inside a main tab (Translate > Chat, Explore > Maps, ...). */
+    /** A page shown inside a main tab (Translate > Type, Explore > Maps, ...). */
     data class Tab(val group: String, val sub: String) : Dest
     /** A page opened on top of a tab. [group] is the main tab to switch to first, or null to stay where you are. */
     data class Page(val page: String, val group: String?) : Dest
@@ -45,7 +45,7 @@ object NavData {
     const val HOME = "Home"; const val TRANSLATE = "Translate"; const val EXPLORE = "Explore"; const val TRIP = "Trip"; const val MONEY = "Money"
     /** The five bottom tabs, left to right. */
     val tabNames = listOf(HOME, TRANSLATE, EXPLORE, TRIP, MONEY)
-    val translateSubs = listOf("Speak", "Talk", "Chat", "Camera")
+    val translateSubs = listOf("Speak", "Talk", "Type", "Camera")
     val exploreSubs = listOf("Maps", "Nearby", "Places", "Guide", "Planner")
     val moneySubs = listOf("Expenses", "Group", "Currency", "Insights")
     /** The Trip tab is one page that lists everything about your own trip. */
@@ -78,7 +78,7 @@ object NavData {
     /** Turns any old or new page name (and the old group name it came with) into where it lives now. */
     fun resolve(requestedGroup: String, sub: String): Dest {
         if (sub == "Search") return Dest.Search
-        val s = when (sub) { "Phrases" -> "Chat"; "Taxi" -> "Back"; "Destinations", "Seasons" -> "Places"; else -> sub }
+        val s = when (sub) { "Phrases", "Chat" -> "Type"; "Taxi" -> "Back"; "Destinations", "Seasons" -> "Places"; else -> sub }
         if (s == HOME) return Dest.Tab(HOME, HOME)
         tabNames.firstOrNull { it != HOME && s in subsOf(it) }?.let { return Dest.Tab(it, s) }
         if (s in tripPages) return Dest.Page(s, TRIP)

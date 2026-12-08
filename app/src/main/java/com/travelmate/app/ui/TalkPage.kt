@@ -209,11 +209,7 @@ fun TalkPage(
         TalkChat.clear(); pastRefresh++; ended = c
     }
 
-    if (showHistory) HistoryDialog(com.travelmate.app.data.ConvKind.TALK, pastRefresh, ai, gateway, onMessage = { message = it },
-        onSpeak = { t, code -> speak(t, code)?.let { message = it } }, onClose = { showHistory = false })
     ended?.let { c -> SummaryDialog(c, ended = true, ai = ai, gateway = gateway, onMessage = { message = it }, onClose = { ended = null }) }
-    if (showPhrases) PhrasesSheet(lang, onNeedPack) { showPhrases = false }
-    if (showSos) SosSheet(lang, choices, foreign, onNeedPack) { showSos = false }
     if (notice != null) AlertDialog(
         onDismissRequest = { notice = null },
         confirmButton = { TextButton(onClick = { notice = null }) { Text("Close") } },
@@ -311,9 +307,6 @@ fun TalkPage(
         }
 
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.S), verticalArrangement = Arrangement.spacedBy(Space.S)) {
-            AssistChip(onClick = { showHistory = true }, label = { Text("History") }, leadingIcon = { Icon(Icons.Filled.History, null, Modifier.size(18.dp)) })
-            AssistChip(onClick = { showPhrases = true }, label = { Text("Phrases") })
-            AssistChip(onClick = { showSos = true }, label = { Text("Emergency phrases") }, leadingIcon = { Icon(Icons.Filled.Warning, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.error) })
             AssistChip(enabled = !working && talkLines.isNotEmpty(), onClick = { endTalk() }, label = { Text("End and save") }, leadingIcon = { Icon(Icons.Filled.Save, null, Modifier.size(18.dp)) })
             FilterChip(selected = ChatUi.autoSpeak, onClick = { ChatUi.autoSpeak = !ChatUi.autoSpeak }, label = { Text("Speak aloud") })
             FilterChip(selected = ChatUi.slow, onClick = { ChatUi.slow = !ChatUi.slow }, label = { Text("Slow voice") })

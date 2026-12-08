@@ -19,7 +19,7 @@ class NavLayoutTest {
 
     @Test fun secondLevelIsShortAndNeverScrolls() {
         NavData.tabNames.forEach { assertTrue("$it has at most 5 pages", NavData.subsOf(it).size <= 5) }
-        assertEquals(listOf("Speak", "Talk", "Chat", "Camera"), NavData.translateSubs)
+        assertEquals(listOf("Speak", "Talk", "Type", "Camera"), NavData.translateSubs)
         assertEquals(listOf("Maps", "Nearby", "Places", "Guide", "Planner"), NavData.exploreSubs)
         assertEquals(listOf("Expenses", "Group", "Currency", "Insights"), NavData.moneySubs)
         assertEquals(listOf("TripHub"), NavData.tripSubs)
@@ -52,7 +52,7 @@ class NavLayoutTest {
         // (old group, page) pairs used by buttons, widgets, notifications, search, Assistant and Home tiles before the redesign
         val old = listOf(
             "Money" to "Expenses", "Money" to "Group", "More" to "Expenses", "More" to "Currency", "Money" to "Insights",
-            "Translate" to "Speak", "Translate" to "Talk", "Translate" to "Chat", "Translate" to "Camera", "Translate" to "Phrases", "Translate" to "Languages",
+            "Translate" to "Speak", "Translate" to "Talk", "Translate" to "Type", "Translate" to "Chat", "Translate" to "Camera", "Translate" to "Phrases", "Translate" to "Languages",
             "AI" to "Assistant", "AI" to "Guide", "AI" to "Planner", "AI" to "Destinations", "AI" to "Seasons", "AI" to "Trips",
             "Trip" to "Maps", "Trip" to "Nearby", "Trip" to "Back", "Trip" to "Taxi", "Trip" to "Plan", "Trip" to "Meetings", "Trip" to "Clients",
             "Trip" to "Docs", "Trip" to "Ready", "Trip" to "Packing", "Trip" to "Essentials", "Trip" to "Time", "Trip" to "Intel",
@@ -66,7 +66,7 @@ class NavLayoutTest {
     }
 
     @Test fun movedPagesLandInTheirNewHome() {
-        assertEquals(Dest.Tab("Translate", "Chat"), resolves("Translate", "Phrases"))
+        assertEquals(Dest.Tab("Translate", "Type"), resolves("Translate", "Phrases"))
         assertEquals(Dest.Page("Back", "Trip"), resolves("Trip", "Taxi"))
         assertEquals(Dest.Tab("Explore", "Places"), resolves("AI", "Destinations"))
         assertEquals(Dest.Tab("Explore", "Places"), resolves("AI", "Seasons"))

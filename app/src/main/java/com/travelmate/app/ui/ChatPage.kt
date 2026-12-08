@@ -196,8 +196,6 @@ fun ChatPage(
     }
 
     ended?.let { c -> SummaryDialog(c, ended = true, ai = ai, gateway = gateway, onMessage = { message = it }, onClose = { ended = null }) }
-    if (showPhrases) PhrasesSheet(lang, onNeedPack) { showPhrases = false }
-    if (showSos) SosSheet(lang, choices, foreign, onNeedPack) { showSos = false }
     if (showListening) ListeningDialog { showListening = false }
     showBig?.let { t -> AlertDialog(onDismissRequest = { showBig = null }, confirmButton = { TextButton(onClick = { showBig = null }) { Text("Close") } }, text = { Text(t, fontSize = 40.sp, lineHeight = 48.sp) }) }
     if (confirmDelete) AlertDialog(
@@ -258,16 +256,13 @@ fun ChatPage(
         if (speechFix && message.isNotEmpty()) FilledTonalButton(onClick = { com.travelmate.app.speech.SpeechHelp.openSettings(ctx)?.let { message = it; speechFix = false } }) { Text("Open speech settings") }
 
         // ----- shortcuts: phrases, SOS, history, end and save, and the voice choices -----
-        val quick = remember(chatLines.size, showPhrases, pair.from) {
+        val quick = remember(chatLines.size, QuickView.phrases, pair.from) {
             if (pair.from != LangData.BASE) emptyList() else {
                 val p = ctx.getSharedPreferences("tm_prefs", Context.MODE_PRIVATE)
                 PhrasebookData.quick(PhrasebookData.parseOwn(p.getString("own_phrases", "")), p.getStringSet("fav_phrases", emptySet()).orEmpty(), limit = 8)
             }
         }
         LazyRow(horizontalArrangement = Arrangement.spacedBy(Space.S)) {
-            item { AssistChip(onClick = { showPhrases = true }, label = { Text("Phrases") }) }
-            item { AssistChip(onClick = { showSos = true }, label = { Text("SOS") }, leadingIcon = { Icon(Icons.Filled.Warning, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.error) }) }
-            item { AssistChip(onClick = onGoHistory, label = { Text("History") }, leadingIcon = { Icon(Icons.Filled.History, null, Modifier.size(18.dp)) }) }
             item { AssistChip(enabled = chatLines.isNotEmpty(), onClick = { endChat() }, label = { Text("End and save") }, leadingIcon = { Icon(Icons.Filled.Save, null, Modifier.size(18.dp)) }) }
             item { FilterChip(selected = ChatUi.autoSpeak, onClick = { ChatUi.autoSpeak = !ChatUi.autoSpeak }, label = { Text("Speak aloud") }) }
             item { FilterChip(selected = ChatUi.slow, onClick = { ChatUi.slow = !ChatUi.slow }, label = { Text("Slow voice") }) }

@@ -174,7 +174,7 @@ class Round2ScenariosTest {
 
     // ===================== shortcut tiles on the dashboard =====================
     @Test fun s123_everyShortcutTileOpensARealPage() {
-        val pages = setOf("Speak", "Talk", "Chat", "Camera", "Languages", "Assistant", "Guide", "Maps", "Nearby", "Back", "Plan", "Meetings", "Clients", "Ready", "Packing", "Menu",
+        val pages = setOf("Speak", "Talk", "Type", "Camera", "Languages", "Assistant", "Guide", "Maps", "Nearby", "Back", "Plan", "Meetings", "Clients", "Ready", "Packing", "Menu",
             "Expenses", "Insights", "Currency", "Docs", "Essentials", "Time", "Intel", "Travels", "SOS", "Safety", "Vault", "Privacy", "Settings", "Phrases", "Taxi", "Search", "Home")
         for (m in TravelMode.entries) {
             assertTrue("${m.name} has no tiles", m.tiles.isNotEmpty())

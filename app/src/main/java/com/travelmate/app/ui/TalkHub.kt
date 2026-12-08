@@ -203,12 +203,8 @@ fun LiveListenScreen(
         ended = c
     }
 
-    if (showHistory) HistoryDialog(com.travelmate.app.data.ConvKind.SPEAK, pastRefresh, ai, gateway, onMessage = { message = it },
-        onSpeak = { t, code -> speak(t, code)?.let { message = it } }, onClose = { showHistory = false })
     ended?.let { c -> SummaryDialog(c, ended = true, ai = ai, gateway = gateway, onMessage = { message = it }, onClose = { ended = null }) }
     if (showListening) ListeningDialog { showListening = false }
-    if (showPhrases) PhrasesSheet(lang, onNeedPack) { showPhrases = false }
-    if (showSos) SosSheet(lang, choices, foreign, onNeedPack) { showSos = false }
     if (notice != null) AlertDialog(
         onDismissRequest = { notice = null },
         confirmButton = { TextButton(onClick = { notice = null }) { Text("Close") } },
@@ -352,9 +348,6 @@ fun LiveListenScreen(
 
         // ---------- the tools: history, saved phrases, SOS, end and save, the notice ----------
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.S), verticalArrangement = Arrangement.spacedBy(Space.S)) {
-            AssistChip(onClick = { showHistory = true }, label = { Text("History") }, leadingIcon = { Icon(Icons.Filled.History, null, Modifier.size(18.dp)) })
-            AssistChip(onClick = { showPhrases = true }, label = { Text("Saved phrases") }, leadingIcon = { Icon(Icons.Filled.BookmarkBorder, null, Modifier.size(18.dp)) })
-            AssistChip(onClick = { showSos = true }, label = { Text("Emergency phrases") }, leadingIcon = { Icon(Icons.Filled.Warning, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.error) })
             AssistChip(enabled = running || saved.isNotEmpty(), onClick = { endConversation() }, label = { Text("End and save") }, leadingIcon = { Icon(Icons.Filled.Save, null, Modifier.size(18.dp)) })
             AssistChip(
                 onClick = { scope.launch { notice = runCatching { lang.translate(NOTICE_EN, "en", foreign) }.getOrElse { "Could not translate: ${it.message}" } } },
