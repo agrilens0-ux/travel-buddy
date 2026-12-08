@@ -67,7 +67,12 @@ fun TranslateScreen(lang: LangManager) {
     LaunchedEffect(Unit) { runCatching { refresh() } }
 
     val suggested = LangData.suggest(country)
-    val toDownload = suggested.filter { it !in have }
+    val needed = remember(have) {
+        val pp = ctx0.getSharedPreferences("tm_pairs", android.content.Context.MODE_PRIVATE)
+        // a page that was never changed uses English to Hindi, so those defaults count too
+        com.travelmate.app.logic.LangPick.neededCodes(listOf("speak", "talk", "chat").flatMap { k -> listOf(pp.getString("$k.from", "en").orEmpty(), pp.getString("$k.to", "hi").orEmpty()) }, have)
+    }
+    val toDownload = suggested.filter { it !in have && it !in needed }
     val unused = LangData.unused(have, country)
     val usable = (suggested + have).distinct().filter { it in have }
     val active = if (target in usable) target else usable.firstOrNull().orEmpty()
@@ -132,6 +137,18 @@ fun TranslateScreen(lang: LangManager) {
           }
         }
 
+        // the languages the Speak, Talk and Chat pairs need, first: "Download Hindi" on those pages must land on a page that offers Hindi
+        if (needed.isNotEmpty()) item {
+            com.travelmate.app.ui.theme.AppCard(title = "Needed for Speak, Talk and Chat") {
+                needed.forEach { code ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Text("${LangData.name(code)}  (about 30 MB)")
+                        Button(onClick = { toggle(code) }) { Text(if (code in busy) com.travelmate.app.logic.PackProgress.label(LangData.name(code), progress[code], onlineNow) else "Download") }
+                    }
+                }
+            }
+        }
+
         if (toDownload.isNotEmpty()) item {
             com.travelmate.app.ui.theme.AppCard(title = "Suggested for this country") {
                 toDownload.forEach { code ->
@@ -152,7 +169,7 @@ fun TranslateScreen(lang: LangManager) {
             val popular = listOf("vi", "th", "ja", "ko", "zh", "es", "fr", "de", "it", "hi", "ar", "id", "pt", "tr")
             val all = remember { lang.allLanguages() }
             val matches = (if (query.isBlank()) popular.filter { it in all } else all.filter { LangData.name(it).contains(query.trim(), ignoreCase = true) })
-                .filter { it !in have }.take(8)
+                .filter { it !in have && it !in needed }.take(8)
           com.travelmate.app.ui.theme.AppCard(title = "Prepare another language") {
             com.travelmate.app.ui.theme.HintText("Going somewhere new? Download its language now while you are on Wi-Fi.")
             OutlinedTextField(query, { query = it }, label = { Text("Search, e.g. Vietnamese") }, singleLine = true, modifier = Modifier.fillMaxWidth())

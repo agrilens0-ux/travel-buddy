@@ -58,4 +58,10 @@ class TranslateTabTest {
         assertEquals("Downloading Japanese… tap to cancel", PackProgress.label("Japanese", null, true))
         assertEquals("Waiting for internet… tap to cancel", PackProgress.label("Japanese", 40, false))
     }
+
+    @Test fun languagesPageOffersWhatThePairsNeed() {
+        assertEquals(listOf("hi"), LangPick.neededCodes(listOf("en", "hi", "en", "hi", "en", "hi"), emptySet()))
+        assertEquals(listOf("ja"), LangPick.neededCodes(listOf("en", "hi", "ja", "en"), setOf("hi")))
+        assertEquals(emptyList<String>(), LangPick.neededCodes(listOf("en", "hi", ""), setOf("hi")))
+    }
 }

@@ -13,6 +13,10 @@ object ChatRules {
 object LangPick {
     const val MAX_RECENT = 4
 
+    /** The languages the saved pairs of Speak, Talk and Chat use that are not on the phone yet (English never needs a pack). */
+    fun neededCodes(pairValues: Collection<String>, have: Set<String>, base: String = "en"): List<String> =
+        pairValues.filter { it.isNotBlank() && it != base && it !in have }.distinct().sorted()
+
     fun rememberUse(recent: List<String>, code: String): List<String> = (listOf(code) + recent.filter { it != code }).take(MAX_RECENT)
     fun encode(list: List<String>) = list.joinToString(",")
     fun decode(raw: String?): List<String> = raw.orEmpty().split(',').map { it.trim() }.filter { it.isNotEmpty() }.distinct().take(MAX_RECENT)

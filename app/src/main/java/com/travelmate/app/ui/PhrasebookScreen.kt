@@ -92,7 +92,7 @@ fun PhrasebookScreen(lang: LangManager, showHeader: Boolean = true, onNeedPack: 
             AppCard(title = "Phrasebook") {
                 Text("80 travel phrases, ready in the language you choose", style = MaterialTheme.typography.titleMedium)
                 Text("Greetings, food, transport, hotel, shopping, health, emergency and business, plus phrases of your own. Download a language once and it all works with no internet.", style = MaterialTheme.typography.bodyMedium)
-                Button(onClick = onNeedPack) { Text("Choose a language") }
+                Button(onClick = onNeedPack) { Text("Download a language") }
             }
             return@Column
         }
