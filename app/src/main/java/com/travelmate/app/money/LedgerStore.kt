@@ -26,6 +26,11 @@ class LedgerStore(context: Context, decoy: Boolean = false) {
         get() = Ledgers.clean(prefs.getString("last", "") ?: "") ?: Ledgers.DEFAULT
         set(v) { prefs.edit().putString("last", Ledgers.clean(v) ?: Ledgers.DEFAULT).apply() }
 
+    /** The currency of the last expense saved, so the next one starts in it when there is no trip currency. */
+    var lastCurrency: String
+        get() = prefs.getString("last_currency", "") ?: ""
+        set(v) { prefs.edit().putString("last_currency", v.uppercase().take(3)).apply() }
+
     /** Adds a heading (ignoring case duplicates) and returns its stored spelling, or null if the text was blank. */
     fun create(name: String, known: List<String>): String? {
         val n = Ledgers.canonical(name, known + created) ?: return null

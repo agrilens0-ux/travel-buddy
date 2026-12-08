@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -179,4 +180,26 @@ fun BudgetDialog(heading: String, home: String, current: Double?, onSave: (Doubl
         },
         dismissButton = { TextButton(onClick = onClose, modifier = Modifier.heightIn(min = 48.dp)) { Text("Cancel") } },
     )
+}
+
+/** Today and the trip (or folder) total in the home currency: the two numbers a traveller wants while adding an expense. Tap for the full overview. */
+@Composable
+fun MoneyTotalsStrip(o: MoneyOverview.Overview, home: String, scopeLabel: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val big = MaterialTheme.typography.titleLarge.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.SansSerif)
+    AppCard(modifier.fillMaxWidth().clickable(onClick = onClick)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
+            Column {
+                Text("Today", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("${CurrencyLogic.format(o.today, home)} $home", style = big)
+            }
+            Column(horizontalAlignment = Alignment.End) {
+                Text(scopeLabel, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("${CurrencyLogic.format(o.spent, home)} $home", style = big)
+            }
+        }
+        if (o.budget != null) Text("Budget ${Budgets.percent(o.spent, o.budget)}% used", style = MaterialTheme.typography.bodySmall,
+            color = if (o.level == Budgets.Level.OK) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error)
+        if (o.unconverted.isNotEmpty()) Text("Not added in (no $home rate saved): " + o.unconverted.entries.joinToString(", ") { "${com.travelmate.app.logic.Splitter.format(it.value)} ${it.key}" },
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+    }
 }

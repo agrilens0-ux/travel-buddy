@@ -179,9 +179,15 @@ private fun GroupHome(db: AppDb, groups: List<TravelGroup>, profile: Profile?, o
     // only the box you asked for is shown: start a group, or join one
     var panel by rememberSaveable { mutableStateOf<String?>(null) }
     val shownPanel = panel ?: if (groups.isEmpty()) "start" else null
+    // the Split a bill card starts in the trip's currency, else the last one used, else home
+    val splitHome = remember { com.travelmate.app.money.RateStore(ctx).homeCurrency }
+    val splitTrip = remember { com.travelmate.app.data.TripStore(ctx).active()?.country?.let { com.travelmate.app.logic.CurrencyLogic.currencyOf(it) } }
+    val splitCurrency = remember { com.travelmate.app.logic.CurrencyPick.initial(splitTrip, com.travelmate.app.money.LedgerStore(ctx).lastCurrency, null, splitHome) }
 
     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item { ScreenHeader("Travel group", "Share expenses and notices with friends and family, with no server", PageIcons.Group) }
+        item { ScreenHeader("Split with friends", "Split a bill in seconds. Friends do not need the app.", PageIcons.Group) }
+        item { SplitBillCard(splitCurrency, listOf(splitHome, splitTrip ?: splitHome)) }
+        item { SectionTitle("Share with friends who have the app") }
         if (profile == null) item {
             AppCard(title = "First, your name") {
                 Text("To travel in a group, the app needs your name and makes your unique ID. It takes a few seconds.", style = MaterialTheme.typography.bodyMedium)

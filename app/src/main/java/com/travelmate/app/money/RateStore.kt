@@ -41,6 +41,11 @@ class RateStore(context: Context, private val decoy: Boolean = false) {
         get() = if (decoy) DecoyMemory.favs else com.travelmate.app.logic.RateTrend.parseFavourites(prefs.getString("favs", ""))
         set(v) { if (decoy) DecoyMemory.favs = v else { prefs.edit().putString("favs", com.travelmate.app.logic.RateTrend.encodeFavourites(v)).apply(); recordHistory() } }
 
+    /** The last few converter pairs, newest first (the decoy keeps none). */
+    var recentPairs: List<com.travelmate.app.logic.RateTrend.Pair>
+        get() = if (decoy) emptyList() else com.travelmate.app.logic.RateTrend.parseFavourites(prefs.getString("recent_pairs", "")).take(com.travelmate.app.logic.RecentPairs.MAX)
+        set(v) { if (!decoy) prefs.edit().putString("recent_pairs", com.travelmate.app.logic.RateTrend.encodeFavourites(v.take(com.travelmate.app.logic.RecentPairs.MAX))).apply() }
+
     fun history(): com.travelmate.app.logic.RateHistory =
         if (decoy) com.travelmate.app.logic.RateTrend.decodeHistory(null) else com.travelmate.app.logic.RateTrend.decodeHistory(prefs.getString("history", null))
 

@@ -46,7 +46,10 @@ fun CurrencyScreen(store: RateStore, country: String?) {
     var rates by remember { mutableStateOf(store.rates()) }
     // the choices survive turning the phone
     var home by rememberSaveable { mutableStateOf(store.homeCurrency) }
-    var local by rememberSaveable { mutableStateOf(CurrencyLogic.currencyOf(country) ?: "USD") }
+    var recent by remember { mutableStateOf(store.recentPairs) }
+    // starts as the trip's currency to home; without a trip, the pair used last; never the same currency twice
+    var local by rememberSaveable { mutableStateOf(CurrencyLogic.currencyOf(country)?.takeIf { it != store.homeCurrency } ?: store.recentPairs.firstOrNull()?.from ?: (if (store.homeCurrency == "USD") "EUR" else "USD")) }
+    var homeMsg by remember { mutableStateOf("") }
     var amount by rememberSaveable { mutableStateOf("") }          // empty: a prefilled number looks like dummy data
     var status by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
@@ -80,7 +83,13 @@ fun CurrencyScreen(store: RateStore, country: String?) {
     }
     val pickShot = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) readPrice(uri, null) }
 
+    fun updateRates() { busy = true; scope.launch { status = store.refresh(); rates = store.rates(); busy = false } }
     val value = CurrencyLogic.parseAmount(amount)
+    // the pair is remembered once a number has been typed for it (not on every key)
+    val hasNumber = value != null && value > 0
+    androidx.compose.runtime.LaunchedEffect(local, home, hasNumber) {
+        if (hasNumber && local != home) { store.recentPairs = com.travelmate.app.logic.RecentPairs.push(store.recentPairs, com.travelmate.app.logic.RateTrend.Pair(local, home)); recent = store.recentPairs }
+    }
     val forward = value?.let { CurrencyLogic.convert(it, local, home, rates) }
     val back = value?.let { CurrencyLogic.convert(it, home, local, rates) }
     val age = store.ageDays()
@@ -107,21 +116,54 @@ fun CurrencyScreen(store: RateStore, country: String?) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                     CurrencyPicker("From", local, codes, listOf(local, home), Modifier.weight(1f)) { local = it }
                     TextButton(onClick = { val t = local; local = home; home = t }) { Text("Swap") }
-                    CurrencyPicker("To", home, codes, listOf(local, home), Modifier.weight(1f)) { home = it; store.homeCurrency = it }
+                    CurrencyPicker("To", home, codes, listOf(local, home), Modifier.weight(1f)) { home = it }
                 }
+                // the pairs used last: one tap to use again
+                val recentShown = remember(recent, local, home) { recent.filter { !(it.from == local && it.to == home) } }
+                if (recentShown.isNotEmpty()) androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(recentShown, key = { "recent-${it.key}" }) { p ->
+                        androidx.compose.material3.FilterChip(selected = false, onClick = { local = p.from; home = p.to }, label = { Text("${p.from} to ${p.to}") })
+                    }
+                }
+                Text("Amount in $local", style = MaterialTheme.typography.labelMedium)
+                Text(amount.ifEmpty { "0" }, style = MaterialTheme.typography.displaySmall.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.SansSerif), maxLines = 1,
+                    color = if (amount.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
+                // the answer sits right under the number, above the pad, so it is seen while typing
+                when {
+                    rates.isEmpty() -> {
+                        Text("No exchange rates are saved on this phone yet. Tap Update rates once while online. After that it works offline.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                        androidx.compose.material3.OutlinedButton(enabled = !busy, onClick = { updateRates() }) { Text(if (busy) "Updating…" else "Update rates") }
+                        if (status.isNotEmpty()) Text(status, style = MaterialTheme.typography.bodySmall)
+                    }
+                    value == null -> Text("Type a number to convert.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    forward == null || back == null -> Text("Currency code not found. Use 3 letters like USD, INR, VND.")
+                    else -> {
+                        Text("${CurrencyLogic.format(value, local)} $local = ${CurrencyLogic.format(forward, home)} $home", style = MaterialTheme.typography.titleLarge)
+                        Text("${CurrencyLogic.format(value, home)} $home = ${CurrencyLogic.format(back, local)} $local", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        val one = CurrencyLogic.convert(1.0, local, home, rates)
+                        if (one != null) {
+                            val unit = com.travelmate.app.logic.RateTrend.unitFor(one)
+                            Text("Rate: ${CurrencyLogic.format(unit, local)} $local = ${CurrencyLogic.format(one * unit, home)} $home. ${RateAge.text(age)}.", style = MaterialTheme.typography.bodySmall,
+                                color = if (RateAge.level(age) == RateAge.Level.FRESH) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error)
+                        }
+                        if (RateAge.level(age) != RateAge.Level.FRESH) androidx.compose.material3.OutlinedButton(enabled = !busy, onClick = { updateRates() }) { Text(if (busy) "Updating…" else "Update rates (needs internet)") }
+                        if (status.isNotEmpty()) Text(status, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+                com.travelmate.app.ui.AmountKeypad(amount, { amount = it })
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                     val already = com.travelmate.app.logic.RateTrend.Pair(local, home) in favs
-                    Button(enabled = !already, onClick = {
+                    OutlinedButton(enabled = !already && local != home, onClick = {
                         val r = com.travelmate.app.logic.CurrencyPairs.save(favs, local, home)
                         if (r.saved) { favs = r.list; store.favourites = r.list }
                         pairMsg = r.message
                     }) { Text(if (already) "Pair saved" else "Save pair") }
                     if (pairMsg.isNotEmpty()) Text(pairMsg, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
                 }
-                Text("Amount in $local", style = MaterialTheme.typography.labelMedium)
-                Text(amount.ifEmpty { "0" }, style = MaterialTheme.typography.displaySmall.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.SansSerif), maxLines = 1,
-                    color = if (amount.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
-                com.travelmate.app.ui.AmountKeypad(amount, { amount = it })
+                if (home != store.homeCurrency && CurrencyLogic.isCode(home)) {
+                    TextButton(modifier = Modifier.defaultMinSize(minHeight = 48.dp), onClick = { store.homeCurrency = home; homeMsg = "Your home currency is now $home. Totals in Money use it." }) { Text("Make $home my home currency") }
+                }
+                if (homeMsg.isNotEmpty()) Text(homeMsg, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TextButton(enabled = !scanning, modifier = Modifier.defaultMinSize(minHeight = 48.dp), onClick = {
                         val dir = java.io.File(ctx.cacheDir, "camera").apply { mkdirs() }
@@ -131,21 +173,6 @@ fun CurrencyScreen(store: RateStore, country: String?) {
                     TextButton(enabled = !scanning, modifier = Modifier.defaultMinSize(minHeight = 48.dp), onClick = { pickShot.launchExternal(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly)) }) { Text("From a photo") }
                 }
                 if (camMsg.isNotEmpty()) Text(camMsg, style = MaterialTheme.typography.bodySmall)
-                when {
-                    rates.isEmpty() -> {}
-                    value == null -> Text("Enter a number.")
-                    forward == null || back == null -> Text("Currency code not found. Use 3 letters like USD, INR, VND.")
-                    else -> {
-                        Text("${CurrencyLogic.format(value, local)} $local = ${CurrencyLogic.format(forward, home)} $home", style = MaterialTheme.typography.titleMedium)
-                        Text("${CurrencyLogic.format(value, home)} $home = ${CurrencyLogic.format(back, local)} $local", style = MaterialTheme.typography.titleMedium)
-                        val one = CurrencyLogic.convert(1.0, local, home, rates)
-                        if (one != null) {
-                            val unit = com.travelmate.app.logic.RateTrend.unitFor(one)
-                            Text("Rate: ${CurrencyLogic.format(unit, local)} $local = ${CurrencyLogic.format(one * unit, home)} $home. ${RateAge.text(age)}.", style = MaterialTheme.typography.bodySmall,
-                                color = if (RateAge.level(age) == RateAge.Level.FRESH) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error)
-                        }
-                    }
-                }
             }
         }
 
@@ -218,7 +245,7 @@ fun CurrencyScreen(store: RateStore, country: String?) {
                 if (tip != null) {
                     Text("Tip ${CurrencyLogic.format(tip.tip, local)} $local · Total ${CurrencyLogic.format(tip.total, local)} $local", style = MaterialTheme.typography.titleSmall)
                     if (tipPeople > 1) Text("Each person pays ${CurrencyLogic.format(tip.perPerson, local)} $local", style = MaterialTheme.typography.bodyMedium)
-                    CurrencyLogic.convert(tip.total, local, home, rates)?.takeIf { local != home }?.let { Text("Total at home: ${CurrencyLogic.format(it, home)} $home (${RateAge.text(age).lowercase()})", style = MaterialTheme.typography.bodySmall) }
+                    CurrencyLogic.convert(tip.total, local, home, rates)?.takeIf { local != home }?.let { Text("Total in $home: ${CurrencyLogic.format(it, home)} $home (${RateAge.text(age).lowercase()})", style = MaterialTheme.typography.bodySmall) }
                     com.travelmate.app.ui.theme.HintText("Tipping customs differ by country. This only does the sums.")
                 }
             }

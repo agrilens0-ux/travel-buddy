@@ -64,6 +64,7 @@ object NavData {
         "Seasons" -> "This month"
         "Trips" -> "My trips"
         "Docs" -> "Documents"
+        "Group" -> "Split"
         else -> sub
     }
 
