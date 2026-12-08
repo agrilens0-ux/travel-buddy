@@ -136,6 +136,7 @@ private fun ChatLogPage(
     }
 
     var pastRefresh by remember { mutableIntStateOf(0) }
+    var confirmClear by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             com.travelmate.app.ui.theme.SectionTitle("Chat history")
@@ -184,12 +185,19 @@ private fun ChatLogPage(
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 Text("Saved on this phone: ${saved.size}", style = MaterialTheme.typography.bodyMedium)
             }
-            TextButton(enabled = saved.isNotEmpty() || chatLines.isNotEmpty(), onClick = {
-                SessionChat.clear()
-                com.travelmate.app.data.ConversationStore(ctx).also { it.clear(com.travelmate.app.data.ConvKind.SPEAK); it.clear(com.travelmate.app.data.ConvKind.TALK); it.clear(com.travelmate.app.data.ConvKind.CHAT) }
-                scope.launch { dao.deleteAll() }
-                pastRefresh++
-            }) { Text("Clear all (live text and the history of Speak, Talk and Chat)") }
+            TextButton(enabled = saved.isNotEmpty() || chatLines.isNotEmpty(), onClick = { confirmClear = true }) { Text("Clear all (live text and the history of Speak, Talk and Chat)") }
+            if (confirmClear) AlertDialog(
+                onDismissRequest = { confirmClear = false }, title = { Text("Clear all history?") },
+                text = { Text("The conversation on screen and the saved history of Speak, Talk and Chat are deleted from this phone. This cannot be undone.") },
+                confirmButton = { TextButton(onClick = {
+                    confirmClear = false
+                    SessionChat.clear()
+                    com.travelmate.app.data.ConversationStore(ctx).also { it.clear(com.travelmate.app.data.ConvKind.SPEAK); it.clear(com.travelmate.app.data.ConvKind.TALK); it.clear(com.travelmate.app.data.ConvKind.CHAT) }
+                    scope.launch { dao.deleteAll() }
+                    pastRefresh++
+                }) { Text("Delete everything") } },
+                dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("Keep it") } },
+            )
             Text("Delete saved text after", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(1 to "1 day", 7 to "7 days", 30 to "30 days").forEach { (d, label) ->
