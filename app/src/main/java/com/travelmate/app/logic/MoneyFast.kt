@@ -5,7 +5,7 @@ import com.travelmate.app.data.Expense
 /** Which currency a new expense starts in: the trip's currency, else the last one used, else the phone's country, else home. */
 object CurrencyPick {
     fun initial(trip: String?, lastUsed: String?, phone: String?, home: String): String =
-        listOf(trip, lastUsed, phone, home).firstOrNull { it != null && CurrencyLogic.isCode(it) }?.uppercase() ?: "USD"
+        listOf(trip, lastUsed, phone, home).mapNotNull { it?.uppercase() }.firstOrNull { CurrencyLogic.isCode(it) } ?: "USD"
 }
 
 /** The last few currency pairs used in the converter, newest first, so a repeat conversion is one tap. */

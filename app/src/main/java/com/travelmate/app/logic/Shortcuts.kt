@@ -40,7 +40,7 @@ object Shortcuts {
         Shortcut("back", "Take me back", "Trip", "Back", icon = "back"),
         Shortcut("expense", "Add expense", "Money", "Expenses", arg = "add", icon = "expense"),
         Shortcut("currency", "Currency", "Money", "Currency", icon = "currency"),
-        Shortcut("group", "Group costs", "Money", "Group", icon = "group"),
+        Shortcut("group", "Split a bill", "Money", "Group", icon = "group"),
         Shortcut("maps", "Maps", "Explore", "Maps", icon = "maps"),
         Shortcut("food", "Food near me", "Explore", "Nearby", arg = Nearby_FOOD, icon = "food"),
         Shortcut("atm", "Cash machine", "Explore", "Nearby", arg = Nearby_ATM, icon = "atm"),

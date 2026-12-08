@@ -557,7 +557,7 @@
         "VND": 2500000
       },
       "total": 43500,
-      "csvHeading": "date,description,category,business,paid with,amount,currency,amount in USD,heading\r\n2023-11-14,Lunch at cafe,Food,no,Cash,10.00,USD,10.00,Personal\r\n2023-11-14,'=cmd,Other,no,,7.00,EUR,,Personal\r\n2023-11-14,Mystery,Other,no,,3.00,XYZ,,Personal\r\n2023-11-15,Hotel Goa,Stay,no,Card,25000.00,VND,,Goa trip\r\n2023-11-15,Taxi,Transport,no,Card,5.00,USD,5.00,goa TRIP\r\n2023-11-16,\"Flight, to Hanoi\",Transport,yes,Card,400.00,USD,400.00,Business\r\n2023-11-16,Dinner,Food,yes,,20.00,USD,20.00,Business\r\nTOTAL,,,,,,,435.00,\r\n",
+      "csvHeading": "date,description,category,business,paid with,amount,currency,amount in USD,folder\r\n2023-11-14,Lunch at cafe,Food,no,Cash,10.00,USD,10.00,Personal\r\n2023-11-14,'=cmd,Other,no,,7.00,EUR,,Personal\r\n2023-11-14,Mystery,Other,no,,3.00,XYZ,,Personal\r\n2023-11-15,Hotel Goa,Stay,no,Card,25000.00,VND,,Goa trip\r\n2023-11-15,Taxi,Transport,no,Card,5.00,USD,5.00,goa TRIP\r\n2023-11-16,\"Flight, to Hanoi\",Transport,yes,Card,400.00,USD,400.00,Business\r\n2023-11-16,Dinner,Food,yes,,20.00,USD,20.00,Business\r\nTOTAL,,,,,,,435.00,\r\n",
       "business": 42000,
       "zone": "UTC",
       "byCategory": [
@@ -614,7 +614,7 @@
       "ledger": null,
       "notConverted": {},
       "total": 42000,
-      "csvHeading": "date,description,category,business,paid with,amount,currency,amount in USD,heading\r\n2023-11-16,\"Flight, to Hanoi\",Transport,yes,Card,400.00,USD,400.00,Business\r\n2023-11-16,Dinner,Food,yes,,20.00,USD,20.00,Business\r\nTOTAL,,,,,,,420.00,\r\n",
+      "csvHeading": "date,description,category,business,paid with,amount,currency,amount in USD,folder\r\n2023-11-16,\"Flight, to Hanoi\",Transport,yes,Card,400.00,USD,400.00,Business\r\n2023-11-16,Dinner,Food,yes,,20.00,USD,20.00,Business\r\nTOTAL,,,,,,,420.00,\r\n",
       "business": 42000,
       "zone": "UTC",
       "byCategory": [
@@ -663,7 +663,7 @@
       "ledger": "goa TRIP",
       "notConverted": {"VND": 2500000},
       "total": 500,
-      "csvHeading": "date,description,category,business,paid with,amount,currency,amount in USD,heading\r\n2023-11-15,Hotel Goa,Stay,no,Card,25000.00,VND,,Goa trip\r\n2023-11-15,Taxi,Transport,no,Card,5.00,USD,5.00,goa TRIP\r\nTOTAL,,,,,,,5.00,\r\n",
+      "csvHeading": "date,description,category,business,paid with,amount,currency,amount in USD,folder\r\n2023-11-15,Hotel Goa,Stay,no,Card,25000.00,VND,,Goa trip\r\n2023-11-15,Taxi,Transport,no,Card,5.00,USD,5.00,goa TRIP\r\nTOTAL,,,,,,,5.00,\r\n",
       "business": 0,
       "zone": "UTC",
       "byCategory": [{
@@ -708,7 +708,7 @@
       "ledger": "goa TRIP",
       "notConverted": {},
       "total": 0,
-      "csvHeading": "date,description,category,business,paid with,amount,currency,amount in USD,heading\r\nTOTAL,,,,,,,0.00,\r\n",
+      "csvHeading": "date,description,category,business,paid with,amount,currency,amount in USD,folder\r\nTOTAL,,,,,,,0.00,\r\n",
       "business": 0,
       "zone": "UTC",
       "byCategory": [],
@@ -743,7 +743,7 @@
       "ledger": "Business",
       "notConverted": {},
       "total": 42000,
-      "csvHeading": "date,description,category,business,paid with,amount,currency,amount in USD,heading\r\n2023-11-16,\"Flight, to Hanoi\",Transport,yes,Card,400.00,USD,400.00,Business\r\n2023-11-16,Dinner,Food,yes,,20.00,USD,20.00,Business\r\nTOTAL,,,,,,,420.00,\r\n",
+      "csvHeading": "date,description,category,business,paid with,amount,currency,amount in USD,folder\r\n2023-11-16,\"Flight, to Hanoi\",Transport,yes,Card,400.00,USD,400.00,Business\r\n2023-11-16,Dinner,Food,yes,,20.00,USD,20.00,Business\r\nTOTAL,,,,,,,420.00,\r\n",
       "business": 42000,
       "zone": "UTC",
       "byCategory": [
@@ -794,7 +794,7 @@
       "ledger": "Business",
       "notConverted": {},
       "total": 42000,
-      "csvHeading": "date,description,category,business,paid with,amount,currency,amount in USD,heading\r\n2023-11-16,\"Flight, to Hanoi\",Transport,yes,Card,400.00,USD,400.00,Business\r\n2023-11-16,Dinner,Food,yes,,20.00,USD,20.00,Business\r\nTOTAL,,,,,,,420.00,\r\n",
+      "csvHeading": "date,description,category,business,paid with,amount,currency,amount in USD,folder\r\n2023-11-16,\"Flight, to Hanoi\",Transport,yes,Card,400.00,USD,400.00,Business\r\n2023-11-16,Dinner,Food,yes,,20.00,USD,20.00,Business\r\nTOTAL,,,,,,,420.00,\r\n",
       "business": 42000,
       "zone": "UTC",
       "byCategory": [
@@ -847,7 +847,7 @@
         "VND": 2500000
       },
       "total": 43500,
-      "csvHeading": "date,description,category,business,paid with,amount,currency,amount in USD,heading\r\n2023-11-15,Lunch at cafe,Food,no,Cash,10.00,USD,10.00,Personal\r\n2023-11-15,'=cmd,Other,no,,7.00,EUR,,Personal\r\n2023-11-15,Mystery,Other,no,,3.00,XYZ,,Personal\r\n2023-11-16,Hotel Goa,Stay,no,Card,25000.00,VND,,Goa trip\r\n2023-11-16,Taxi,Transport,no,Card,5.00,USD,5.00,goa TRIP\r\n2023-11-17,\"Flight, to Hanoi\",Transport,yes,Card,400.00,USD,400.00,Business\r\n2023-11-17,Dinner,Food,yes,,20.00,USD,20.00,Business\r\nTOTAL,,,,,,,435.00,\r\n",
+      "csvHeading": "date,description,category,business,paid with,amount,currency,amount in USD,folder\r\n2023-11-15,Lunch at cafe,Food,no,Cash,10.00,USD,10.00,Personal\r\n2023-11-15,'=cmd,Other,no,,7.00,EUR,,Personal\r\n2023-11-15,Mystery,Other,no,,3.00,XYZ,,Personal\r\n2023-11-16,Hotel Goa,Stay,no,Card,25000.00,VND,,Goa trip\r\n2023-11-16,Taxi,Transport,no,Card,5.00,USD,5.00,goa TRIP\r\n2023-11-17,\"Flight, to Hanoi\",Transport,yes,Card,400.00,USD,400.00,Business\r\n2023-11-17,Dinner,Food,yes,,20.00,USD,20.00,Business\r\nTOTAL,,,,,,,435.00,\r\n",
       "business": 42000,
       "zone": "Asia/Ho_Chi_Minh",
       "byCategory": [
@@ -904,7 +904,7 @@
       "ledger": null,
       "notConverted": {},
       "total": 42000,
-      "csvHeading": "date,description,category,business,paid with,amount,currency,amount in USD,heading\r\n2023-11-17,\"Flight, to Hanoi\",Transport,yes,Card,400.00,USD,400.00,Business\r\n2023-11-17,Dinner,Food,yes,,20.00,USD,20.00,Business\r\nTOTAL,,,,,,,420.00,\r\n",
+      "csvHeading": "date,description,category,business,paid with,amount,currency,amount in USD,folder\r\n2023-11-17,\"Flight, to Hanoi\",Transport,yes,Card,400.00,USD,400.00,Business\r\n2023-11-17,Dinner,Food,yes,,20.00,USD,20.00,Business\r\nTOTAL,,,,,,,420.00,\r\n",
       "business": 42000,
       "zone": "Asia/Ho_Chi_Minh",
       "byCategory": [
@@ -953,7 +953,7 @@
       "ledger": "goa TRIP",
       "notConverted": {"VND": 2500000},
       "total": 500,
-      "csvHeading": "date,description,category,business,paid with,amount,currency,amount in USD,heading\r\n2023-11-16,Hotel Goa,Stay,no,Card,25000.00,VND,,Goa trip\r\n2023-11-16,Taxi,Transport,no,Card,5.00,USD,5.00,goa TRIP\r\nTOTAL,,,,,,,5.00,\r\n",
+      "csvHeading": "date,description,category,business,paid with,amount,currency,amount in USD,folder\r\n2023-11-16,Hotel Goa,Stay,no,Card,25000.00,VND,,Goa trip\r\n2023-11-16,Taxi,Transport,no,Card,5.00,USD,5.00,goa TRIP\r\nTOTAL,,,,,,,5.00,\r\n",
       "business": 0,
       "zone": "Asia/Ho_Chi_Minh",
       "byCategory": [{
@@ -998,7 +998,7 @@
       "ledger": "goa TRIP",
       "notConverted": {},
       "total": 0,
-      "csvHeading": "date,description,category,business,paid with,amount,currency,amount in USD,heading\r\nTOTAL,,,,,,,0.00,\r\n",
+      "csvHeading": "date,description,category,business,paid with,amount,currency,amount in USD,folder\r\nTOTAL,,,,,,,0.00,\r\n",
       "business": 0,
       "zone": "Asia/Ho_Chi_Minh",
       "byCategory": [],
@@ -1033,7 +1033,7 @@
       "ledger": "Business",
       "notConverted": {},
       "total": 42000,
-      "csvHeading": "date,description,category,business,paid with,amount,currency,amount in USD,heading\r\n2023-11-17,\"Flight, to Hanoi\",Transport,yes,Card,400.00,USD,400.00,Business\r\n2023-11-17,Dinner,Food,yes,,20.00,USD,20.00,Business\r\nTOTAL,,,,,,,420.00,\r\n",
+      "csvHeading": "date,description,category,business,paid with,amount,currency,amount in USD,folder\r\n2023-11-17,\"Flight, to Hanoi\",Transport,yes,Card,400.00,USD,400.00,Business\r\n2023-11-17,Dinner,Food,yes,,20.00,USD,20.00,Business\r\nTOTAL,,,,,,,420.00,\r\n",
       "business": 42000,
       "zone": "Asia/Ho_Chi_Minh",
       "byCategory": [
@@ -1084,7 +1084,7 @@
       "ledger": "Business",
       "notConverted": {},
       "total": 42000,
-      "csvHeading": "date,description,category,business,paid with,amount,currency,amount in USD,heading\r\n2023-11-17,\"Flight, to Hanoi\",Transport,yes,Card,400.00,USD,400.00,Business\r\n2023-11-17,Dinner,Food,yes,,20.00,USD,20.00,Business\r\nTOTAL,,,,,,,420.00,\r\n",
+      "csvHeading": "date,description,category,business,paid with,amount,currency,amount in USD,folder\r\n2023-11-17,\"Flight, to Hanoi\",Transport,yes,Card,400.00,USD,400.00,Business\r\n2023-11-17,Dinner,Food,yes,,20.00,USD,20.00,Business\r\nTOTAL,,,,,,,420.00,\r\n",
       "business": 42000,
       "zone": "Asia/Ho_Chi_Minh",
       "byCategory": [

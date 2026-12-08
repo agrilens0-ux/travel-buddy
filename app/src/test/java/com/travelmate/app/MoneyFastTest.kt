@@ -66,13 +66,10 @@ class MoneyFastTest {
 
     @Test fun messageIsPlainAndComplete() {
         val m = SplitBill.message("Dinner", listOf(Person("Me", 12000), Person("Raj", 0), Person("Mia", 0), Person("Tom", 0)), "EUR")
-        assertEquals(
-            "Splitting Dinner: 120.00 EUR between 4 people, 30.00 EUR each.
-" +
-                "- Raj pays Me 30.00 EUR
-- Mia pays Me 30.00 EUR
-- Tom pays Me 30.00 EUR
-Sent from Travel Buddy.", m)
+        val lines = m.split("\n")
+        assertEquals("Splitting Dinner: 120.00 EUR between 4 people, 30.00 EUR each.", lines[0])
+        assertEquals(listOf("- Raj pays Me 30.00 EUR", "- Mia pays Me 30.00 EUR", "- Tom pays Me 30.00 EUR"), lines.subList(1, 4))
+        assertEquals("Sent from Travel Buddy.", lines[4])
         assertTrue(SplitBill.message("", listOf(Person("Me", 0), Person("Raj", 0)), "USD").contains("Everyone is even"))
         assertTrue(SplitBill.message("", listOf(Person("Me", 0), Person("Raj", 0)), "USD").startsWith("Splitting our bill"))
     }

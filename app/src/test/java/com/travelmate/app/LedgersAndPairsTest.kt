@@ -77,7 +77,7 @@ class LedgersAndPairsTest {
         // the default spreadsheet keeps its old columns; the new one adds the heading
         assertEquals("date,description,category,business,paid with,amount,currency,amount in USD", ExpenseReport.csv(goa, utc).lines().first())
         val withH = ExpenseReport.csv(goa, utc, withHeading = true).trim().split("\r\n")
-        assertTrue(withH[0].endsWith(",heading")); assertTrue(withH[1].endsWith(",Goa trip")); assertTrue(withH.last().startsWith("TOTAL"))
+        assertTrue(withH[0].endsWith(",folder")); assertTrue(withH[1].endsWith(",Goa trip")); assertTrue(withH.last().startsWith("TOTAL"))
         assertEquals(withH[0].count { it == ',' }, withH.last().count { it == ',' })
     }
 

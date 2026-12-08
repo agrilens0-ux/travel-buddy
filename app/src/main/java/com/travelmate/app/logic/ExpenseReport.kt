@@ -67,9 +67,9 @@ object ExpenseReport {
         return if (safe.any { it == ',' || it == '"' || it == '\n' || it == '\r' }) "\"" + safe.replace("\"", "\"\"") + "\"" else safe
     }
 
-    /** [withHeading] adds a "heading" column at the end; the default file keeps its original columns. */
+    /** [withHeading] adds a "folder" column at the end; the default file keeps its original columns. */
     fun csv(r: Report, zone: ZoneId = ZoneId.systemDefault(), withHeading: Boolean = false): String = buildString {
-        append("date,description,category,business,paid with,amount,currency,amount in ${r.homeCurrency}" + (if (withHeading) ",heading" else "") + "\r\n")
+        append("date,description,category,business,paid with,amount,currency,amount in ${r.homeCurrency}" + (if (withHeading) ",folder" else "") + "\r\n")
         r.lines.forEach { l ->
             val e = l.expense
             append(listOf(day(e, zone), e.title, Insights.categoryOf(e).label, if (e.business) "yes" else "no", e.payment, money(e.amountMinor), e.currency.uppercase(), l.homeMinor?.let { money(it) } ?: "")
