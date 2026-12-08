@@ -6,6 +6,7 @@ import org.json.JSONObject
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 
@@ -89,6 +90,26 @@ data class PlanOcc(val event: Event, val extra: PlanExtra, val startMillis: Long
 
 object PlanLogic {
     const val DEFAULT_LEAD = 15
+
+    /**
+     * A time box was just tapped ([fresh]) and characters were added after the suggested time ("21:00" became "21:001530"): keep only what was
+     * typed. Deleting, or editing in the middle of the text, is left alone.
+     */
+    fun typedOverSuggestion(old: String, new: String, fresh: Boolean): String =
+        if (fresh && old.isNotEmpty() && new.length > old.length && new.startsWith(old)) new.substring(old.length) else new
+
+    /** Four typed digits become a clock time: "1430" gives "14:30". Anything else is left as typed. */
+    fun autoColon(text: String): String = if (text.length == 4 && text.all { it.isDigit() }) text.substring(0, 2) + ":" + text.substring(2) else text
+
+    /**
+     * The date and start time a NEW activity opens with: the next full hour on the clock of [zone] (the clock the form shows), so a trip in
+     * another country is not given the phone's time. [wanted] is the day the traveller was looking at: another day than today starts at 09:00.
+     */
+    fun defaultStart(now: Instant, zone: ZoneId, wanted: LocalDate? = null): Pair<LocalDate, LocalTime> {
+        val next = now.atZone(zone).plusHours(1).truncatedTo(java.time.temporal.ChronoUnit.HOURS)
+        val today = now.atZone(zone).toLocalDate()
+        return if (wanted == null || wanted <= today) next.toLocalDate() to next.toLocalTime() else wanted to LocalTime.of(9, 0)
+    }
     const val MAX_LEADS = 5
     const val MAX_OCCURRENCES = 400
     /** Without an end time an item counts as finished an hour after it starts. */

@@ -279,6 +279,15 @@ private fun WalletBody(db: AppDb, store: DocStore, decoy: Boolean, lock: DocLock
             }
         }
 
+        // a passport is saved but has no expiry date: say what is missing (the Ready page says the same)
+        val noExpiry = if (trip != null) DocFields.forTrip(trip, docs, links).filter { it.type == "Passport" && it.expiryDay == null } else emptyList()
+        if (noExpiry.isNotEmpty() && tripPassports.isEmpty()) item {
+            AppCard(title = "Passport needs its expiry date") {
+                Text("${noExpiry.first().title} is saved, but without an expiry date, so the app cannot tell whether it is valid for this trip.", style = MaterialTheme.typography.bodyMedium)
+                OutlinedButton(onClick = { startEdit(noExpiry.first()) }, modifier = Modifier.touchTarget()) { Text("Add the date") }
+            }
+        }
+
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(Space.S), modifier = Modifier.fillMaxWidth()) {
                 Button(onClick = { if (showForm) { showForm = false; clearForm() } else { clearForm(); showForm = true } }, modifier = Modifier.weight(1f).touchTarget()) {
@@ -304,7 +313,10 @@ private fun WalletBody(db: AppDb, store: DocStore, decoy: Boolean, lock: DocLock
                     items(suggest, key = { "s$it" }) { n -> FilterChip(selected = false, onClick = { holder = n }, label = { Text(n) }) }
                 }
                 sp.numberLabel?.let { OutlinedTextField(number, { number = it }, label = { Text(it) }, modifier = Modifier.fillMaxWidth()) }
-                sp.expiryLabel?.let { OutlinedTextField(expiry, { expiry = it }, label = { Text("$it, e.g. 2029-03-15") }, modifier = Modifier.fillMaxWidth()) }
+                sp.expiryLabel?.let {
+                    OutlinedTextField(expiry, { expiry = it }, label = { Text("$it, year-month-day, e.g. 2029-03-15") }, modifier = Modifier.fillMaxWidth())
+                    HintText("You get a reminder before it runs out. Leave it empty if there is no date.")
+                }
                 sp.fields.forEach { f ->
                     OutlinedTextField(extra[f.key].orEmpty(), { extra[f.key] = it },
                         label = { Text(if (f.hint.isNotEmpty() && f.kind != DocFields.Kind.TEXT) "${f.label}, e.g. ${f.hint}" else f.label) },

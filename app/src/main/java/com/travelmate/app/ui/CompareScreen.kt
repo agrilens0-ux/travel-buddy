@@ -152,8 +152,10 @@ fun CompareScreen(db: AppDb, decoy: Boolean) {
         }
     }
 
+    val online by rememberOnline()
     LazyColumn(verticalArrangement = Arrangement.spacedBy(Space.Between)) {
         item { ScreenHeader("Flights and hotels", "Open travel sites with your trip filled in", Icons.Filled.Flight) }
+        if (!online) item { com.travelmate.app.ui.theme.HintText("You are offline. Prices and the travel sites need internet. Your search is kept, so you can fill it in now and open the sites when you are back online.") }
         item {
             SegmentedTabs(listOf("Flights", "Hotels"), if (form.kind == CompareKind.FLIGHTS) 0 else 1) { form.kind = if (it == 0) CompareKind.FLIGHTS else CompareKind.HOTELS; form.opened = emptySet() }
         }

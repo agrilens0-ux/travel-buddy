@@ -115,6 +115,8 @@ fun ReadinessScreen(lang: LangManager, maps: MapOffline, rates: RateStore, count
                     HintText("The same number is on the Trip page. Checks marked Automatic are read from this phone. The others are ticks you set yourself.")
                 }
             }
+            // the one place for "am I ready?": the checklist below and the one button that downloads what the phone is missing
+            if (active != null) item { GetReadyCard(maps, onOpen, showWhenReady = false) }
             ReadyGo.GROUPS.forEach { g ->
                 val inGroup = list.filter { it.group == g }
                 if (inGroup.isEmpty()) return@forEach
