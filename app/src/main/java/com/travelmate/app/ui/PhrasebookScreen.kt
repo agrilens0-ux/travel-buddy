@@ -52,9 +52,10 @@ fun PhrasebookScreen(lang: LangManager, showHeader: Boolean = true, onNeedPack: 
     val prefs = remember { ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE) }
     var packs by remember { mutableStateOf(listOf<String>()) }
     var chosen by remember { mutableStateOf("") }
-    var category by remember { mutableStateOf(startCategory ?: PhrasebookData.categories.keys.first()) }
     var favs by remember { mutableStateOf(prefs.getStringSet(FAV, emptySet()).orEmpty()) }
     var own by remember { mutableStateOf(PhrasebookData.parseOwn(prefs.getString(OWN_KEY, ""))) }
+    // open on a tab that has something in it: Saved only when a phrase is saved
+    var category by remember { mutableStateOf(com.travelmate.app.logic.PhrasebookStart.category(startCategory, favs.size, own.size, PhrasebookData.categories.keys.first())) }
     var draft by remember { mutableStateOf("") }
     var big by remember { mutableStateOf<String?>(null) }
     var message by remember { mutableStateOf("") }

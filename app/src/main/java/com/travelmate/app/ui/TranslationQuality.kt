@@ -50,9 +50,9 @@ fun TranslationQuality(onChange: () -> Unit = {}) {
         }
     }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text("Translation quality", style = MaterialTheme.typography.titleSmall)
+        Text("Translation", style = MaterialTheme.typography.titleSmall)
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            val items = listOf(TransMode.OFFLINE to "Offline", TransMode.BETTER to "Better", TransMode.AUTO to "Auto")
+            val items = listOf(TransMode.OFFLINE to "On this phone", TransMode.BETTER to "Better (AI)", TransMode.AUTO to "Automatic")
             items.forEachIndexed { i, (m, label) ->
                 SegmentedButton(selected = mode == m, onClick = { choose(m) }, shape = SegmentedButtonDefaults.itemShape(i, items.size), colors = gold) { Text(label) }
             }
@@ -61,7 +61,7 @@ fun TranslationQuality(onChange: () -> Unit = {}) {
             when (mode) {
                 TransMode.OFFLINE -> "Translates on the phone with downloaded packs. Nothing is sent anywhere. Plain wording, weaker for idioms and Hindi."
                 TransMode.BETTER -> "Uses your own AI key for more natural translations. Text is sent to your AI service. If it is slow or fails, the phone translates by itself."
-                TransMode.AUTO -> "Better when you are online and have a key, otherwise Offline. Text is sent to your AI service only when it uses Better."
+                TransMode.AUTO -> "Better when you are online and have a key, otherwise on this phone. Text is sent to your AI service only when it uses Better."
             }
         )
         if (mode != TransMode.OFFLINE) {
@@ -97,6 +97,8 @@ fun TranslationBadge(t: Translation?) {
 @Composable
 fun OpenInGoogleTranslate(text: String, from: String, to: String, onMessage: (String) -> Unit = {}) {
     val ctx = LocalContext.current
+    val online by rememberOnline()
+    if (!online) return                          // it opens a web page, so it cannot work offline: hidden instead of a dead button
     TextButton(enabled = text.isNotBlank(), onClick = { Translations.openInGoogleTranslate(ctx, text, from, to)?.let(onMessage) }) {
         Text("Open in Google Translate")
     }

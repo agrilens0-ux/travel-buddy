@@ -83,12 +83,24 @@ fun TranslateScreen(lang: LangManager) {
         }
     }
     val jobs = remember { mutableMapOf<String, kotlinx.coroutines.Job>() }
+    var progress by remember { mutableStateOf(mapOf<String, Int>()) }          // language -> percent while it downloads
     fun run(code: String, job: suspend () -> Unit, done: String) {
         busy = busy + code
         jobs[code] = scope.launch {
+            // the downloader reports no bytes, so the growth of the pack files on disk gives the percent (same watcher as Get ready)
+            val watcher = launch(kotlinx.coroutines.Dispatchers.IO) {
+                val before = com.travelmate.app.getready.LangProgress.bytes(ctx)
+                while (true) {
+                    kotlinx.coroutines.delay(1000)
+                    val (sb, st) = com.travelmate.app.getready.LangProgress.system(ctx)
+                    val grown = maxOf(sb, (com.travelmate.app.getready.LangProgress.bytes(ctx) - before).coerceAtLeast(0L))
+                    com.travelmate.app.logic.PackProgress.percent(grown, st)?.let { p -> progress = progress + (code to p) }
+                }
+            }
             status = try { job(); refresh(); done }
             catch (e: kotlinx.coroutines.CancellationException) { "Download cancelled." }
             catch (e: Exception) { "Could not download. " + com.travelmate.app.logic.Friendly.why(e, "the download") }
+            watcher.cancel(); progress = progress - code
             busy = busy - code; jobs.remove(code)
         }
     }
@@ -126,7 +138,7 @@ fun TranslateScreen(lang: LangManager) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically) {
                         Text("${LangData.name(code)}  (about 30 MB)")
-                        Button(onClick = { toggle(code) }) { Text(if (code in busy) (if (onlineNow) "Downloading… tap to cancel" else "Waiting for internet… tap to cancel") else "Download") }
+                        Button(onClick = { toggle(code) }) { Text(if (code in busy) com.travelmate.app.logic.PackProgress.label(LangData.name(code), progress[code], onlineNow) else "Download") }
                     }
                 }
             }
@@ -148,7 +160,7 @@ fun TranslateScreen(lang: LangManager) {
             matches.forEach { code ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Text("${LangData.name(code)}  (about 30 MB)")
-                    Button(onClick = { toggle(code) }) { Text(if (code in busy) (if (onlineNow) "Downloading… tap to cancel" else "Waiting for internet… tap to cancel") else "Download") }
+                    Button(onClick = { toggle(code) }) { Text(if (code in busy) com.travelmate.app.logic.PackProgress.label(LangData.name(code), progress[code], onlineNow) else "Download") }
                 }
             }
           }

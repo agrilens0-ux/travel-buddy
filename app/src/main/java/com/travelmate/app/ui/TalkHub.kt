@@ -328,7 +328,7 @@ fun LiveListenScreen(
                 val hint = AutoDetect.hint(autoState, detected.takeIf { it.isNotEmpty() }?.let { LangData.name(it) })
                 if (autoOn) {
                     Text(hint, style = MaterialTheme.typography.bodySmall, color = if (autoState == AutoDetect.State.NEEDS_ENGINE) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
-                    if (autoState == AutoDetect.State.NEEDS_ENGINE) TextButton(onClick = { showListening = true }) { Text("Choose Gemini or Whisper listening") }
+                    if (autoState == AutoDetect.State.NEEDS_ENGINE) TextButton(onClick = { showListening = true }) { Text("Choose clearer listening") }
                 }
             }
         }

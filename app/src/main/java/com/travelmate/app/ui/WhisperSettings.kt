@@ -27,7 +27,7 @@ import com.travelmate.app.ui.theme.HintText
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
-/** The "High accuracy listening (Whisper)" block: switch, model choice, download with progress, delete. */
+/** The "Clearer listening" (Whisper) block: switch, model choice, download with progress, delete. */
 @Composable
 fun WhisperSettings(mobileData: Boolean, inCard: Boolean = true, onChange: () -> Unit = {}, onStatus: (String) -> Unit) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
@@ -75,6 +75,6 @@ fun WhisperSettings(mobileData: Boolean, inCard: Boolean = true, onChange: () ->
         }
         HintText("Light is clearly weaker than Standard, especially for Hindi. If high accuracy listening ever fails, the normal listening takes over by itself.")
     }
-    if (inCard) AppCard(title = "Clearer listening (high accuracy, Whisper)", content = body)
+    if (inCard) AppCard(title = "Clearer listening (on this phone)", content = body)
     else Column(verticalArrangement = Arrangement.spacedBy(6.dp), content = body)
 }

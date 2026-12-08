@@ -107,7 +107,6 @@ fun TalkPage(
     val scope = rememberCoroutineScope()
     val talkLines by TalkChat.lines.collectAsState()
     val running by ConvState.running.collectAsState()
-    val level by ConvState.level.collectAsState()
     val prefsTick by ListenPrefs.changed.collectAsState()
     val pair = rememberLangPair("talk")                    // from = You, to = the other person
     val choices = rememberLangChoices(lang)
@@ -221,7 +220,7 @@ fun TalkPage(
         text = { Text(notice!!, fontSize = 28.sp, lineHeight = 36.sp) },
     )
     if (fullScreen) ConversationMode(
-        pair = pair, lines = talkLines, who = who, working = working, caption = caption, liveTr = liveTr, level = level, message = message, micBlocked = micBlocked,
+        pair = pair, lines = talkLines, who = who, working = working, caption = caption, liveTr = liveTr, message = message, micBlocked = micBlocked,
         onTap = ::tap, onSpeak = { t, code -> speak(t, code)?.let { message = it } },
         onEnd = { fullScreen = false; endTalk() }, onClose = { fullScreen = false },
     )
@@ -240,7 +239,7 @@ fun TalkPage(
                 Text("Tap a mic and speak, the translation is shown and spoken", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
                     Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.S)) {
-                        TalkMic("Talk as You", gold = true, active = who == Who.YOU, enabled = who == null || who == Who.YOU, level = level, onClick = { tap(Who.YOU) })
+                        TalkMic("Talk as You", gold = true, active = who == Who.YOU, enabled = who == null || who == Who.YOU, onClick = { tap(Who.YOU) })
                         LangDropdown(pair.from, choices, pair::pickFrom, Modifier.fillMaxWidth(), enabled = who == null)
                         Text("(You)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
@@ -248,7 +247,7 @@ fun TalkPage(
                         Icon(Icons.Filled.SwapHoriz, "Swap the two languages", tint = Brand.Gold)
                     }
                     Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.S)) {
-                        TalkMic("Talk as the other person", gold = false, active = who == Who.OTHER, enabled = who == null || who == Who.OTHER, level = level, onClick = { tap(Who.OTHER) })
+                        TalkMic("Talk as the other person", gold = false, active = who == Who.OTHER, enabled = who == null || who == Who.OTHER, onClick = { tap(Who.OTHER) })
                         LangDropdown(pair.to, choices, pair::pickTo, Modifier.fillMaxWidth(), enabled = who == null)
                         Text("(Them)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
@@ -335,10 +334,10 @@ fun TalkPage(
 
 /** A big round microphone for one person: gold for You, grey for the other person. */
 @Composable
-private fun TalkMic(description: String, gold: Boolean, active: Boolean, enabled: Boolean, level: Float, onClick: () -> Unit, size: Dp = 110.dp) {
+private fun TalkMic(description: String, gold: Boolean, active: Boolean, enabled: Boolean, onClick: () -> Unit, size: Dp = 110.dp) {
     val tone = if (gold) Brand.Gold else OtherGrey
     Box(Modifier.size(size * 1.3f), contentAlignment = Alignment.Center) {
-        if (active) ListeningOrb(level, diameter = size * 1.3f)
+        if (active) { val level by ConvState.level.collectAsState(); ListeningOrb(level, diameter = size * 1.3f) }   // read here, so only the orb redraws with the sound level
         Surface(
             onClick = onClick, enabled = enabled, shape = CircleShape, color = if (active) tone.copy(alpha = 0.25f) else Brand.Obsidian,
             border = BorderStroke(3.dp, if (enabled) tone else tone.copy(alpha = 0.35f)),
@@ -366,7 +365,7 @@ private fun CheckRow(ok: Boolean, title: String, detail: String) {
  */
 @Composable
 private fun ConversationMode(
-    pair: LangPair, lines: List<ConvLine>, who: Who?, working: Boolean, caption: String, liveTr: String, level: Float, message: String, micBlocked: Boolean,
+    pair: LangPair, lines: List<ConvLine>, who: Who?, working: Boolean, caption: String, liveTr: String, message: String, micBlocked: Boolean,
     onTap: (Who) -> Unit, onSpeak: (String, String) -> Unit, onEnd: () -> Unit, onClose: () -> Unit,
 ) {
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -403,11 +402,11 @@ private fun ConversationMode(
                 if (micBlocked && message.isNotEmpty()) OpenPhoneSettingsButton()
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.Top) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        TalkMic("Talk as You", true, who == Who.YOU, who == null || who == Who.YOU, level, { onTap(Who.YOU) }, size = 84.dp)
+                        TalkMic("Talk as You", true, who == Who.YOU, who == null || who == Who.YOU, { onTap(Who.YOU) }, size = 84.dp)
                         Text("You · ${LangData.name(pair.from)}", style = MaterialTheme.typography.labelMedium)
                     }
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        TalkMic("Talk as the other person", false, who == Who.OTHER, who == null || who == Who.OTHER, level, { onTap(Who.OTHER) }, size = 84.dp)
+                        TalkMic("Talk as the other person", false, who == Who.OTHER, who == null || who == Who.OTHER, { onTap(Who.OTHER) }, size = 84.dp)
                         Text("Other · ${LangData.name(pair.to)}", style = MaterialTheme.typography.labelMedium)
                     }
                 }

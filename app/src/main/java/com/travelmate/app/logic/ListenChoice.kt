@@ -41,7 +41,7 @@ object ListenChoice {
         val systemAvailable: Boolean = true,
     )
 
-    const val NO_OFFLINE = "No offline speech for this language yet. Download it in Menu > Language packs > Offline speech."
+    const val NO_OFFLINE = "No offline speech for this language yet. Download it in Menu > Language packs > Offline speech (listening with no internet)."
 
     private fun geminiUsable(f: Facts) = f.geminiReady && f.geminiConsent
 
@@ -87,8 +87,8 @@ object ListenChoice {
         Step.GOOGLE_ONLINE -> "Online (Google)"
         Step.GEMINI -> "Online (Gemini)"
         Step.ON_DEVICE -> "On this phone"
-        Step.VOSK -> "Offline model"
-        Step.WHISPER -> "Offline model (clearer listening)"
+        Step.VOSK -> "On this phone, works offline"
+        Step.WHISPER -> "On this phone, clearer listening"
     }
 
     fun label(s: Step, language: String): String = "Understanding $language: ${name(s)}."
@@ -103,9 +103,9 @@ object ListenChoice {
 
     /** What each mode means, in plain words, for the settings dialog. */
     fun modeHelp(m: Mode): String = when (m) {
-        Mode.AUTO -> "Auto uses the best online listening when you have internet, and the listening on this phone when you do not."
-        Mode.ONLINE -> "Online uses the best online listening. If the internet fails, it falls back to the phone."
-        Mode.OFFLINE -> "Offline never uses the internet. Words are understood only on this phone, which can be less accurate."
+        Mode.AUTO -> "Automatic uses the best online listening when you have internet, and the listening on this phone when you do not."
+        Mode.ONLINE -> "Online uses the best online listening. If the internet fails, it switches to this phone."
+        Mode.OFFLINE -> "On this phone never uses the internet. Words are understood only on this phone, which can be less accurate."
     }
 }
 

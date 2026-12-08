@@ -114,7 +114,7 @@ class ListenChoiceTest {
         assertEquals("Online (Google)", ListenChoice.name(Step.GOOGLE_ONLINE))
         assertEquals("Online (Gemini)", ListenChoice.name(Step.GEMINI))
         assertEquals("On this phone", ListenChoice.name(Step.ON_DEVICE))
-        assertEquals("Offline model", ListenChoice.name(Step.VOSK))
+        assertEquals("On this phone, works offline", ListenChoice.name(Step.VOSK))
         for (s in Step.entries) assertEquals(s, ListenChoice.fromKey(ListenChoice.key(s)))
     }
 }

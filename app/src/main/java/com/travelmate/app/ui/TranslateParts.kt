@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -55,6 +57,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.travelmate.app.lang.LangData
 import com.travelmate.app.lang.LangManager
 import com.travelmate.app.lang.Translations
+import com.travelmate.app.logic.LangPick
 import com.travelmate.app.logic.Sos
 import com.travelmate.app.ui.theme.Brand
 import com.travelmate.app.ui.theme.Space
@@ -72,7 +75,7 @@ class LangPair(private val ctx: Context, private val key: String, defFrom: Strin
     var to by mutableStateOf(prefs.getString("$key.to", defTo) ?: defTo)
         private set
 
-    private fun save() { prefs.edit().putString("$key.from", from).putString("$key.to", to).apply() }
+    private fun save() { prefs.edit().putString("$key.from", from).putString("$key.to", to).putString("recent", LangPick.encode(listOf(from, to).filter { it != LangData.BASE }.fold(LangPick.decode(prefs.getString("recent", ""))) { acc, c -> LangPick.rememberUse(acc, c) })).apply() }
     fun pickFrom(c: String) { if (c == to) to = from; from = c; save() }
     fun pickTo(c: String) { if (c == from) from = to; to = c; save() }
     fun swap() { val f = from; from = to; to = f; save() }
@@ -85,25 +88,27 @@ fun rememberLangPair(key: String, defFrom: String = LangData.BASE, defTo: String
 }
 
 /** Every language the phone can translate (English first) and which of them have a pack on the phone. */
-class LangChoices(val all: List<String>, val packs: Set<String>) {
+class LangChoices(val all: List<String>, val packs: Set<String>, val loaded: Boolean = true) {
     /** English never needs a pack. */
     fun ready(code: String) = code == LangData.BASE || code in packs
     /** The packs a pair still needs (empty when it can translate now, with no internet). */
-    fun missing(vararg codes: String): List<String> = codes.filter { !ready(it) }.distinct()
+    fun missing(vararg codes: String): List<String> = if (!loaded) emptyList() else codes.filter { !ready(it) }.distinct()
 }
 
 @Composable
 fun rememberLangChoices(lang: LangManager): LangChoices {
     var packs by remember { mutableStateOf(emptySet<String>()) }
+    var loaded by remember { mutableStateOf(false) }
     val all = remember { (listOf(LangData.BASE) + lang.allLanguages().sortedBy { LangData.name(it) }) }
-    LaunchedEffect(Unit) { packs = runCatching { lang.downloaded() }.getOrDefault(emptySet()) }
-    return LangChoices(all, packs)
+    LaunchedEffect(Unit) { packs = runCatching { lang.downloaded() }.getOrDefault(emptySet()); loaded = true }
+    return LangChoices(all, packs, loaded)
 }
 
-/** A rounded language button with a dropdown of every language. Ones that still need a download say so. */
+/** A rounded language button. Tap it to search the languages: the ones you used lately come first, each says whether it works offline. */
 @Composable
 fun LangDropdown(code: String, choices: LangChoices, onPick: (String) -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     var open by remember { mutableStateOf(false) }
+    val ctx = LocalContext.current
     Box(modifier) {
         Surface(
             onClick = { open = true }, enabled = enabled, shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceVariant,
@@ -115,24 +120,56 @@ fun LangDropdown(code: String, choices: LangChoices, onPick: (String) -> Unit, m
                 Icon(Icons.Filled.KeyboardArrowDown, "Change language", tint = Brand.Gold)
             }
         }
-        DropdownMenu(open, { open = false }) {
-            choices.all.forEach { c ->
-                DropdownMenuItem(
-                    text = { Text(LangData.name(c) + if (choices.ready(c)) "" else "  ·  needs download") },
-                    onClick = { open = false; onPick(c) },
-                )
-            }
-        }
     }
+    if (open) LangPickerDialog(code, choices, ctx, onPick = { open = false; onPick(it) }, onClose = { open = false })
 }
 
-/** From, the swap arrows and To, in one row. */
+/** The language list: a search box, recent languages first, and "Works offline" / "Needs download" on every row. */
+@Composable
+private fun LangPickerDialog(current: String, choices: LangChoices, ctx: Context, onPick: (String) -> Unit, onClose: () -> Unit) {
+    var query by remember { mutableStateOf("") }
+    val recent = remember { LangPick.decode(ctx.applicationContext.getSharedPreferences("tm_pairs", Context.MODE_PRIVATE).getString("recent", "")) }
+    val shown = remember(query, choices.all, choices.packs) { LangPick.order(choices.all, recent, choices.packs, query, LangData.BASE, LangData::name) }
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text("Choose a language") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(Space.S)) {
+                androidx.compose.material3.OutlinedTextField(query, { query = it.take(30) }, singleLine = true, modifier = Modifier.fillMaxWidth(), placeholder = { Text("Search, e.g. Japanese") })
+                if (shown.isEmpty()) Text("No language matches.", style = MaterialTheme.typography.bodyMedium)
+                LazyColumn(Modifier.heightIn(max = 340.dp)) {
+                    items(shown, key = { it }) { c ->
+                        Row(
+                            Modifier.fillMaxWidth().defaultMinSize(minHeight = Space.MinTouch).clickable { onPick(c) }.padding(vertical = Space.S, horizontal = Space.Xs),
+                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S),
+                        ) {
+                            Text(LangData.name(c), style = MaterialTheme.typography.titleSmall, color = if (c == current) Brand.Gold else MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+                            if (query.isBlank() && c in recent) Text("Recent", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(if (choices.ready(c)) "Works offline" else "Needs download", style = MaterialTheme.typography.labelSmall, color = if (choices.ready(c)) Brand.Gold else MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onClose) { Text("Cancel") } },
+    )
+}
+
+/** From, the swap arrows and To, in one row, with one line under it saying whether the pair works with no internet. */
 @Composable
 fun LangPairRow(pair: LangPair, choices: LangChoices, modifier: Modifier = Modifier, enabled: Boolean = true) {
-    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S)) {
-        LangDropdown(pair.from, choices, pair::pickFrom, Modifier.weight(1f), enabled)
-        IconButton(onClick = pair::swap, enabled = enabled, modifier = Modifier.size(Space.MinTouch)) { Icon(Icons.Filled.SwapHoriz, "Swap the two languages", tint = Brand.Gold) }
-        LangDropdown(pair.to, choices, pair::pickTo, Modifier.weight(1f), enabled)
+    Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S)) {
+            LangDropdown(pair.from, choices, pair::pickFrom, Modifier.weight(1f), enabled)
+            IconButton(onClick = pair::swap, enabled = enabled, modifier = Modifier.size(Space.MinTouch)) { Icon(Icons.Filled.SwapHoriz, "Swap the two languages", tint = Brand.Gold) }
+            LangDropdown(pair.to, choices, pair::pickTo, Modifier.weight(1f), enabled)
+        }
+        val need = choices.missing(pair.from, pair.to)
+        // before the packs are read the line stays quiet instead of flashing "needs download"
+        if (choices.loaded) Text(
+            if (need.isEmpty()) "Works offline" else "Needs download: " + need.joinToString(" and ") { LangData.name(it) },
+            style = MaterialTheme.typography.labelSmall, color = if (need.isEmpty()) Brand.Gold else MaterialTheme.colorScheme.error,
+        )
     }
 }
 

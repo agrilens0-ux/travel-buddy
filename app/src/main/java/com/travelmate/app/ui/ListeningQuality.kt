@@ -41,9 +41,9 @@ fun ListeningQuality(onChange: () -> Unit = {}) {
     val gold = SegmentedButtonDefaults.colors(activeContainerColor = Brand.Gold, activeContentColor = Color(0xFF1A1405))
 
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text("Listening quality", style = MaterialTheme.typography.titleSmall)
+        Text("Listening", style = MaterialTheme.typography.titleSmall)
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            val items = listOf(ListenChoice.Mode.AUTO to "Auto", ListenChoice.Mode.ONLINE to "Online", ListenChoice.Mode.OFFLINE to "Offline")
+            val items = listOf(ListenChoice.Mode.AUTO to "Automatic", ListenChoice.Mode.ONLINE to "Online", ListenChoice.Mode.OFFLINE to "On this phone")
             items.forEachIndexed { i, (m, label) ->
                 SegmentedButton(
                     selected = mode == m, onClick = { mode = m; ListenPrefs.setMode(ctx, m); onChange() },
@@ -53,7 +53,7 @@ fun ListeningQuality(onChange: () -> Unit = {}) {
         }
         HintText(ListenChoice.modeHelp(mode))
         if (mode != ListenChoice.Mode.OFFLINE) {
-            Text("Online engine", style = MaterialTheme.typography.labelLarge)
+            Text("Online listening by", style = MaterialTheme.typography.labelLarge)
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                 val items = listOf(ListenChoice.OnlineEngine.GOOGLE to "Google speech", ListenChoice.OnlineEngine.GEMINI to "Gemini (your key)")
                 items.forEachIndexed { i, (e, label) ->

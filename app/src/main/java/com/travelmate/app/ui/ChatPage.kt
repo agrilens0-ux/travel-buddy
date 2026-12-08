@@ -31,6 +31,7 @@ import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Backspace
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -70,12 +71,14 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.travelmate.app.data.ConvLine
 import com.travelmate.app.data.TranscriptDao
 import com.travelmate.app.lang.LangData
 import com.travelmate.app.lang.LangManager
 import com.travelmate.app.lang.Translations
+import com.travelmate.app.logic.ChatRules
 import com.travelmate.app.logic.ListenChoice
 import com.travelmate.app.logic.PhrasebookData
 import com.travelmate.app.logic.Translation
@@ -106,7 +109,6 @@ fun ChatPage(
     val scope = rememberCoroutineScope()
     val chatLines by ChatLive.lines.collectAsState()
     val running by ConvState.running.collectAsState()
-    val level by ConvState.level.collectAsState()
     val prefsTick by ListenPrefs.changed.collectAsState()
     val pair = rememberLangPair("chat")
     val choices = rememberLangChoices(lang)
@@ -125,6 +127,7 @@ fun ChatPage(
     var showPhrases by remember { mutableStateOf(false) }
     var showSos by remember { mutableStateOf(false) }
     var showListening by remember { mutableStateOf(false) }
+    var showBig by remember { mutableStateOf<String?>(null) }
     var engineMenu by remember { mutableStateOf(false) }
     var ended by remember { mutableStateOf<com.travelmate.app.data.PastConversation?>(null) }
     val dirs = remember { mutableStateMapOf<Long, Pair<String, String>>() }       // which way each message went (this session)
@@ -136,7 +139,9 @@ fun ChatPage(
 
     fun say(text: String) {
         val t = text.trim()
-        if (t.isEmpty() || missing.isNotEmpty() || working) return
+        if (t.isEmpty() || working) return
+        if (missing.isNotEmpty()) { message = ChatRules.needPackMessage(missing.map { LangData.name(it) }); return }
+        message = ""
         working = true
         val from = pair.from; val to = pair.to
         scope.launch {
@@ -177,7 +182,7 @@ fun ChatPage(
     }
     fun dictate() {
         if (dictating) { ptt.stopNow(); return }
-        if (running) { message = "Pause listening on the Speak tab first."; return }
+        if (running) { message = "Pause listening on the Speak tab first, then try again."; return }
         if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) startDictation()
         else askMic.launch(Manifest.permission.RECORD_AUDIO)
     }
@@ -194,6 +199,7 @@ fun ChatPage(
     if (showPhrases) PhrasesSheet(lang, onNeedPack) { showPhrases = false }
     if (showSos) SosSheet(lang, choices, foreign, onNeedPack) { showSos = false }
     if (showListening) ListeningDialog { showListening = false }
+    showBig?.let { t -> AlertDialog(onDismissRequest = { showBig = null }, confirmButton = { TextButton(onClick = { showBig = null }) { Text("Close") } }, text = { Text(t, fontSize = 40.sp, lineHeight = 48.sp) }) }
     if (confirmDelete) AlertDialog(
         onDismissRequest = { confirmDelete = false },
         title = { Text("Delete this chat?") },
@@ -231,7 +237,7 @@ fun ChatPage(
                     val time = fmt.format(Date(l.timeMillis))
                     Column(verticalArrangement = Arrangement.spacedBy(Space.Xs)) {
                         ChatBubble(l.spoken, "${LangData.name(f)} • $time", gold = false, onSpeak = { speak(l.spoken, f)?.let { message = it } })
-                        ChatBubble(l.translated, "${LangData.name(t)} • $time", gold = true, extra = roman[l.timeMillis], onSpeak = { speak(l.translated, t)?.let { message = it } })
+                        ChatBubble(l.translated, "${LangData.name(t)} • $time", gold = true, extra = roman[l.timeMillis], onSpeak = { speak(l.translated, t)?.let { message = it } }, onFull = { showBig = l.translated })
                     }
                 }
             }
@@ -260,15 +266,17 @@ fun ChatPage(
             item { FilterChip(selected = ChatUi.autoSpeak, onClick = { ChatUi.autoSpeak = !ChatUi.autoSpeak }, label = { Text("Speak aloud") }) }
             item { FilterChip(selected = ChatUi.slow, onClick = { ChatUi.slow = !ChatUi.slow }, label = { Text("Slow voice") }) }
             if (pair.from == LangData.BASE) {
-                val p = ctx.getSharedPreferences("tm_prefs", Context.MODE_PRIVATE)
-                val quick = PhrasebookData.quick(PhrasebookData.parseOwn(p.getString("own_phrases", "")), p.getStringSet("fav_phrases", emptySet()).orEmpty(), limit = 8)
-                items(quick) { q -> AssistChip(enabled = missing.isEmpty() && !working, onClick = { say(q) }, label = { Text(q) }) }
+                val quick = remember(chatLines.size, showPhrases) {
+                    val p = ctx.getSharedPreferences("tm_prefs", Context.MODE_PRIVATE)
+                    PhrasebookData.quick(PhrasebookData.parseOwn(p.getString("own_phrases", "")), p.getStringSet("fav_phrases", emptySet()).orEmpty(), limit = 8)
+                }
+                items(quick) { q -> AssistChip(enabled = !working, onClick = { say(q) }, label = { Text(q) }) }
             }
         }
 
         if (dictating) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S)) {
-            ListeningOrb(level, diameter = 44.dp)
-            Text(if (engineNote.isNotEmpty()) "Listening… tap Speak when done. $engineNote" else "Listening… tap Speak when done.", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+            val level by ConvState.level.collectAsState(); ListeningOrb(level, diameter = 44.dp)
+            Text(if (engineNote.isNotEmpty()) "Listening… tap Voice when done. $engineNote" else "Listening… tap Voice when done.", style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
         }
 
         // ----- the message box and send -----
@@ -278,7 +286,7 @@ fun ChatPage(
                 placeholder = { Text("Type a message…") }, leadingIcon = { Icon(Icons.Filled.Keyboard, null) },
             )
             Surface(
-                onClick = { say(input) }, enabled = input.isNotBlank() && !dictating && !working && missing.isEmpty(), shape = CircleShape, color = Brand.Gold,
+                onClick = { say(input) }, enabled = input.isNotBlank() && !dictating && !working, shape = CircleShape, color = Brand.Gold,
                 modifier = Modifier.size(52.dp),
             ) { Box(contentAlignment = Alignment.Center) { Icon(Icons.AutoMirrored.Filled.Send, "Translate and send", tint = Color(0xFF1A1405)) } }
         }
@@ -288,21 +296,21 @@ fun ChatPage(
             Box(Modifier.weight(1f)) {
                 ChatActionBox(Modifier.fillMaxWidth()) {
                     Row(Modifier.fillMaxWidth().defaultMinSize(minHeight = 56.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f).clickable(onClickLabel = "Speak a message") { dictate() }.padding(vertical = Space.S), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Icon(if (dictating) Icons.Filled.Stop else Icons.Filled.Mic, if (dictating) "Stop listening" else "Speak instead of typing", tint = if (dictating) MaterialTheme.colorScheme.error else Brand.Gold)
-                            Text(if (dictating) "Stop" else "Speak", style = MaterialTheme.typography.labelMedium, maxLines = 1)
+                        Column(Modifier.weight(1f).clickable(onClickLabel = "Talk instead of typing") { dictate() }.padding(vertical = Space.S), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Icon(if (dictating) Icons.Filled.Stop else Icons.Filled.Mic, if (dictating) "Stop listening" else "Talk instead of typing", tint = if (dictating) MaterialTheme.colorScheme.error else Brand.Gold)
+                            Text(if (dictating) "Stop" else "Voice", style = MaterialTheme.typography.labelMedium, maxLines = 1)
                         }
-                        Box(Modifier.size(Space.MinTouch).clickable(onClickLabel = "Choose the listening engine") { engineMenu = true }, contentAlignment = Alignment.Center) {
-                            Icon(Icons.Filled.KeyboardArrowDown, "Listening engine", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Box(Modifier.size(Space.MinTouch).clickable(onClickLabel = "Choose how the phone listens") { engineMenu = true }, contentAlignment = Alignment.Center) {
+                            Icon(Icons.Filled.KeyboardArrowDown, "Listening choices", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
                 DropdownMenu(engineMenu, { engineMenu = false }) {
                     val mode = remember(prefsTick) { ListenPrefs.mode(ctx) }
-                    listOf(ListenChoice.Mode.AUTO to "Auto", ListenChoice.Mode.ONLINE to "Online", ListenChoice.Mode.OFFLINE to "Offline").forEach { (m, label) ->
+                    listOf(ListenChoice.Mode.AUTO to "Listening: Automatic", ListenChoice.Mode.ONLINE to "Listening: Online", ListenChoice.Mode.OFFLINE to "Listening: On this phone").forEach { (m, label) ->
                         DropdownMenuItem(text = { Text((if (m == mode) "✓ " else "   ") + label) }, onClick = { ListenPrefs.setMode(ctx, m); engineMenu = false })
                     }
-                    DropdownMenuItem(text = { Text("More listening settings…") }, onClick = { engineMenu = false; showListening = true })
+                    DropdownMenuItem(text = { Text("More listening choices…") }, onClick = { engineMenu = false; showListening = true })
                     DropdownMenuItem(enabled = false, text = { Text(ListenPlan.idleLabel(ctx, pair.from, LangData.name(pair.from)), style = MaterialTheme.typography.labelSmall) }, onClick = {})
                 }
             }
@@ -334,7 +342,7 @@ private fun ChatActionLabel(icon: androidx.compose.ui.graphics.vector.ImageVecto
 
 /** One bubble: grey on the left for the original words, gold on the right for the translation. */
 @Composable
-fun ChatBubble(text: String, caption: String, gold: Boolean, onSpeak: () -> Unit, extra: String? = null) {
+fun ChatBubble(text: String, caption: String, gold: Boolean, onSpeak: () -> Unit, extra: String? = null, onFull: (() -> Unit)? = null) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = if (gold) Arrangement.End else Arrangement.Start) {
         Surface(
             color = if (gold) Brand.Gold else MaterialTheme.colorScheme.surfaceVariant,
@@ -349,7 +357,10 @@ fun ChatBubble(text: String, caption: String, gold: Boolean, onSpeak: () -> Unit
                     if (!extra.isNullOrBlank()) Text(extra, style = MaterialTheme.typography.bodySmall, color = soft)
                     Text(caption, style = MaterialTheme.typography.labelSmall, color = soft)
                 }
-                IconButton(onClick = onSpeak, Modifier.size(Space.MinTouch)) { Icon(Icons.AutoMirrored.Filled.VolumeUp, "Play", tint = ink) }
+                Column {
+                    IconButton(onClick = onSpeak, Modifier.size(Space.MinTouch)) { Icon(Icons.AutoMirrored.Filled.VolumeUp, "Play", tint = ink) }
+                    if (onFull != null) IconButton(onClick = onFull, Modifier.size(Space.MinTouch)) { Icon(Icons.Filled.Fullscreen, "Show full screen", tint = ink) }
+                }
             }
         }
     }
