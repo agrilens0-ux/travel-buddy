@@ -127,11 +127,11 @@ final class ScreenTourUITests: XCTestCase {
             let editHome = app.buttons["edit-home"]
             if editHome.waitForExistence(timeout: 3) { editHome.tap(); sleep(1); snap("Home_edit_home"); log.append("ok Home > Edit home"); back(); _ = app.tabBars.buttons["Home"].waitForExistence(timeout: 3) } else { log.append("Home: no Edit home"); XCTFail("no Edit home button") }
             // the top bar and a few tiles
-            for id in ["top-search", "top-sos", "top-menu", "tile-back", "tile-expense", "tile-food"] {
+            for id in ["top-search", "top-sos", "top-menu", "tile-currency", "tile-food"] {
                 // the shortcut tiles depend on the travel mode and on whether a trip is active (the dashboard then offers Talk, Meetings, Clients, Show address,
-                // Take me back, Add expense, Currency, Documents and no Food tile): "tile-food" stands for "any other shortcut tile"
+                // Take me back, Add expense, Currency, Documents and no Food tile; with no trip: Translate first, no Take me back): "tile-currency" is in every set and "tile-food" stands for "any other shortcut tile"
                 let b = id == "tile-food"
-                    ? app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'tile-' AND NOT (identifier IN {'tile-back', 'tile-expense'})")).firstMatch
+                    ? app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'tile-' AND NOT (identifier IN {'tile-currency'})")).firstMatch
                     : app.buttons[id]
                 guard b.waitForExistence(timeout: 3) else { log.append("Home > \(id): not found"); XCTFail("Home > \(id) not found"); continue }
                 b.tap(); sleep(1); snap("Home_\(id)")
@@ -221,7 +221,7 @@ final class ScreenTourUITests: XCTestCase {
                 _ = tapIf("maps-status-chip", snapAs: "Explore_Maps_status", "Explore > Maps > status chip")
                 if app.buttons["Got it"].waitForExistence(timeout: 3) { app.buttons["Got it"].tap(); sleep(1) }
                 if tapIf("maps-tile-offline", snapAs: "Explore_Maps_offline_panel", "Explore > Maps > Offline Map") { _ = app.buttons["maps-tile-offline"].exists }
-                _ = tapIf("maps-tile-places", snapAs: "Explore_Maps_my_places", "Explore > Maps > My Places")
+                // My Places moved into the More menu of the Maps tiles (a system menu, not tapped in the tour)
                 _ = tapIf("maps-tile-save", snapAs: "Explore_Maps_save_place", "Explore > Maps > Save Place")
                 let nameField = app.textFields["place-name"]
                 if nameField.waitForExistence(timeout: 3) { nameField.tap(); nameField.typeText("Test Hotel"); dismissKeyboard(); _ = tapIf("place-save", "Explore > Maps > saved a hotel") }
@@ -230,8 +230,8 @@ final class ScreenTourUITests: XCTestCase {
             // Nearby
             if app.buttons["sub-Nearby"].waitForExistence(timeout: 5) {
                 app.buttons["sub-Nearby"].tap(); sleep(1); snap("Explore_Nearby_top")
+                _ = tapIf("nearby-tile-MORE", snapAs: "Explore_Nearby_more_row", "Explore > Nearby > More places")
                 _ = tapIf("nearby-tile-HOTEL", snapAs: "Explore_Nearby_hotels", "Explore > Nearby > Hotels")
-                _ = tapIf("nearby-tile-MORE", snapAs: "Explore_Nearby_more_row", "Explore > Nearby > More")
                 _ = tapIf("nearby-radius-10000", "Explore > Nearby > 10 km")
                 if app.buttons["sub-Map view"].waitForExistence(timeout: 3) { app.buttons["sub-Map view"].tap(); sleep(2); snap("Explore_Nearby_map_view"); log.append("ok Explore > Nearby > Map view"); app.buttons["sub-List view"].tap() }
             }

@@ -68,6 +68,7 @@ struct HomeView: View {
     @State private var moreOpen = false
     /// Before, on or after the trip, for the suggested tiles (a saved tile set always wins).
     private var phase: TripPhase { TripPhase.of(startDay: tripDays.0, endDay: tripDays.1, today: DocumentReminders.localToday()) }
+    private var hasTrip: Bool { ActiveTripBridge.source.active(today: DocumentReminders.localToday()) != nil }
     private var tripDays: (Int64?, Int64?) { let t = ActiveTripBridge.source.active(today: DocumentReminders.localToday()); return (t?.startDay, t?.endDay) }
 
     /// The cards most travellers do not need every day wait here, one tap away; nothing is removed.
@@ -108,7 +109,7 @@ struct HomeView: View {
             }
         }
         .sheet(isPresented: $editingHome) { EditHomeSheet(saved: settings.homeCards) { settings.homeCards = $0 } }
-        .sheet(isPresented: $editing) { EditShortcutsSheet(start: Shortcuts.current(settings.shortcuts, settings.mode, phase: phase), mostUsed: settings.shortcutsUse, mode: settings.mode, suggested: Shortcuts.defaults(settings.mode, phase)) { keys, byUse in settings.shortcuts = Shortcuts.encode(keys); settings.shortcutsUse = byUse } }
+        .sheet(isPresented: $editing) { EditShortcutsSheet(start: Shortcuts.current(settings.shortcuts, settings.mode, phase: phase, hasTrip: hasTrip), mostUsed: settings.shortcutsUse, mode: settings.mode, suggested: Shortcuts.defaults(settings.mode, phase, hasTrip: hasTrip)) { keys, byUse in settings.shortcuts = Shortcuts.encode(keys); settings.shortcutsUse = byUse } }
     }
 
     /// One card of the dashboard. The order and which are shown is `HomeCards` (saved as `home_cards`).
@@ -121,7 +122,7 @@ struct HomeView: View {
                 HomeSection(title: "Do it now", actionLabel: "Edit shortcuts") { editing = true }
                 shortcutGrid
             }
-        case .today: HomeTodayCard()
+        case .today: if hasTrip && phase != .after { HomeTodayCard() }          // only on the trip or before it, not with no trip and not after
         case .next: nextUp(ctx)
         case .money: HomeMoneyCard()
         case .offline: HomeOfflineCard(mapAreas: mapAreas)
@@ -155,8 +156,8 @@ struct HomeView: View {
                         else { Text(String(first.prefix(1)).uppercased()).font(Brand.display(22, weight: .bold)).foregroundStyle(.white) }
                     }
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(title).font(Brand.display(26, weight: .bold)).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
-                        Text(dateText + (countryName.map { " · \(ArrivalLogic.flag(region)) \($0)" } ?? "")).font(.footnote).foregroundStyle(.white.opacity(0.8)).lineLimit(1)
+                        Text(title).font(Brand.display(26, weight: .bold)).foregroundStyle(.white).lineLimit(2).minimumScaleFactor(0.8)
+                        Text(dateText + (countryName.map { " · \(ArrivalLogic.flag(region)) \($0)" } ?? "")).font(.footnote).foregroundStyle(.white.opacity(0.8)).lineLimit(2)
                     }
                     Spacer(minLength: 0)
                 }.frame(minHeight: Space.minTouch).contentShape(Rectangle())
@@ -166,10 +167,12 @@ struct HomeView: View {
                         .buttonStyle(.plain).accessibilityLabel("Edit home").accessibilityIdentifier("edit-home")
                 }
             HStack(spacing: Space.s) {
-                clock("HERE · \(HomeClock.city(here.identifier))", HomeClock.time(now, zone: here, twentyFourHour: false), HomeClock.day(now, zone: here))
+                let homeSaved = UserDefaults.standard.string(forKey: "tm_home_zone") != nil
+                clock("HERE · \(HomeClock.city(here.identifier))", HomeClock.time(now, zone: here, twentyFourHour: false), homeSaved ? HomeClock.difference(now, here: here, home: home) : HomeClock.day(now, zone: here))
                 Button { nav.open("More", "Time") } label: {
-                    clock("HOME · \(HomeClock.city(home.identifier))", HomeClock.time(now, zone: home, twentyFourHour: false), "\(HomeClock.dayNote(now, here: here, home: home)), \(HomeClock.difference(now, here: here, home: home))")
-                }.buttonStyle(.plain)
+                    if homeSaved { clock("HOME · \(HomeClock.city(home.identifier))", HomeClock.time(now, zone: home, twentyFourHour: false), HomeClock.day(now, zone: home)) }
+                    else { clock("HOME TIME", "Add", "time back home") }
+                }.buttonStyle(.plain).accessibilityIdentifier("home-clock")
             }
         }
         .padding(Space.l).frame(maxWidth: .infinity, alignment: .leading)
@@ -190,7 +193,7 @@ struct HomeView: View {
     // MARK: 2. Do it now
 
     private var shortcutGrid: some View {
-        let shown = Shortcuts.shown(settings.shortcuts, settings.mode, mostUsedFirst: settings.shortcutsUse, counts: settings.useCounts, phase: phase)
+        let shown = Shortcuts.shown(settings.shortcuts, settings.mode, mostUsedFirst: settings.shortcutsUse, counts: settings.useCounts, phase: phase, hasTrip: hasTrip)
         let cols = type >= .xLarge ? 2 : 4
         return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Space.s), count: cols), spacing: Space.s) {
             ForEach(shown, id: \.key) { s in
@@ -293,17 +296,17 @@ struct HomeView: View {
                                         spentToday: spentToday, dailyLimit: Allowance.decode(UserDefaults.standard.string(forKey: "tm_allowance")).dailyHome, budget: settings.budget, spentTotal: spentTotal, home: home)
         // iOS keeps languages in the system (Apple's translator downloads them when first used), so the app cannot check a language pack: that line is left out
         let items = HomePlan.sorted(HomePlan.ready(input).filter { $0.key != "lang" })
-        let todo = items.filter { !$0.ok }.count
+        let problems = items.filter { !$0.ok }, fine = items.filter { $0.ok }
+        let todo = problems.count
         return VStack(spacing: Space.s) {
             HomeSection(title: "Ready to go")
             BrandCard {
                 Text(todo == 0 ? "All set. Everything important is ready." : "\(todo) thing\(todo == 1 ? "" : "s") to do").font(.subheadline.weight(.semibold)).foregroundStyle(todo == 0 ? Brand.gold : Brand.ivory)
-                ForEach(items, id: \.key) { it in
+                ForEach(Array(problems.prefix(3)), id: \.key) { it in
                     HStack(spacing: Space.s) {
-                        Image(systemName: it.ok ? "checkmark" : "exclamationmark.triangle.fill").font(.footnote).foregroundStyle(it.ok ? Brand.gold : Brand.danger).frame(width: 20)
-                            .accessibilityLabel(it.ok ? "Done" : "Needs attention")
-                        Text(it.text).font(.subheadline).foregroundStyle(it.ok ? Brand.muted : Brand.ivory).frame(maxWidth: .infinity, alignment: .leading)
-                        if !it.ok, let fix = it.fixLabel {
+                        Image(systemName: "exclamationmark.triangle.fill").font(.footnote).foregroundStyle(Brand.danger).frame(width: 20).accessibilityLabel("Needs attention")
+                        Text(it.text).font(.subheadline).foregroundStyle(Brand.ivory).frame(maxWidth: .infinity, alignment: .leading)
+                        if let fix = it.fixLabel {
                             Button { nav.open(it.fixGroup ?? "Home", it.fixSub ?? "Home") } label: {
                                 Text(fix).font(.footnote.weight(.semibold)).multilineTextAlignment(.center).foregroundStyle(Brand.gold).padding(.horizontal, Space.m).frame(minHeight: Space.minTouch)
                                     .overlay(Capsule().stroke(Brand.gold.opacity(0.5), lineWidth: 1))
@@ -311,6 +314,10 @@ struct HomeView: View {
                         }
                     }.frame(minHeight: Space.minTouch)
                 }
+                if problems.count > 3 {
+                    Button("\(problems.count - 3) more to check") { nav.open("Trip", "Ready") }.font(.subheadline.weight(.semibold)).foregroundStyle(Brand.gold).frame(minHeight: Space.minTouch).accessibilityIdentifier("ready-more")
+                }
+                if !fine.isEmpty { Text("Fine: " + fine.map { $0.text }.joined(separator: ", ")).font(.footnote).foregroundStyle(Brand.muted) }
             }
         }
     }

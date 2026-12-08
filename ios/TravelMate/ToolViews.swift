@@ -114,8 +114,12 @@ struct SearchView: View {
     @Environment(DocumentStore.self) private var docs
     @Environment(ClientStore.self) private var clients
     @Environment(PlacesStore.self) private var places
+    @Environment(TripsModel.self) private var trips
+    @Environment(AppNav.self) private var nav
+    @Environment(AppModel.self) private var appModel
     @State private var query = ""
     @State private var opened: Opened?
+    @State private var searching = false
 
     var body: some View {
         let items = expenses.expenses.map { SearchItem(kind: "Expense", title: $0.title, subtitle: "\(Splitter.format($0.amountMinor)) \($0.currency)", target: .EXPENSES) }
@@ -124,12 +128,22 @@ struct SearchView: View {
             + clients.clients.map { SearchItem(kind: "Client", title: $0.name, subtitle: [$0.company, $0.role, $0.tags].joined(separator: " "), target: .CLIENTS) }
             + places.pins.map { SearchItem(kind: "Place", title: $0.name, subtitle: $0.note, target: .MAPS) }
         let found = UniversalSearch.search(query, items)
+        let pages = PageSearch.find(query)                       // by what you want to DO: passport, taxi, weather, split ...
+        let q = query.trimmingCharacters(in: .whitespaces).lowercased()
+        let tripHits = (appModel.mode == .decoy || q.count < 2) ? [] : trips.live.filter { ([$0.name, $0.country] + $0.cities).joined(separator: " ").lowercased().contains(q) }
         List {
-            if query.trimmingCharacters(in: .whitespaces).count < 2 { Text("Type at least two letters to search your expenses, plans, documents, clients and places.").foregroundStyle(.secondary) }
-            else if found.isEmpty { Text("Nothing found.").foregroundStyle(.secondary) }
+            if !pages.isEmpty {
+                Section("Pages") { ForEach(pages, id: \.key) { s in Button { nav.open(s) } label: { Text(s.label).foregroundStyle(Brand.ivory).frame(maxWidth: .infinity, minHeight: Space.minTouch, alignment: .leading) }.accessibilityIdentifier("page-" + s.key) } }
+            }
+            if !tripHits.isEmpty {
+                Section("Trips") { ForEach(tripHits) { t in Button { nav.open("Trip", "Trips") } label: { Text(t.name).foregroundStyle(Brand.ivory).frame(maxWidth: .infinity, minHeight: Space.minTouch, alignment: .leading) } } }
+            }
+            if query.trimmingCharacters(in: .whitespaces).count < 2 { Text("Type what you want to do, like passport, taxi or weather. Or a word from your own expenses, plans, documents, trips and places.").foregroundStyle(.secondary) }
+            else if found.isEmpty && pages.isEmpty && tripHits.isEmpty { Text("Nothing found.").foregroundStyle(.secondary) }
             ForEach(found, id: \.title) { i in Button { opened = Opened(target: i.target, arg: i.arg) } label: { VStack(alignment: .leading) { Text(i.title).font(.headline); Text(i.kind + (i.subtitle.trimmingCharacters(in: .whitespaces).isEmpty ? "" : " · " + i.subtitle)).font(.footnote).foregroundStyle(.secondary) } }.foregroundStyle(.primary) }
         }
-        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always)).navigationTitle("Search")
+        .searchable(text: $query, isPresented: $searching, placement: .navigationBarDrawer(displayMode: .always)).navigationTitle("Search")
+        .task { searching = true }          // the keyboard opens at once
         .sheet(item: $opened) { o in NavigationStack { ToolDestination(target: o.target, arg: o.arg).toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { opened = nil } } } } }
     }
 }

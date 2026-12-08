@@ -39,6 +39,9 @@ struct HomeTripCard: View {
     @ViewBuilder private var card: some View {
         let today = DocumentReminders.localToday()
         if let t = ActiveTripBridge.source.active(today: today) {
+            let phase = TripPhase.of(startDay: t.startDay, endDay: t.endDay, today: today)
+            let summary: ReadySummary? = t.readyTotal > 0 ? ReadySummary(done: t.readyPercent, total: 100) : nil
+            VStack(spacing: Space.s) {
             Button { nav.open("Trip", "TripHub") } label: {
                 VStack(alignment: .leading, spacing: Space.s) {
                     HStack(spacing: Space.m) {
@@ -51,7 +54,8 @@ struct HomeTripCard: View {
                         Image(systemName: "chevron.right").foregroundStyle(.white.opacity(0.8))
                     }
                     Text(HomeCards.tripLine(startDay: t.startDay, endDay: t.endDay, plannedDays: t.plannedDays, today: today)).font(.title3.weight(.semibold)).foregroundStyle(.white).accessibilityIdentifier("trip-line")
-                    if t.readyTotal > 0 {
+                    if phase == .after { EmptyView() }          // no readiness bar after the trip
+                    else if t.readyTotal > 0 {
                         ProgressView(value: Double(t.readyPercent) / 100).tint(.white)
                         Text(HomeCards.readinessText(percent: t.readyPercent, total: t.readyTotal)).font(.footnote.weight(.semibold)).foregroundStyle(.white.opacity(0.9))
                     } else { Text("Checking…").font(.footnote).foregroundStyle(.white.opacity(0.8)) }
@@ -60,11 +64,22 @@ struct HomeTripCard: View {
                 .background(Brand.heroGradient, in: RoundedRectangle(cornerRadius: Space.corner))
                 .overlay(RoundedRectangle(cornerRadius: Space.corner).stroke(Brand.gold.opacity(0.35), lineWidth: 1))
             }.buttonStyle(.plain).accessibilityIdentifier("home-trip-hero")
+            // ONE gold button by phase: before = get ready (not shown at 100%), on the trip = take me back, after = start a new trip
+            if let label = HomeCards.primaryLabel(phase, summary) {
+                Button(label) {
+                    switch phase {
+                    case .before: nav.open("Trip", "Ready")
+                    case .on: nav.open("Trip", "Back")
+                    case .after: TripUi.shared.startForm = true; nav.open("Trip", "Trips")
+                    }
+                }.buttonStyle(GoldButtonStyle()).accessibilityIdentifier("home-primary")
+            }
+            }
         } else {
             VStack(alignment: .leading, spacing: Space.s) {
                 Text("NO TRIP YET").font(.caption.weight(.semibold)).foregroundStyle(Brand.gold)
                 Text("Where to next?").font(Brand.display(26, weight: .bold)).foregroundStyle(Brand.ivory)
-                Text("Start a trip and Home shows your day, your money and what is left to do.").font(.footnote).foregroundStyle(Brand.muted)
+                Text("Add where you are going and when. Home then shows your day and your plan.").font(.footnote).foregroundStyle(Brand.muted)
                 Button("Start a trip") { TripUi.shared.startForm = true; nav.open("Trip", "Trips") }.buttonStyle(GoldButtonStyle()).accessibilityIdentifier("start-trip")
             }
             .padding(Space.l).frame(maxWidth: .infinity, alignment: .leading)
