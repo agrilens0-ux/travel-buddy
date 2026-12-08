@@ -109,7 +109,9 @@ class MapOffline(context: Context) {
             val (name, country) = parse(r.metadata)
             val pct = if (st == null || st.requiredResourceCount == 0L) 0
                 else (st.completedResourceCount * 100 / st.requiredResourceCount).toInt()
-            SavedArea(r, name, country, st?.completedResourceSize ?: 0L, st?.isComplete == true, pct)
+            // older maps were tagged with the phone's country; read the country of the saved box's centre instead (cheap, nothing rewritten)
+            val box = runCatching { (r.definition as OfflineTilePyramidRegionDefinition).bounds?.let { b -> doubleArrayOf(b.latitudeSouth, b.longitudeWest, b.latitudeNorth, b.longitudeEast) } }.getOrNull()
+            SavedArea(r, name, com.travelmate.app.logic.CountryAt.forSavedMap(box, country), st?.completedResourceSize ?: 0L, st?.isComplete == true, pct)
         }
     }
 
@@ -135,7 +137,7 @@ class MapOffline(context: Context) {
         if (earlier?.complete == true) return earlier.bytes
         val region: OfflineRegion = earlier?.region ?: suspendCancellableCoroutine { c ->
             val def = OfflineTilePyramidRegionDefinition(STYLE_URL, bounds, minZoom.toDouble(), maxZoom.toDouble(), app.resources.displayMetrics.density)
-            manager.createOfflineRegion(def, meta(name, country), object : OfflineManager.CreateOfflineRegionCallback {
+            manager.createOfflineRegion(def, meta(name, com.travelmate.app.logic.CountryAt.forSavedMap(doubleArrayOf(s, w, n, e), country)), object : OfflineManager.CreateOfflineRegionCallback {
                 override fun onCreate(offlineRegion: OfflineRegion) { c.resume(offlineRegion) }
                 override fun onError(error: String) { c.resumeWithException(IllegalStateException(error)) }
             })
@@ -198,7 +200,7 @@ class MapOffline(context: Context) {
             STYLE_URL, bounds, MapMath.MIN_ZOOM.toDouble(), maxZ.toDouble(), app.resources.displayMetrics.density
         )
         val region: OfflineRegion = suspendCancellableCoroutine { c ->
-            manager.createOfflineRegion(definition, meta(name, country), object : OfflineManager.CreateOfflineRegionCallback {
+            manager.createOfflineRegion(definition, meta(name, com.travelmate.app.logic.CountryAt.forSavedMap(doubleArrayOf(s, w, n, e), country)), object : OfflineManager.CreateOfflineRegionCallback {
                 override fun onCreate(offlineRegion: OfflineRegion) { c.resume(offlineRegion) }
                 override fun onError(error: String) { c.resumeWithException(IllegalStateException(error)) }
             })

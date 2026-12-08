@@ -259,6 +259,7 @@ private val ShadeBottom = Brush.verticalGradient(listOf(Color.Transparent, Color
 fun DestinationsScreen(
     onOpenPlanner: (iso: String) -> Unit,
     initialId: String? = null,
+    startThisMonth: Boolean = false,
 ) {
     val ctx = LocalContext.current
     val all by produceState(emptyList<Destination>()) { value = DestinationData.get(ctx) }
@@ -274,18 +275,20 @@ fun DestinationsScreen(
 
     Box(Modifier.fillMaxSize().background(Obsidian)) {
         if (selected != null) DestinationDetail(selected, wish, onBack = { back() }, onOpenPlanner = onOpenPlanner)
-        else DestinationList(all, moods, wish, onOpen = { selectedId = it.id })
+        else DestinationList(all, moods, wish, onOpen = { selectedId = it.id }, startThisMonth = startThisMonth)
     }
 }
 
 @Composable
-private fun DestinationList(all: List<Destination>, moods: List<DestinationMood>, wish: WishState, onOpen: (Destination) -> Unit) {
+private fun DestinationList(all: List<Destination>, moods: List<DestinationMood>, wish: WishState, onOpen: (Destination) -> Unit, startThisMonth: Boolean = false) {
     val ctx = LocalContext.current
     var query by rememberSaveable { mutableStateOf("") }
     val store = remember { com.travelmate.app.data.PlaceFilterStore(ctx) }
     // the last filter is remembered on the phone (not the typed search)
     var f by remember { mutableStateOf(store.load()) }
     fun setFilter(n: Destinations.PlaceFilter) { f = n; store.save(n) }
+    // Home's "This month, See all" opens Places with the one "This month" chip already on
+    LaunchedEffect(startThisMonth) { if (startThisMonth) setFilter(f.copy(quick = Destinations.Filter.THIS_MONTH)) }
     var showSheet by rememberSaveable { mutableStateOf(false) }
     var searching by remember { mutableStateOf(false) }
     val month = remember { currentMonth() }
@@ -303,7 +306,7 @@ private fun DestinationList(all: List<Destination>, moods: List<DestinationMood>
     LazyColumn(Modifier.fillMaxSize().imePadding(), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = if (hearted.isNotEmpty() && !searching) 88.dp else 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                com.travelmate.app.ui.theme.ScreenHeader("Destinations", "Explore places, plan & get travel ideas.")
+                com.travelmate.app.ui.theme.ScreenHeader("Places", "Explore places, plan & get travel ideas.")
                 Text("Works offline. Photos and text are on your phone.", color = Ivory.copy(alpha = 0.55f), fontSize = 12.sp)
                 OutlinedTextField(
                     value = query, onValueChange = { query = it }, singleLine = true, modifier = Modifier.fillMaxWidth().onFocusChanged { searching = it.isFocused },

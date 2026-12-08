@@ -527,7 +527,7 @@ class MainActivity : FragmentActivity() {
                         "Planner" -> com.travelmate.app.ui.TripPlannerScreen(db, aiSettings, gateway, plannerIso ?: activeTripCountry(decoy) ?: country, rateStore.homeCurrency, { rateStore.rates() }, { open("More", "Settings") })
                         "Compare" -> com.travelmate.app.ui.CompareScreen(db, decoy)
                         "Notes" -> com.travelmate.app.ui.NotesScreen()
-                        "Maps" -> MapScreen(maps, country, db.pins())
+                        "Maps" -> MapScreen(maps, country, db.pins(), onTakeMeBack = { open("Trip", "Back") })
                         "Nearby" -> com.travelmate.app.ui.NearbyScreen(db, ::open)
                         "Back" -> com.travelmate.app.ui.TakeMeBackScreen(db, lang, country, ::open)
                         "Plan" -> com.travelmate.app.ui.PlanScreen(db, remind = !decoy, onOpen = ::open)

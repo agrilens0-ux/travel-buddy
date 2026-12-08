@@ -173,10 +173,10 @@ private var rememberedCamera: CameraPosition? = null
 
 /**
  * Explore > Maps. Search box with mic, a large map with floating buttons (layers, my location, zoom, scale), the route preview,
- * four tiles (Save Place, Offline Map, My Places, Map Tools) and the saved offline maps.
+ * three tiles (Save Place, Offline Map, More: My Places and the map tools), "Take me back to the hotel" on top when a hotel is saved, and the saved offline maps.
  */
 @Composable
-fun MapScreen(maps: MapOffline, country: String?, pinDao: PinDao) {
+fun MapScreen(maps: MapOffline, country: String?, pinDao: PinDao, onTakeMeBack: () -> Unit = {}) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -448,7 +448,13 @@ fun MapScreen(maps: MapOffline, country: String?, pinDao: PinDao) {
     LaunchedEffect(panel) { if (panel != Panel.NONE) listState.animateScrollToItem(TILES_ITEM) }
     LaunchedEffect(message) { if (message.isNotEmpty() && listState.firstVisibleItemIndex < TILES_ITEM - 1) listState.animateScrollToItem(TILES_ITEM - 1) }
     LazyColumn(state = listState, verticalArrangement = Arrangement.spacedBy(Space.Between)) {
-        item { ScreenHeader("Maps & Navigation", "Search, navigate, save & use offline", PageIcons.Maps) }
+        item {
+            ScreenHeader("Maps & Navigation", "Search, navigate, save & use offline", PageIcons.Maps)
+            // the one way back, at the top of the map: only when a hotel is saved, and it opens the existing Take me back page
+            if (com.travelmate.app.logic.MapsLayout.showTakeMeBack(hotel != null)) Button(
+                onClick = onTakeMeBack, modifier = Modifier.fillMaxWidth().padding(top = Space.S).touchTarget(),
+            ) { Icon(Icons.Filled.Directions, null); Text("  ${com.travelmate.app.logic.MapsLayout.takeMeBackLabel(hotel?.name)}", maxLines = 2) }
+        }
 
         // ---------------- search ----------------
         item {
@@ -582,13 +588,14 @@ fun MapScreen(maps: MapOffline, country: String?, pinDao: PinDao) {
             val tiles: List<@Composable (Modifier) -> Unit> = listOf(
                 { m -> MapTile(Icons.Filled.AddLocationAlt, "Save Place", false, m) { savePlaceHere() } },
                 { m -> MapTile(Icons.Filled.Download, "Offline Map", panel == Panel.OFFLINE, m) { panel = if (panel == Panel.OFFLINE) Panel.NONE else Panel.OFFLINE } },
-                { m -> MapTile(Icons.Filled.Place, "My Places", panel == Panel.PLACES, m) { panel = if (panel == Panel.PLACES) Panel.NONE else Panel.PLACES } },
                 { m ->
                     Box(m) {
-                        MapTile(Icons.Filled.Tune, "Map Tools", toolsOpen, Modifier) { toolsOpen = true }
+                        MapTile(Icons.Filled.Tune, "More", toolsOpen || panel == Panel.PLACES, Modifier) { toolsOpen = true }
                         DropdownMenu(toolsOpen, { toolsOpen = false }) {
                             val points = pins.map { PlacePoint(it.name, it.lat, it.lon, it.note) }
                             @Composable fun item(t: String, enabled: Boolean = true, f: () -> Unit) = DropdownMenuItem(text = { Text(t) }, enabled = enabled, onClick = { toolsOpen = false; f() })
+                            item("My Places") { panel = if (panel == Panel.PLACES) Panel.NONE else Panel.PLACES }
+                            androidx.compose.material3.HorizontalDivider()
                             item("Import GPX or KML") { importFile.launchExternal(arrayOf("*/*")) }
                             item("Export places as GPX", pins.isNotEmpty()) { message = ShareFile.text(ctx, "travelbuddy-places.gpx", "application/gpx+xml", PlaceFile.gpx(points), "Travel Buddy places") ?: "" }
                             item("Export places as KML", pins.isNotEmpty()) { message = ShareFile.text(ctx, "travelbuddy-places.kml", "application/vnd.google-earth.kml+xml", PlaceFile.kml(points), "Travel Buddy places") ?: "" }
@@ -603,7 +610,7 @@ fun MapScreen(maps: MapOffline, country: String?, pinDao: PinDao) {
             if (fontBig) Column(verticalArrangement = Arrangement.spacedBy(Space.S)) {
                 tiles.chunked(2).forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(Space.S)) { row.forEach { t -> t(Modifier.weight(1f)) } } }
             } else Row(horizontalArrangement = Arrangement.spacedBy(Space.S)) { tiles.forEach { t -> t(Modifier.weight(1f)) } }
-            HintText("Tap the map to mark a spot; Save Place pins it, or the + in the middle.", Modifier.padding(top = Space.S))
+            HintText("Tap the map to mark a spot; Save Place pins it, or the + in the middle. My Places and map tools are under More.", Modifier.padding(top = Space.S))
         }
 
         if (message.isNotEmpty()) item {
