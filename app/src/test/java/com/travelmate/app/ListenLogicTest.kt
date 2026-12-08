@@ -86,7 +86,7 @@ class ListenLogicTest {
         assertEquals(1, s.list(ConvKind.TALK).size)
         assertEquals(0, s.list(ConvKind.SPEAK).size)
         val c = s.list(ConvKind.CHAT).single()
-        assertEquals("Chat conversation, Spanish, T5", ConvSummary.title(ConvKind.CHAT, "Spanish", c.endedAt) { "T$it" })
+        assertEquals("Type conversation, Spanish, T5", ConvSummary.title(ConvKind.CHAT, "Spanish", c.endedAt) { "T$it" })
         assertTrue(ConvSummary.offline(c, "Spanish") { "T$it" }.contains("(them 1, you 1)"))
         s.clear(ConvKind.CHAT)
         assertEquals(0, s.list(ConvKind.CHAT).size)
