@@ -370,10 +370,10 @@ fun HomeScreen(
                             else Icon(Icons.Filled.Person, null, tint = androidx.compose.ui.graphics.Color.White)
                         }
                         Column(Modifier.weight(1f)) {
-                            Text(if (first.isNotEmpty()) "$greeting, $first" else greeting, style = MaterialTheme.typography.headlineSmall, color = androidx.compose.ui.graphics.Color.White, maxLines = 1)
+                            Text(if (first.isNotEmpty()) "$greeting, $first" else greeting, style = MaterialTheme.typography.headlineSmall, color = androidx.compose.ui.graphics.Color.White, maxLines = 2)
                             Text(
                                 java.time.ZonedDateTime.ofInstant(nowI, here).format(java.time.format.DateTimeFormatter.ofPattern("EEE, d MMM")) + (countryName?.let { " · $flag $it" } ?: ""),
-                                style = MaterialTheme.typography.bodySmall, color = androidx.compose.ui.graphics.Color(0xCCFFFFFF), maxLines = 1,
+                                style = MaterialTheme.typography.bodySmall, color = androidx.compose.ui.graphics.Color(0xCCFFFFFF), maxLines = 2,
                             )
                         }
                         androidx.compose.material3.IconButton(onClick = { editingHome = true }, Modifier.size(com.travelmate.app.ui.theme.Space.MinTouch)) {
