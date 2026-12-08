@@ -429,7 +429,7 @@ fun ExpensesScreen(
             if (savedMsg.isNotEmpty()) Text(savedMsg, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
             // 4. everything else, folded: sensible defaults are already set (paid by me, shared by just me, today, the trip's folder)
             val shared = com.travelmate.app.logic.People.parse(people)
-            val summary = remember(paidBy, people, formLedger, payment, yesterday, business, hasReceipt, fee, category) {
+            val summary = remember(paidBy, people, formLedger, payment, yesterday, business, hasReceipt, fee, category, title.isBlank()) {
                 listOfNotNull(
                     "Paid by $paidBy".takeIf { !paidBy.equals("Me", true) },
                     "Shared by ${shared.joinToString(", ")}".takeIf { shared.size != 1 || !shared[0].equals("Me", true) },
@@ -439,7 +439,7 @@ fun ExpensesScreen(
                     "Business".takeIf { business },
                     "Receipt photo".takeIf { hasReceipt },
                     "Fee".takeIf { fee.isNotBlank() },
-                    category?.let { "Category: ${it.label}" },
+                    category?.takeIf { title.isBlank() }?.let { "Category: ${it.label}" },   // with a title the line above already says it
                 ).joinToString(" · ")
             }
             androidx.compose.material3.OutlinedButton(modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp), onClick = { moreOpen = !moreOpen }) { Text(if (moreOpen) "Hide details" else "More details: who paid, folder, receipt, date") }
