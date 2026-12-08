@@ -35,7 +35,7 @@ fun rememberOnline(): State<Boolean> {
         val cm = ctx.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
         val cb = object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) { state.value = Net.online(ctx) }
-            override fun onLost(network: Network) { state.value = Net.online(ctx) }
+            override fun onLost(network: Network) { state.value = false }          // the default network is gone: activeNetwork can still name it for a moment, so do not ask it
             override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) { state.value = Net.online(ctx) }
         }
         runCatching { cm.registerDefaultNetworkCallback(cb) }
