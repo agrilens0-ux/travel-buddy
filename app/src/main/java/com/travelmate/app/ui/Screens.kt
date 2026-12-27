@@ -262,7 +262,20 @@ fun ExpensesScreen(
         item {
             // one switch for the five things you can do here (only the chosen one is gold)
             val modes = listOf("Add" to "Add", "History" to "History", "Settle" to "Who pays", "Summary" to "Summary", "Report" to "Report")
-            com.travelmate.app.ui.theme.SegmentedTabs(modes.map { it.second }, modes.indexOfFirst { it.first == mode }.coerceAtLeast(0), Modifier.padding(top = 4.dp)) { mode = modes[it].first }
+            // two choices do the daily job (add, look back); the other three live under More, and the switch shows which of them is open
+            var moreMenu by remember { mutableStateOf(false) }
+            val inMore = mode != "Add" && mode != "History"
+            androidx.compose.foundation.layout.Box(Modifier.padding(top = 4.dp)) {
+                com.travelmate.app.ui.theme.SegmentedTabs(
+                    listOf("Add", "History", if (inMore) modes.first { it.first == mode }.second else "More"),
+                    when { mode == "Add" -> 0; mode == "History" -> 1; else -> 2 },
+                ) { i -> when (i) { 0 -> mode = "Add"; 1 -> mode = "History"; else -> moreMenu = true } }
+                androidx.compose.material3.DropdownMenu(moreMenu, { moreMenu = false }) {
+                    modes.filter { it.first != "Add" && it.first != "History" }.forEach { (key, label) ->
+                        androidx.compose.material3.DropdownMenuItem(text = { Text(label) }, onClick = { mode = key; moreMenu = false })
+                    }
+                }
+            }
         }
         item {
             val sc = selected

@@ -42,6 +42,7 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun CurrencyScreen(store: RateStore, country: String?) {
+    var moreTools by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }          // convert first; the rest is one tap away
     val scope = rememberCoroutineScope()
     var rates by remember { mutableStateOf(store.rates()) }
     // the choices survive turning the phone
@@ -185,102 +186,109 @@ fun CurrencyScreen(store: RateStore, country: String?) {
         }
 
         item {
-            com.travelmate.app.ui.theme.AppCard(title = "Rates") {
-                if (rates.isEmpty()) Text("Tap Update rates once while online. After that it works offline.", style = MaterialTheme.typography.bodyMedium)
-                androidx.compose.material3.OutlinedButton(enabled = !busy, onClick = {
-                    busy = true
-                    scope.launch { status = store.refresh(); rates = store.rates(); busy = false }
-                }) { Text(if (busy) "Updating…" else "Update rates") }
-                if (status.isNotEmpty()) Text(status, style = MaterialTheme.typography.bodySmall)
+            androidx.compose.material3.TextButton(onClick = { moreTools = !moreTools }, androidx.compose.ui.Modifier.fillMaxWidth()) {
+                androidx.compose.material3.Text(if (moreTools) "Show fewer tools" else "More: rates, saved pairs, quick prices, tip, card or cash")
             }
         }
+        if (moreTools) {
+            item {
+                com.travelmate.app.ui.theme.AppCard(title = "Rates") {
+                    if (rates.isEmpty()) Text("Tap Update rates once while online. After that it works offline.", style = MaterialTheme.typography.bodyMedium)
+                    androidx.compose.material3.OutlinedButton(enabled = !busy, onClick = {
+                        busy = true
+                        scope.launch { status = store.refresh(); rates = store.rates(); busy = false }
+                    }) { Text(if (busy) "Updating…" else "Update rates") }
+                    if (status.isNotEmpty()) Text(status, style = MaterialTheme.typography.bodySmall)
+                }
+            }
 
-        item {
-            val hist = remember(favs, rates) { store.history() }
-            com.travelmate.app.ui.theme.AppCard(title = "Saved pairs") {
-                if (favs.isEmpty()) Text("No pairs saved yet. Choose From and To above, then tap Save pair.", style = MaterialTheme.typography.bodySmall)
-                else Text("Tap a pair to use it. Press and hold, or tap Remove, to delete it.", style = MaterialTheme.typography.bodySmall)
-                if (favs.isNotEmpty() && rates.isEmpty()) Text("No rates are saved on this phone yet, so there is no rate to show. Tap Update rates once while online.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
-                favs.forEach { p ->
-                    val one = CurrencyLogic.convert(1.0, p.from, p.to, rates)
-                    // tiny values (like dong to dollars) are shown for 10, 100, 1,000... units so they stay readable
-                    val unit = com.travelmate.app.logic.RateTrend.unitFor(one)
-                    val now1 = one?.times(unit)
-                    val series = com.travelmate.app.logic.RateTrend.series(hist, p.from, p.to)
-                    val change = com.travelmate.app.logic.RateTrend.changePercent(series)
-                    Row(Modifier.fillMaxWidth().combinedClickable(onClick = { local = p.from; home = p.to }, onLongClick = { favs = favs - p; store.favourites = favs; pairMsg = "Removed ${p.from} to ${p.to}." }),
-                        horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                        androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
-                            Text(if (now1 == null) "${p.from} to ${p.to}: no rate yet" else "${CurrencyLogic.format(unit, p.from)} ${p.from} = ${CurrencyLogic.format(now1, p.to)} ${p.to}", style = MaterialTheme.typography.titleSmall)
-                            Text(com.travelmate.app.logic.RateTrend.describeChange(change), style = MaterialTheme.typography.bodySmall)
+            item {
+                val hist = remember(favs, rates) { store.history() }
+                com.travelmate.app.ui.theme.AppCard(title = "Saved pairs") {
+                    if (favs.isEmpty()) Text("No pairs saved yet. Choose From and To above, then tap Save pair.", style = MaterialTheme.typography.bodySmall)
+                    else Text("Tap a pair to use it. Press and hold, or tap Remove, to delete it.", style = MaterialTheme.typography.bodySmall)
+                    if (favs.isNotEmpty() && rates.isEmpty()) Text("No rates are saved on this phone yet, so there is no rate to show. Tap Update rates once while online.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                    favs.forEach { p ->
+                        val one = CurrencyLogic.convert(1.0, p.from, p.to, rates)
+                        // tiny values (like dong to dollars) are shown for 10, 100, 1,000... units so they stay readable
+                        val unit = com.travelmate.app.logic.RateTrend.unitFor(one)
+                        val now1 = one?.times(unit)
+                        val series = com.travelmate.app.logic.RateTrend.series(hist, p.from, p.to)
+                        val change = com.travelmate.app.logic.RateTrend.changePercent(series)
+                        Row(Modifier.fillMaxWidth().combinedClickable(onClick = { local = p.from; home = p.to }, onLongClick = { favs = favs - p; store.favourites = favs; pairMsg = "Removed ${p.from} to ${p.to}." }),
+                            horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                            androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
+                                Text(if (now1 == null) "${p.from} to ${p.to}: no rate yet" else "${CurrencyLogic.format(unit, p.from)} ${p.from} = ${CurrencyLogic.format(now1, p.to)} ${p.to}", style = MaterialTheme.typography.titleSmall)
+                                Text(com.travelmate.app.logic.RateTrend.describeChange(change), style = MaterialTheme.typography.bodySmall)
+                            }
+                            if (series.size >= 2) Sparkline(series, Modifier.width(56.dp).height(24.dp))
+                            TextButton(onClick = { local = p.from; home = p.to }) { Text("Use") }
+                            TextButton(onClick = { favs = favs - p; store.favourites = favs; pairMsg = "Removed ${p.from} to ${p.to}." }) { Text("Remove") }
                         }
-                        if (series.size >= 2) Sparkline(series, Modifier.width(56.dp).height(24.dp))
-                        TextButton(onClick = { local = p.from; home = p.to }) { Text("Use") }
-                        TextButton(onClick = { favs = favs - p; store.favourites = favs; pairMsg = "Removed ${p.from} to ${p.to}." }) { Text("Remove") }
                     }
                 }
             }
-        }
 
-        if (local == home) item {
-            com.travelmate.app.ui.theme.HintText("Both currencies are $home, so nothing is converted. To see prices in your own money, save your home country on the Home screen (tap Set home), or change the To box above.")
-        }
-        if (rates.isNotEmpty() && CurrencyLogic.isCode(local) && CurrencyLogic.isCode(home)) item {
-            com.travelmate.app.ui.theme.AppCard(title = "Quick prices ($local to $home)") {
-                listOf(1.0, 10.0, 100.0, 1_000.0, 10_000.0, 100_000.0).forEach { n ->
-                    val v = CurrencyLogic.convert(n, local, home, rates)
-                    if (v != null) Text("${CurrencyLogic.format(n, local)} $local  =  ${CurrencyLogic.format(v, home)} $home", style = MaterialTheme.typography.bodyMedium)
-                }
+            if (local == home) item {
+                com.travelmate.app.ui.theme.HintText("Both currencies are $home, so nothing is converted. To see prices in your own money, save your home country on the Home screen (tap Set home), or change the To box above.")
             }
-        }
-
-        item {
-            val bill = value
-            val tip = bill?.let { TipMath.compute(it, tipPct, tipPeople, tipRound) }
-            com.travelmate.app.ui.theme.AppCard(title = "Tip calculator") {
-                Text(if (bill == null || bill <= 0) "Type the bill in the amount box above." else "Bill: ${CurrencyLogic.format(bill, local)} $local", style = MaterialTheme.typography.bodyMedium)
-                androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(listOf(0.0, 5.0, 10.0, 15.0, 20.0), key = { "tip-$it" }) { p ->
-                        androidx.compose.material3.FilterChip(selected = tipPct == p, onClick = { tipPct = p }, label = { Text("${p.toInt()}%") })
+            if (rates.isNotEmpty() && CurrencyLogic.isCode(local) && CurrencyLogic.isCode(home)) item {
+                com.travelmate.app.ui.theme.AppCard(title = "Quick prices ($local to $home)") {
+                    listOf(1.0, 10.0, 100.0, 1_000.0, 10_000.0, 100_000.0).forEach { n ->
+                        val v = CurrencyLogic.convert(n, local, home, rates)
+                        if (v != null) Text("${CurrencyLogic.format(n, local)} $local  =  ${CurrencyLogic.format(v, home)} $home", style = MaterialTheme.typography.bodyMedium)
                     }
                 }
-                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { if (tipPeople > 1) tipPeople-- }, modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)) { Text("-") }
-                    Text("$tipPeople ${if (tipPeople == 1) "person" else "people"}", style = MaterialTheme.typography.titleSmall)
-                    OutlinedButton(onClick = { if (tipPeople < 50) tipPeople++ }, modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)) { Text("+") }
-                }
-                LabeledCheck(tipRound, { tipRound = it }, "Round the total up")
-                if (tip != null) {
-                    Text("Tip ${CurrencyLogic.format(tip.tip, local)} $local · Total ${CurrencyLogic.format(tip.total, local)} $local", style = MaterialTheme.typography.titleSmall)
-                    if (tipPeople > 1) Text("Each person pays ${CurrencyLogic.format(tip.perPerson, local)} $local", style = MaterialTheme.typography.bodyMedium)
-                    CurrencyLogic.convert(tip.total, local, home, rates)?.takeIf { local != home }?.let { Text("Total in $home: ${CurrencyLogic.format(it, home)} $home (${RateAge.text(age).lowercase()})", style = MaterialTheme.typography.bodySmall) }
-                    com.travelmate.app.ui.theme.HintText("Tipping customs differ by country. This only does the sums.")
+            }
+
+            item {
+                val bill = value
+                val tip = bill?.let { TipMath.compute(it, tipPct, tipPeople, tipRound) }
+                com.travelmate.app.ui.theme.AppCard(title = "Tip calculator") {
+                    Text(if (bill == null || bill <= 0) "Type the bill in the amount box above." else "Bill: ${CurrencyLogic.format(bill, local)} $local", style = MaterialTheme.typography.bodyMedium)
+                    androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(listOf(0.0, 5.0, 10.0, 15.0, 20.0), key = { "tip-$it" }) { p ->
+                            androidx.compose.material3.FilterChip(selected = tipPct == p, onClick = { tipPct = p }, label = { Text("${p.toInt()}%") })
+                        }
+                    }
+                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { if (tipPeople > 1) tipPeople-- }, modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)) { Text("-") }
+                        Text("$tipPeople ${if (tipPeople == 1) "person" else "people"}", style = MaterialTheme.typography.titleSmall)
+                        OutlinedButton(onClick = { if (tipPeople < 50) tipPeople++ }, modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)) { Text("+") }
+                    }
+                    LabeledCheck(tipRound, { tipRound = it }, "Round the total up")
+                    if (tip != null) {
+                        Text("Tip ${CurrencyLogic.format(tip.tip, local)} $local · Total ${CurrencyLogic.format(tip.total, local)} $local", style = MaterialTheme.typography.titleSmall)
+                        if (tipPeople > 1) Text("Each person pays ${CurrencyLogic.format(tip.perPerson, local)} $local", style = MaterialTheme.typography.bodyMedium)
+                        CurrencyLogic.convert(tip.total, local, home, rates)?.takeIf { local != home }?.let { Text("Total in $home: ${CurrencyLogic.format(it, home)} $home (${RateAge.text(age).lowercase()})", style = MaterialTheme.typography.bodySmall) }
+                        com.travelmate.app.ui.theme.HintText("Tipping customs differ by country. This only does the sums.")
+                    }
                 }
             }
-        }
 
-        if (rates.isNotEmpty() && CurrencyLogic.isCode(local) && CurrencyLogic.isCode(home) && local != home) item {
-            var cardFx by remember { mutableStateOf("3") }
-            var atmFlat by remember { mutableStateOf("0") }
-            var atmFx by remember { mutableStateOf("3") }
-            var desk by remember { mutableStateOf("6") }
-            com.travelmate.app.ui.theme.AppCard(title = "Card, ATM or exchange desk?") {
-                Text("Enter the amount above, then your own fees. The numbers below are examples; check your bank's.", style = MaterialTheme.typography.bodySmall)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(cardFx, { cardFx = it.filter { c -> c.isDigit() || c == '.' } }, label = { Text("Card fee %") }, singleLine = true, keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal), modifier = Modifier.weight(1f))
-                    OutlinedTextField(atmFx, { atmFx = it.filter { c -> c.isDigit() || c == '.' } }, label = { Text("ATM bank fee %") }, singleLine = true, keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal), modifier = Modifier.weight(1f))
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(atmFlat, { atmFlat = it.filter { c -> c.isDigit() || c == '.' } }, label = { Text("ATM flat fee ($local)") }, singleLine = true, keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal), modifier = Modifier.weight(1f))
-                    OutlinedTextField(desk, { desk = it.filter { c -> c.isDigit() || c == '.' } }, label = { Text("Desk margin %") }, singleLine = true, keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal), modifier = Modifier.weight(1f))
-                }
-                val opts = value?.let {
-                    com.travelmate.app.logic.PaymentCompare.compare(it, local, home, rates, cardFx.toDoubleOrNull() ?: 0.0, atmFlat.toDoubleOrNull() ?: 0.0, atmFx.toDoubleOrNull() ?: 0.0, desk.toDoubleOrNull() ?: 0.0)
-                }
-                if (opts == null) Text("Type an amount to compare.", style = MaterialTheme.typography.bodyMedium)
-                else opts.forEachIndexed { i, o ->
-                    Text("${if (i == 0) "Cheapest: " else ""}${o.name}: ${CurrencyLogic.format(o.totalHome, home)} $home (extra ${CurrencyLogic.format(o.extraHome, home)})", style = MaterialTheme.typography.titleSmall)
-                    Text(o.note, style = MaterialTheme.typography.bodySmall)
+            if (rates.isNotEmpty() && CurrencyLogic.isCode(local) && CurrencyLogic.isCode(home) && local != home) item {
+                var cardFx by remember { mutableStateOf("3") }
+                var atmFlat by remember { mutableStateOf("0") }
+                var atmFx by remember { mutableStateOf("3") }
+                var desk by remember { mutableStateOf("6") }
+                com.travelmate.app.ui.theme.AppCard(title = "Card, ATM or exchange desk?") {
+                    Text("Enter the amount above, then your own fees. The numbers below are examples; check your bank's.", style = MaterialTheme.typography.bodySmall)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(cardFx, { cardFx = it.filter { c -> c.isDigit() || c == '.' } }, label = { Text("Card fee %") }, singleLine = true, keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal), modifier = Modifier.weight(1f))
+                        OutlinedTextField(atmFx, { atmFx = it.filter { c -> c.isDigit() || c == '.' } }, label = { Text("ATM bank fee %") }, singleLine = true, keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal), modifier = Modifier.weight(1f))
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(atmFlat, { atmFlat = it.filter { c -> c.isDigit() || c == '.' } }, label = { Text("ATM flat fee ($local)") }, singleLine = true, keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal), modifier = Modifier.weight(1f))
+                        OutlinedTextField(desk, { desk = it.filter { c -> c.isDigit() || c == '.' } }, label = { Text("Desk margin %") }, singleLine = true, keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal), modifier = Modifier.weight(1f))
+                    }
+                    val opts = value?.let {
+                        com.travelmate.app.logic.PaymentCompare.compare(it, local, home, rates, cardFx.toDoubleOrNull() ?: 0.0, atmFlat.toDoubleOrNull() ?: 0.0, atmFx.toDoubleOrNull() ?: 0.0, desk.toDoubleOrNull() ?: 0.0)
+                    }
+                    if (opts == null) Text("Type an amount to compare.", style = MaterialTheme.typography.bodyMedium)
+                    else opts.forEachIndexed { i, o ->
+                        Text("${if (i == 0) "Cheapest: " else ""}${o.name}: ${CurrencyLogic.format(o.totalHome, home)} $home (extra ${CurrencyLogic.format(o.extraHome, home)})", style = MaterialTheme.typography.titleSmall)
+                        Text(o.note, style = MaterialTheme.typography.bodySmall)
+                    }
                 }
             }
         }

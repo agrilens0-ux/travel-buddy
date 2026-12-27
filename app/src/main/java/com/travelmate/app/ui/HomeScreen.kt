@@ -386,7 +386,7 @@ fun HomeScreen(
                             "HOME · ${com.travelmate.app.logic.HomeClock.city(hz.id)}", com.travelmate.app.logic.HomeClock.time(nowI, hz, h24),
                             com.travelmate.app.logic.HomeClock.day(nowI, hz), Modifier.weight(1f),
                         ) { showHomeSetup = true }
-                        else MiniClock("HOME TIME", "Add", "time back home", Modifier.weight(1f)) { showHomeSetup = true }
+                        else androidx.compose.material3.TextButton(onClick = { showHomeSetup = true }, Modifier.weight(1f)) { Text("+ Add home time", style = MaterialTheme.typography.labelLarge) }          // a quiet link, not a half-width tile that asks on every launch
                     }
                 }
             }
