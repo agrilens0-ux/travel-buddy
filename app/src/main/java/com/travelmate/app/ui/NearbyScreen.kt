@@ -317,22 +317,9 @@ fun NearbyScreen(db: AppDb, onOpen: (String, String) -> Unit = { _, _ -> }) {
                 }
             }
         }
-        // distance chips
-        item {
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(Nearby.radii) { m -> FilterChip(selected = radius == m, onClick = { radius = m }, label = { Text(Nearby.radiusText(m)) }) }
-            }
-        }
         if (category == Nearby.TRANSPORT) item {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(Nearby.transportKinds.entries.toList()) { (k, v) -> FilterChip(selected = transportKind == k, onClick = { transportKind = k; showCount = 30 }, label = { Text(v) }) }
-            }
-        }
-        // list / map switch
-        item {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                FilterChip(selected = !mapView, onClick = { mapView = false }, label = { Text("List view") })
-                FilterChip(selected = mapView, onClick = { mapView = true }, label = { Text("Map view") })
             }
         }
         // update + status
@@ -363,6 +350,19 @@ fun NearbyScreen(db: AppDb, onOpen: (String, String) -> Unit = { _, _ -> }) {
                     Button(enabled = ref != null && online, onClick = { if (needMore.isNotEmpty() && savedAt > 0) loadMore(needMore.first()) else update(true) }) { Text("Retry") }
                 }
                 if (savedAt > 0 && !busy && !failed && ref != null && online) TextButton(onClick = { update(true) }) { Text("Refresh anyway") }
+            }
+        }
+        // distance chips
+        item {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(Nearby.radii) { m -> FilterChip(selected = radius == m, onClick = { radius = m }, label = { Text(Nearby.radiusText(m)) }) }
+            }
+        }
+        // list / map switch
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                FilterChip(selected = !mapView, onClick = { mapView = false }, label = { Text("List view") })
+                FilterChip(selected = mapView, onClick = { mapView = true }, label = { Text("Map view") })
             }
         }
         if (category == Nearby.VEG) item {
