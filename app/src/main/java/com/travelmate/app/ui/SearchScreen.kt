@@ -55,7 +55,9 @@ fun SearchScreen(db: AppDb, onOpen: (String, String) -> Unit, includeTrips: Bool
     val focus = remember { androidx.compose.ui.focus.FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }   // the keyboard is ready as the page opens
 
-    LaunchedEffect(Unit) {
+    val wantData = q.trim().length >= 2   // load the tables only once something is typed
+    LaunchedEffect(wantData) {
+        if (!wantData || all != null) return@LaunchedEffect
         all = withContext(Dispatchers.IO) {
             buildList {
                 db.expenses().all().first().forEach { add(SearchItem("Expense", it.title, "${it.amountMinor / 100.0} ${it.currency}, paid by ${it.paidBy}", Target.EXPENSES)) }
