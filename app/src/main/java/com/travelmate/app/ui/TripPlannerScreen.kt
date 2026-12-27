@@ -108,6 +108,7 @@ fun TripPlannerScreen(
     var interests by remember { mutableStateOf(emptySet<String>()) }
     var transport by remember { mutableStateOf(PlanBuilder.Transport.PUBLIC) }
     var picker by remember { mutableStateOf("") }
+    var moreOpts by remember { mutableStateOf(false) }
 
     var tripType by remember { mutableStateOf(TripPlanner.TRIP_TYPES.first()) }
     var budget by remember { mutableStateOf("Medium") }
@@ -239,14 +240,17 @@ fun TripPlannerScreen(
                 val cityText = cities.split(',').map { it.trim() }.filter { it.isNotEmpty() }
                 PlannerRow("Destination", name + if (cityText.isNotEmpty()) ": " + cityText.joinToString(", ") else "") { picker = "dest" }
                 PlannerRow("Travel dates", if (start != null && end != null) "$start to $end" else "${prefs().tripDays} days, no dates") { picker = "dates" }
-                PlannerRow("Travellers", "$adults adult${if (adults != 1) "s" else ""}" + if (children > 0) ", $children child${if (children != 1) "ren" else ""}" else "") { picker = "trav" }
                 PlannerRow("Purpose", purpose) { picker = "purpose" }
+                TextButton(onClick = { moreOpts = !moreOpts }, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) { Text(if (moreOpts) "Fewer choices" else "More choices: travellers, budget, stay, food, pace") }
+                if (moreOpts) {
+                PlannerRow("Travellers", "$adults adult${if (adults != 1) "s" else ""}" + if (children > 0) ", $children child${if (children != 1) "ren" else ""}" else "") { picker = "trav" }
                 PlannerRow("Budget", (budgetText.toDoubleOrNull()?.let { "$it $budgetUnit, " + if (budgetPer) "per person" else "total" }) ?: "Not set") { picker = "budget" }
                 PlannerRow("Stay", stay) { picker = "stay" }
                 PlannerRow("Food", if (food.isEmpty()) "No preference" else food.joinToString(", ")) { picker = "food" }
                 PlannerRow("Pace", pace.label) { picker = "pace" }
                 PlannerRow("Interests", if (interests.isEmpty()) "Anything" else interests.joinToString(", ")) { picker = "interests" }
                 PlannerRow("Transport", transport.label) { picker = "transport" }
+                }
             }
         }
         item {

@@ -370,7 +370,15 @@ fun GuideScreen(settings: AiSettings, gateway: AiGateway, country: String?, even
             item {
                 Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("Saved answers (${savedAnswers.size})", style = MaterialTheme.typography.titleSmall)
-                    TextButton(onClick = { scope.launch { AppDb.get(ctx).aiCache().deleteAll() } }) { Text("Clear all") }
+                    val confirmClearSaved = remember { mutableStateOf(false) }
+                    TextButton(onClick = { confirmClearSaved.value = true }) { Text("Clear all") }
+                    if (confirmClearSaved.value) androidx.compose.material3.AlertDialog(
+                        onDismissRequest = { confirmClearSaved.value = false },
+                        title = { Text("Clear all saved answers?") },
+                        text = { Text("They will no longer work offline.") },
+                        confirmButton = { TextButton(onClick = { confirmClearSaved.value = false; scope.launch { AppDb.get(ctx).aiCache().deleteAll() } }) { Text("Clear all") } },
+                        dismissButton = { TextButton(onClick = { confirmClearSaved.value = false }) { Text("Cancel") } },
+                    )
                 }
                 Text("Work offline and cost nothing. Kept for 30 days.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }

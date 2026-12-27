@@ -127,6 +127,7 @@ fun EssentialsScreen(country: String?) {
     val trip = remember { TripState(ctx) }
     var dest by remember { mutableStateOf(country?.lowercase().orEmpty().takeIf { Essentials.byCountry.containsKey(it) } ?: "") }
     var home by remember { mutableStateOf(trip.homeCountry) }
+    var showHome by remember { mutableStateOf(false) }
     val e = Essentials.forCountry(dest)
     val homeE = Essentials.forCountry(home)
 
@@ -135,7 +136,8 @@ fun EssentialsScreen(country: String?) {
             com.travelmate.app.ui.theme.ScreenHeader("Country essentials", "Plugs, driving, tipping and dialling. On the phone, no internet needed", com.travelmate.app.ui.theme.PageIcons.Essentials)
             com.travelmate.app.ui.theme.HintText("General guidance only: always check device labels and local rules.")
             CountryPicker(dest, "Country") { dest = it }
-            CountryPicker(home, "My home country") { home = it; trip.homeCountry = it }
+            if (showHome || home.isNotBlank()) CountryPicker(home, "My home country") { home = it; trip.homeCountry = it }
+            else androidx.compose.material3.TextButton(onClick = { showHome = true }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Set my home country (to check my plugs)") }
         }
         if (e == null) item { AppCard { Text(if (dest.isBlank()) "Choose a country above." else "No information saved for this country yet.", style = MaterialTheme.typography.bodyMedium) } }
         else {
@@ -144,7 +146,7 @@ fun EssentialsScreen(country: String?) {
                     Text("Plug types: ${e.plugs}", style = MaterialTheme.typography.titleMedium)
                     Text("${e.volts} V, ${e.hz} Hz", style = MaterialTheme.typography.bodyMedium)
                     if (homeE != null && home != dest) Text(Essentials.powerAdvice(homeE, e), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
-                    else if (home.isBlank()) Text("Choose your home country above to see whether your plugs will fit.", style = MaterialTheme.typography.bodySmall)
+                    else if (home.isBlank()) Text("Set your home country above to see whether your plugs will fit.", style = MaterialTheme.typography.bodySmall)
                 }
             }
             item {
@@ -187,6 +189,7 @@ fun TimeScreen() {
     val nowHere = ZonedDateTime.ofInstant(now, here)
     val goodNow = overlap[nowHere.hour]
     val lag = TimeLogic.jetLagDays(diff)
+    var moreOpen by remember { mutableStateOf(false) }
 
     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
@@ -224,6 +227,9 @@ fun TimeScreen() {
             }
         }
         item {
+            androidx.compose.material3.TextButton(onClick = { moreOpen = !moreOpen }, modifier = Modifier.heightIn(min = 48.dp)) { Text(if (moreOpen) "Fewer options" else "More: other cities, jet lag") }
+        }
+        if (moreOpen) item {
             var zones by remember { mutableStateOf(com.travelmate.app.logic.WorldClock.parse(trip.worldZones)) }
             var zq by remember { mutableStateOf("") }
             val zmatches = remember(zq) {
@@ -247,7 +253,7 @@ fun TimeScreen() {
                 }
             }
         }
-        item {
+        if (moreOpen) item {
             AppCard(title = "Jet lag") {
                 if (lag == 0) Text("The difference is small. You should adjust within a day.", style = MaterialTheme.typography.bodyMedium)
                 else {
