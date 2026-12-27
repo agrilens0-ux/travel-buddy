@@ -136,6 +136,7 @@ private fun WalletBody(db: AppDb, store: DocStore, decoy: Boolean, lock: DocLock
     val docs by db.documents().all().collectAsState(initial = emptyList())
     val trash by db.documents().trashed().collectAsState(initial = emptyList())
     var showTrash by remember { mutableStateOf(false) }
+    var showOptions by remember { mutableStateOf(false) }
     val today = rememberToday()
     val tripStore = remember(decoy) { TripStore(ctx, decoy) }
     var linkTick by remember { mutableIntStateOf(0) }
@@ -198,7 +199,7 @@ private fun WalletBody(db: AppDb, store: DocStore, decoy: Boolean, lock: DocLock
                         showForm = true
                         "Filled in what I could read, on this phone. Check each field, then save."
                     }
-                } catch (e: Exception) { "Could not read it: ${e.message ?: e.javaClass.simpleName}" }
+                } catch (e: Exception) { "Could not read that picture. Type the details instead, or try a clearer photo." }
             }
         }
     }
@@ -249,10 +250,10 @@ private fun WalletBody(db: AppDb, store: DocStore, decoy: Boolean, lock: DocLock
             com.travelmate.app.ui.theme.ScreenHeader("Documents", "Passport, visa, tickets and insurance, encrypted on this phone", com.travelmate.app.ui.theme.PageIcons.Docs)
         }
 
-        item {
+        if (docs.size > 3) item {
             OutlinedTextField(query, { query = it }, label = { Text("Search title, traveller, type or last digits") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         }
-        item {
+        if (trip != null || names.isNotEmpty()) item {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(Space.S)) {
                 if (trip != null) {
                     item { FilterChip(selected = !scopeAll, onClick = { scopeAll = false }, label = { Text("This trip: ${trip.name}") }) }
@@ -392,7 +393,7 @@ private fun WalletBody(db: AppDb, store: DocStore, decoy: Boolean, lock: DocLock
         if (copyMsg.isNotEmpty()) item { HintText(copyMsg) }
         if (shownDocs.isEmpty()) item {
             HintText(when {
-                docs.isEmpty() -> "Nothing saved yet."
+                docs.isEmpty() -> "No documents yet. Tap Add a document to keep your passport, visa or tickets here."
                 query.isNotBlank() -> "No document matches \"$query\"."
                 else -> "No documents for this view. Tap \"All documents\" or \"Everyone\" to see the rest."
             })
@@ -454,7 +455,8 @@ private fun WalletBody(db: AppDb, store: DocStore, decoy: Boolean, lock: DocLock
             }
         }
 
-        item {
+        item { TextButton(onClick = { showOptions = !showOptions }, modifier = Modifier.touchTarget()) { Text(if (showOptions) "Hide options" else "Options: privacy and lock") } }
+        if (showOptions) item {
             AppCard(title = "Privacy and lock") {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("Ask before opening the wallet", Modifier.weight(1f))
