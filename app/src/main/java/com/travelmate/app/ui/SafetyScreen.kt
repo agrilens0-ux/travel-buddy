@@ -61,6 +61,7 @@ fun SafetyScreen(db: AppDb, lang: LangManager, pins: PinStore, country: String?,
     var packs by remember { mutableStateOf(setOf<String>()) }
     var helpText by remember { mutableStateOf<Pair<String, String>?>(null) }
     var msg by remember { mutableStateOf("") }
+    var more by remember { mutableStateOf(false) }
 
     // contacts form
     var cName by remember { mutableStateOf("") }
@@ -144,11 +145,11 @@ fun SafetyScreen(db: AppDb, lang: LangManager, pins: PinStore, country: String?,
 
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     // position of the "Encrypted backup" card: header, emergency numbers, 3 check cards, help card, contact form, then one row per contact
-    val backupIndex = 7 + contacts.size
+    val backupIndex = (if (more) 7 else 5) + contacts.size
     LazyColumn(state = listState, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { com.travelmate.app.ui.theme.ScreenHeader("Backup and security", "Backup, safety copies, PIN and emergency contacts", com.travelmate.app.ui.theme.PageIcons.Safety) }
         // ---------------- emergency numbers ----------------
-        item {
+        if (more) item {
             com.travelmate.app.ui.theme.AppCard(title = "Emergency numbers") {
                 Text(
                     if (country.isNullOrBlank()) "Country not detected."
@@ -170,7 +171,7 @@ fun SafetyScreen(db: AppDb, lang: LangManager, pins: PinStore, country: String?,
         if (!decoy) item { BackupCheckCard() }
 
         // ---------------- help card ----------------
-        item {
+        if (more) item {
           com.travelmate.app.ui.theme.AppCard(title = "Help card") {
             if (helpLang == null) {
                 com.travelmate.app.ui.theme.HintText("Download this country's language pack in Menu > Language packs to show help messages in the local language.")
@@ -247,7 +248,7 @@ fun SafetyScreen(db: AppDb, lang: LangManager, pins: PinStore, country: String?,
             }
 
             // ---------------- automatic safety copies ----------------
-            item {
+            if (more) item {
                 var snaps by remember { mutableStateOf(com.travelmate.app.backup.Snapshots.list(ctx)) }
                 var snapMsg by remember { mutableStateOf("") }
                 var confirm by remember { mutableStateOf<com.travelmate.app.backup.Snapshots.Item?>(null) }
@@ -336,6 +337,7 @@ fun SafetyScreen(db: AppDb, lang: LangManager, pins: PinStore, country: String?,
             // ---------------- erase all data (real session only; the decoy never shows it) ----------------
             if (EraseAll.available(decoy)) item { EraseAllCard(db, pins, onBackupFirst = { scope.launch { listState.animateScrollToItem(backupIndex) } }) }
         }
+        if (!more) item { TextButton(onClick = { more = true }, modifier = Modifier.fillMaxWidth()) { Text("More: emergency numbers, help card, safety copies") } }
     }
 }
 

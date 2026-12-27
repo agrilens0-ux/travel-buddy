@@ -57,8 +57,10 @@ fun StorageScreen(pins: PinStore, ai: AiSettings) {
     var sizes by remember { mutableStateOf<Map<StorageLogic.Bucket, Long>?>(null) }
     var note by remember { mutableStateOf("") }
     var refresh by remember { mutableStateOf(0) }
+    var more by remember { mutableStateOf(false) }          // the storage scan and the details below only start when asked for
 
-    LaunchedEffect(refresh) {
+    LaunchedEffect(refresh, more) {
+        if (!more) return@LaunchedEffect
         sizes = withContext(Dispatchers.IO) {
             val roots = listOf(ctx.filesDir, ctx.noBackupFilesDir, ctx.cacheDir, ctx.getDatabasePath("x").parentFile)
             val out = HashMap<StorageLogic.Bucket, Long>()
@@ -107,7 +109,8 @@ fun StorageScreen(pins: PinStore, ai: AiSettings) {
             }
         }
 
-        item {
+        if (!more) item { androidx.compose.material3.TextButton(onClick = { more = true }, modifier = Modifier.fillMaxWidth()) { Text("More: storage used, internet use, what the app can access") } }
+        if (more) item {
             AppCard(title = "Storage used by Travel Buddy") {
                 val s = sizes
                 if (s == null) Text("Measuring…", style = MaterialTheme.typography.bodyMedium)
@@ -149,7 +152,7 @@ fun StorageScreen(pins: PinStore, ai: AiSettings) {
             }
         }
 
-        item {
+        if (more) item {
             var saver by remember { mutableStateOf(com.travelmate.app.docs.DataSaver.on(ctx)) }
             val used = remember(refresh) { com.travelmate.app.docs.DataSaver.bytesSinceBoot(ctx) }
             AppCard(title = "Internet use") {
@@ -165,7 +168,7 @@ fun StorageScreen(pins: PinStore, ai: AiSettings) {
             }
         }
 
-        item {
+        if (more) item {
             AppCard(title = "What this app can access") {
                 Text("• Microphone: only while Speak or Talk is listening, always with a notification.", style = MaterialTheme.typography.bodyMedium)
                 Text("• Location: only when you use it (Go to my area, Nearby, Take me back, Directions, SOS). It stays on the phone, except that a route request sends its start and end points, and the weather forecast sends your position rounded to about 1 km.", style = MaterialTheme.typography.bodyMedium)

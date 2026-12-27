@@ -134,6 +134,7 @@ fun OfflineCenterScreen(db: AppDb, lang: LangManager, maps: MapOffline, onOpen: 
     var tick by remember { mutableIntStateOf(0) }
     var wifiOnly by remember { mutableStateOf(OfflinePrefs.wifiOnly(ctx)) }
     var status by remember { mutableStateOf("") }
+    var more by remember { mutableStateOf(false) }
     var confirm by remember { mutableStateOf<OfflineLogic.Item?>(null) }
     var busy by remember { mutableStateOf(setOf<String>()) }
     val jobs = remember { mutableMapOf<String, Job>() }
@@ -217,9 +218,10 @@ fun OfflineCenterScreen(db: AppDb, lang: LangManager, maps: MapOffline, onOpen: 
             }
         }
 
-        item { FreeUpCard(lang, maps, manual = true, onChanged = { tick++ }) }
+        if (!more) item { OutlinedButton(onClick = { more = true }, modifier = Modifier.fillMaxWidth().touchTarget()) { Text("More: saved files and free up space") } }
+        if (more) item { FreeUpCard(lang, maps, manual = true, onChanged = { tick++ }) }
 
-        groupTitles.forEach { (kind, title) ->
+        if (more) groupTitles.forEach { (kind, title) ->
             val rows = s?.items?.filter { it.kind == kind || (kind == Kind.WHISPER_MODEL && it.kind == Kind.WHISPER_ENGINE) || (kind == Kind.TRIP_FILES && it.kind == Kind.LOGOS) }.orEmpty()
             item(key = "grp-$title") {
                 AppCard(title = if (rows.isEmpty()) title else "$title  ·  ${OfflineLogic.size(OfflineLogic.total(rows))}") {

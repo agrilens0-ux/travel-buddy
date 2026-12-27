@@ -46,6 +46,7 @@ fun SettingsHubScreen(onOpenPage: (String) -> Unit) {
     val ai = remember { AiSettings(ctx) }
     val trip = remember { TripState(ctx) }
     val rates = remember { RateStore(ctx) }
+    var more by remember { mutableStateOf(false) }
     var homeDialog by remember { mutableStateOf(false) }
     var backupRemind by remember { mutableStateOf(BackupInfo.remindersOn(ctx)) }
     var senior by remember(tick) { mutableStateOf(trip.mode == TravelMode.SENIOR) }
@@ -77,7 +78,7 @@ fun SettingsHubScreen(onOpenPage: (String) -> Unit) {
             }
         }
 
-        item {
+        if (more) item {
             AppCard(title = "Units") {
                 Text("Kilometres, metres and degrees Celsius", style = MaterialTheme.typography.titleSmall)
                 HintText("Fixed for now. Money always shows in your home currency, with the local price beside it.")
@@ -100,7 +101,7 @@ fun SettingsHubScreen(onOpenPage: (String) -> Unit) {
             }
         }
 
-        item {
+        if (more) item {
             var wayKm by remember { mutableIntStateOf(com.travelmate.app.data.WayBackPrefs.km(ctx)) }
             AppCard(title = "Way back") {
                 Text("Offer the way back to my hotel when I am offline and further away than:", style = MaterialTheme.typography.bodyMedium)
@@ -134,7 +135,7 @@ fun SettingsHubScreen(onOpenPage: (String) -> Unit) {
             }
         }
 
-        item {
+        if (more) item {
             AppCard(title = "App language") {
                 Text("English", style = MaterialTheme.typography.titleSmall)
                 HintText("Travel Buddy is in English only today. Appearance is fixed: black and gold. Translation between other languages is separate, see Language packs.")
@@ -156,6 +157,7 @@ fun SettingsHubScreen(onOpenPage: (String) -> Unit) {
                 NavRow(PageIcons.Safety, "Backup and security", "PIN, decoy PIN, wipe limit, backups") { onOpenPage("Safety") }
             }
         }
+        if (!more) item { androidx.compose.material3.TextButton(onClick = { more = true }, modifier = Modifier.fillMaxWidth()) { Text("More: way back, units, app language") } }
         item { com.travelmate.app.ui.theme.BrandFooter() }
     }
 
