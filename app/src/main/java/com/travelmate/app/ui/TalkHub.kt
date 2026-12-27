@@ -327,31 +327,36 @@ fun LiveListenScreen(
                         savedPhrase = r.message.startsWith("Saved") || r.message.startsWith("Already"); message = r.message
                     }, Modifier.weight(1f), enabled = has)
                 }
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S)) {
-                    FilterChip(selected = ChatUi.slow, onClick = { ChatUi.slow = !ChatUi.slow }, label = { Text("Slow voice") }, leadingIcon = { Icon(Icons.Filled.SlowMotionVideo, null, Modifier.size(18.dp)) })
-                    FilterChip(selected = readAloud, onClick = { readAloud = !readAloud }, label = { Text("Read aloud") })
-                }
-                if (readAloud) Text("Reads each translation aloud while listening. Headphones work best, so the microphone does not hear it.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-
-                // ----- Auto Detect Language -----
-                Surface(
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(50), color = Brand.Obsidian.copy(alpha = 0.5f),
-                    border = BorderStroke(1.dp, Brand.Gold.copy(alpha = 0.3f)), modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Row(Modifier.padding(horizontal = Space.L, vertical = Space.S), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S)) {
-                        Icon(Icons.Filled.Bolt, null, tint = Brand.Gold)
-                        Text("Auto Detect Language", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                        Switch(
-                            checked = autoOn, enabled = !running,
-                            onCheckedChange = { autoOn = it; prefs.edit().putBoolean("speak.auto", it).apply() },
-                            colors = SwitchDefaults.colors(checkedTrackColor = Brand.Gold, checkedThumbColor = Brand.Obsidian),
-                        )
+                // the three less-used settings are one tap away; the page is the mic and the result
+                var showOptions by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+                TextButton(onClick = { showOptions = !showOptions }) { Text(if (showOptions) "Hide options" else "Options: slow voice, read aloud, auto detect") }
+                if (showOptions) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S)) {
+                        FilterChip(selected = ChatUi.slow, onClick = { ChatUi.slow = !ChatUi.slow }, label = { Text("Slow voice") }, leadingIcon = { Icon(Icons.Filled.SlowMotionVideo, null, Modifier.size(18.dp)) })
+                        FilterChip(selected = readAloud, onClick = { readAloud = !readAloud }, label = { Text("Read aloud") })
                     }
-                }
-                val hint = AutoDetect.hint(autoState, detected.takeIf { it.isNotEmpty() }?.let { LangData.name(it) })
-                if (autoOn) {
-                    Text(hint, style = MaterialTheme.typography.bodySmall, color = if (autoState == AutoDetect.State.NEEDS_ENGINE) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
-                    if (autoState == AutoDetect.State.NEEDS_ENGINE) TextButton(onClick = { showListening = true }) { Text("Choose clearer listening") }
+                    if (readAloud) Text("Reads each translation aloud while listening. Headphones work best, so the microphone does not hear it.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+                    // ----- Auto Detect Language -----
+                    Surface(
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(50), color = Brand.Obsidian.copy(alpha = 0.5f),
+                        border = BorderStroke(1.dp, Brand.Gold.copy(alpha = 0.3f)), modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Row(Modifier.padding(horizontal = Space.L, vertical = Space.S), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S)) {
+                            Icon(Icons.Filled.Bolt, null, tint = Brand.Gold)
+                            Text("Auto Detect Language", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                            Switch(
+                                checked = autoOn, enabled = !running,
+                                onCheckedChange = { autoOn = it; prefs.edit().putBoolean("speak.auto", it).apply() },
+                                colors = SwitchDefaults.colors(checkedTrackColor = Brand.Gold, checkedThumbColor = Brand.Obsidian),
+                            )
+                        }
+                    }
+                    val hint = AutoDetect.hint(autoState, detected.takeIf { it.isNotEmpty() }?.let { LangData.name(it) })
+                    if (autoOn) {
+                        Text(hint, style = MaterialTheme.typography.bodySmall, color = if (autoState == AutoDetect.State.NEEDS_ENGINE) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (autoState == AutoDetect.State.NEEDS_ENGINE) TextButton(onClick = { showListening = true }) { Text("Choose clearer listening") }
+                    }
                 }
             }
         }
