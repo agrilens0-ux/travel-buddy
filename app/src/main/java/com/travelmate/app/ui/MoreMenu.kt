@@ -38,13 +38,13 @@ sealed interface Dest {
 }
 
 /**
- * The whole structure of the app in one place: five bottom tabs, at most five short pages inside a tab, and everything else
+ * The whole structure of the app in one place: four bottom tabs, at most five short pages inside a tab, and everything else
  * opens on top as a page with a Back arrow. Every old name (page names, old group names) still resolves, see [resolve].
  */
 object NavData {
     const val HOME = "Home"; const val TRANSLATE = "Translate"; const val EXPLORE = "Explore"; const val TRIP = "Trip"; const val MONEY = "Money"
-    /** The five bottom tabs, left to right. */
-    val tabNames = listOf(HOME, TRANSLATE, EXPLORE, TRIP, MONEY)
+    /** The four bottom tabs, left to right. Your trip is a page you open from Home (the trip card), not a tab, so [TRIP] below is only a name that old links still use. */
+    val tabNames = listOf(HOME, TRANSLATE, EXPLORE, MONEY)
     val translateSubs = listOf("Speak", "Talk", "Type", "Camera")
     val exploreSubs = listOf("Maps", "Nearby", "Places", "Guide", "Planner")
     val moneySubs = listOf("Expenses", "Group", "Currency", "Insights")
@@ -82,6 +82,7 @@ object NavData {
         if (sub == "Search") return Dest.Search
         val s = when (sub) { "Phrases", "Chat" -> "Type"; "Taxi" -> "Back"; "Destinations", "Seasons" -> "Places"; else -> sub }
         if (s == HOME) return Dest.Tab(HOME, HOME)
+        if (s == TRIP_HUB) return Dest.Page(TRIP_HUB, TRIP)          // the trip page opens over Home
         tabNames.firstOrNull { it != HOME && s in subsOf(it) }?.let { return Dest.Tab(it, s) }
         if (s in tripPages) return Dest.Page(s, TRIP)
         if (s == "Assistant" || s == "Menu" || s in MoreMenuData.subs) return Dest.Page(s, null)
@@ -89,7 +90,8 @@ object NavData {
         return when (requestedGroup) {
             "AI" -> Dest.Page("Assistant", null)
             "More" -> Dest.Page("Menu", null)
-            TRANSLATE, EXPLORE, TRIP, MONEY -> Dest.Tab(requestedGroup, subsOf(requestedGroup).first())
+            TRIP -> Dest.Page(TRIP_HUB, TRIP)
+            TRANSLATE, EXPLORE, MONEY -> Dest.Tab(requestedGroup, subsOf(requestedGroup).first())
             else -> Dest.Tab(HOME, HOME)
         }
     }

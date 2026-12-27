@@ -86,6 +86,8 @@ fun HomeTripHero(trip: Trip?, today: LocalDate, summary: ReadySummary?, flag: St
         // the ONE gold button of Home: what to do now. Same rule as the Trip tab.
         val label = HomeCards.primaryLabel(phase, summary)
         if (label != null) GoldAction(label, onPrimary)
+        // the Trip tab is now this page: say so, so nobody has to guess that the card opens it
+        Text("Open my trip: plan, documents, packing  ›", color = Brand.Gold, style = MaterialTheme.typography.labelLarge)
     }
 }
 

@@ -323,12 +323,11 @@ class MainActivity : FragmentActivity() {
                 Group("Trip", Icons.Filled.Explore, listOf("Plan", "Docs")),
                 Group("More", Icons.Filled.MoreHoriz, listOf("Safety", "Vault")),
             ) else listOf(
-                // Five tabs. Phrases, History and Emergency are one row on every Translate page, Destinations and This month are one Places page, everything about your own trip is on
+                // Four tabs. Phrases, History and Emergency are one row on every Translate page, Destinations and This month are one Places page, everything about your own trip is on
                 // the Trip page, and the rest (notes, packs, safety, settings) is in the Menu in the top bar. See docs/NAVIGATION.md.
                 Group(NavData.HOME, Icons.Filled.Home, NavData.subsOf(NavData.HOME)),
                 Group(NavData.TRANSLATE, Icons.Filled.Translate, NavData.translateSubs),
                 Group(NavData.EXPLORE, Icons.Filled.Explore, NavData.exploreSubs),
-                Group(NavData.TRIP, Icons.Filled.Luggage, NavData.tripSubs),
                 Group(NavData.MONEY, Icons.Filled.AccountBalanceWallet, NavData.moneySubs),
             )
         }
@@ -366,7 +365,7 @@ class MainActivity : FragmentActivity() {
         // one step into a page of the Menu, so Back returns to the Menu
         fun openFromMenu(page: String) = setStack(listOf("Menu", page))
         // one step into a page of the Trip list, so Back returns to the list
-        fun openFromTrip(page: String) = setStack(listOf(page))
+        fun openFromTrip(page: String) = setStack(listOf(NavData.TRIP_HUB, page))          // the trip page is under it, so Back returns to the trip page
 
         if (!decoy) LaunchedEffect(Unit) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             purgeOldTranscripts(applicationContext, db.transcripts())
@@ -492,9 +491,16 @@ class MainActivity : FragmentActivity() {
                     com.travelmate.app.ui.SearchScreen(db, ::open, includeTrips = !decoy)
                 } else {
                     // the second level of a tab: a few big choices in one block, never a scrolling row
-                    if (!decoy && stack.isEmpty() && shownSubs.size > 1) com.travelmate.app.ui.theme.SegmentedTabs(
-                        shownSubs.map { NavData.tabLabel(it) }, s.coerceIn(0, shownSubs.lastIndex), Modifier.padding(bottom = Space.S),
-                    ) { s = it }
+                    if (!decoy && stack.isEmpty() && shownSubs.size > 1) {
+                        val sel = s.coerceIn(0, shownSubs.lastIndex)
+                        if (groups[g].name == NavData.EXPLORE && shownSubs.size == 5) {
+                            // Explore shows three choices; Places, Guide and Planner are one "Discover" choice with its own small strip under it
+                            com.travelmate.app.ui.theme.SegmentedTabs(listOf("Maps", "Nearby", "Discover"), minOf(sel, 2), Modifier.padding(bottom = Space.S)) { i -> s = if (i < 2) i else if (sel >= 2) sel else 2 }
+                            if (sel >= 2) com.travelmate.app.ui.theme.SegmentedTabs(listOf("Places", "Guide", "Planner"), sel - 2, Modifier.padding(bottom = Space.S)) { i -> s = i + 2 }
+                        } else com.travelmate.app.ui.theme.SegmentedTabs(
+                            shownSubs.map { NavData.tabLabel(it) }, sel, Modifier.padding(bottom = Space.S),
+                        ) { s = it }
+                    }
                     // one fixed row on every Translate page: Phrases | History | Emergency
                     if (!decoy && stack.isEmpty() && com.travelmate.app.ui.TranslateQuick.shownOn(tab)) {
                         com.travelmate.app.ui.TranslateQuickRow(lang, aiSettings, gateway, tab, activeTripCountry(decoy), onNeedPack = { open("More", "Languages") })

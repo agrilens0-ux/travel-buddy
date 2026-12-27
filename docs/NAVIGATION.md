@@ -5,7 +5,10 @@ Goal: fewer places to look, one clear way to get everywhere, big touch targets. 
 ## The shape
 
 ```
-Bottom bar (5 tabs):  Home | Translate | Explore | Trip | Money
+Bottom bar (4 tabs):  Home | Translate | Explore | Money
+
+**Change (this release):** your trip is no longer a bottom tab. It is a page you open from the trip card on Home ("Open my trip: plan, documents, packing"); Back from a page inside it returns to the trip page, then Home. The name `Trip` still works in old links and opens that page over Home. Explore shows three choices, Maps, Nearby and Discover; Discover holds Places, Guide and Planner under a small second strip. Page names did not change, so every old link still lands. The iPhone still has the five-tab layout; change it together with the shared vectors if it should match. The Translate row is Phrases, Emergency and a History icon.
+
 
 Top bar on every main page:   [title or Back]  ...  Search   SOS   Menu
   Translate only: a microphone with an "HQ" badge (clearer listening, see below)

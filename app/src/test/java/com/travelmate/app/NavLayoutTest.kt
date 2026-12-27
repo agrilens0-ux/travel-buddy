@@ -14,7 +14,7 @@ import org.junit.Test
 /** The app's structure (docs/NAVIGATION.md): five bottom tabs, short second level, and every old link still lands somewhere. */
 class NavLayoutTest {
     @Test fun fiveBottomTabsInOrder() {
-        assertEquals(listOf("Home", "Translate", "Explore", "Trip", "Money"), NavData.tabNames)
+        assertEquals(listOf("Home", "Translate", "Explore", "Money"), NavData.tabNames)
     }
 
     @Test fun secondLevelIsShortAndNeverScrolls() {

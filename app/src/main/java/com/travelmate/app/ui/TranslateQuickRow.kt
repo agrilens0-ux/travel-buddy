@@ -42,7 +42,7 @@ object QuickView {
     var emergency by mutableStateOf(false)
 }
 
-/** The three tools every Translate page shares, in one row. Nothing else lives here (keep it short). */
+/** The three tools every Translate page shares, in one row: Phrases, Emergency and a History icon. Nothing else lives here (keep it short). */
 @Composable
 fun TranslateQuickRow(
     lang: LangManager, ai: com.travelmate.app.ai.AiSettings?, gateway: com.travelmate.app.ai.AiGateway?,
@@ -59,11 +59,12 @@ fun TranslateQuickRow(
         OutlinedButton(onClick = { QuickView.phrases = true }, Modifier.weight(1f).defaultMinSize(minHeight = 44.dp), contentPadding = pad) {
             Icon(Icons.Filled.BookmarkBorder, null, Modifier.size(18.dp)); Text(" Phrases", maxLines = 1)
         }
-        OutlinedButton(onClick = { QuickView.history = true }, Modifier.weight(1f).defaultMinSize(minHeight = 44.dp), contentPadding = pad) {
-            Icon(Icons.Filled.History, null, Modifier.size(18.dp)); Text(" History", maxLines = 1)
-        }
         OutlinedButton(onClick = { QuickView.emergency = true }, Modifier.weight(1f).defaultMinSize(minHeight = 44.dp), contentPadding = pad) {
             Icon(Icons.Filled.Warning, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.error); Text(" Emergency", maxLines = 1)
+        }
+        // History is a small icon: it is used less than the two words next to it
+        OutlinedButton(onClick = { QuickView.history = true }, Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp), contentPadding = PaddingValues(0.dp)) {
+            Icon(Icons.Filled.History, "History of past translations", Modifier.size(22.dp))
         }
     }
     if (QuickView.phrases) PhrasesSheet(lang, onNeedPack) { QuickView.phrases = false }
