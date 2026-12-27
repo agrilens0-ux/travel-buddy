@@ -44,6 +44,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun SosScreen(db: AppDb, country: String?, onOpen: (String, String) -> Unit, decoy: Boolean = false) {
     val ctx = LocalContext.current
+    val askNotify = rememberNotifyAsker()          // Android 13+: the check-in reminder cannot show without this permission
     val scope = rememberCoroutineScope()
     val contacts by db.contacts().all().collectAsState(initial = emptyList())
     val saved by db.medical().card().collectAsState(initial = null)
@@ -156,8 +157,10 @@ fun SosScreen(db: AppDb, country: String?, onOpen: (String, String) -> Unit, dec
                         LabeledCheck(repeatOn, { repeatOn = it; com.travelmate.app.docs.CheckIn.setRepeat(ctx, it) },
                             "Repeat: when I tap \"I'm okay\", start the next ${com.travelmate.app.logic.CheckInLogic.choiceLabel(pickMin)} period by itself")
                         Button(onClick = {
+                            askNotify()
                             who?.let { com.travelmate.app.docs.CheckIn.start(ctx, pickMin, it.id); checkIn = com.travelmate.app.docs.CheckIn.active(ctx) }
                         }, modifier = Modifier.fillMaxWidth()) { Text("Start check-in for ${com.travelmate.app.logic.CheckInLogic.choiceLabel(pickMin)}") }
+                        Text("The reminder can arrive a few minutes late if your phone is saving battery. Do not rely on it as your only safety step.", style = MaterialTheme.typography.bodySmall)
                         if (!androidx.core.app.NotificationManagerCompat.from(ctx).areNotificationsEnabled())
                             Text("Notifications are off, so the reminder cannot show. Turn them on first (Trip > Ready > Notifications allowed).", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                     }

@@ -13,12 +13,17 @@ import androidx.compose.runtime.Composable
 fun rememberSpeaker(): (String, String) -> String? {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val tts = androidx.compose.runtime.remember { arrayOfNulls<android.speech.tts.TextToSpeech>(1) }
+    val ready = androidx.compose.runtime.remember { booleanArrayOf(false, false) }          // [engine finished starting, engine started OK]
     androidx.compose.runtime.DisposableEffect(Unit) {
-        tts[0] = android.speech.tts.TextToSpeech(ctx) { }
+        ready[0] = false; ready[1] = false
+        tts[0] = android.speech.tts.TextToSpeech(ctx) { status -> ready[1] = status == android.speech.tts.TextToSpeech.SUCCESS; ready[0] = true }
         onDispose { tts[0]?.shutdown(); tts[0] = null }
     }
     return speak@{ text, code ->
-        val engine = tts[0] ?: return@speak "Speech is not ready yet. Try again in a moment."
+        val engine = tts[0]
+        // A tap right after opening the screen used to be dropped (and blamed on a missing voice) because the engine was still starting.
+        if (engine == null || !ready[0]) return@speak "Speech is not ready yet. Try again in a moment."
+        if (!ready[1]) return@speak "This phone's text-to-speech is not working. Check Settings > Text-to-speech."
         val r = engine.setLanguage(java.util.Locale(code))
         if (r == android.speech.tts.TextToSpeech.LANG_MISSING_DATA || r == android.speech.tts.TextToSpeech.LANG_NOT_SUPPORTED)
             "No voice for this language on the phone. Install one in Settings > Text-to-speech."

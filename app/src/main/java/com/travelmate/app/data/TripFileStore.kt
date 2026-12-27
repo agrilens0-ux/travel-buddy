@@ -91,12 +91,18 @@ class TripImporter(
         val h = trip.hotel
         if (h != null && h.lat != null && h.lon != null) {
             // "Back to my hotel" goes to the pin marked home, so the trip hotel becomes it.
-            pins.clearHome()
+            // A trip that ended long ago must not take the home pin over (Take me back would point to an old hotel): its hotel is then an ordinary place.
+            val finished = trip.endDay.plusDays(1).isBefore(java.time.LocalDate.now(trip.zone))
+            if (!finished) pins.clearHome()
             val before = pins.all().first().map { it.id }.toSet()
-            pins.insert(Pin(name = h.name, lat = h.lat, lon = h.lon, note = listOf(h.address, h.phone, h.notes).filter { it.isNotEmpty() }.joinToString("\n"), home = true, kind = "hotel"))
+            pins.insert(Pin(name = h.name, lat = h.lat, lon = h.lon, note = listOf(h.address, h.phone, h.notes).filter { it.isNotEmpty() }.joinToString("\n"), home = !finished, kind = "hotel"))
             pinId = pins.all().first().firstOrNull { it.id !in before }?.id
         }
-        store.put(TripEntry(trip, ids, pinId, now()))
+        val entry = TripEntry(trip, ids, pinId, now())
+        if (!store.put(entry)) {
+            clean(entry)                      // the phone is full: do not leave Plan items and a place that no trip owns
+            throw java.io.IOException("could not save the trip")
+        }
         return ImportCounts(ids.size, pinId != null, trip.contacts.count { it.phone.isNotEmpty() || it.name.isNotEmpty() }, old != null)
     }
 

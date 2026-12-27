@@ -62,6 +62,10 @@ object Splitter {
         return (if (minor < 0) "-" else "") + "%d.%02d".format(Locale.US, a / 100, a % 100)
     }
 
+    /** A plain-English reason when [text] has three or more decimals (like 1.234 for dinars): amounts are kept to 2 decimals, so say so instead of just "invalid". Null for anything else. */
+    fun tooManyDecimals(text: String): String? =
+        if (Regex("""\d{1,12}[.,]\d{3,}""").matches(text.trim())) "Amounts are kept to 2 decimals. Round it, for example 12.35 instead of 12.345." else null
+
     /** Parses "12.5", "12,50", "1200" -> minor units. Returns null if not a valid positive amount. */
     fun parseMinor(text: String): Long? {
         val t = text.trim().replace(',', '.')

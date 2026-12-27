@@ -8,7 +8,11 @@ import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG
 import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
 import androidx.biometric.BiometricPrompt
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -120,8 +124,12 @@ class MainActivity : FragmentActivity() {
 
         setContent {
             TravelTheme {
-                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    if (mode == Mode.LOCKED) LockScreen() else Shell(decoy = mode == Mode.DECOY)
+                // Target SDK 35 draws apps edge to edge: keep every screen clear of the status bar, the navigation bar, a camera cut-out and the keyboard,
+                // while the background colour still fills the space behind the bars.
+                androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+                    Surface(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing), color = MaterialTheme.colorScheme.background) {
+                        if (mode == Mode.LOCKED) LockScreen() else Shell(decoy = mode == Mode.DECOY)
+                    }
                 }
             }
         }

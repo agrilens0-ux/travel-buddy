@@ -22,6 +22,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -378,14 +379,14 @@ fun CameraScreen(lang: LangManager, onNeedPack: () -> Unit = {}, rates: com.trav
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
                         LangChip(if (from == CameraLang.AUTO) (detected?.let { "Auto: " + LangData.name(it) } ?: "Auto detect") else LangData.name(from), Modifier.weight(1f)) { picker = true }
-                        Box(Modifier.size(40.dp).clip(CircleShape).clickable {
+                        Box(Modifier.minimumInteractiveComponentSize().size(40.dp).clip(CircleShape).clickable(role = androidx.compose.ui.semantics.Role.Button) {
                             if (from == CameraLang.AUTO) { val d = detected; if (d == null) message = "Point at some text first so the language is known, or choose a language." else { val old = to; setFrom(old); setTo(d) } }
                             else { val a = from; setFrom(to); setTo(a) }
                         }, contentAlignment = Alignment.Center) { Icon(Icons.Filled.SwapHoriz, "Swap languages", tint = Brand.Gold) }
                         LangChip(dstName, Modifier.weight(1f)) { picker = false }
                     }
                     if (camera?.cameraInfo?.hasFlashUnit() == true && still == null) Box(
-                        Modifier.size(44.dp).clip(CircleShape).background(Color(0xAA000000)).clickable { torch = !torch }, contentAlignment = Alignment.Center,
+                        Modifier.minimumInteractiveComponentSize().size(44.dp).clip(CircleShape).background(Color(0xAA000000)).clickable(role = androidx.compose.ui.semantics.Role.Button) { torch = !torch }, contentAlignment = Alignment.Center,
                     ) { Icon(if (torch) Icons.Filled.FlashOn else Icons.Filled.FlashOff, if (torch) "Flash on" else "Flash off", tint = if (torch) Brand.Gold else Color.White) }
                 }
 
@@ -590,7 +591,7 @@ private fun ResultRow(label: String, text: String, actionLabel: String, actionIc
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.Xs)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S)) {
                 Text(label, color = Brand.Gold, style = MaterialTheme.typography.titleSmall)
-                Icon(Icons.AutoMirrored.Filled.VolumeUp, "Play $label", tint = Brand.Gold, modifier = Modifier.size(22.dp).clickable(onClick = onSpeak))
+                Icon(Icons.AutoMirrored.Filled.VolumeUp, "Play $label", tint = Brand.Gold, modifier = Modifier.minimumInteractiveComponentSize().size(22.dp).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onSpeak))
             }
             Text(text, style = MaterialTheme.typography.bodyLarge, maxLines = 8, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }

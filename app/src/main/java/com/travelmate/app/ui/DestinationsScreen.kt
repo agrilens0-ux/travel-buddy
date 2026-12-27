@@ -10,6 +10,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -151,7 +152,7 @@ private fun rememberWish(): WishState {
 @Composable
 private fun HeartButton(on: Boolean, name: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Box(
-        modifier.size(40.dp).clip(CircleShape).background(Color(0x88000000)).clickable(onClick = onClick),
+        modifier.minimumInteractiveComponentSize().size(40.dp).clip(CircleShape).background(Color(0x88000000)).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(if (on) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, if (on) "Remove $name from my wishlist" else "Add $name to my wishlist", tint = if (on) Gold else Ivory, modifier = Modifier.size(22.dp))

@@ -392,8 +392,11 @@ private fun GroupDetail(db: AppDb, g: TravelGroup, profile: Profile?, onOpen: (S
                 }
                 Button(onClick = { if (ns.running) nearby.stop("Stopped.") else startNearby() }) { Text(if (ns.running) "Stop searching" else "Sync nearby") }
                 HintText("Sync nearby swaps updates directly with friends' phones close by, over Bluetooth and Wi-Fi, with no internet. Both of you open it in this group.")
+                // the full result card is further down the page, so say what is happening right here, next to the button that was tapped
+                if (ns.status.isNotEmpty()) Text(ns.status, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
                 Button(onClick = { if (ls.running) lan.stop("Stopped.") else scope.launch { nearby.stop(null); lan.start(g, me) } }) { Text(if (ls.running) "Stop Wi-Fi sync" else "Sync on Wi-Fi") }
                 HintText("Sync on Wi-Fi swaps updates with friends on the same Wi-Fi, or on one friend's hotspot, including friends with an iPhone. Both of you open it in this group.")
+                if (ls.status.isNotEmpty()) Text(ls.status, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
                 FilledTonalButton(onClick = { com.travelmate.app.security.LockGrace.expectExternal(); picker.launch(arrayOf("*/*")) }) { Text("Open a friend's update (file)") }
                 Text("Last sent: ${whenText(g.lastExportAt)}   ·   Last received: ${whenText(g.lastImportAt)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (!isLeader && g.lastExportAt == 0L) Text("Tip: send your first update to the group leader now, so they can see you in the group.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
@@ -567,7 +570,7 @@ private fun ExpenseForm(ctx: Context, repo: GroupRepo, g: TravelGroup, active: L
                 val minor = Splitter.parseMinor(amount)
                 when {
                     title.isBlank() -> error = "Say what the expense was for."
-                    minor == null -> error = "Enter an amount like 12.50."
+                    minor == null -> error = Splitter.tooManyDecimals(amount) ?: "Enter an amount like 12.50."
                     currency.length != 3 -> error = "Use a three-letter currency code, like USD."
                     else -> scope.launch {
                         val who = if (shared.isEmpty()) active.map { it.userId } else shared.toList()
