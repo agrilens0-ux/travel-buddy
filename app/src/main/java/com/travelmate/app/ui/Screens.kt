@@ -736,12 +736,14 @@ fun VaultScreen(dao: VaultDao) {
     var user by remember { mutableStateOf("") }
     var secret by remember { mutableStateOf("") }
     var shown by remember { mutableStateOf(setOf<Long>()) }
+    var adding by remember { mutableStateOf(false) }
 
     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             com.travelmate.app.ui.theme.ScreenHeader("Passwords", "Saved passwords, encrypted on this phone", com.travelmate.app.ui.theme.PageIcons.Vault)
         }
-        item {
+        if (!adding) item { Button(onClick = { adding = true }, modifier = Modifier.fillMaxWidth()) { Text("Add a password") } }
+        else item {
             com.travelmate.app.ui.theme.AppCard(title = "Save a password") {
                 OutlinedTextField(title, { title = it }, label = { Text("Site / app") }, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(user, { user = it }, label = { Text("Username") }, modifier = Modifier.fillMaxWidth())
@@ -750,12 +752,13 @@ fun VaultScreen(dao: VaultDao) {
                 Button(onClick = {
                     if (title.isNotBlank() && secret.isNotEmpty()) {
                         scope.launch { dao.insert(VaultItem(title = title.trim(), username = user.trim(), secret = secret)) }
-                        title = ""; user = ""; secret = ""
+                        title = ""; user = ""; secret = ""; adding = false
                     }
                 }) { Text("Save") }
+                TextButton(onClick = { adding = false; title = ""; user = ""; secret = "" }) { Text("Cancel") }
             }
         }
-        if (items.isEmpty()) item { com.travelmate.app.ui.theme.HintText("No passwords saved yet.") }
+        if (items.isEmpty()) item { com.travelmate.app.ui.theme.HintText("No passwords yet. Tap Add a password to keep one here, encrypted on this phone.") }
         items(items, key = { it.id }) { v ->
             com.travelmate.app.ui.theme.AppCard {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {

@@ -124,6 +124,7 @@ fun MyDetailsScreen(db: AppDb) {
     var phone by remember(profile?.phone) { mutableStateOf(profile?.phone ?: "") }
     var email by remember(profile?.email) { mutableStateOf(profile?.email ?: "") }
     var msg by remember { mutableStateOf("") }
+    var showId by remember { mutableStateOf(false) }
 
     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { ScreenHeader("My details", "Stay on this phone, in the encrypted database", PageIcons.Profile) }
@@ -139,7 +140,8 @@ fun MyDetailsScreen(db: AppDb) {
                 if (msg.isNotEmpty()) Text(msg, style = MaterialTheme.typography.bodySmall, color = if (msg == "Saved.") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
             }
         }
-        profile?.let { p ->
+        if (profile != null) item { TextButton(onClick = { showId = !showId }) { Text(if (showId) "Hide my ID" else "More: my unique ID") } }
+        if (showId) profile?.let { p ->
             item {
                 AppCard(title = "Your unique ID") {
                     Text(p.userId, style = MaterialTheme.typography.headlineSmall, fontFamily = FontFamily.Monospace)

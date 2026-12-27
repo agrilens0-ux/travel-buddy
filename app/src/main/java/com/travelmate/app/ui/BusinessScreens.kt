@@ -67,6 +67,7 @@ fun MeetingsScreen(db: AppDb, onOpen: (String, String) -> Unit) {
     var notes by remember { mutableStateOf("") }
     var linkedId by remember { mutableStateOf<Long?>(null) }
     var prepFor by remember { mutableStateOf<Long?>(null) }
+    var showTips by remember { mutableStateOf(false) }
     val askNotify = rememberNotifyAsker()
 
     fun add(millis: Long) {
@@ -99,7 +100,8 @@ fun MeetingsScreen(db: AppDb, onOpen: (String, String) -> Unit) {
                 TextButton(onClick = { onOpen("Trip", "Plan") }) { Text("Open Plan") }
             }
         }
-        item {
+        item { TextButton(onClick = { showTips = !showTips }) { Text(if (showTips) "Hide tips" else "Tips before a meeting") } }
+        if (showTips) item {
             AppCard(title = "Before you go in") {
                 Text("• Conversation mode tells the other side you are using a translator, which is polite and builds trust.", style = MaterialTheme.typography.bodyMedium)
                 Text("• Business phrases are ready to show or speak.", style = MaterialTheme.typography.bodyMedium)
@@ -110,7 +112,7 @@ fun MeetingsScreen(db: AppDb, onOpen: (String, String) -> Unit) {
                 }
             }
         }
-        if (upcoming.isEmpty()) item { Text("Nothing planned yet.", style = MaterialTheme.typography.bodyMedium) }
+        if (upcoming.isEmpty()) item { Text("No meetings yet. Type a title above and tap a time.", style = MaterialTheme.typography.bodyMedium) }
         items(upcoming, key = { it.id }) { e ->
             AppCard(title = e.title) {
                 Text(fmt.format(Date(e.timeMillis)), style = MaterialTheme.typography.bodySmall)
@@ -153,6 +155,7 @@ fun ClientsScreen(db: AppDb) {
     var form by remember { mutableStateOf<Client?>(null) }
     var msg by remember { mutableStateOf("") }
     var working by remember { mutableStateOf(false) }
+    var showMore by remember { mutableStateOf(false) }
     var pending by remember { mutableStateOf<File?>(null) }
     val askNotify = rememberNotifyAsker()
     var query by remember { mutableStateOf("") }
@@ -168,7 +171,7 @@ fun ClientsScreen(db: AppDb) {
                 val p = CardParser.parse(lines)
                 if (lines.isEmpty()) msg = "No text found. Try a steadier photo with good light, or type it."
                 else { form = Client(name = p.name, company = p.company, role = p.role, phone = p.phone, email = p.email, metMillis = System.currentTimeMillis()); msg = "Check the details below, then save." }
-            } catch (e: Exception) { msg = "Could not read the card: ${e.message ?: e.javaClass.simpleName}" }
+            } catch (e: Exception) { msg = "Could not read the card. Try a steadier photo, or tap Type it." }
             finally { cleanup?.delete(); working = false }
         }
     }
@@ -196,7 +199,8 @@ fun ClientsScreen(db: AppDb) {
                 if (tagList.isNotEmpty()) LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(tagList) { t -> androidx.compose.material3.FilterChip(selected = tagFilter.equals(t, true), onClick = { tagFilter = if (tagFilter.equals(t, true)) null else t }, label = { Text(t) }) }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                TextButton(onClick = { showMore = !showMore }) { Text(if (showMore) "Hide options" else "More: export contacts") }
+                if (showMore) Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     TextButton(onClick = { msg = ShareFile.text(ctx, "clients.vcf", "text/x-vcard", com.travelmate.app.logic.ClientTools.vCard(shown), "Travel Buddy clients") ?: "" }) { Text("Export contacts (vCard)") }
                     TextButton(onClick = { msg = ShareFile.text(ctx, "clients.csv", "text/csv", com.travelmate.app.logic.ClientTools.csv(shown), "Travel Buddy clients") ?: "" }) { Text("Export CSV") }
                 }
@@ -222,7 +226,7 @@ fun ClientsScreen(db: AppDb) {
                 }
             }
         }
-        if (clients.isEmpty() && form == null) item { Text("No clients yet.", style = MaterialTheme.typography.bodyMedium) }
+        if (clients.isEmpty() && form == null) item { Text("No clients yet. Tap Scan a card to add the first one.", style = MaterialTheme.typography.bodyMedium) }
         else if (shown.isEmpty()) item { Text("No client matches.", style = MaterialTheme.typography.bodyMedium) }
         items(shown, key = { it.id }) { c ->
             AppCard(title = c.name) {

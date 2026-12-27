@@ -184,6 +184,7 @@ fun TravelsScreen(db: AppDb, country: String?) {
     var from by remember { mutableStateOf("") }
     var to by remember { mutableStateOf("") }
     var err by remember { mutableStateOf("") }
+    var addPast by remember { mutableStateOf(false) }
     val used = Travels.schengenUsed(stays, today)
 
     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -204,13 +205,14 @@ fun TravelsScreen(db: AppDb, country: String?) {
         }
         item {
             AppCard(title = "Countries") {
-                if (stays.isEmpty()) com.travelmate.app.ui.theme.HintText("Nothing yet. It fills in as you travel.")
+                if (stays.isEmpty()) com.travelmate.app.ui.theme.HintText("No countries yet. This fills in by itself as you travel, or add a past trip below.")
                 Travels.history(stays).forEach { h ->
                     Text("${com.travelmate.app.logic.ArrivalLogic.flag(h.country)} ${LangData.countryName(h.country)}: ${h.days} ${if (h.days == 1) "day" else "days"}, ${h.visits} ${if (h.visits == 1) "stay" else "stays"}, last ${LocalDate.ofEpochDay(h.lastDay)}", style = MaterialTheme.typography.bodyMedium)
                 }
             }
         }
-        item {
+        item { TextButton(onClick = { addPast = !addPast }) { Text(if (addPast) "Hide" else "Add a past trip") } }
+        if (addPast) item {
           AppCard(title = "Add a past trip") {
             CountryPicker(newCountry, "Country") { newCountry = it }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
