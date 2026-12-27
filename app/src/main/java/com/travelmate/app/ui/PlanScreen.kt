@@ -189,7 +189,7 @@ fun PlanScreen(db: AppDb, remind: Boolean, onOpen: (String, String) -> Unit = { 
     val viewZone = if (showPhone) phone else dest
     val zonesDiffer = !PlanLogic.sameClock(dest, phone, Instant.now())
 
-    var view by remember { mutableIntStateOf(0) }
+    var view by remember { mutableIntStateOf(2) }   // Agenda first: upcoming items grouped by day, the next one at the top
     var selDay by remember(active?.id) {
         mutableStateOf(
             if (active != null && active.hasDates && (today.isBefore(active.startDay) || today.isAfter(active.endDay))) active.startDay!! else today,

@@ -120,13 +120,6 @@ internal fun PlanForm(
     val matches = remember(q, places) { (if (q.isEmpty()) places else places.filter { it.name.contains(q, true) }).take(10) }
 
     AppCard(title = if (d.editingId == null) "New activity" else "Edit activity") {
-        Text("Type", style = MaterialTheme.typography.labelLarge)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.S)) {
-            PlanType.entries.forEach { t ->
-                FilterChip(selected = d.type == t, onClick = { d.type = t; d.typeChosen = true }, modifier = Modifier.touchTarget(),
-                    leadingIcon = { Icon(planIcon(t), null, Modifier.size(18.dp)) }, label = { Text(t.label) })
-            }
-        }
         OutlinedTextField(d.title, { d.title = it; if (!d.typeChosen && d.editingId == null) d.type = PlanType.guess(it) }, label = { Text("What") }, singleLine = true, modifier = Modifier.fillMaxWidth())
 
         Text("Day", style = MaterialTheme.typography.labelLarge)
@@ -144,15 +137,6 @@ internal fun PlanForm(
             TimeField(d.start, { d.start = it }, "Starts, e.g. 14:30", Modifier.weight(1f))
             TimeField(d.end, { d.end = it }, "Ends (optional)", Modifier.weight(1f))
         }
-        Text("Length", style = MaterialTheme.typography.labelLarge)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.S)) {
-            PlanLogic.DURATIONS.forEach { m ->
-                OutlinedButton(onClick = {
-                    val s = com.travelmate.app.ai.PlanTime.parse(d.start)
-                    if (s != null) d.end = s.plusMinutes(m.toLong()).toString().take(5) else d.error = "Set the start time first."
-                }, modifier = Modifier.touchTarget()) { Text(PlanLogic.durationLabel(m.toLong())) }
-            }
-        }
         val shownZone = zones.firstOrNull { it.id == d.zoneId } ?: zones.first()
         HintText("Times are on the clock of ${if (shownZone.id == dest.id && zones.size > 1) "your destination" else "your phone"} (${shownZone.id.substringAfter('/').replace('_', ' ')}).")
         if (zones.size > 1) {
@@ -166,6 +150,32 @@ internal fun PlanForm(
             HintText("Reminders fire at the right moment whichever clock you pick.")
         }
 
+        // the rest is folded away: repeat, reminders, leave alert, booking, files, notes (nothing removed)
+        val hasMore = PlanLogic.hasMoreOptions(d.repeat != RepeatKind.NONE, d.leads, d.confirmation, d.docIds.isNotEmpty() || d.files.isNotEmpty(), d.notes, d.leaveAlert)
+        var moreOpen by remember(d) { mutableStateOf(d.editingId != null && (hasMore || d.place != null)) }
+        OutlinedButton(onClick = { moreOpen = !moreOpen }, modifier = Modifier.fillMaxWidth().touchTarget()) { Text(if (moreOpen) "Hide more details" else "More details: place, length, repeat, reminders, notes") }
+        if (!moreOpen && (hasMore || d.place != null)) HintText("Set in More details: " + listOfNotNull(
+            "place".takeIf { d.place != null },
+            "repeats".takeIf { d.repeat != RepeatKind.NONE }, "reminders".takeIf { d.leads.sorted() != listOf(PlanLogic.DEFAULT_LEAD) },
+            "leave alert".takeIf { d.leaveAlert }, "booking".takeIf { d.confirmation.isNotBlank() || d.docIds.isNotEmpty() || d.files.isNotEmpty() }, "notes".takeIf { d.notes.isNotBlank() },
+        ).joinToString(", "))
+        if (moreOpen) {
+        Text("Type", style = MaterialTheme.typography.labelLarge)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.S)) {
+            PlanType.entries.forEach { t ->
+                FilterChip(selected = d.type == t, onClick = { d.type = t; d.typeChosen = true }, modifier = Modifier.touchTarget(),
+                    leadingIcon = { Icon(planIcon(t), null, Modifier.size(18.dp)) }, label = { Text(t.label) })
+            }
+        }
+        Text("Length", style = MaterialTheme.typography.labelLarge)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.S)) {
+            PlanLogic.DURATIONS.forEach { m ->
+                OutlinedButton(onClick = {
+                    val s = com.travelmate.app.ai.PlanTime.parse(d.start)
+                    if (s != null) d.end = s.plusMinutes(m.toLong()).toString().take(5) else d.error = "Set the start time first."
+                }, modifier = Modifier.touchTarget()) { Text(PlanLogic.durationLabel(m.toLong())) }
+            }
+        }
         Text("Place (optional)", style = MaterialTheme.typography.labelLarge)
         d.place?.let { p ->
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
@@ -187,15 +197,6 @@ internal fun PlanForm(
         }
         if (places.isEmpty()) HintText("No saved places yet. Pin a place on the map and it shows here.")
         TextButton(onClick = onSavePlace, modifier = Modifier.touchTarget()) { Text("Pin a place on the map") }
-        // the rest is folded away: repeat, reminders, leave alert, booking, files, notes (nothing removed)
-        val hasMore = PlanLogic.hasMoreOptions(d.repeat != RepeatKind.NONE, d.leads, d.confirmation, d.docIds.isNotEmpty() || d.files.isNotEmpty(), d.notes, d.leaveAlert)
-        var moreOpen by remember(d) { mutableStateOf(d.editingId != null && hasMore) }
-        OutlinedButton(onClick = { moreOpen = !moreOpen }, modifier = Modifier.fillMaxWidth().touchTarget()) { Text(if (moreOpen) "Hide more options" else "More options: repeat, reminders, booking, notes") }
-        if (!moreOpen && hasMore) HintText("Set in More options: " + listOfNotNull(
-            "repeats".takeIf { d.repeat != RepeatKind.NONE }, "reminders".takeIf { d.leads.sorted() != listOf(PlanLogic.DEFAULT_LEAD) },
-            "leave alert".takeIf { d.leaveAlert }, "booking".takeIf { d.confirmation.isNotBlank() || d.docIds.isNotEmpty() || d.files.isNotEmpty() }, "notes".takeIf { d.notes.isNotBlank() },
-        ).joinToString(", "))
-        if (moreOpen) {
         Text("Repeat", style = MaterialTheme.typography.labelLarge)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.S)) {
             RepeatKind.entries.forEach { k ->
