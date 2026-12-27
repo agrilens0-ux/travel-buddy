@@ -143,7 +143,15 @@ fun SettingsHubScreen(onOpenPage: (String) -> Unit) {
 
         item {
             AppCard(title = "Lock") {
-                Text("Locks ${LockGrace.NORMAL_MS / 1000} seconds after you leave the app", style = MaterialTheme.typography.titleSmall)
+                val lockCtx = androidx.compose.ui.platform.LocalContext.current
+                var graceMs by remember { mutableStateOf(LockGrace.normalMs) }
+                Text("Locks ${LockGrace.label(graceMs)} after you leave the app", style = MaterialTheme.typography.titleSmall)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    LockGrace.CHOICES.forEach { ms ->
+                        androidx.compose.material3.FilterChip(selected = graceMs == ms, onClick = { LockGrace.save(lockCtx, ms); graceMs = ms }, label = { Text(if (ms < 60_000L) "30 sec" else "${ms / 60_000} min") })
+                    }
+                }
+                HintText("A longer wait means fewer PIN prompts when you switch to maps or the camera; a shorter one protects your documents better if the phone is lost.")
                 HintText("It waits ${LockGrace.EXTERNAL_MS / 60_000} minutes while you use the camera or another app on the app's behalf. Your PIN and the decoy PIN are on the Backup and security page.")
                 NavRow(PageIcons.Safety, "Backup and security", "PIN, decoy PIN, wipe limit, backups") { onOpenPage("Safety") }
             }

@@ -25,7 +25,7 @@ internal object WipeList {
 
     /** Settings files that stay on purpose. tm_pin: the lock must survive a wipe. tm_keys: handled by DbKey.forget. tm_ai: AiSettings.wipe. The rest hold no personal data. */
     val keptPrefs = setOf(
-        "tm_pin", "tm_keys", "tm_ai", "tm_doclock", "tm_welcome", "tm_diag", "tm_speech", "tm_translate", "tm_pairs", "camera_translate", "tm_back", "tm_debug",
+        "tm_pin", "tm_lock" /* how long before the app re-locks: a lock setting, no personal data */, "tm_keys", "tm_ai", "tm_doclock", "tm_welcome", "tm_diag", "tm_speech", "tm_translate", "tm_pairs", "camera_translate", "tm_back", "tm_debug",
         "tm_compare_polite",        // when each travel site was last requested or refused: kept on purpose so a wipe never resets the politeness limits
     )
 

@@ -114,6 +114,7 @@ class MainActivity : FragmentActivity() {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         pins = PinStore(this)
+        com.travelmate.app.security.LockGrace.load(this)
         // Blocks screenshots and hides the app preview in the recent-apps list (installed versions only).
         if (!BuildConfig.DEBUG) window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
         // Debug builds only (never in the APK you install): lets automated tests open the app without the lock screen.

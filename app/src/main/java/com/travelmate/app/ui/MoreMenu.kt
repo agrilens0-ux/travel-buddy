@@ -157,11 +157,24 @@ object MoreMenuData {
 
 @Composable
 fun MoreMenuScreen(onPick: (String) -> Unit) {
+    // six rows cover what people open; everything else is one tap away (the full list, in its old sections)
+    val main = listOf("MyDetails", "Notes", "Safety", "Offline", "AllSettings", "Help")
+    val all = MoreMenuData.sections.flatMap { it.second }
+    val showAll = androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
     LazyColumn(verticalArrangement = Arrangement.spacedBy(Space.Between)) {
         item { ScreenHeader("Menu", "Everything else, in one place", Icons.Filled.Menu) }
-        MoreMenuData.sections.forEach { (title, items) ->
-            item(key = "more-$title") {
-                AppCard(title = title) { items.forEach { NavRow(it.icon, it.title, it.hint) { onPick(it.sub) } } }
+        item(key = "more-main") {
+            AppCard { main.mapNotNull { m -> all.firstOrNull { it.sub == m } }.forEach { NavRow(it.icon, it.title, it.hint) { onPick(it.sub) } } }
+        }
+        item(key = "more-toggle") {
+            androidx.compose.material3.TextButton(onClick = { showAll.value = !showAll.value }, Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)) {
+                Text(if (showAll.value) "Show fewer" else "More: emergency card, passwords, privacy, language packs, time and facts")
+            }
+        }
+        if (showAll.value) MoreMenuData.sections.forEach { (title, items) ->
+            val rest = items.filter { it.sub !in main }
+            if (rest.isNotEmpty()) item(key = "more-$title") {
+                AppCard(title = title) { rest.forEach { NavRow(it.icon, it.title, it.hint) { onPick(it.sub) } } }
             }
         }
         item {
