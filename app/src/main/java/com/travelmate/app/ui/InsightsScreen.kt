@@ -130,7 +130,7 @@ fun InsightsScreen(dao: ExpenseDao, rates: RateStore) {
         }
 
         if (expenses.isEmpty()) item {
-            AppCard { Text("Add a few expenses and this page turns them into charts: where the money goes, how much per day and per person, and how you are doing against your budget.", style = MaterialTheme.typography.bodyMedium) }
+            AppCard { Text("No expenses yet. Add one in Money > Add and your charts will appear here.",style = MaterialTheme.typography.bodyMedium) }
         }
 
         if (expenses.isNotEmpty()) {
@@ -220,7 +220,7 @@ fun InsightsScreen(dao: ExpenseDao, rates: RateStore) {
 
             item {
                 AppCard(title = "Reports") {
-                    Text("Share a spreadsheet (CSV) or a PDF with your accountant or travel companions. Only you decide who gets it. It covers ${heading ?: "all folders"}.", style = MaterialTheme.typography.bodySmall)
+                    Text("Share a spreadsheet or PDF of ${heading ?: "all folders"}. Only you decide who gets it.",style = MaterialTheme.typography.bodySmall)
                     LabeledCheck(businessOnly, { businessOnly = it }, "Business expenses only")
                     FilledTonalButton(onClick = { shareCsv() }, modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)) { Icon(Icons.Filled.Share, null); Text("  Share spreadsheet (CSV)") }
                     FilledTonalButton(onClick = { sharePdf() }, modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)) { Icon(Icons.Filled.Share, null); Text("  Share PDF report") }
