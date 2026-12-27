@@ -79,7 +79,8 @@ fun StorageScreen(pins: PinStore, ai: AiSettings) {
         item { com.travelmate.app.ui.theme.ScreenHeader("Privacy and storage", "What is protected, and what takes space", com.travelmate.app.ui.theme.PageIcons.Privacy) }
 
         item {
-            AppCard(title = "Protection score") {
+            AppCard(title = "How safe is my data?") {
+                Text("A score out of 100 for the safety steps you have taken on this phone.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     val ring = if (score >= 80) MaterialTheme.colorScheme.primary else if (score >= 55) Color(0xFFE0A030) else MaterialTheme.colorScheme.error
                     val track = MaterialTheme.colorScheme.surfaceVariant

@@ -45,6 +45,7 @@ import com.travelmate.app.logic.EmergencyData
 import com.travelmate.app.security.EraseAll
 import com.travelmate.app.security.PinStore
 import androidx.compose.ui.platform.testTag
+import com.travelmate.app.ui.theme.touchTarget
 import kotlinx.coroutines.launch
 
 private fun dial(ctx: Context, number: String) {
@@ -67,6 +68,7 @@ fun SafetyScreen(db: AppDb, lang: LangManager, pins: PinStore, country: String?,
     var cName by remember { mutableStateOf("") }
     var cPhone by remember { mutableStateOf("") }
     var cNote by remember { mutableStateOf("") }
+    var addOpen by remember { mutableStateOf(false) }          // with contacts already saved, the form stays folded until "Add a contact"
 
     // backup
     var backupPass by remember { mutableStateOf("") }
@@ -219,17 +221,19 @@ fun SafetyScreen(db: AppDb, lang: LangManager, pins: PinStore, country: String?,
         // ---------------- my contacts ----------------
         item {
           com.travelmate.app.ui.theme.AppCard(title = "My emergency contacts and medical notes") {
-            OutlinedTextField(cName, { cName = it }, label = { Text("Name (or 'Medical')") }, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(cPhone, { cPhone = it }, label = { Text("Phone (optional for notes)") }, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(cNote, { cNote = it }, label = { Text("Note, e.g. blood group, allergies, embassy") }, modifier = Modifier.fillMaxWidth())
-            Button(onClick = {
+            if (contacts.isEmpty()) com.travelmate.app.ui.theme.HintText("No contacts yet. Add someone to call in an emergency, or a medical note such as blood group or allergies.")
+            if (contacts.isEmpty() || addOpen) OutlinedTextField(cName, { cName = it }, label = { Text("Name (or 'Medical')") }, modifier = Modifier.fillMaxWidth())
+            if (contacts.isEmpty() || addOpen) OutlinedTextField(cPhone, { cPhone = it }, label = { Text("Phone (optional for notes)") }, modifier = Modifier.fillMaxWidth())
+            if (contacts.isEmpty() || addOpen) OutlinedTextField(cNote, { cNote = it }, label = { Text("Note, e.g. blood group, allergies, embassy") }, modifier = Modifier.fillMaxWidth())
+            if (contacts.isEmpty() || addOpen) Button(onClick = {
                 if (cName.isNotBlank()) {
                     // copy the typed text first: the save runs a moment later, after the boxes below are emptied
                     val saved = EmergencyContact(name = cName.trim(), phone = cPhone.trim(), note = cNote.trim())
                     scope.launch { db.contacts().insert(saved) }
-                    cName = ""; cPhone = ""; cNote = ""
+                    cName = ""; cPhone = ""; cNote = ""; addOpen = false
                 }
-            }) { Text("Save") }
+            }, modifier = Modifier.touchTarget()) { Text("Save") }
+            if (contacts.isNotEmpty() && !addOpen) Button(onClick = { addOpen = true }, modifier = Modifier.touchTarget()) { Text("Add a contact") }
           }
         }
         items(contacts, key = { it.id }) { c ->
@@ -280,10 +284,10 @@ fun SafetyScreen(db: AppDb, lang: LangManager, pins: PinStore, country: String?,
 
             // ---------------- app PIN / duress PIN ----------------
             item {
-              com.travelmate.app.ui.theme.AppCard(title = "App PIN and duress PIN") {
+              com.travelmate.app.ui.theme.AppCard(title = "App lock (PIN) and decoy PIN") {
                 com.travelmate.app.ui.theme.HintText(
                     "With an app PIN, Travel Buddy opens only with that PIN (fingerprint is switched off, because it can be forced). " +
-                        "A second, duress PIN opens a harmless decoy version of the app instead, with none of your real data, " +
+                        "A second PIN, the decoy (duress) PIN, opens a harmless decoy version of the app instead, with none of your real data, " +
                         "and nothing on screen shows that it is a decoy.",
                 )
                 if (hasMain) OutlinedTextField(curPin, { curPin = it.filter(Char::isDigit) }, label = { Text("Current app PIN") },
@@ -298,27 +302,27 @@ fun SafetyScreen(db: AppDb, lang: LangManager, pins: PinStore, country: String?,
                             hasMain && pins.check(curPin) != com.travelmate.app.security.PinResult.MAIN -> "Current PIN is wrong."
                             newPin != newPin2 -> "The two PINs do not match."
                             !com.travelmate.app.security.PinLogic.isValid(newPin) -> "Use 4 to 12 digits."
-                            !pins.setMain(newPin) -> "That PIN is already your duress PIN. Choose a different one."
+                            !pins.setMain(newPin) -> "That PIN is already your decoy PIN. Choose a different one."
                             else -> { hasMain = true; curPin = ""; newPin = ""; newPin2 = ""; "App PIN saved. It is needed next time you open the app." }
                         }
                     }) { Text(if (hasMain) "Change PIN" else "Set PIN") }
                     if (hasMain) TextButton(onClick = {
                         secMsg = if (pins.check(curPin) == com.travelmate.app.security.PinResult.MAIN) {
                             pins.removeMain(); hasMain = false; hasDuress = false; wipeLimit = 0; curPin = ""
-                            "App PIN removed (and the duress PIN with it)."
+                            "App PIN removed (and the decoy PIN with it)."
                         } else "Enter the current PIN to remove it."
                     }) { Text("Remove PIN") }
                 }
 
                 if (hasMain) {
-                    OutlinedTextField(duressPin, { duressPin = it.filter(Char::isDigit) }, label = { Text("Duress PIN (4-12 digits, different from app PIN)") },
+                    OutlinedTextField(duressPin, { duressPin = it.filter(Char::isDigit) }, label = { Text("Decoy PIN (4-12 digits, different from app PIN)") },
                         visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(onClick = {
-                            secMsg = if (pins.setDuress(duressPin)) { hasDuress = true; duressPin = ""; "Duress PIN saved." }
+                            secMsg = if (pins.setDuress(duressPin)) { hasDuress = true; duressPin = ""; "Decoy PIN saved." }
                             else "Use 4-12 digits that differ from your app PIN."
-                        }) { Text(if (hasDuress) "Change duress PIN" else "Set duress PIN") }
-                        if (hasDuress) TextButton(onClick = { pins.removeDuress(); hasDuress = false; secMsg = "Duress PIN removed." }) { Text("Remove") }
+                        }) { Text(if (hasDuress) "Change decoy PIN" else "Set decoy PIN") }
+                        if (hasDuress) TextButton(onClick = { pins.removeDuress(); hasDuress = false; secMsg = "Decoy PIN removed." }) { Text("Remove") }
                     }
 
                     Text("Erase real data after wrong PINs in a row", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
