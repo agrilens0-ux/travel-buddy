@@ -27,6 +27,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -142,6 +143,7 @@ fun CameraScreen(lang: LangManager, onNeedPack: () -> Unit = {}, rates: com.trav
     var place by remember { mutableStateOf("") }
     var saved by remember { mutableStateOf(false) }
     var typed by remember { mutableStateOf("") }
+    var showTyped by remember { mutableStateOf(false) }
     var picker by remember { mutableStateOf<Boolean?>(null) }      // true = From, false = To
     var downloading by remember { mutableStateOf<String?>(null) }
     var showHistory by remember { mutableStateOf(false) }
@@ -506,8 +508,11 @@ fun CameraScreen(lang: LangManager, onNeedPack: () -> Unit = {}, rates: com.trav
         item {
             AppCard(title = "Type or paste text instead") {
                 val typedFrom = if (from == CameraLang.AUTO) (detected ?: "") else from
-                OutlinedTextField(typed, { typed = it }, label = { Text("Text${if (typedFrom.isNotEmpty()) " in " + LangData.name(typedFrom) else ""}") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
-                Button(enabled = typed.isNotBlank() && !working, onClick = {
+                // open on its own when the phone cannot read that writing from a picture; otherwise one tap away
+                val typedOpen = showTyped || typed.isNotEmpty() || (from != CameraLang.AUTO && Ocr.scriptFor(from) == null)
+                if (!typedOpen) TextButton(onClick = { showTyped = true }, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) { Text("Type or paste the text") }
+                if (typedOpen) OutlinedTextField(typed, { typed = it }, label = { Text("Text${if (typedFrom.isNotEmpty()) " in " + LangData.name(typedFrom) else ""}") }, modifier = Modifier.fillMaxWidth(), minLines = 2)
+                if (typedOpen) Button(enabled = typed.isNotBlank() && !working, onClick = {
                     val src = typed.trim()
                     scope.launch {
                         val code = if (typedFrom.isNotEmpty()) typedFrom else CameraLang.fromIdentified(runCatching { langId.identifyLanguage(src).await() }.getOrNull())
