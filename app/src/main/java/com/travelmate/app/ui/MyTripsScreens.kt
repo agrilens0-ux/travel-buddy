@@ -270,7 +270,7 @@ fun MyTripsScreen(
 
         if (trips.isEmpty() && f == null) item(key = "none") {
             AppCard(title = "No trip yet") {
-                HintText("Start a trip to connect your plan, documents, packing, hotel and expenses in one place. Or import a trip a travel agent, friend or family member sent you (see docs/TRIPS.md for the format).")
+                HintText("Tap Start a trip to keep your plan, documents, packing, hotel and expenses together. Or tap Import a trip if someone sent you one.")
             }
         }
 
