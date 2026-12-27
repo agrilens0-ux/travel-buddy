@@ -274,6 +274,7 @@ fun ExpensesScreen(
                     modes.filter { it.first != "Add" && it.first != "History" }.forEach { (key, label) ->
                         androidx.compose.material3.DropdownMenuItem(text = { Text(label) }, onClick = { mode = key; moreMenu = false })
                     }
+                    if (groupDb != null) androidx.compose.material3.DropdownMenuItem(text = { Text("Insights: charts by category") }, onClick = { moreMenu = false; onOpen("Money", "Insights") })
                 }
             }
         }

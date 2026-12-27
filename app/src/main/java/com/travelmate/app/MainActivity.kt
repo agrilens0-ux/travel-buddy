@@ -497,6 +497,10 @@ class MainActivity : FragmentActivity() {
                             // Explore shows three choices; Places, Guide and Planner are one "Discover" choice with its own small strip under it
                             com.travelmate.app.ui.theme.SegmentedTabs(listOf("Maps", "Nearby", "Discover"), minOf(sel, 2), Modifier.padding(bottom = Space.S)) { i -> s = if (i < 2) i else if (sel >= 2) sel else 2 }
                             if (sel >= 2) com.travelmate.app.ui.theme.SegmentedTabs(listOf("Places", "Guide", "Planner"), sel - 2, Modifier.padding(bottom = Space.S)) { i -> s = i + 2 }
+                        } else if (groups[g].name == NavData.MONEY && shownSubs.size == 4) {
+                            // Money shows Expenses, Split and Currency; Insights is opened from the Expenses More menu (its name appears here only while it is open)
+                            val labels = listOf("Expenses", "Split", "Currency") + if (sel == 3) listOf("Insights") else emptyList()
+                            com.travelmate.app.ui.theme.SegmentedTabs(labels, sel, Modifier.padding(bottom = Space.S)) { s = it }
                         } else com.travelmate.app.ui.theme.SegmentedTabs(
                             shownSubs.map { NavData.tabLabel(it) }, sel, Modifier.padding(bottom = Space.S),
                         ) { s = it }
