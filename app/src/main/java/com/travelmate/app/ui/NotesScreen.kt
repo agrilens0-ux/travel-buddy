@@ -1,5 +1,6 @@
 package com.travelmate.app.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -108,7 +109,7 @@ fun NotesScreen() {
                 Text("No notes yet. Press End conversation in Speak or Talk, or Save to Notes in Camera, and they appear here.", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(8.dp))
             } else if (shown.isEmpty()) item { Text("Nothing matches.", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(8.dp)) }
             items(shown, key = { it.id }) { n ->
-                AppCard {
+                AppCard(Modifier.clickable { opened = n }) {
                     Text(n.title, style = MaterialTheme.typography.titleMedium)
                     Text("${kindLabel(n.kind)} · ${fmt.format(Date(n.createdAt))}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     val p = ConvSummary.preview(n)
