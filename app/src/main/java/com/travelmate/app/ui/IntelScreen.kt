@@ -78,7 +78,7 @@ fun IntelScreen(db: AppDb, country: String?) {
             busy = false
         }
     }
-    LaunchedEffect(country) { if (holidayJson == null && online && country != null) fetch() }
+    // Nothing is downloaded on open: the holiday list is fetched only when the person presses the button.
 
     val langs = LangData.suggest(country).map { LangData.name(it) }
     val records = remember(country, holidayJson) {
@@ -96,7 +96,7 @@ fun IntelScreen(db: AppDb, country: String?) {
         item {
             com.travelmate.app.ui.theme.ScreenHeader("Destination facts", if (country.isNullOrBlank()) "Country not detected yet" else LangData.countryName(country), com.travelmate.app.ui.theme.PageIcons.Intel)
             com.travelmate.app.ui.theme.HintText("Every item shows its source, when it was last verified, how long it stays valid and whether it is saved or live. \"Not verified\" means nobody has checked it against an official source, so confirm anything important.")
-            Button(enabled = !busy && online && !country.isNullOrBlank(), onClick = { fetch() }, modifier = Modifier.fillMaxWidth()) { Text(if (busy) "Updating…" else "Update holidays") }
+            Button(enabled = !busy && online && !country.isNullOrBlank(), onClick = { fetch() }, modifier = Modifier.fillMaxWidth()) { Text(if (busy) "Updating…" else if (holidayJson == null) "Get public holidays" else "Update holidays") }
             if (!online) Text("Offline: showing what is saved on the phone.", style = MaterialTheme.typography.bodySmall)
             if (msg.isNotEmpty()) Text(msg, style = MaterialTheme.typography.bodySmall)
         }
