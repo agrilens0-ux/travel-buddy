@@ -206,9 +206,11 @@ fun TripDashboardScreen(
                     Tile(Icons.Filled.Flight, "Flights and hotels", "Open sites with your trip filled in") { onOpen("Compare") },
                     Tile(Icons.Filled.WbSunny, "Weather", "Forecast, on the Ready to go? page") { onOpen("Ready") },
                 )
+                // before and during the trip the hero ("View checklist") and the gold button already open Ready to go?, so no third copy as a tile
+                val shown = tiles.filter { phase == TripPhase.AFTER || it.title != "Ready to go?" }
                 val perRow = if (big) 2 else 3
                 Column(verticalArrangement = Arrangement.spacedBy(Space.S)) {
-                    tiles.chunked(perRow).forEach { row ->
+                    shown.chunked(perRow).forEach { row ->
                         Row(horizontalArrangement = Arrangement.spacedBy(Space.S), modifier = Modifier.fillMaxWidth()) {
                             row.forEach { TileBox(it, Modifier.weight(1f)) }
                         }
