@@ -127,8 +127,7 @@ fun AssistantScreen(db: AppDb, rates: RateStore, country: String?, onOpen: (Stri
 
     LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
-            com.travelmate.app.ui.theme.ScreenHeader("Ask Travel Buddy", "Instant, private and free: answers come from your phone", com.travelmate.app.ui.theme.PageIcons.Assistant)
-            com.travelmate.app.ui.theme.HintText("Type or use your keyboard's microphone. It works offline.")
+            com.travelmate.app.ui.theme.ScreenHeader("Ask Travel Buddy", "Private and free. Works offline", com.travelmate.app.ui.theme.PageIcons.Assistant)
         }
         item {
             OutlinedTextField(input, { input = it }, modifier = Modifier.fillMaxWidth(), label = { Text("e.g. take me to my hotel") }, singleLine = true)
@@ -146,7 +145,7 @@ fun AssistantScreen(db: AppDb, rates: RateStore, country: String?, onOpen: (Stri
             val t = turns[i]
             AppCard(title = t.ask) {
                 if (t.reply == null) {
-                    Text("I could not place that on the phone. The AI guide can answer it, but that sends your question (with personal details removed) to your own AI service, so I only do it if you choose.", style = MaterialTheme.typography.bodyMedium)
+                    Text("I can't answer that on the phone. The AI guide can, but only if you choose to send it (personal details removed).", style = MaterialTheme.typography.bodyMedium)
                     FilledTonalButton(onClick = { onOpen("AI", "Guide") }) { Text("Ask the AI guide") }
                 } else {
                     Text(t.reply.text, style = MaterialTheme.typography.bodyMedium)
