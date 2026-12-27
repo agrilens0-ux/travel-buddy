@@ -9,6 +9,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Button
@@ -118,6 +119,7 @@ fun TranslateScreen(lang: LangManager) {
     fun toggle(code: String) { if (code in busy) jobs[code]?.cancel() else run(code, { lang.download(code, mobileData) }, "${LangData.name(code)} downloaded") }
 
     var listeningOpen by remember { mutableStateOf(false) }
+    var optionsOpen by remember { mutableStateOf(false) }
     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             com.travelmate.app.ui.theme.ScreenHeader(
@@ -141,23 +143,6 @@ fun TranslateScreen(lang: LangManager) {
                 }
             }
         }
-        item {
-          com.travelmate.app.ui.theme.AppCard(title = "Downloads") {
-            LabeledCheck(mobileData, { mobileDataState = it; OfflinePrefs.setWifiOnly(ctx, !it) }, "Allow mobile data for downloads")
-            spaceUsed?.let { u ->
-                val packBytes = u[com.travelmate.app.logic.StorageLogic.Bucket.TRANSLATION] ?: 0L
-                val speechBytes = u[com.travelmate.app.logic.StorageLogic.Bucket.SPEECH] ?: 0L
-                Text("On this phone: ${have.size} language pack${if (have.size == 1) "" else "s"} ${if (have.size == 1) "uses" else "use"} ${com.travelmate.app.logic.StorageLogic.mb(packBytes)}, " +
-                    "offline speech uses ${com.travelmate.app.logic.StorageLogic.mb(speechBytes)}. Delete the ones you do not need below to free space.",
-                    style = MaterialTheme.typography.bodySmall)
-            }
-            if (!onlineNow) Text("No internet right now, so downloads will not start. Languages already on this phone keep working. Connect to Wi-Fi to get more.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
-            else if (!mobileData && !Net.unmetered(ctx)) Text("This phone is not on an unmetered Wi-Fi right now, so downloads will not start. Connect to Wi-Fi or tick the box above.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
-            if (busy.isNotEmpty()) Text("Downloading can take a few minutes on a slow connection. You can leave this screen; tap a button to cancel.", style = MaterialTheme.typography.bodySmall)
-            if (status.isNotEmpty()) Text(status, style = MaterialTheme.typography.bodySmall)
-          }
-        }
-
         // the languages the Speak, Talk and Type pairs need, first: "Download Hindi" on those pages must land on a page that offers Hindi
         if (needed.isNotEmpty()) item {
             com.travelmate.app.ui.theme.AppCard(title = "Needed for Speak, Talk and Type") {
@@ -182,6 +167,29 @@ fun TranslateScreen(lang: LangManager) {
             }
         } else if (suggested.isEmpty() && country != null) item {
             com.travelmate.app.ui.theme.AppCard(title = "Suggested for this country") { Text("English is widely used here, so no language pack is suggested.", style = MaterialTheme.typography.bodyMedium) }
+        }
+
+        item {
+          com.travelmate.app.ui.theme.AppCard(title = "Downloads") {
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { optionsOpen = !optionsOpen }, horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text("Options", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                Icon(if (optionsOpen) Icons.Filled.KeyboardArrowDown else Icons.AutoMirrored.Filled.KeyboardArrowRight, if (optionsOpen) "Hide options" else "Show options")
+            }
+            if (optionsOpen) {
+            LabeledCheck(mobileData, { mobileDataState = it; OfflinePrefs.setWifiOnly(ctx, !it) }, "Allow mobile data for downloads")
+            spaceUsed?.let { u ->
+                val packBytes = u[com.travelmate.app.logic.StorageLogic.Bucket.TRANSLATION] ?: 0L
+                val speechBytes = u[com.travelmate.app.logic.StorageLogic.Bucket.SPEECH] ?: 0L
+                Text("On this phone: ${have.size} language pack${if (have.size == 1) "" else "s"} ${if (have.size == 1) "uses" else "use"} ${com.travelmate.app.logic.StorageLogic.mb(packBytes)}, " +
+                    "offline speech uses ${com.travelmate.app.logic.StorageLogic.mb(speechBytes)}. Delete the ones you do not need below to free space.",
+                    style = MaterialTheme.typography.bodySmall)
+            }
+            }
+            if (!onlineNow) Text("No internet right now, so downloads will not start. Languages already on this phone keep working. Connect to Wi-Fi to get more.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+            else if (!mobileData && !Net.unmetered(ctx)) Text("This phone is not on an unmetered Wi-Fi right now, so downloads will not start. Connect to Wi-Fi or tick the box under Options.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+            if (busy.isNotEmpty()) Text("Downloading can take a few minutes on a slow connection. You can leave this screen; tap a button to cancel.", style = MaterialTheme.typography.bodySmall)
+            if (status.isNotEmpty()) Text(status, style = MaterialTheme.typography.bodySmall)
+          }
         }
 
         // Prepare a trip: pick any language now, e.g. Vietnamese while you are still at home on Wi-Fi.
@@ -259,45 +267,6 @@ fun TranslateScreen(lang: LangManager) {
         // Optional high accuracy listening (Whisper): a separate download, off by default
         item { WhisperSettings(mobileData) { status = it } }
         }
-
-        item {
-          com.travelmate.app.ui.theme.AppCard(title = "Translate") {
-            if (usable.isEmpty()) {
-                Text("Download a language pack above to start translating. It then works with no internet.", style = MaterialTheme.typography.bodyMedium)
-            } else {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    usable.forEach { code ->
-                        TextButton(onClick = { target = code }) {
-                            Text(if (code == active) "● ${LangData.name(code)}" else LangData.name(code))
-                        }
-                    }
-                }
-                OutlinedTextField(input, { input = it }, label = { Text("Type text") }, modifier = Modifier.fillMaxWidth())
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = {
-                        scope.launch {
-                            outputLang = LangData.BASE
-                            output = runCatching { com.travelmate.app.lang.Translations.translate(ctx, input, active, LangData.BASE).also { outTrans = it }.text }
-                                .getOrElse { outTrans = null; "Failed: ${it.message}" }
-                        }
-                    }) { Text("${LangData.name(active)} → English") }
-                    Button(onClick = {
-                        scope.launch {
-                            outputLang = active
-                            output = runCatching { com.travelmate.app.lang.Translations.translate(ctx, input, LangData.BASE, active).also { outTrans = it }.text }
-                                .getOrElse { outTrans = null; "Failed: ${it.message}" }
-                        }
-                    }) { Text("English → ${LangData.name(active)}") }
-                }
-                if (output.isNotEmpty()) {
-                    Text(output, style = MaterialTheme.typography.titleMedium)
-                    outTrans?.romanized?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                    TranslationBadge(outTrans)
-                    TextButton(onClick = { speak(output, outputLang) }) { Text("Speak it") }
-                    OpenInGoogleTranslate(input, if (outputLang == LangData.BASE) active else LangData.BASE, outputLang) { status = it }
-                }
-            }
-          }
-        }
+        // the old "Translate" card was removed: the Type screen does the same job
     }
 }

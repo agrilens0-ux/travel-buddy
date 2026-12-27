@@ -56,10 +56,10 @@ fun TranslateQuickRow(
     var message by remember { mutableStateOf("") }
     val pad = PaddingValues(horizontal = 6.dp)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.S)) {
-        OutlinedButton(onClick = { QuickView.phrases = true }, Modifier.weight(1f).defaultMinSize(minHeight = 44.dp), contentPadding = pad) {
+        OutlinedButton(onClick = { QuickView.phrases = true }, Modifier.weight(1f).defaultMinSize(minHeight = 48.dp), contentPadding = pad) {
             Icon(Icons.Filled.BookmarkBorder, null, Modifier.size(18.dp)); Text(" Phrases", maxLines = 1)
         }
-        OutlinedButton(onClick = { QuickView.emergency = true }, Modifier.weight(1f).defaultMinSize(minHeight = 44.dp), contentPadding = pad) {
+        OutlinedButton(onClick = { QuickView.emergency = true }, Modifier.weight(1f).defaultMinSize(minHeight = 48.dp), contentPadding = pad) {
             Icon(Icons.Filled.Warning, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.error); Text(" Emergency", maxLines = 1)
         }
         // History is a small icon: it is used less than the two words next to it
