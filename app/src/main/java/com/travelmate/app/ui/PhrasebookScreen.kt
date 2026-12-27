@@ -1,6 +1,7 @@
 package com.travelmate.app.ui
 
 import android.content.Context
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -122,7 +123,8 @@ fun PhrasebookScreen(lang: LangManager, showHeader: Boolean = true, onNeedPack: 
             if (phrases.isEmpty() && category == PhrasebookData.OWN) item { Text("You have not added any phrases yet.", style = MaterialTheme.typography.bodyMedium) }
             items(phrases, key = { it }) { p ->
                 val local = cache["$active|$p"]
-                AppCard {
+                // tapping the phrase itself says it out loud: the one main action
+                AppCard(Modifier.clickable(enabled = local != null) { speak(local!!, active)?.let { message = it } }) {
                     Text(local ?: "…", style = MaterialTheme.typography.titleLarge)
                     Text(p, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
