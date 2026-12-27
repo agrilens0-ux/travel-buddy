@@ -371,12 +371,16 @@ private fun TripForm(state: TripFormState, pins: List<Pin>, onCancel: () -> Unit
     var makeActive by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
     var hotelMenu by remember { mutableStateOf(false) }
+    var more by remember { mutableStateOf(false) }          // a new trip asks only where and when; the rest is one tap away
+    val showMore = t0 != null || more
     val fmt = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.getDefault())
 
     AppCard(title = if (t0 == null) "New trip" else "Edit trip") {
-        OutlinedTextField(name, { name = it.take(80) }, label = { Text("Trip name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-        CountryPicker(country, "Country") { country = it.lowercase() }
-        OutlinedTextField(cities, { cities = it.take(200) }, label = { Text("Cities, separated by commas") }, modifier = Modifier.fillMaxWidth())
+        CountryPicker(country, if (t0 == null) "Where are you going?" else "Country") { country = it.lowercase() }
+        if (showMore) {
+            OutlinedTextField(name, { name = it.take(80) }, label = { Text(if (t0 == null) "Trip name (optional)" else "Trip name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(cities, { cities = it.take(200) }, label = { Text("Cities, separated by commas") }, modifier = Modifier.fillMaxWidth())
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(Space.S), modifier = Modifier.fillMaxWidth()) {
             OutlinedButton(onClick = { pickDate(ctx, start ?: LocalDate.now()) { start = it; if (end == null || end!!.isBefore(it)) end = it } }, modifier = Modifier.weight(1f).defaultMinSize(minHeight = Space.MinTouch)) {
                 Text(start?.format(fmt)?.let { "From $it" } ?: "First day", maxLines = 1)
@@ -387,38 +391,43 @@ private fun TripForm(state: TripFormState, pins: List<Pin>, onCancel: () -> Unit
         }
         if (start != null || end != null) TextButton(onClick = { start = null; end = null }) { Text("Clear the dates") }
         else OutlinedTextField(days, { days = it.filter(Char::isDigit).take(3) }, label = { Text("Or just the number of days") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-        OutlinedTextField(people, { people = it.take(300) }, label = { Text("Who is travelling (names, separated by commas)") }, modifier = Modifier.fillMaxWidth())
-        Stepper("Adults", adults, 0..19) { adults = it }
-        Stepper("Children", children, 0..19) { children = it }
-        Text("Trip style", style = MaterialTheme.typography.labelLarge)
-        Row(horizontalArrangement = Arrangement.spacedBy(Space.S)) {
-            TripPurpose.entries.forEach { p -> FilterChip(selected = purpose == p, onClick = { purpose = p }, label = { Text(p.label) }) }
-        }
-        Box {
-            OutlinedButton(onClick = { hotelMenu = true }, modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = Space.MinTouch)) {
-                Text("Hotel: " + (pins.firstOrNull { it.id == hotel }?.name ?: "none chosen"), maxLines = 1, modifier = Modifier.weight(1f))
+        if (!showMore) TextButton(onClick = { more = true }) { Text("More details: name, cities, who is going, hotel") }
+        if (showMore) {
+            OutlinedTextField(people, { people = it.take(300) }, label = { Text("Who is travelling (names, separated by commas)") }, modifier = Modifier.fillMaxWidth())
+            Stepper("Adults", adults, 0..19) { adults = it }
+            Stepper("Children", children, 0..19) { children = it }
+            Text("Trip style", style = MaterialTheme.typography.labelLarge)
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.S)) {
+                TripPurpose.entries.forEach { p -> FilterChip(selected = purpose == p, onClick = { purpose = p }, label = { Text(p.label) }) }
             }
-            DropdownMenu(expanded = hotelMenu, onDismissRequest = { hotelMenu = false }) {
-                DropdownMenuItem(text = { Text("None") }, onClick = { hotel = null; hotelMenu = false })
-                pins.forEach { p -> DropdownMenuItem(text = { Text(p.name + if (p.kind == "hotel") "  (hotel)" else "") }, onClick = { hotel = p.id; hotelMenu = false }) }
+            Box {
+                OutlinedButton(onClick = { hotelMenu = true }, modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = Space.MinTouch)) {
+                    Text("Hotel: " + (pins.firstOrNull { it.id == hotel }?.name ?: "none chosen"), maxLines = 1, modifier = Modifier.weight(1f))
+                }
+                DropdownMenu(expanded = hotelMenu, onDismissRequest = { hotelMenu = false }) {
+                    DropdownMenuItem(text = { Text("None") }, onClick = { hotel = null; hotelMenu = false })
+                    pins.forEach { p -> DropdownMenuItem(text = { Text(p.name + if (p.kind == "hotel") "  (hotel)" else "") }, onClick = { hotel = p.id; hotelMenu = false }) }
+                }
             }
-        }
-        if (pins.isEmpty()) HintText("Save your hotel in Explore, Maps (Save Place) and it can be chosen here.")
-        OutlinedTextField(notes, { notes = it.take(2000) }, label = { Text("Notes (optional)") }, minLines = 2, modifier = Modifier.fillMaxWidth())
-        if (t0 == null) Row(Modifier.fillMaxWidth().touchTarget().clickable { makeActive = !makeActive }, verticalAlignment = Alignment.CenterVertically) {
-            Checkbox(checked = makeActive, onCheckedChange = null); Text("  Make this my active trip")
+            if (pins.isEmpty()) HintText("Save your hotel in Explore, Maps (Save Place) and it can be chosen here.")
+            OutlinedTextField(notes, { notes = it.take(2000) }, label = { Text("Notes (optional)") }, minLines = 2, modifier = Modifier.fillMaxWidth())
+            if (t0 == null) Row(Modifier.fillMaxWidth().touchTarget().clickable { makeActive = !makeActive }, verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(checked = makeActive, onCheckedChange = null); Text("  Make this my active trip")
+            }
         }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         Row(horizontalArrangement = Arrangement.spacedBy(Space.S), modifier = Modifier.fillMaxWidth()) {
             Button(modifier = Modifier.weight(1f).defaultMinSize(minHeight = Space.MinTouch), onClick = {
-                val problem = TripMath.problem(name, start, end)
+                // a new trip needs only a country; its name is made from it ("Trip to Japan") unless the person typed one
+                val tripName = name.trim().ifBlank { if (country.isNotBlank()) "Trip to " + com.travelmate.app.lang.LangData.countryName(country) else "" }
+                val problem = if (tripName.isBlank()) "Pick where you are going." else TripMath.problem(tripName, start, end)
                 if (problem != null) { error = problem; return@Button }
                 val now = System.currentTimeMillis()
-                val base = t0 ?: Trip(id = TripStore(ctx).newId(), name = name, createdAt = now)
+                val base = t0 ?: Trip(id = TripStore(ctx).newId(), name = tripName, createdAt = now)
                 val names = TripMath.namesFromText(people)
                 onSave(
                     base.copy(
-                        name = name.trim(), country = country, cities = TripMath.namesFromText(cities), startDay = start, endDay = end,
+                        name = tripName, country = country, cities = TripMath.namesFromText(cities), startDay = start, endDay = end,
                         plannedDays = if (start == null) days.toIntOrNull()?.coerceIn(0, 365) ?: 0 else 0, travellers = names, adults = adults, children = children,
                         purpose = purpose, hotelPinId = hotel, notes = notes.trim(), updatedAt = now,
                     ),

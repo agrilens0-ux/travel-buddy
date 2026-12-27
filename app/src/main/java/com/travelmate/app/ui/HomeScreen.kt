@@ -472,13 +472,15 @@ fun HomeScreen(
         }
 
         // ---- Today: the next three things of the trip, plus the saved weather ----
-        com.travelmate.app.logic.HomeCards.Card.TODAY -> if (activeTrip != null && phase != com.travelmate.app.logic.TripPhase.AFTER) item {
+        com.travelmate.app.logic.HomeCards.Card.TODAY -> if (activeTrip != null && phase != com.travelmate.app.logic.TripPhase.AFTER) { item {
             val zoneNote = if (activeTrip != null && !com.travelmate.app.logic.PlanLogic.sameClock(tripZone, zone, java.time.Instant.now()))
                 "Times are in ${com.travelmate.app.logic.HomeClock.city(tripZone.id)} time (${com.travelmate.app.logic.PlanLogic.offsetText(tripZone, java.time.Instant.now())})" else ""
             HomeTodayCard(
                 items = agendaPair?.first, weather = agendaPair?.second.orEmpty(), hasTrip = activeTrip != null, zoneNote = zoneNote,
                 onOpenPlan = { onOpen("Trip", "Plan") }, onStart = { TripUi.startForm = true; onOpen("Trip", "Trips") },
             )
+        }
+        item { PhraseOfTheDay(lang, activeTrip?.country, today) }
         }
 
         // ---- 3. Next up ----
@@ -582,11 +584,11 @@ fun HomeScreen(
             HomeSection("Ready to go")
             AppCard {
                 val todo = items.count { !it.ok }
-                Text(if (todo == 0) "All set. Everything important is ready." else "$todo thing${if (todo == 1) "" else "s"} to do", style = MaterialTheme.typography.titleSmall, color = if (todo == 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
-                // the things to fix first (three at most, so a new phone is not a wall of warnings), what is fine in one quiet line
+                Text(if (todo == 0) "All set. Everything important is ready." else "Next step  ·  ${items.count { it.ok }} of ${items.size} ready", style = MaterialTheme.typography.titleSmall, color = if (todo == 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
+                // one thing to fix at a time (a new phone is not a wall of warnings), what is fine in one quiet line
                 val problems = items.filter { !it.ok }
-                problems.take(3).forEach { it0 -> ReadyRow(it0) { onOpen(it0.fixGroup ?: "Home", it0.fixSub ?: "Home") } }
-                if (problems.size > 3) TextButton(onClick = { onOpen("Trip", "Ready") }, Modifier.defaultMinSize(minHeight = com.travelmate.app.ui.theme.Space.MinTouch)) { Text("${problems.size - 3} more to check") }
+                problems.take(1).forEach { it0 -> ReadyRow(it0) { onOpen(it0.fixGroup ?: "Home", it0.fixSub ?: "Home") } }
+                if (problems.size > 1) TextButton(onClick = { onOpen("Trip", "Ready") }, Modifier.defaultMinSize(minHeight = com.travelmate.app.ui.theme.Space.MinTouch)) { Text("${problems.size - 1} more to check") }
                 val fine = items.filter { it.ok }
                 if (fine.isNotEmpty()) Text((if (problems.isEmpty()) "" else "Fine: ") + fine.joinToString(". ") { it.text }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }

@@ -65,6 +65,7 @@ object NavData {
         "Trips" -> "My trips"
         "Docs" -> "Documents"
         "Group" -> "Split"
+        "Talk" -> "Two-way"          // Speak = you say a sentence; Two-way = a conversation between two people
         else -> sub
     }
 
@@ -120,13 +121,13 @@ object MoreMenuData {
             MoreItem("Travels", "My travels", "Days abroad and Schengen days", PageIcons.Travels),
         ),
         "Safety and backup" to listOf(
-            MoreItem("Kit", "Emergency kit", "Emergency card, send my location, local phrases, if something is lost", PageIcons.Sos),
-            MoreItem("SOS", "SOS", "Emergency numbers, medical card, tell someone", PageIcons.Sos),
+            MoreItem("Kit", "Emergency kit", "Medical card, send where you are, what to do if something is lost", PageIcons.Sos),
+            MoreItem("SOS", "Emergency numbers", "Who to call here, and tell someone you are safe", PageIcons.Sos),
             MoreItem("Safety", "Backup and security", "Backup, safety copies, PIN, emergency contacts", PageIcons.Safety),
             MoreItem("Vault", "Passwords", "Saved passwords, encrypted", PageIcons.Vault),
             MoreItem("Privacy", "Privacy and storage", "What is protected and what takes space", PageIcons.Privacy),
         ),
-        "Offline Center" to listOf(
+        "Travel tools" to listOf(
             MoreItem("Offline", "Offline Center", "Everything downloaded, its size, and what to get for your trip", Icons.Filled.CloudDownload),
             MoreItem("Languages", "Language packs", "Download languages so translation works offline", PageIcons.Languages),
             MoreItem("Essentials", "Country essentials", "Plugs, driving side, tipping, dialling", PageIcons.Essentials),
@@ -135,7 +136,7 @@ object MoreMenuData {
         ),
         "Settings" to listOf(
             MoreItem("AllSettings", "All settings", "Listening, translation, home, notifications, text size, lock", Icons.Filled.Tune),
-            MoreItem("Settings", "AI settings", "Your own AI key, if you want the AI guide", PageIcons.Settings),
+            MoreItem("Settings", "AI settings", "Optional: add your own key to turn on the AI guide", PageIcons.Settings),
         ),
         "Help and support" to listOf(
             MoreItem("Help", "Help and support", "How-to steps, privacy, terms, about, report a problem", Icons.Filled.SupportAgent),

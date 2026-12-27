@@ -36,6 +36,7 @@ import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Stop
@@ -129,6 +130,7 @@ fun ChatPage(
     var showListening by remember { mutableStateOf(false) }
     var showBig by remember { mutableStateOf<String?>(null) }
     var engineMenu by remember { mutableStateOf(false) }
+    var optionsMenu by remember { mutableStateOf(false) }
     var ended by remember { mutableStateOf<com.travelmate.app.data.PastConversation?>(null) }
     val dirs = remember { mutableStateMapOf<Long, Pair<String, String>>() }       // which way each message went (this session)
     val roman = remember { mutableStateMapOf<Long, String>() }                    // the Latin-letter reading, when the translator gave one
@@ -245,6 +247,8 @@ fun ChatPage(
         if (last != null) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             TranslationBadge(lastTrans)
             Box(Modifier.weight(1f))
+            androidx.compose.material3.IconButton(onClick = { clip.setText(AnnotatedString(last.translated)); message = "Copied." }) { Icon(Icons.Filled.ContentCopy, "Copy the last translation") }
+            androidx.compose.material3.IconButton(onClick = { shareText(ctx, "${last.spoken}\n${last.translated}") }) { Icon(Icons.Filled.Share, "Share the last message") }
             OpenInGoogleTranslate(last.spoken, lastDir.first, lastDir.second) { message = it }
         }
         if (missing.isNotEmpty()) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S)) {
@@ -263,9 +267,17 @@ fun ChatPage(
             }
         }
         LazyRow(horizontalArrangement = Arrangement.spacedBy(Space.S)) {
-            item { AssistChip(enabled = chatLines.isNotEmpty(), onClick = { endChat() }, label = { Text("End and save") }, leadingIcon = { Icon(Icons.Filled.Save, null, Modifier.size(18.dp)) }) }
-            item { FilterChip(selected = ChatUi.autoSpeak, onClick = { ChatUi.autoSpeak = !ChatUi.autoSpeak }, label = { Text("Speak aloud") }) }
-            item { FilterChip(selected = ChatUi.slow, onClick = { ChatUi.slow = !ChatUi.slow }, label = { Text("Slow voice") }) }
+            item {
+                Box {
+                    AssistChip(onClick = { optionsMenu = true }, label = { Text("Options") }, leadingIcon = { Icon(Icons.Filled.MoreVert, null, Modifier.size(18.dp)) })
+                    DropdownMenu(optionsMenu, { optionsMenu = false }) {
+                        DropdownMenuItem(enabled = chatLines.isNotEmpty(), text = { Text("End and save") }, onClick = { optionsMenu = false; endChat() })
+                        DropdownMenuItem(text = { Text((if (ChatUi.autoSpeak) "✓ " else "   ") + "Speak aloud") }, onClick = { ChatUi.autoSpeak = !ChatUi.autoSpeak })
+                        DropdownMenuItem(text = { Text((if (ChatUi.slow) "✓ " else "   ") + "Slow voice") }, onClick = { ChatUi.slow = !ChatUi.slow })
+                        DropdownMenuItem(text = { Text("Listening choices…") }, onClick = { optionsMenu = false; showListening = true })
+                    }
+                }
+            }
             if (pair.from == LangData.BASE) {
                 items(quick) { q -> AssistChip(enabled = !working, onClick = { say(q) }, label = { Text(q) }) }
             }
@@ -283,43 +295,16 @@ fun ChatPage(
                 placeholder = { Text("Type a message…") }, leadingIcon = { Icon(Icons.Filled.Keyboard, null) },
             )
             Surface(
-                onClick = { say(input) }, enabled = input.isNotBlank() && !dictating && !working, shape = CircleShape, color = Brand.Gold,
+                onClick = { if (input.isBlank() || dictating) dictate() else say(input) }, enabled = input.isBlank() || dictating || !working, shape = CircleShape, color = Brand.Gold,
                 modifier = Modifier.size(52.dp),
-            ) { Box(contentAlignment = Alignment.Center) { Icon(Icons.AutoMirrored.Filled.Send, "Translate and send", tint = Color(0xFF1A1405)) } }
-        }
-
-        // ----- Speak / Copy / Share / Clear -----
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.S)) {
-            Box(Modifier.weight(1.4f)) {                   // wider: the word Voice and the arrow must fit at large text sizes
-                ChatActionBox(Modifier.fillMaxWidth()) {
-                    Row(Modifier.fillMaxWidth().defaultMinSize(minHeight = 56.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f).clickable(onClickLabel = "Talk instead of typing") { dictate() }.padding(vertical = Space.S), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Icon(if (dictating) Icons.Filled.Stop else Icons.Filled.Mic, if (dictating) "Stop listening" else "Talk instead of typing", tint = if (dictating) MaterialTheme.colorScheme.error else Brand.Gold)
-                            Text(if (dictating) "Stop" else "Voice", style = MaterialTheme.typography.labelMedium, maxLines = 1)
-                        }
-                        Box(Modifier.size(Space.MinTouch).clickable(onClickLabel = "Choose how the phone listens") { engineMenu = true }, contentAlignment = Alignment.Center) {
-                            Icon(Icons.Filled.KeyboardArrowDown, "Listening choices", tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
+            ) { Box(contentAlignment = Alignment.Center) {
+                // like a messaging app: an empty box shows a microphone, typing turns it into send
+                when {
+                    dictating -> Icon(Icons.Filled.Stop, "Stop listening", tint = Color(0xFF1A1405))
+                    input.isBlank() -> Icon(Icons.Filled.Mic, "Talk instead of typing", tint = Color(0xFF1A1405))
+                    else -> Icon(Icons.AutoMirrored.Filled.Send, "Translate and send", tint = Color(0xFF1A1405))
                 }
-                DropdownMenu(engineMenu, { engineMenu = false }) {
-                    val mode = remember(prefsTick) { ListenPrefs.mode(ctx) }
-                    listOf(ListenChoice.Mode.AUTO to "Listening: Automatic", ListenChoice.Mode.ONLINE to "Listening: Online", ListenChoice.Mode.OFFLINE to "Listening: On this phone").forEach { (m, label) ->
-                        DropdownMenuItem(text = { Text((if (m == mode) "✓ " else "   ") + label) }, onClick = { ListenPrefs.setMode(ctx, m); engineMenu = false })
-                    }
-                    DropdownMenuItem(text = { Text("More listening choices…") }, onClick = { engineMenu = false; showListening = true })
-                    DropdownMenuItem(enabled = false, text = { Text(ListenPlan.idleLabel(ctx, pair.from, LangData.name(pair.from)), style = MaterialTheme.typography.labelSmall) }, onClick = {})
-                }
-            }
-            ChatActionBox(Modifier.weight(1f).clickable(enabled = last != null, onClickLabel = "Copy the last translation") { clip.setText(AnnotatedString(last!!.translated)); message = "Copied." }) {
-                ChatActionLabel(Icons.Filled.ContentCopy, "Copy", last != null)
-            }
-            ChatActionBox(Modifier.weight(1f).clickable(enabled = last != null, onClickLabel = "Share the last message") { shareText(ctx, "${last!!.spoken}\n${last.translated}") }) {
-                ChatActionLabel(Icons.Filled.Share, "Share", last != null)
-            }
-            ChatActionBox(Modifier.weight(1f).clickable(enabled = input.isNotEmpty(), onClickLabel = "Clear the text box") { if (dictating) { ptt.cancel(); dictating = false }; input = "" }) {
-                ChatActionLabel(Icons.Filled.Backspace, "Clear", input.isNotEmpty())
-            }
+            } }
         }
     }
 }

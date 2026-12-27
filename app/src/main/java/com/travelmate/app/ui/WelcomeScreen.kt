@@ -82,9 +82,9 @@ fun WelcomeScreen(db: AppDb, onDone: () -> Unit) {
     val scope = rememberCoroutineScope()
     val repo = remember(db) { GroupRepo(db) }
     var name by remember { mutableStateOf("") }
-    var phone by remember { mutableStateOf("") }
-    var email by remember { mutableStateOf("") }
     var msg by remember { mutableStateOf("") }
+    var step by remember { mutableStateOf(1) }          // 1: your name, 2: where you are going
+    var country by remember { mutableStateOf("") }
 
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).verticalScroll(rememberScrollState()).imePadding()) {
         // ---- hero ----
@@ -93,15 +93,10 @@ fun WelcomeScreen(db: AppDb, onDone: () -> Unit) {
                 drawCircle(Color(0x14FFFFFF), radius = size.width * 0.55f, center = Offset(size.width * 0.95f, size.height * 0.05f))
                 drawCircle(Color(0x0DFFFFFF), radius = size.width * 0.40f, center = Offset(size.width * 0.05f, size.height * 0.95f))
             }
-            Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 56.dp, bottom = 72.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 48.dp, bottom = 64.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(com.travelmate.app.R.drawable.ic_buddy_mark), null, Modifier.size(84.dp))
                 Text("Welcome to Travel Buddy", color = com.travelmate.app.ui.theme.Brand.Ivory, fontFamily = com.travelmate.app.ui.theme.Brand.Display, fontSize = 36.sp, fontWeight = FontWeight.Bold, lineHeight = 40.sp)
                 Text("Your travel helper that works with no signal.", color = Color(0xCCF4F2EC), fontSize = 15.sp)
-                Spacer(Modifier.height(4.dp))
-                Perk(Icons.Filled.WifiOff, "Works offline", "Maps, phrases and your papers, with no internet")
-                Perk(Icons.Filled.Translate, "Talk to anyone", "Speak, scan menus and signs, and translate")
-                Perk(Icons.Filled.Lock, "Private by design", "Everything stays on this phone, encrypted")
-                Perk(Icons.Filled.Groups, "Travel together", "Share expenses with friends, no server")
             }
         }
         // ---- form card floating over the hero ----
@@ -112,30 +107,56 @@ fun WelcomeScreen(db: AppDb, onDone: () -> Unit) {
             elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
         ) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Let's get you set up", style = MaterialTheme.typography.titleLarge)
-                Text("Just your name to start. It takes five seconds.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                OutlinedTextField(name, { name = it }, label = { Text("Your name") }, singleLine = true, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(phone, { phone = it }, label = { Text("Phone (optional)") }, singleLine = true, shape = RoundedCornerShape(14.dp),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone), modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(email, { email = it }, label = { Text("Email (optional)") }, singleLine = true, shape = RoundedCornerShape(14.dp),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), modifier = Modifier.fillMaxWidth())
-                if (msg.isNotEmpty()) Text(msg, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
-                Button(
-                    modifier = Modifier.fillMaxWidth().height(54.dp).clip(RoundedCornerShape(27.dp)).background(Brush.horizontalGradient(com.travelmate.app.ui.theme.Brand.GoldGradient)),
-                    shape = RoundedCornerShape(27.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent, contentColor = Color(0xFF1A1405)),
-                    onClick = {
-                        scope.launch {
-                            try { repo.saveProfile(name, phone, email); Welcome.markDone(ctx); onDone() }
-                            catch (e: Exception) { msg = e.message ?: "Could not save. Please try again." }
-                        }
-                    },
-                ) { Text("Continue", fontSize = 17.sp, fontWeight = FontWeight.SemiBold) }
-                TextButton(modifier = Modifier.fillMaxWidth(), onClick = { Welcome.markDone(ctx); onDone() }) { Text("Skip for now") }
-                Text(
-                    "Saved on this phone only, in the encrypted database. A travel group sees them only if you join one, and you choose what it sees. You can change them later from your name on Home.",
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                if (step == 2) {
+                    Text("Where are you going?", style = MaterialTheme.typography.titleLarge)
+                    Text("Pick the country and the app gets its language and map ready, so they work with no signal. It downloads on Wi-Fi.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    CountryPicker(country, "Pick a country") { country = it.lowercase() }
+                    Button(
+                        enabled = country.isNotBlank(),
+                        modifier = Modifier.fillMaxWidth().height(54.dp).clip(RoundedCornerShape(27.dp)).background(Brush.horizontalGradient(com.travelmate.app.ui.theme.Brand.GoldGradient)),
+                        shape = RoundedCornerShape(27.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent, contentColor = Color(0xFF1A1405), disabledContainerColor = Color.Transparent, disabledContentColor = Color(0x661A1405)),
+                        onClick = {
+                            scope.launch {
+                                // the trip is made from the country alone; the language pack and map download in the background (it keeps going when the app is closed)
+                                // Translate starts on English to the language of this country, so the first tap on the mic already makes sense
+                                runCatching {
+                                    com.travelmate.app.logic.FirstPair.tripLanguage(country)?.let { code ->
+                                        val e = ctx.applicationContext.getSharedPreferences("tm_pairs", Context.MODE_PRIVATE).edit()
+                                        com.travelmate.app.logic.FirstPair.keys.forEach { k -> e.putString("$k.from", com.travelmate.app.lang.LangData.BASE).putString("$k.to", code) }
+                                        e.putString("recent", code).putBoolean("first.done", true).apply()
+                                    }
+                                }
+                                runCatching {
+                                    val store = com.travelmate.app.data.TripStore(ctx)
+                                    val trip = com.travelmate.app.logic.Trip(id = store.newId(), name = "Trip to " + com.travelmate.app.lang.LangData.countryName(country), country = country, createdAt = System.currentTimeMillis())
+                                    val saved = com.travelmate.app.data.TripActions.save(ctx, db, store, trip, makeActive = true)
+                                    com.travelmate.app.getready.GetReadyWorker.start(ctx, saved.id, emptySet(), OfflinePrefs.wifiOnly(ctx))
+                                }
+                                Welcome.markDone(ctx); onDone()
+                            }
+                        },
+                    ) { Text("Get me ready", fontSize = 17.sp, fontWeight = FontWeight.SemiBold) }
+                    TextButton(modifier = Modifier.fillMaxWidth(), onClick = { Welcome.markDone(ctx); onDone() }) { Text("Not now") }
+                } else {
+                    Text("Let's get you set up", style = MaterialTheme.typography.titleLarge)
+                    Text("Just your name. You can add a phone or email later in My details.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    OutlinedTextField(name, { name = it }, label = { Text("Your name") }, singleLine = true, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth())
+                    if (msg.isNotEmpty()) Text(msg, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                    Button(
+                        modifier = Modifier.fillMaxWidth().height(54.dp).clip(RoundedCornerShape(27.dp)).background(Brush.horizontalGradient(com.travelmate.app.ui.theme.Brand.GoldGradient)),
+                        shape = RoundedCornerShape(27.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent, contentColor = Color(0xFF1A1405)),
+                        onClick = {
+                            scope.launch {
+                                try { repo.saveProfile(name, "", ""); step = 2 }
+                                catch (e: Exception) { msg = e.message ?: "Could not save. Please try again." }
+                            }
+                        },
+                    ) { Text("Continue", fontSize = 17.sp, fontWeight = FontWeight.SemiBold) }
+                    TextButton(modifier = Modifier.fillMaxWidth(), onClick = { Welcome.markDone(ctx); onDone() }) { Text("Skip for now") }
+                    Text("Saved on this phone only, encrypted.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
         com.travelmate.app.ui.theme.BrandFooter(Modifier.offset(y = (-24).dp))

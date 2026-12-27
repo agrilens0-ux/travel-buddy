@@ -27,7 +27,7 @@ class NavLayoutTest {
     }
 
     @Test fun menuHasTheFivePlainHeadings() {
-        assertEquals(listOf("Me", "Safety and backup", "Offline Center", "Settings", "Help and support"), MoreMenuData.sections.map { it.first })
+        assertEquals(listOf("Me", "Safety and backup", "Travel tools", "Settings", "Help and support"), MoreMenuData.sections.map { it.first })
         // every page the old Menu had is still reachable, and so are the new ones and the Help pages
         listOf("Notes", "Languages", "Essentials", "Time", "Intel", "Travels", "SOS", "Safety", "Vault", "Privacy", "Settings", "MyDetails",
             "Offline", "AllSettings", "Help", "HelpHowTo", "HelpPrivacy", "HelpTerms", "HelpAbout", "HelpCredits", "HelpReport")
