@@ -107,6 +107,7 @@ import com.travelmate.app.ui.theme.touchTarget
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.first
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
@@ -207,6 +208,14 @@ fun MapScreen(maps: MapOffline, country: String?, pinDao: PinDao, onTakeMeBack: 
     var areaSets by remember { mutableStateOf(areaStore.all()) }
     suspend fun refresh() { areas = runCatching { maps.list() }.getOrDefault(emptyList()); areaSets = areaStore.all() }
     LaunchedEffect(Unit) { refresh() }
+    // the first time the map opens it starts where the traveller is (last known position), else at the saved hotel, not on the whole world
+    LaunchedEffect(map) {
+        val m = map ?: return@LaunchedEffect
+        if (rememberedCamera != null) return@LaunchedEffect
+        val at = Where.lastKnown(ctx)?.let { LatLng(it.lat, it.lon) }
+            ?: runCatching { pinDao.all().first().firstOrNull { it.home } }.getOrNull()?.let { LatLng(it.lat, it.lon) }
+        if (at != null) m.moveCamera(CameraUpdateFactory.newLatLngZoom(at, 12.0))
+    }
     LaunchedEffect(progress) { if (progress.startsWith("Saved") || progress.startsWith("Stopped")) refresh() }
 
     val mapView = remember { MapView(ctx) }

@@ -152,9 +152,10 @@ fun DirectionsCard(pins: List<Pin>, route: Route?, onRoute: (Route?) -> Unit, on
         else if (spokenStep != p.stepIndex) { spokenStep = p.stepIndex; speak("In ${Routing.distanceText(p.toNextM)}, $text", "en") }
     }
 
+    // nothing to preview yet (no route, no saved place, no destination): show nothing instead of a card that only explains itself
+    if (route == null && pins.isEmpty() && dest == null) return
     AppCard(title = "Route preview") {
         if (route == null) {
-            if (pins.isEmpty() && dest == null) Text("Search a saved place above, or save one with Save Place, then ask for a route to it.", style = MaterialTheme.typography.bodyMedium)
             if (pins.isNotEmpty()) LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(pins.sortedByDescending { it.home }, key = { "route-pin${it.id}" }) { p ->
                     FilterChip(selected = dest?.name == p.name, onClick = { dest = RouteRequest(p.name, p.lat, p.lon) }, label = { Text((if (p.home) "★ " else "") + p.name, maxLines = 1) })
