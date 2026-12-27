@@ -3,6 +3,7 @@ package com.travelmate.app.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -181,20 +182,24 @@ fun PastConversationsCard(
     )
     AppCard(title = "${ConvSummary.kindName(kind)} history") {
         if (list.isEmpty()) Text("Nothing yet. When you press End and save, the conversation is kept here.", style = MaterialTheme.typography.bodySmall)
-        else TextButton(onClick = { confirmAll = true }) { Text("Delete all ${ConvSummary.kindName(kind)} history") }
         list.forEach { c ->
             Column(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("${fmt.format(Date(c.endedAt))} · ${LangData.name(c.lang)} · ${c.lines.size} line${if (c.lines.size == 1) "" else "s"}", style = MaterialTheme.typography.titleSmall)
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    TextButton(onClick = { open = if (open == c.id) null else c.id }) { Text(if (open == c.id) "Hide" else "Open") }
-                    TextButton(onClick = { summarise = c }) { Text("Save to Notes") }
-                    TextButton(onClick = { store.delete(c.id); if (open == c.id) open = null; bump++ }) { Text("Delete") }
-                }
-                if (open == c.id) c.lines.forEach { l ->
-                    ConvLineBubble(l, LangData.name(c.lang), onSpeak = if (l.mine && onSpeak != null) ({ onSpeak(l.translated, c.lang) }) else null)
+                // one main action: tap a past conversation to open it
+                Text("${fmt.format(Date(c.endedAt))} · ${LangData.name(c.lang)} · ${c.lines.size} line${if (c.lines.size == 1) "" else "s"}", style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp).clickable { open = if (open == c.id) null else c.id }.padding(vertical = 12.dp))
+                if (open == c.id) {
+                    c.lines.forEach { l ->
+                        ConvLineBubble(l, LangData.name(c.lang), onSpeak = if (l.mine && onSpeak != null) ({ onSpeak(l.translated, c.lang) }) else null)
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        TextButton(onClick = { summarise = c }) { Text("Save to Notes") }
+                        TextButton(onClick = { store.delete(c.id); if (open == c.id) open = null; bump++ }) { Text("Delete") }
+                        TextButton(onClick = { open = null }) { Text("Hide") }
+                    }
                 }
             }
         }
+        if (list.size > 1) TextButton(onClick = { confirmAll = true }) { Text("Delete all ${ConvSummary.kindName(kind)} history") }
     }
 }
 
