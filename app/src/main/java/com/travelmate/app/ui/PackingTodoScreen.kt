@@ -78,6 +78,7 @@ fun PackingScreen(db: AppDb) {
     var kind by remember { mutableStateOf(Packing.PACK) }
     var newText by remember { mutableStateOf("") }
     var msg by remember { mutableStateOf("") }
+    var more by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<PackingItem?>(null) }
     var tplName by remember { mutableStateOf("") }
     val askNotify = rememberNotifyAsker()
@@ -137,7 +138,7 @@ fun PackingScreen(db: AppDb) {
                                 tick++
                             }
                         }, modifier = Modifier.touchTarget()) { Text(if (mine.isEmpty()) "Suggest my list" else "Add missing suggestions") }
-                        if (mine.isNotEmpty()) OutlinedButton(onClick = { scope.launch { dao.uncheckAll(kind); tick++ } }, modifier = Modifier.touchTarget()) { Text("Untick all") }
+                        if (mine.isNotEmpty() && more) OutlinedButton(onClick = { scope.launch { dao.uncheckAll(kind); tick++ } }, modifier = Modifier.touchTarget()) { Text("Untick all") }
                     }
                 } else {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -157,7 +158,7 @@ fun PackingScreen(db: AppDb) {
                                 tick++
                             }
                         }, modifier = Modifier.touchTarget()) { Text(if (mine.isEmpty()) "Add the standard tasks" else "Add missing tasks") }
-                        if (mine.isNotEmpty()) OutlinedButton(onClick = { scope.launch { dao.uncheckAll(kind); tick++ } }, modifier = Modifier.touchTarget()) { Text("Untick all") }
+                        if (mine.isNotEmpty() && more) OutlinedButton(onClick = { scope.launch { dao.uncheckAll(kind); tick++ } }, modifier = Modifier.touchTarget()) { Text("Untick all") }
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -167,7 +168,8 @@ fun PackingScreen(db: AppDb) {
                 if (msg.isNotEmpty()) Text(msg, style = MaterialTheme.typography.bodySmall)
             }
         }
-        if (kind == Packing.PACK && mine.isNotEmpty()) item {
+        item { TextButton(onClick = { more = !more }, modifier = Modifier.touchTarget()) { Text(if (more) "Fewer options" else "More: luggage weight, templates, clear list") } }
+        if (kind == Packing.PACK && mine.isNotEmpty() && more) item {
             val t = PackPlan.totals(mine.map { metaOf(it) })
             AppCard(title = "Luggage weight") {
                 Text("Cabin ${PackPlan.kg(t.cabinG)}  |  Checked ${PackPlan.kg(t.checkedG)}  |  Total ${PackPlan.kg(t.totalG)}", style = MaterialTheme.typography.titleSmall)
@@ -183,7 +185,7 @@ fun PackingScreen(db: AppDb) {
                 HintText("Type the allowance on YOUR ticket: it differs by airline and fare, so the app does not assume one.")
             }
         }
-        if (kind == Packing.PACK) item {
+        if (kind == Packing.PACK && more) item {
             AppCard(title = "Templates") {
                 HintText("Save this list to use on another trip, or load one you saved.")
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -250,7 +252,7 @@ fun PackingScreen(db: AppDb) {
                 }
             }
         }
-        if (mine.isNotEmpty()) item {
+        if (mine.isNotEmpty() && more) item {
             TextButton(onClick = { scope.launch { mine.forEach { TaskReminders.cancel(ctx, it.id); store.unlink(LinkKind.PACKING, it.id); ready.putMeta(PackPlan.metaKey(trip.id, it.kind, it.text), null); dao.delete(it) }; tick++ } }, modifier = Modifier.touchTarget()) { Text("Clear this list") }
         }
     }
