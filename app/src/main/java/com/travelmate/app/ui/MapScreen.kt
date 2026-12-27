@@ -634,7 +634,7 @@ fun MapScreen(maps: MapOffline, country: String?, pinDao: PinDao, onTakeMeBack: 
 
         // ---------------- Offline Map panel ----------------
         if (panel == Panel.OFFLINE) item {
-            AppCard(title = "Offline Map (works with no signal)") {
+            AppCard(title = "Save this area for offline") { var moreOpts by remember { mutableStateOf(false) }
                 val b = view
                 val maxZ = b?.let { MapMath.bestMaxZoom(it.longitudeWest, it.latitudeSouth, it.longitudeEast, it.latitudeNorth) }
                 val tiles = if (b != null && maxZ != null) MapMath.tileCount(b.longitudeWest, b.latitudeSouth, b.longitudeEast, b.latitudeNorth, MapMath.MIN_ZOOM, maxZ) else 0L
@@ -646,16 +646,16 @@ fun MapScreen(maps: MapOffline, country: String?, pinDao: PinDao, onTakeMeBack: 
                     Button(onClick = { saveAround(hotel) }, enabled = percent < 0, modifier = Modifier.fillMaxWidth().touchTarget()) { Text("Save area around ${hotel.name}", maxLines = 2) }
                     HintText("One tap, about 4 km wide. Or choose another area below.")
                 }
-                Text("Saves what the map shows now. Zoom in on the city or district you need.", style = MaterialTheme.typography.bodyMedium)
+                Text("Keeps the map you see now on this phone, so it works with no signal. Zoom in on the city or district first.", style = MaterialTheme.typography.bodyMedium)
                 OutlinedTextField(name, { name = it }, singleLine = true, label = { Text("Name (e.g. Hanoi centre)") }, modifier = Modifier.fillMaxWidth())
                 when {
                     b == null -> HintText("Map is loading…")
                     maxZ == null -> Text("This view is too large for one download. Zoom in on one city or district.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                     else -> Text("Estimated size: up to about ${MapMath.mb(estimate)} (an estimate; the real size is shown when it finishes). Detail level $maxZ.", style = MaterialTheme.typography.bodySmall)
                 }
-                Text("Free space on this phone: ${FreeSpace.mb(free)} MB" + if (!roomOk && maxZ != null) ". Not enough room: free some space first." else "",
+                if (moreOpts || (!roomOk && maxZ != null)) Text("Free space on this phone:${FreeSpace.mb(free)} MB" + if (!roomOk && maxZ != null) ". Not enough room: free some space first." else "",
                     style = MaterialTheme.typography.bodySmall, color = if (roomOk) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error)
-                LabeledCheck(mobileData, { mobileDataState = it; OfflinePrefs.setWifiOnly(ctx, !it) }, "Allow mobile data for map downloads")
+                if (moreOpts || !onWifi()) LabeledCheck(mobileData, { mobileDataState = it; OfflinePrefs.setWifiOnly(ctx, !it) }, "Allow mobile data for map downloads")
                 Button(
                     enabled = maxZ != null && roomOk && percent < 0, modifier = Modifier.fillMaxWidth().touchTarget(),
                     onClick = {
@@ -672,7 +672,7 @@ fun MapScreen(maps: MapOffline, country: String?, pinDao: PinDao, onTakeMeBack: 
                         }
                     },
                 ) { Text("Download this area") }
-                if (percent >= 0) LinearProgressIndicator(progress = { percent / 100f }, modifier = Modifier.fillMaxWidth())
+                TextButton(onClick = { moreOpts = !moreOpts }, modifier = Modifier.touchTarget()) { Text(if (moreOpts) "Fewer options" else "More options") }; if (percent >= 0) LinearProgressIndicator(progress = { percent / 100f }, modifier = Modifier.fillMaxWidth())
                 if (progress.isNotEmpty()) Text(progress, style = MaterialTheme.typography.bodySmall)
             }
         }
@@ -725,7 +725,7 @@ fun MapScreen(maps: MapOffline, country: String?, pinDao: PinDao, onTakeMeBack: 
         item {
             val total = areas.sumOf { it.bytes }
             SectionTitle("Saved Maps (Offline)" + if (areas.isNotEmpty()) " · ${areas.size}, ${MapMath.mb(total)}" else "")
-            if (areas.isEmpty()) HintText("Nothing saved yet. Open Offline Map to download the area you need.")
+            if (areas.isEmpty()) HintText("Nothing saved yet. Tap Offline Map above to save the area you need.")
         }
         items(local, key = { "area${it.region.id}" }) { a -> AreaRow(a, scope, maps, areaStore, areaSets.firstOrNull { s -> s.name == a.name }?.places?.size ?: 0) { refresh() } }
 
