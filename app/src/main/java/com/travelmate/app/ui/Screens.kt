@@ -527,6 +527,32 @@ fun ExpensesScreen(
           }
         }
         if (mode == "Settle") item {
+          val transfers = Splitter.settle(items)
+          com.travelmate.app.ui.theme.AppCard(title = "Who pays whom") {
+            com.travelmate.app.ui.theme.HintText(com.travelmate.app.logic.SettleText.SHORT_LIST)
+            if (transfers.isEmpty()) Text("Everyone is even.")
+            transfers.forEach { t ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text("${t.from} pays ${t.to}  ${Splitter.format(t.amountMinor)} ${t.currency}", Modifier.weight(1f))
+                    // Records the repayment, so the debt is cleared and the list stays accurate. It is not counted as spending.
+                    TextButton(onClick = {
+                        scope.launch {
+                            dao.insert(Expense(title = "${t.from} paid ${t.to} back", amountMinor = t.amountMinor, currency = t.currency,
+                                category = com.travelmate.app.logic.Insights.SETTLEMENT, paidBy = t.from, participants = t.to,
+                                dateMillis = System.currentTimeMillis(), business = false,
+                                // the repayment goes under the folder being settled, so it clears that heading's debts and no other
+                                ledger = com.travelmate.app.logic.Ledgers.stored(selected ?: formLedger)))
+                        }
+                    }) { Text("Mark paid") }
+                }
+            }
+            if (groupDb != null) TextButton(modifier = Modifier.defaultMinSize(minHeight = 48.dp), onClick = { onOpen("Money", "Group") }) { Text("Friends without the app? Split a bill") }
+            if (transfers.isNotEmpty()) androidx.compose.material3.FilledTonalButton(modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp), onClick = {
+                sendNote = com.travelmate.app.ui.shareMessage(ctx, com.travelmate.app.logic.SettleMessage.build(selected ?: "all folders", com.travelmate.app.logic.SettleMessage.lines(transfers)), "Settling up") ?: ""
+            }) { Text("Send a reminder message") }
+          }
+        }
+        if (mode == "Settle") item {
             val ins = com.travelmate.app.logic.Insights
             val settings = com.travelmate.app.logic.Allowance.decode(allowText)
             val today = java.time.LocalDate.now()
@@ -542,7 +568,7 @@ fun ExpensesScreen(
                     color = if (st.over) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
                 st.overCaps.forEach { (c, v, cap) -> Text("${c.label} is over its limit: ${money(v)} of ${money(cap)}", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             }
-            TextButton(onClick = { showAllow = !showAllow }) { Text(if (settings.enabled) "Change daily allowance" else "Set a daily allowance (per-diem)") }
+            TextButton(onClick = { showAllow = !showAllow }) { Text(if (showAllow) "Hide daily allowance" else "More: daily allowance") }
             if (showAllow) {
                 Text("In $home. Leave a box empty for no limit.", style = MaterialTheme.typography.bodySmall)
                 OutlinedTextField(dailyIn, { dailyIn = it }, label = { Text("Per day") }, modifier = Modifier.fillMaxWidth())
@@ -567,32 +593,6 @@ fun ExpensesScreen(
                 Text("Each person's share", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
                 people.forEach { (n, v) -> Text("$n: ${money(v)}", style = MaterialTheme.typography.bodySmall) }
             }
-          }
-        }
-        if (mode == "Settle") item {
-          val transfers = Splitter.settle(items)
-          com.travelmate.app.ui.theme.AppCard(title = "Who pays whom") {
-            com.travelmate.app.ui.theme.HintText(com.travelmate.app.logic.SettleText.SHORT_LIST)
-            if (transfers.isEmpty()) Text("Everyone is even.")
-            transfers.forEach { t ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text("${t.from} pays ${t.to}  ${Splitter.format(t.amountMinor)} ${t.currency}", Modifier.weight(1f))
-                    // Records the repayment, so the debt is cleared and the list stays accurate. It is not counted as spending.
-                    TextButton(onClick = {
-                        scope.launch {
-                            dao.insert(Expense(title = "${t.from} paid ${t.to} back", amountMinor = t.amountMinor, currency = t.currency,
-                                category = com.travelmate.app.logic.Insights.SETTLEMENT, paidBy = t.from, participants = t.to,
-                                dateMillis = System.currentTimeMillis(), business = false,
-                                // the repayment goes under the folder being settled, so it clears that heading's debts and no other
-                                ledger = com.travelmate.app.logic.Ledgers.stored(selected ?: formLedger)))
-                        }
-                    }) { Text("Mark paid") }
-                }
-            }
-            if (groupDb != null) TextButton(modifier = Modifier.defaultMinSize(minHeight = 48.dp), onClick = { onOpen("Money", "Group") }) { Text("Friends without the app? Split a bill") }
-            if (transfers.isNotEmpty()) androidx.compose.material3.FilledTonalButton(modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp), onClick = {
-                sendNote = com.travelmate.app.ui.shareMessage(ctx, com.travelmate.app.logic.SettleMessage.build(selected ?: "all folders", com.travelmate.app.logic.SettleMessage.lines(transfers)), "Settling up") ?: ""
-            }) { Text("Send a reminder message") }
           }
         }
         // ---- expense report for whoever reimburses you ----
