@@ -127,6 +127,8 @@ fun TalkPage(
     var showPhrases by remember { mutableStateOf(false) }
     var showSos by remember { mutableStateOf(false) }
     var notice by remember { mutableStateOf<String?>(null) }
+    var showChecks by remember { mutableStateOf(false) }
+    var showMore by remember { mutableStateOf(false) }
     var ended by remember { mutableStateOf<com.travelmate.app.data.PastConversation?>(null) }
     var pastRefresh by remember { mutableStateOf(0) }
 
@@ -274,8 +276,12 @@ fun TalkPage(
                     colors = ButtonDefaults.buttonColors(containerColor = Brand.Gold, contentColor = Color(0xFF1A1405)),
                 ) { Icon(Icons.Filled.PlayArrow, null); Text("  Start Conversation", style = MaterialTheme.typography.titleMedium) }
 
-                // honest checklist
-                Surface(shape = MaterialTheme.shapes.medium, color = Brand.Obsidian.copy(alpha = 0.45f), border = BorderStroke(1.dp, Brand.Gold.copy(alpha = 0.2f)), modifier = Modifier.fillMaxWidth()) {
+                // only a problem is shown up front; the full checklist is one tap away
+                val voiceProblem = fromReady == false || toReady == false
+                if (voiceProblem) Text("No ${listOfNotNull(pair.from.takeIf { fromReady == false }, pair.to.takeIf { toReady == false }).joinToString(" or ") { LangData.name(it) }} voice on this phone, so translations are shown but not spoken.",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
+                TextButton(onClick = { showChecks = !showChecks }, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) { Text(if (showChecks) "Hide checks" else "Check voices and offline use") }
+                if (showChecks) Surface(shape = MaterialTheme.shapes.medium, color = Brand.Obsidian.copy(alpha = 0.45f), border = BorderStroke(1.dp, Brand.Gold.copy(alpha = 0.2f)), modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(Space.M), verticalArrangement = Arrangement.spacedBy(Space.S)) {
                         CheckRow(true, "Translation as you speak", "The words appear and are translated while you talk, then the finished translation replaces them.")
                         val voiceOk = fromReady == true && toReady == true
@@ -308,6 +314,9 @@ fun TalkPage(
 
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.S), verticalArrangement = Arrangement.spacedBy(Space.S)) {
             AssistChip(enabled = !working && talkLines.isNotEmpty(), onClick = { endTalk() }, label = { Text("End and save") }, leadingIcon = { Icon(Icons.Filled.Save, null, Modifier.size(18.dp)) })
+            AssistChip(onClick = { showMore = !showMore }, label = { Text(if (showMore) "Fewer options" else "More options") })
+        }
+        if (showMore) FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.S), verticalArrangement = Arrangement.spacedBy(Space.S)) {
             FilterChip(selected = ChatUi.autoSpeak, onClick = { ChatUi.autoSpeak = !ChatUi.autoSpeak }, label = { Text("Speak aloud") })
             FilterChip(selected = ChatUi.slow, onClick = { ChatUi.slow = !ChatUi.slow }, label = { Text("Slow voice") })
             AssistChip(
