@@ -144,8 +144,9 @@ fun SafetyScreen(db: AppDb, lang: LangManager, pins: PinStore, country: String?,
     )
 
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
-    // position of the "Encrypted backup" card: header, emergency numbers, 3 check cards, help card, contact form, then one row per contact
-    val backupIndex = (if (more) 7 else 5) + contacts.size
+    // position of the "Encrypted backup" card: it comes right after the header (and the emergency numbers card when More is open)
+    val backupIndex = if (more) 2 else 1          // header, (emergency numbers), then the backup card
+
     LazyColumn(state = listState, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { com.travelmate.app.ui.theme.ScreenHeader("Backup and security", "Backup, safety copies, PIN and emergency contacts", com.travelmate.app.ui.theme.PageIcons.Safety) }
         // ---------------- emergency numbers ----------------
@@ -166,9 +167,33 @@ fun SafetyScreen(db: AppDb, lang: LangManager, pins: PinStore, country: String?,
             }
         }
 
-        if (!decoy) item { CrashReportCard() }
-        if (!decoy) item { ReminderCheckCard(db) }
-        if (!decoy) item { BackupCheckCard() }
+        // ---------------- backup first: it is what this page is for ----------------
+        if (!decoy) {
+            // ---------------- backup ----------------
+            item {
+              com.travelmate.app.ui.theme.AppCard(title = "Encrypted backup") {
+                com.travelmate.app.ui.theme.HintText(
+                    "Saves expenses, schedule, passwords and contacts into one password-protected file that you keep " +
+                        "(USB stick, another device). If your phone is lost, restore it on a new phone. Nothing is sent online.",
+                )
+                var remind by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(com.travelmate.app.backup.BackupInfo.remindersOn(ctx)) }
+                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    Text("Remind me to back up (after a week with no backup, then every two weeks)", style = androidx.compose.material3.MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                    androidx.compose.material3.Switch(checked = remind, onCheckedChange = { remind = it; com.travelmate.app.backup.BackupInfo.setRemindersOn(ctx, it) })
+                }
+                OutlinedTextField(backupPass, { backupPass = it }, label = { Text("Backup password (min ${BackupCrypto.MIN_PASSWORD} characters)") },
+                    visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = {
+                        if (backupPass.length < BackupCrypto.MIN_PASSWORD) backupMsg = "Password must be at least ${BackupCrypto.MIN_PASSWORD} characters."
+                        else exportLauncher.launchExternal("travelmate-backup.tmb")
+                    }) { Text("Create backup") }
+                    Button(onClick = { importLauncher.launchExternal(arrayOf("*/*")) }) { Text("Restore backup") }
+                }
+                if (backupMsg.isNotEmpty()) Text(backupMsg, style = MaterialTheme.typography.bodySmall)
+              }
+            }
+        }
 
         // ---------------- help card ----------------
         if (more) item {
@@ -222,31 +247,6 @@ fun SafetyScreen(db: AppDb, lang: LangManager, pins: PinStore, country: String?,
         }
 
         if (!decoy) {
-            // ---------------- backup ----------------
-            item {
-              com.travelmate.app.ui.theme.AppCard(title = "Encrypted backup") {
-                com.travelmate.app.ui.theme.HintText(
-                    "Saves expenses, schedule, passwords and contacts into one password-protected file that you keep " +
-                        "(USB stick, another device). If your phone is lost, restore it on a new phone. Nothing is sent online.",
-                )
-                var remind by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(com.travelmate.app.backup.BackupInfo.remindersOn(ctx)) }
-                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                    Text("Remind me to back up (after a week with no backup, then every two weeks)", style = androidx.compose.material3.MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                    androidx.compose.material3.Switch(checked = remind, onCheckedChange = { remind = it; com.travelmate.app.backup.BackupInfo.setRemindersOn(ctx, it) })
-                }
-                OutlinedTextField(backupPass, { backupPass = it }, label = { Text("Backup password (min ${BackupCrypto.MIN_PASSWORD} characters)") },
-                    visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = {
-                        if (backupPass.length < BackupCrypto.MIN_PASSWORD) backupMsg = "Password must be at least ${BackupCrypto.MIN_PASSWORD} characters."
-                        else exportLauncher.launchExternal("travelmate-backup.tmb")
-                    }) { Text("Create backup") }
-                    Button(onClick = { importLauncher.launchExternal(arrayOf("*/*")) }) { Text("Restore backup") }
-                }
-                if (backupMsg.isNotEmpty()) Text(backupMsg, style = MaterialTheme.typography.bodySmall)
-              }
-            }
-
             // ---------------- automatic safety copies ----------------
             if (more) item {
                 var snaps by remember { mutableStateOf(com.travelmate.app.backup.Snapshots.list(ctx)) }
@@ -335,6 +335,10 @@ fun SafetyScreen(db: AppDb, lang: LangManager, pins: PinStore, country: String?,
             }
 
             // ---------------- erase all data (real session only; the decoy never shows it) ----------------
+            if (!decoy) item { CrashReportCard() }
+            if (!decoy) item { ReminderCheckCard(db) }
+            if (!decoy) item { BackupCheckCard() }
+            // checks and old crash notes sit low on the page: useful, but not why people come here
             if (EraseAll.available(decoy)) item { EraseAllCard(db, pins, onBackupFirst = { scope.launch { listState.animateScrollToItem(backupIndex) } }) }
         }
         if (!more) item { TextButton(onClick = { more = true }, modifier = Modifier.fillMaxWidth()) { Text("More: emergency numbers, help card, safety copies") } }
