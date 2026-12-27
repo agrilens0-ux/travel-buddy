@@ -100,6 +100,7 @@ fun GuideScreen(settings: AiSettings, gateway: AiGateway, country: String?, even
     val online by rememberOnline()
     val savedAnswers by AppDb.get(ctx).aiCache().guideAnswers().collectAsState(initial = emptyList())
     var planMode by remember { mutableStateOf(false) }
+    var moreOpts by remember { mutableStateOf(false) }
     var question by remember { mutableStateOf("") }
     var city by remember { mutableStateOf("") }
     // planner fields
@@ -282,11 +283,14 @@ fun GuideScreen(settings: AiSettings, gateway: AiGateway, country: String?, even
                         OutlinedTextField(end, { end = it }, label = { Text("End") }, modifier = Modifier.weight(1f))
                     }
                     OutlinedTextField(interests, { interests = it }, label = { Text("Interests, e.g. food, old buildings") }, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(budget, { budget = it }, label = { Text("Budget for the day (optional)") }, keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
-                    Row { listOf("Relaxed", "Balanced", "Packed").forEach { p -> TextButton(onClick = { pace = p }) { Text(if (pace == p) "● $p" else p) } } }
-                    OutlinedTextField(group, { group = it }, label = { Text("Who is with you (optional)") }, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(busy, { busy = it }, label = { Text("Busy times, e.g. meeting 15:00-17:00") }, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(notes, { notes = it }, label = { Text("Anything else (optional)") }, modifier = Modifier.fillMaxWidth())
+                    TextButton(onClick = { moreOpts = !moreOpts }) { Text(if (moreOpts) "Fewer options" else "More options") }
+                    if (moreOpts) {
+                        OutlinedTextField(budget, { budget = it }, label = { Text("Budget for the day (optional)") }, keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
+                        Row { listOf("Relaxed", "Balanced", "Packed").forEach { p -> TextButton(onClick = { pace = p }) { Text(if (pace == p) "● $p" else p) } } }
+                        OutlinedTextField(group, { group = it }, label = { Text("Who is with you (optional)") }, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(busy, { busy = it }, label = { Text("Busy times, e.g. meeting 15:00-17:00") }, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(notes, { notes = it }, label = { Text("Anything else (optional)") }, modifier = Modifier.fillMaxWidth())
+                    }
                 }
                 if (!cameraMode) Button(enabled = !working && pending == null, onClick = { prepare() }) { Text("Review before sending") }
               }
