@@ -57,6 +57,7 @@ fun SettingsScreen(settings: AiSettings, gateway: AiGateway) {
     var priceOut by remember { mutableStateOf(settings.priceOut(provider).takeIf { it > 0 }?.toString() ?: "") }
     var providerMenu by remember { mutableStateOf(false) }
     var modelMenu by remember { mutableStateOf(false) }
+    var more by remember { mutableStateOf(false) }
 
     val hasKey = remember(tick, provider) { settings.hasKey(provider) }
     val hint = remember(tick, provider) { settings.keyHint(provider) }
@@ -194,7 +195,8 @@ fun SettingsScreen(settings: AiSettings, gateway: AiGateway) {
         }
 
         // ---------------- economy ----------------
-        item {
+        if (!more) item { TextButton(onClick = { more = true }, modifier = Modifier.fillMaxWidth()) { Text("More: economy mode and monthly limits") } }
+        if (more) item {
             var economy by remember { mutableStateOf(settings.economy) }
             AppCard(title = "Use as little as possible") {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
@@ -209,7 +211,7 @@ fun SettingsScreen(settings: AiSettings, gateway: AiGateway) {
         }
 
         // ---------------- limits and usage ----------------
-        item {
+        if (more) item {
             var cap by remember { mutableStateOf(settings.tokenCap) }
             var usd by remember { mutableStateOf(settings.capUsd) }
             var used by remember(tick) { mutableStateOf(settings.usedTokens()) }

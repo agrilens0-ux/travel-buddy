@@ -51,6 +51,7 @@ fun SosScreen(db: AppDb, country: String?, onOpen: (String, String) -> Unit, dec
     val loc = rememberFix(active = true, stopAfterFix = true)
     val fix by loc.fix
     var editing by remember { mutableStateOf(false) }
+    var more by remember { mutableStateOf(false) }
     var draft by remember { mutableStateOf(MedicalCard()) }
     var msg by remember { mutableStateOf("") }
     // with no mobile network the app only knows the phone's home region, so offer the numbers of the active trip's country too
@@ -120,8 +121,8 @@ fun SosScreen(db: AppDb, country: String?, onOpen: (String, String) -> Unit, dec
             }
         }
 
-        // ---- safety check-in ----
-        item {
+        // ---- safety check-in (stays visible while one is running) ----
+        if (more || checkIn != null) item {
             val ci = checkIn
             val who = contacts.firstOrNull { it.id == (ci?.contactId ?: pickContact) } ?: contacts.firstOrNull()
             var featureOn by remember { mutableStateOf(com.travelmate.app.docs.CheckIn.enabled(ctx)) }
@@ -223,8 +224,9 @@ fun SosScreen(db: AppDb, country: String?, onOpen: (String, String) -> Unit, dec
             }
         }
 
-        // ---- lost passport ----
-        item {
+        // ---- more: lost passport, lost phone ----
+        if (!more) item { TextButton(onClick = { more = true }, modifier = Modifier.fillMaxWidth()) { Text("More: check-in, lost passport, lost phone") } }
+        if (more) item {
             AppCard(title = "If you lose your passport") {
                 SosLogic.lostPassportSteps.forEachIndexed { i, s -> Text("${i + 1}. $s", style = MaterialTheme.typography.bodyMedium) }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -234,7 +236,7 @@ fun SosScreen(db: AppDb, country: String?, onOpen: (String, String) -> Unit, dec
             }
         }
         // ---- lost phone ----
-        item {
+        if (more) item {
             var lostOn by remember { mutableStateOf(prepPrefs.getBoolean("show", true)) }
             AppCard(title = "If my phone is lost or stolen") {
                 Row(verticalAlignment = Alignment.CenterVertically) {
