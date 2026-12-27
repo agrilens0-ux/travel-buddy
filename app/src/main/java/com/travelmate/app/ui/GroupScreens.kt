@@ -180,6 +180,14 @@ private fun GroupHome(db: AppDb, groups: List<TravelGroup>, profile: Profile?, o
     var panel by rememberSaveable { mutableStateOf<String?>(null) }
     val shownPanel = panel ?: if (groups.isEmpty()) "start" else null
     // the Split a bill card starts in the trip's currency, else the last one used, else home
+    // a friend who copied the invitation message (from WhatsApp, Telegram, SMS...) just opens this page and taps Join
+    val clipInvite = remember(profile != null) {
+        if (profile == null) null else runCatching {
+            val cm = ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+            val text = cm.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(ctx)?.toString().orEmpty()
+            com.travelmate.app.logic.GroupInvite.decode(text)?.let { text to it }
+        }.getOrNull()
+    }
     val splitHome = remember { com.travelmate.app.money.RateStore(ctx).homeCurrency }
     val splitTrip = remember { com.travelmate.app.data.TripStore(ctx).active()?.country?.let { com.travelmate.app.logic.CurrencyLogic.currencyOf(it) } }
     val splitCurrency = remember { com.travelmate.app.logic.CurrencyPick.initial(splitTrip, com.travelmate.app.money.LedgerStore(ctx).lastCurrency, null, splitHome) }
@@ -192,6 +200,24 @@ private fun GroupHome(db: AppDb, groups: List<TravelGroup>, profile: Profile?, o
             AppCard(title = "First, your name") {
                 Text("To travel in a group, the app needs your name and makes your unique ID. It takes a few seconds.", style = MaterialTheme.typography.bodyMedium)
                 Button(onClick = { onOpen("More", "MyDetails") }) { Text("Add my details") }
+            }
+        }
+        clipInvite?.takeIf { (_, inv) -> groups.none { it.groupId == inv.groupId } }?.let { (text, inv) ->
+            item {
+                AppCard(title = "Invitation found") {
+                    Text("${inv.leaderName} invited you to \"${inv.name}\".", style = MaterialTheme.typography.bodyLarge)
+                    Button(onClick = {
+                        scope.launch {
+                            when (val r = repo.join(text)) {
+                                is JoinOutcome.Joined -> { msg = "You joined \"${r.group.name}\". Open it and send your first update to the group."; onPick(r.group.groupId) }
+                                is JoinOutcome.AlreadyIn -> { msg = "You are already in \"${r.group.name}\"."; onPick(r.group.groupId) }
+                                is JoinOutcome.Failed -> msg = r.why
+                            }
+                        }
+                    }) { Text("Join \"${inv.name}\"") }
+                    HintText("Found in the message you copied. Nothing is sent anywhere until you tap Join.")
+                    if (msg.isNotEmpty()) Text(msg, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                }
             }
         }
         if (groups.isNotEmpty()) {
@@ -331,7 +357,7 @@ private fun GroupDetail(db: AppDb, g: TravelGroup, profile: Profile?, onOpen: (S
                 Row {
                     TextButton(onClick = { copyText(ctx, "Invitation", invite); msg = "Invitation copied." }) { Text("Copy") }
                     TextButton(onClick = {
-                        Launch.start(ctx, Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "Join my group \"${g.name}\" on Travel Buddy:\n$invite"), "Send the invitation"), "No app can send this.")
+                        Launch.start(ctx, Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "Join my group \"${g.name}\" on Travel Buddy."+"\n\n1. Copy this whole message.\n2. Open Travel Buddy > Money > Split. You will see a Join button.\n\n$invite"), "Send the invitation"), "No app can send this.")
                     }) { Text("Share") }
                 }
             },

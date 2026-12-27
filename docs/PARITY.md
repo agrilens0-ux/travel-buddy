@@ -45,6 +45,7 @@ Status as of 2026-11-28. "Same" means proven by the shared examples. "Screens" m
 - Continuous background listening (Talk) is restricted on iPhone; it will work while the app is open.
 - iPhone "time-sensitive" notifications need a signed app (Apple Developer account).
 - Reminders: Android uses WorkManager, iPhone uses system-scheduled notifications (at most 64 waiting; the app keeps the nearest 60).
+- Lock delay: Android re-locks after 2 minutes away by default and lets the person choose 30 seconds, 2, 5 or 15 minutes (Settings > Lock). The iPhone still locks after 30 seconds with no choice; the shared test examples (security-vectors.json) keep the 30 second rule, so change both sides together if the iPhone should match.
 
 ## What is not verified anywhere
 Real iPhone behaviour (no Apple account, no device): notifications, Keychain, photo picker, location, SMS, share sheet, file import.

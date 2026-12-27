@@ -11,9 +11,11 @@ import org.junit.Test
 class LockGraceChoiceTest {
     @After fun back() { LockGrace.normalMs = LockGrace.NORMAL_MS }
 
-    @Test fun defaultIsStillThirtySeconds() {
-        assertEquals(30_000L, LockGrace.normalMs)
+    @Test fun theSharedRuleStaysThirtySecondsAndTheAndroidDefaultIsTwoMinutes() {
+        assertEquals(30_000L, LockGrace.normalMs)          // what the shared iPhone test files and plain unit tests see
         assertTrue(LockGrace.shouldLock(31_000, externalActive = false))
+        assertEquals(2 * 60_000L, LockGrace.DEFAULT_MS)
+        assertTrue(LockGrace.DEFAULT_MS in LockGrace.CHOICES)
     }
 
     @Test fun aLongerChoiceKeepsTheAppOpenLonger() {
