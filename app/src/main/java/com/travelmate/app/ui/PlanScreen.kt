@@ -196,6 +196,7 @@ fun PlanScreen(db: AppDb, remind: Boolean, onOpen: (String, String) -> Unit = { 
         )
     }
     var showPast by remember { mutableStateOf(false) }
+    var planMore by remember { mutableStateOf(false) }
     var openKey by remember { mutableStateOf<String?>(null) }
     var draft by remember { mutableStateOf<PlanDraft?>(null) }
     var confirmDelete by remember { mutableStateOf<PlanOcc?>(null) }
@@ -406,6 +407,9 @@ fun PlanScreen(db: AppDb, remind: Boolean, onOpen: (String, String) -> Unit = { 
             item { PlanGoldButton("Add activity", Icons.Filled.Add) { openAdd() } }
 
             if (scoped.isNotEmpty()) item {
+                TextButton(onClick = { planMore = !planMore }, modifier = Modifier.touchTarget()) { Text(if (planMore) "Hide options" else "More: calendar export, clear past") }
+            }
+            if (planMore && scoped.isNotEmpty()) item {
                 var exportMsg by remember { mutableStateOf("") }
                 Column {
                     TextButton(onClick = {
@@ -415,7 +419,7 @@ fun PlanScreen(db: AppDb, remind: Boolean, onOpen: (String, String) -> Unit = { 
                     if (exportMsg.isNotEmpty()) Text(exportMsg, style = MaterialTheme.typography.bodySmall)
                 }
             }
-            if (scoped.any { it.timeMillis < now && !(extras[it.id]?.repeat?.active ?: false) }) item {
+            if (planMore && scoped.any { it.timeMillis < now && !(extras[it.id]?.repeat?.active ?: false) }) item {
                 TextButton(onClick = {
                     scope.launch {
                         scoped.filter { it.timeMillis < now && !(extras[it.id]?.repeat?.active ?: false) }.forEach { e ->
