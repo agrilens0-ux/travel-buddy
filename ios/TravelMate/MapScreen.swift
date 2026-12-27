@@ -52,6 +52,7 @@ final class OfflineMaps {
     private(set) var areas: [Area] = []
     var message = ""
     private var observer: NSObjectProtocol?
+    private var stopped = Set<ObjectIdentifier>()          // packs already thrown away for being over 50 MB: later progress messages for them are ignored
 
     init() {
         MLNOfflineStorage.shared.setMaximumAmbientCacheSize(30 * 1024 * 1024, withCompletionHandler: { _ in })      // places you look at while online still show with no signal
@@ -74,8 +75,10 @@ final class OfflineMaps {
 
     private func progress(_ n: Notification) {
         guard let pack = n.object as? MLNOfflinePack else { return }
+        if stopped.contains(ObjectIdentifier(pack)) { return }
         let pr = pack.progress; let name = Self.name(of: pack)
         if OfflinePlan.overLimit(bytes: Int64(pr.countOfBytesCompleted)) {                       // over the 50 MB rule: stop and throw the partial download away
+            stopped.insert(ObjectIdentifier(pack))
             pack.suspend(); MLNOfflineStorage.shared.removePack(pack) { _ in }
             message = "Stopped: area exceeded 50 MB. Choose a smaller area."
         } else {
