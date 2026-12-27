@@ -70,3 +70,34 @@ These photos are bundled in the app (assets/destinations/img/, resized to 800 px
 - Airports (names, codes, cities): OurAirports, public domain, https://ourairports.com/data/. A short list of about 740 airports is bundled; nothing is downloaded.
 - City names for hotel searches: GeoNames, https://www.geonames.org, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). A short list of about 1,100 cities was extracted and shortened.
 - The page only opens other companies' websites with your search typed in. Their names belong to their owners. This app shows no prices from them.
+
+## Open-source libraries inside the app
+
+Licences below were read from each library's own package metadata (version as built). Apache-2.0 and BSD parts need this notice; the full licence texts are at the links in each project.
+
+| part | what it does here | licence |
+|---|---|---|
+| MapLibre Native for Android 11.13.5 | draws the maps and stores offline map areas | BSD |
+| Vosk (vosk-android 0.3.75, Alpha Cephei) | offline speech to text for Talk | Apache-2.0 |
+| JNA 5.13 (used by Vosk) | lets Vosk call its native library | LGPL-2.1-or-later or Apache-2.0 (our choice: Apache-2.0) |
+| SQLCipher for Android 4.5.6 (Zetetic) | encrypts the database on the phone | BSD-style community licence (the package metadata does not state it: confirm at https://www.zetetic.net/sqlcipher/license/ before release) |
+| ZXing core 3.5.3 | makes the group invitation QR code | Apache-2.0 (the package metadata does not state it: confirm at https://github.com/zxing/zxing) |
+| OkHttp 4.12 (Square) | internet requests (rates, weather, map tiles, routes) | Apache-2.0 |
+| anthropic-java 3.13.0 | the optional AI features, with the user's own key | Apache-2.0 |
+| AndroidX (Room, WorkManager, CameraX, Biometric, Core, Compose and others) | database, reminders, camera, fingerprint unlock, screens | Apache-2.0 (CameraX also lists BSD) |
+| kotlinx.coroutines | background work | Apache-2.0 |
+
+Google parts (used under Google's own terms, not open source):
+
+| part | what it does here | terms |
+|---|---|---|
+| ML Kit Translate, Text Recognition (Latin, Chinese, Japanese, Korean, Devanagari), Language ID | offline translation, reading text from the camera, detecting the language. Language models are downloaded by Google's service on request | ML Kit Terms of Service |
+| ML Kit Code Scanner (Google Play services) | scans the group invitation QR code | ML Kit Terms of Service |
+| Google Play services Nearby 19.3 | "Sync nearby" between Android phones | Android Software Development Kit License |
+
+## Data services the app reads
+
+- Map tiles: OpenFreeMap (https://openfreemap.org), map design by OpenMapTiles (BSD for the design, https://openmaptiles.org), data (c) OpenStreetMap contributors (ODbL). Required credit text: "OpenFreeMap (c) OpenMapTiles Data from OpenStreetMap". The map screen keeps its attribution button.
+- Weather: Open-Meteo (https://open-meteo.com), data licensed CC BY 4.0, credit required: "Weather data by Open-Meteo.com". **Open-Meteo's free service is for non-commercial use only. If this app is sold, shown with ads, or run as a business, a commercial Open-Meteo plan or another weather source is needed before release.**
+- Places and routes: OpenStreetMap data through the Overpass service and the routing.openstreetmap.de server (ODbL), only when the user asks.
+- Place summaries: Wikipedia text, CC BY-SA 4.0, with a link to the article shown on the page.

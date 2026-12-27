@@ -12,7 +12,7 @@ plugins {
 
 android {
     namespace = "com.travelmate.app"          // the code's package name (never shown to users); the public app id is applicationId below
-    compileSdk = 34
+    compileSdk = 36          // Google Play requires new uploads to target API 35 or higher (checked 2026-12-27); platform 36 is the one installed here
 
     // The permanent release key. Its details are read from keystore.properties in the project folder (never committed, see docs/SIGNING.md)
     // or from the environment variables TB_STORE_FILE, TB_STORE_PASSWORD, TB_KEY_ALIAS, TB_KEY_PASSWORD (for automatic builds).
@@ -34,7 +34,7 @@ android {
     defaultConfig {
         applicationId = "com.travelbuddy.app"          // the public app id: it can never change once the app is published or installed by real users
         minSdk = 26
-        targetSdk = 34
+        targetSdk = 35          // Play minimum. Android 15 enforces edge-to-edge: re-check every screen's top and bottom padding after raising this
         versionCode = (project.findProperty("tmVersionCode") as String?)?.toInt() ?: 35      // raise with every build you hand out, so a newer APK always installs over an older one
         versionName = "0.23.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -70,6 +70,11 @@ android {
             // Signed with the permanent release key when it is available (keystore.properties). Without it the file is signed with the
             // local debug key: fine for trying it on your own phone, but such a file can never be updated by a properly signed one.
             signingConfig = if (hasReleaseKey) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
+            // A Play Store bundle must never be debug-signed: stop the build instead of warning.
+            if (!hasReleaseKey) gradle.taskGraph.whenReady {
+                if (allTasks.any { it.name.contains("bundleRelease", ignoreCase = true) })
+                    throw GradleException("bundleRelease needs the release key (keystore.properties or TB_STORE_FILE). Refusing to sign a Play bundle with the debug key.")
+            }
             if (!hasReleaseKey) logger.warn("WARNING: no release key found (keystore.properties). This APK is signed with the debug key and must NOT be given to clients.")
         }
     }
