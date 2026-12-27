@@ -610,7 +610,7 @@ fun ExpensesScreen(
                 com.travelmate.app.logic.ExpenseReport.build(allItems, com.travelmate.app.logic.ExpenseReport.start(period, nowMs), nowMs + 86_400_000L, false, home, repLedger).lines.size
             }
             com.travelmate.app.ui.theme.AppCard(title = "Build report") {
-                com.travelmate.app.ui.theme.HintText("Choose the folder and the period. The report below updates as you choose. Then save it as a PDF or a spreadsheet file, or send it to your employer or accountant. Totals are in $home.")
+                com.travelmate.app.ui.theme.HintText("Choose the folder and the period, then save the report as a PDF or spreadsheet. Totals are in $home.")
                 Text("Folder", style = MaterialTheme.typography.labelMedium)
                 androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     item(key = "rl-all") { androidx.compose.material3.FilterChip(selected = repLedger == null, onClick = { repLedger = null }, label = { Text("All folders") }) }
@@ -652,8 +652,7 @@ fun ExpensesScreen(
                     }) { Text("Save / share CSV") }
                 }
                 if (reportMsg.isNotEmpty()) Text(reportMsg, style = MaterialTheme.typography.bodySmall)
-                com.travelmate.app.ui.theme.HintText("Saving opens your phone's share sheet: pick Files, Drive or an email app to keep the file.")
-                com.travelmate.app.ui.theme.HintText("Receipt photos are not part of the report (they stay private on this phone), so keep the paper receipts.")
+                com.travelmate.app.ui.theme.HintText("Pick Files, Drive or email to keep it. Receipt photos stay private on this phone and are not in the report.")
             }
         }
         if (mode == "History") item {
@@ -671,7 +670,7 @@ fun ExpensesScreen(
                         payment = e.payment; business = e.business; formLedger = com.travelmate.app.logic.Ledgers.of(e)
                         fee = ""; yesterday = false; error = ""; savedMsg = ""; mode = "Add"
                     }) {
-                        Text("${e.title}${if (e.business) " Â· business" else ""}${if (e.payment.isNotEmpty()) " Â· ${e.payment.lowercase()}" else ""}${if (selected == null) " Â· ${com.travelmate.app.logic.Ledgers.of(e)}" else ""}", style = MaterialTheme.typography.titleSmall)
+                        Text("${e.title}${if (e.business) " · business" else ""}${if (e.payment.isNotEmpty()) " · ${e.payment.lowercase()}" else ""}${if (selected == null) " · ${com.travelmate.app.logic.Ledgers.of(e)}" else ""}", style = MaterialTheme.typography.titleSmall)
                         Text("${Splitter.format(e.amountMinor)} ${e.currency}" +
                             (approx(e.amountMinor, e.currency)?.let { "  (about $it)" } ?: "") + ", paid by ${e.paidBy}",
                             style = MaterialTheme.typography.bodySmall)

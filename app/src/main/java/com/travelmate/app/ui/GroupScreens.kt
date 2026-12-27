@@ -311,6 +311,8 @@ private fun GroupDetail(db: AppDb, g: TravelGroup, profile: Profile?, onOpen: (S
     var confirmLeave by remember { mutableStateOf(false) }
     var confirmNewCode by remember { mutableStateOf(false) }
     var confirmRemove by remember { mutableStateOf<String?>(null) }
+    var moreSync by rememberSaveable { mutableStateOf(false) }
+    var moreOptions by rememberSaveable { mutableStateOf(false) }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) scope.launch {
@@ -405,7 +407,7 @@ private fun GroupDetail(db: AppDb, g: TravelGroup, profile: Profile?, onOpen: (S
         // ---- sharing ----
         if (cur == GTab.SHARE) item {
             AppCard(title = "Share with the group") {
-                HintText("Nothing goes online. You send a small file in WhatsApp (or any app) and friends open it here. Do this after you join, and whenever you add something.")
+                HintText("Nothing goes online. Send your update in WhatsApp (or any app) after you add something.")
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilledTonalButton(onClick = { showInvite = true }) { Text("Invite") }
                     Button(onClick = {
@@ -418,6 +420,8 @@ private fun GroupDetail(db: AppDb, g: TravelGroup, profile: Profile?, onOpen: (S
                         }
                     }) { Text("Send my update") }
                 }
+                TextButton(onClick = { moreSync = !moreSync }) { Text(if (moreSync || ns.running || ls.running) "Fewer ways to sync" else "More ways to sync") }
+                if (moreSync || ns.running || ls.running) {
                 Button(onClick = { if (ns.running) nearby.stop("Stopped.") else startNearby() }) { Text(if (ns.running) "Stop searching" else "Sync nearby") }
                 HintText("Sync nearby swaps updates directly with friends' phones close by, over Bluetooth and Wi-Fi, with no internet. Both of you open it in this group.")
                 // the full result card is further down the page, so say what is happening right here, next to the button that was tapped
@@ -426,6 +430,7 @@ private fun GroupDetail(db: AppDb, g: TravelGroup, profile: Profile?, onOpen: (S
                 HintText("Sync on Wi-Fi swaps updates with friends on the same Wi-Fi, or on one friend's hotspot, including friends with an iPhone. Both of you open it in this group.")
                 if (ls.status.isNotEmpty()) Text(ls.status, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
                 FilledTonalButton(onClick = { com.travelmate.app.security.LockGrace.expectExternal(); picker.launch(arrayOf("*/*")) }) { Text("Open a friend's update (file)") }
+                }
                 Text("Last sent: ${whenText(g.lastExportAt)}   ·   Last received: ${whenText(g.lastImportAt)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (!isLeader && g.lastExportAt == 0L) Text("Tip: send your first update to the group leader now, so they can see you in the group.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
             }
@@ -452,12 +457,15 @@ private fun GroupDetail(db: AppDb, g: TravelGroup, profile: Profile?, onOpen: (S
         }
 
         if (cur == GTab.SHARE) item {
-            AppCard(title = "Group options") {
-                if (isLeader) {
-                    TextButton(onClick = { confirmNewCode = true }) { Text("Start a new group code") }
-                    HintText("Use it if an invitation reached someone it should not have.")
+            AppCard {
+                TextButton(onClick = { moreOptions = !moreOptions }) { Text(if (moreOptions) "Hide options" else "More options") }
+                if (moreOptions) {
+                    if (isLeader) {
+                        TextButton(onClick = { confirmNewCode = true }) { Text("Start a new group code") }
+                        HintText("Use it if an invitation reached someone it should not have.")
+                    }
+                    TextButton(onClick = { confirmLeave = true }) { Text("Leave this group", color = MaterialTheme.colorScheme.error) }
                 }
-                TextButton(onClick = { confirmLeave = true }) { Text("Leave this group", color = MaterialTheme.colorScheme.error) }
             }
         }
     }
@@ -476,14 +484,12 @@ private fun androidx.compose.foundation.lazy.LazyListScope.expensesTab(
 
     // the personal expenses that were sent into this group, with a way back to the Expenses tab
     val fromMine = links.mapNotNull { l -> personal.firstOrNull { it.id == l.expenseId }?.let { it to l } }
-    item {
+    if (fromMine.isNotEmpty()) item {
         AppCard(title = "From your Expenses tab") {
-            if (fromMine.isEmpty()) HintText("Nothing from your own Expenses has been sent here yet. In the Expenses tab, tap Send to group on an expense.")
             fromMine.forEach { (e, _) ->
                 Text("${e.title}: ${Splitter.format(e.amountMinor)} ${e.currency}, paid by ${e.paidBy}", style = MaterialTheme.typography.bodyMedium)
                 TextButton(onClick = { CrossTab.heading = com.travelmate.app.logic.Ledgers.of(e); onOpen("Money", "Expenses") }) { Text("Open in Expenses (${com.travelmate.app.logic.Ledgers.of(e)})") }
             }
-            if (fromMine.isEmpty()) TextButton(onClick = { onOpen("Money", "Expenses") }) { Text("Go to the Expenses tab") }
         }
     }
 
@@ -505,8 +511,8 @@ private fun androidx.compose.foundation.lazy.LazyListScope.expensesTab(
             }
         }
     }
-    item { SectionTitle("Group expenses") }
-    if (live.isEmpty()) item { HintText("No expenses yet. Add the first one above.") }
+    item { SectionTitle("Latest expenses") }
+    if (live.isEmpty()) item { HintText("No expenses yet. Tap \"Add an expense\" above to start.") }
     items(live, key = { "gx-${it.id}" }) { e -> ExpenseRow(repo, g, e, active, me, nameOf, links.any { it.groupExpenseId == e.id }, say) }
 }
 
