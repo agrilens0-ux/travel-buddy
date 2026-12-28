@@ -430,7 +430,7 @@ fun ExpensesScreen(
             androidx.compose.runtime.LaunchedEffect(title, amount) { if (title.isNotEmpty() || amount.isNotEmpty()) savedMsg = "" }
             val ideas = remember(allItems, title) { if (title.isBlank()) com.travelmate.app.logic.QuickAdd.recent(allItems).ifEmpty { com.travelmate.app.logic.QuickAdd.STARTERS } else com.travelmate.app.logic.QuickAdd.matching(allItems, title) }
             if (ideas.isNotEmpty()) {
-                Text(if (title.isBlank()) "Tap one, then the amount" else "Did you mean", style = MaterialTheme.typography.labelMedium)
+                if (title.isNotBlank()) Text("Did you mean", style = MaterialTheme.typography.labelMedium)
                 androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(ideas, key = { "idea-${it.title}" }) { s ->
                         androidx.compose.material3.FilterChip(selected = false, onClick = {

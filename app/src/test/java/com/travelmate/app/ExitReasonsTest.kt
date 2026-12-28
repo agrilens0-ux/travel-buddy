@@ -24,4 +24,12 @@ class ExitReasonsTest {
         listOf("USER_REQUESTED", "OTHER", "EXIT_SELF", "USER_STOPPED").forEach { assertTrue(it, it !in ExitReasons.interesting) }
         listOf("CRASH", "CRASH_NATIVE", "ANR", "LOW_MEMORY").forEach { assertTrue(it, it in ExitReasons.interesting) }
     }
+
+    @Test fun anIdleAppClearedFromMemoryIsNotAProblem() {
+        assertTrue(ExitReasons.isIdleMemoryReclaim(e.copy(reason = "LOW_MEMORY", importance = 400)))
+        assertTrue(ExitReasons.isIdleMemoryReclaim(e.copy(reason = "LOW_MEMORY", importance = 500)))
+        // closed while in use (foreground 100, visible 200) is still worth showing, and a crash always is
+        assertTrue(!ExitReasons.isIdleMemoryReclaim(e.copy(reason = "LOW_MEMORY", importance = 100)))
+        assertTrue(!ExitReasons.isIdleMemoryReclaim(e.copy(reason = "CRASH", importance = 400)))
+    }
 }

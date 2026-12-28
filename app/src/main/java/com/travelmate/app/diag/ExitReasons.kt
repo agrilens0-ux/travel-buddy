@@ -14,7 +14,7 @@ import java.util.Locale
  * Needs Android 11 or newer; on older phones it simply reports nothing. Stays on the phone like the crash report.
  */
 object ExitReasons {
-    data class Exit(val whenMillis: Long, val reason: String, val description: String, val memoryMb: Long)
+    data class Exit(val whenMillis: Long, val reason: String, val description: String, val memoryMb: Long, val importance: Int = 0)
 
     private const val PREFS = "tm_diag"
     private const val KEY_DISMISSED = "exits_dismissed_at"
@@ -67,14 +67,18 @@ object ExitReasons {
             val am = ctx.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
             am.getHistoricalProcessExitReasons(ctx.packageName, 0, 8)
                 .filter { it.timestamp > since }
-                .map { Exit(it.timestamp, name(it.reason), it.description.orEmpty(), it.rss / 1024) }
+                .map { Exit(it.timestamp, name(it.reason), it.description.orEmpty(), it.rss / 1024, it.importance) }
                 .filter { it.reason in interesting }
                 .filter { !isSystemSideBroadcastKill(it) }
+                .filter { !isIdleMemoryReclaim(it) }
         }.getOrDefault(emptyList())
     }
 
     /** Android's own note "can't deliver broadcast" means the process was already being stopped (for example while the app was being updated or force-stopped), not an error inside the app. */
     internal fun isSystemSideBroadcastKill(e: Exit) = e.reason == "CRASH" && e.description.contains("deliver broadcast", ignoreCase = true)
+
+    /** Android clearing an idle, cached app out of memory is normal on every phone (nobody was using it), not a problem to report. */
+    internal fun isIdleMemoryReclaim(e: Exit) = e.reason == "LOW_MEMORY" && e.importance >= ActivityManager.RunningAppProcessInfo.IMPORTANCE_CACHED
 
     fun report(ctx: Context): String = format(recent(ctx))
 

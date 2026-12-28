@@ -63,7 +63,7 @@ fun AmountKeypad(text: String, onChange: (String) -> Unit, modifier: Modifier = 
         rows.forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.S)) {
                 row.forEach { k ->
-                    OutlinedButton(onClick = { onChange(Keypad.press(text, k, maxDecimals)) }, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
+                    OutlinedButton(onClick = { onChange(Keypad.press(text, k, maxDecimals)) }, modifier = Modifier.weight(1f).heightIn(min = 44.dp)) {
                         Text(if (k == "<") "Del" else k, style = MaterialTheme.typography.titleLarge.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.SansSerif), maxLines = 1)
                     }
                 }
