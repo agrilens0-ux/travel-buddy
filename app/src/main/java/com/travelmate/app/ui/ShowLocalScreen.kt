@@ -76,9 +76,9 @@ fun ShowLocalFullScreen(local: String, english: String, onClose: () -> Unit, lan
 
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         val view = LocalView.current
-        // screen on and bright while shown, on the dialog's own window and the activity's; put back after
+        // screen on and bright while shown, on the dialog's own window; put back after
         DisposableEffect(Unit) {
-            val windows = listOfNotNull(ctx.findActivity()?.window, (view.parent as? DialogWindowProvider)?.window).distinct()
+            val windows = listOfNotNull((view.parent as? DialogWindowProvider)?.window)          // only the dialog's own window: changing the activity's window attributes left the emulator display garbled
             val old = windows.map { it.attributes.screenBrightness }
             windows.forEach { w ->
                 w.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -94,7 +94,7 @@ fun ShowLocalFullScreen(local: String, english: String, onClose: () -> Unit, lan
         BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black).clickable(onClick = onClose).padding(20.dp)) {
             val text = if (missing) english else local
             // biggest size that should still fit, from the free area and the number of characters, within sane limits
-            val size = (Math.sqrt((maxWidth.value * maxHeight.value * 0.6) / text.length.coerceAtLeast(6)) * 1.15).coerceIn(30.0, 120.0).toFloat()
+            val size = (Math.sqrt((maxWidth.value * maxHeight.value * 0.45) / text.length.coerceAtLeast(6)) * 1.0).coerceIn(28.0, 110.0).toFloat()
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                 Text(text, color = Color.White, fontSize = size.sp, lineHeight = (size * 1.2f).sp, textAlign = TextAlign.Center)
                 if (!missing && english.isNotBlank()) Text(english, color = Color(0xFFBBBBBB), fontSize = 16.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 16.dp))

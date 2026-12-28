@@ -132,7 +132,7 @@ fun SosScreen(db: AppDb, country: String?, onOpen: (String, String) -> Unit, dec
             AppCard(title = "Keep my trail") {
                 if (on) {
                     Text("On. ${com.travelmate.app.logic.LiveShare.remaining(until, nowTick)}. Your phone is saving where you go, on this phone only. A notification stays on screen while it runs.", style = MaterialTheme.typography.bodyMedium)
-                    Text("${trail.size} points saved. To tell someone, use \"Tell someone where I am\" above: it adds your trail to the message.", style = MaterialTheme.typography.bodySmall)
+                    Text("${trail.size} ${if (trail.size == 1) "point" else "points"} saved. To tell someone, use \"Tell someone where I am\" above: it adds your trail to the message.", style = MaterialTheme.typography.bodySmall)
                     OutlinedButton(onClick = { com.travelmate.app.track.LiveShareService.stop(ctx); until = 0L; msg = "Trail stopped." }, modifier = Modifier.fillMaxWidth()) { Text("Stop") }
                 } else {
                     Text("For a risky walk or an emergency: the phone saves your route in the background, so you can retrace it or show where you were. Nothing is sent by itself, and it stops on its own.", style = MaterialTheme.typography.bodyMedium)

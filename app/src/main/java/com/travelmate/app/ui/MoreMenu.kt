@@ -166,7 +166,7 @@ object MoreMenuData {
 @Composable
 fun MoreMenuScreen(onPick: (String) -> Unit) {
     // six rows cover what people open; everything else is one tap away (the full list, in its old sections)
-    val main = listOf("MyDetails", "Notes", "Safety", "Offline", "AllSettings", "Help")
+    val main = listOf("MyDetails", "Notes", "ShowLocal", "Compass", "Safety", "Offline", "AllSettings", "Help")
     val all = MoreMenuData.sections.flatMap { it.second }
     val showAll = androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
     LazyColumn(verticalArrangement = Arrangement.spacedBy(Space.Between)) {

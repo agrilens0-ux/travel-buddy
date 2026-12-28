@@ -137,7 +137,7 @@ private fun money(v: Double) = String.format(java.util.Locale.US, "%.2f", v)
 @Composable
 private fun SunTool() {
     val ctx = LocalContext.current
-    val loc = rememberFix(active = false)
+    val loc = rememberFix(active = true, stopAfterFix = true)          // the card is only composed while open: GPS runs just then, and stops at the first position
     val granted by loc.granted
     val fix by loc.fix
     val f = fix
