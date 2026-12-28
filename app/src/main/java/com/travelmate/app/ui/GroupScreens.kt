@@ -604,6 +604,7 @@ private fun ExpenseForm(ctx: Context, repo: GroupRepo, g: TravelGroup, active: L
                 val minor = Splitter.parseMinor(amount)
                 when {
                     title.isBlank() -> error = "Say what the expense was for."
+                    Splitter.noCentsMessage(amount, currency) != null -> error = Splitter.noCentsMessage(amount, currency)!!
                     minor == null -> error = Splitter.tooManyDecimals(amount) ?: "Enter an amount like 12.50."
                     currency.length != 3 -> error = "Use a three-letter currency code, like USD."
                     else -> scope.launch {

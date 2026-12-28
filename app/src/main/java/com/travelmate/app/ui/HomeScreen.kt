@@ -596,10 +596,13 @@ fun HomeScreen(
 
         // ---- 6. Safety row ----
         com.travelmate.app.logic.HomeCards.Card.SAFETY -> item {
-            val numbers = EmergencyData.forCountry(country).take(2)
+            // while the trip is on, the trip country's numbers (a roaming SIM can report the home country); before and after it, the phone's own region
+            val safetyCountry = if (phase == com.travelmate.app.logic.TripPhase.ON) activeTrip?.country?.takeIf { it.isNotBlank() } ?: country else country
+            val safetyName = safetyCountry?.takeIf { it.isNotBlank() }?.let { LangData.countryName(it) }
+            val numbers = EmergencyData.forCountry(safetyCountry).take(2)
             val contacts by db.contacts().all().collectAsState(initial = emptyList())
             val me by db.groups().profile().collectAsState(initial = null)
-            HomeSection("Safety${countryName?.let { " · $it" } ?: ""}")
+            HomeSection("Safety${safetyName?.let { " · $it" } ?: ""}")
             AppCard {
                 numbers.forEach { n ->
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {

@@ -51,6 +51,15 @@ object PhrasebookData {
 
     fun all(): List<String> = categories.values.flatten()
 
+    /**
+     * The offline translator sometimes hands a phrase back unchanged (for example "Please speak slowly" into Japanese). Showing that as
+     * if it were the translation is worse than saying so. Single words ("Taxi", "Hotel") can really be the same in another language.
+     */
+    fun looksUntranslated(source: String, result: String): Boolean {
+        fun norm(x: String) = x.lowercase().filter { it.isLetterOrDigit() }
+        return source.trim().split(Regex("\\s+")).size >= 2 && norm(source).isNotEmpty() && norm(source) == norm(result)
+    }
+
     /** Your own phrases are kept one per line. */
     fun parseOwn(raw: String?): List<String> = raw.orEmpty().lines().map { it.trim() }.filter { it.isNotEmpty() }.distinct().take(MAX_OWN)
     fun encodeOwn(list: List<String>): String = list.joinToString("\n")

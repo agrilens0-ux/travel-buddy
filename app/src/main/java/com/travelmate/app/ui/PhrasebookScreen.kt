@@ -77,7 +77,9 @@ fun PhrasebookScreen(lang: LangManager, showHeader: Boolean = true, onNeedPack: 
         if (active.isEmpty()) return@LaunchedEffect
         phrases.forEach { p ->
             val key = "$active|$p"
-            if (key !in cache) cache[key] = runCatching { lang.translate(p, "en", active) }.getOrDefault("(could not translate)")
+            if (key !in cache) cache[key] = runCatching { lang.translate(p, "en", active) }
+                .map { r -> if (active != "en" && PhrasebookData.looksUntranslated(p, r)) "(no offline translation for this phrase yet)" else r }
+                .getOrDefault("(could not translate)")
         }
     }
 

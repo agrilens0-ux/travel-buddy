@@ -367,6 +367,7 @@ fun ExpensesScreen(
                 val minor = Splitter.parseMinor(amount)
                 val feeMinor = if (fee.isBlank()) null else Splitter.parseMinor(fee)
                 when {
+                    Splitter.noCentsMessage(amount, currency) != null -> error = Splitter.noCentsMessage(amount, currency)!!
                     minor == null -> error = Splitter.tooManyDecimals(amount) ?: "Enter a valid amount, like 12.50"
                     !com.travelmate.app.logic.CurrencyLogic.isCode(currency) -> error = "Currency is 3 letters, like USD. Pick one above, or type it under More details."
                     editing == null && fee.isNotBlank() && feeMinor == null -> { error = "The fee must be a number like 2.50, or leave it empty"; moreOpen = true }

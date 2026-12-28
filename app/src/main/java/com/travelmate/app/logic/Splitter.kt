@@ -66,6 +66,19 @@ object Splitter {
     fun tooManyDecimals(text: String): String? =
         if (Regex("""\d{1,12}[.,]\d{3,}""").matches(text.trim())) "Amounts are kept to 2 decimals. Round it, for example 12.35 instead of 12.345." else null
 
+    /**
+     * Yen, won, dong and a few other currencies have no cents. Amounts are kept as hundredths for every currency, so a fraction such as
+     * 12.50 JPY would be saved as if it were real money. Returns the sentence to show instead, or null when the amount is fine.
+     */
+    fun noCentsMessage(text: String, currency: String): String? {
+        val digits = runCatching { java.util.Currency.getInstance(currency.trim().uppercase()).defaultFractionDigits }.getOrNull() ?: return null
+        if (digits != 0) return null
+        val t = text.trim().replace(',', '.')
+        val frac = t.substringAfter('.', "")
+        if (frac.isEmpty() || frac.all { it == '0' }) return null
+        return "${currency.trim().uppercase()} has no cents. Use a whole number, like ${t.substringBefore('.').ifEmpty { "0" }}."
+    }
+
     /** Parses "12.5", "12,50", "1200" -> minor units. Returns null if not a valid positive amount. */
     fun parseMinor(text: String): Long? {
         val t = text.trim().replace(',', '.')
