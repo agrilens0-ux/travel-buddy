@@ -150,6 +150,7 @@ class MainActivity : FragmentActivity() {
         super.onStop()
         val now = android.os.SystemClock.elapsedRealtime()
         lockSession.onStop(now, com.travelmate.app.security.LockGrace.externalActive(now))
+        com.travelmate.app.widget.NextPlanWidget.refreshAll(this)          // the home-screen Next plan widget follows the plan you just edited
         // keeps the lock-screen emergency card (only when switched on) in step with the medical card and contacts; real mode only, never the decoy
         if (mode == Mode.REAL && com.travelmate.app.data.KitStore(this).cardOn) {
             val app = applicationContext

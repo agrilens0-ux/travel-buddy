@@ -101,6 +101,20 @@ fun SettingsHubScreen(onOpenPage: (String) -> Unit) {
             }
         }
 
+        item {
+            AppCard(title = "Home-screen widget") {
+                var showPlan by remember { mutableStateOf(com.travelmate.app.widget.WidgetPrefs.showPlan(ctx)) }
+                Row(Modifier.fillMaxWidth().touchTarget(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.M)) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Show my next plan on the widget", style = MaterialTheme.typography.titleSmall)
+                        Text("Off: the \"Next plan\" widget shows no details", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Switch(checked = showPlan, onCheckedChange = { showPlan = it; com.travelmate.app.widget.WidgetPrefs.setShowPlan(ctx, it) })
+                }
+                HintText("When on, anyone who sees your home screen can read the title and time of your next plan item, even with the phone locked. Add the widget from the home screen: long-press, Widgets, Travel Buddy.")
+            }
+        }
+
         if (more) item {
             var wayKm by remember { mutableIntStateOf(com.travelmate.app.data.WayBackPrefs.km(ctx)) }
             AppCard(title = "Way back") {
