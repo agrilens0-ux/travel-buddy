@@ -48,6 +48,7 @@ fun SosScreen(db: AppDb, country: String?, onOpen: (String, String) -> Unit, dec
     val scope = rememberCoroutineScope()
     val contacts by db.contacts().all().collectAsState(initial = emptyList())
     val saved by db.medical().card().collectAsState(initial = null)
+    val crumbs by db.crumbs().all().collectAsState(initial = emptyList())          // the saved trail: its size goes into the message
     val loc = rememberFix(active = true, stopAfterFix = true)
     val fix by loc.fix
     var editing by remember { mutableStateOf(false) }
@@ -112,11 +113,39 @@ fun SosScreen(db: AppDb, country: String?, onOpen: (String, String) -> Unit, dec
                     TextButton(onClick = { onOpen("More", "Safety") }) { Text("Add a contact") }
                 } else {
                     val age = ((System.currentTimeMillis() - f.timeMillis) / 60_000L).coerceAtLeast(0)
-                    val body = SosLogic.smsBody(f.lat, f.lon, f.accuracyM, age, saved?.fullName.orEmpty())
+                    val body = if (crumbs.size >= 2 && !decoy) com.travelmate.app.logic.LiveShare.updateBody(f.lat, f.lon, f.accuracyM, age, saved?.fullName.orEmpty(), crumbs.size, emergency = true)
+                    else SosLogic.smsBody(f.lat, f.lon, f.accuracyM, age, saved?.fullName.orEmpty())
                     Text(if (Launch.hasTelephony(ctx)) "The message opens in your messages app. You press send. I cannot see whether it was delivered, and it needs a SIM with signal or credit." else "This phone has no SIM or phone function, so it cannot send a text. The button offers other apps (email, chat) instead.", style = MaterialTheme.typography.bodySmall)
                     contacts.forEach { c ->
                         FilledTonalButton(onClick = { sendText(c.phone, body) }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Filled.Sms, null); Text("  Text ${c.name}") }
                     }
+                }
+            }
+        }
+
+        // ---- keep my trail: a visible, time-limited background trail, started only by this tap; the update message is still sent by the user ----
+        if (!decoy) item {
+            val trail = crumbs
+            var until by remember { mutableStateOf(com.travelmate.app.track.LiveShareService.until(ctx)) }
+            var minutes by remember { mutableStateOf(com.travelmate.app.logic.LiveShare.DEFAULT_MIN) }
+            val on = com.travelmate.app.logic.LiveShare.active(until, nowTick)
+            AppCard(title = "Keep my trail") {
+                if (on) {
+                    Text("On. ${com.travelmate.app.logic.LiveShare.remaining(until, nowTick)}. Your phone is saving where you go, on this phone only. A notification stays on screen while it runs.", style = MaterialTheme.typography.bodyMedium)
+                    Text("${trail.size} points saved. To tell someone, use \"Tell someone where I am\" above: it adds your trail to the message.", style = MaterialTheme.typography.bodySmall)
+                    OutlinedButton(onClick = { com.travelmate.app.track.LiveShareService.stop(ctx); until = 0L; msg = "Trail stopped." }, modifier = Modifier.fillMaxWidth()) { Text("Stop") }
+                } else {
+                    Text("For a risky walk or an emergency: the phone saves your route in the background, so you can retrace it or show where you were. Nothing is sent by itself, and it stops on its own.", style = MaterialTheme.typography.bodyMedium)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        com.travelmate.app.logic.LiveShare.CHOICES_MIN.forEach { m ->
+                            androidx.compose.material3.FilterChip(selected = minutes == m, onClick = { minutes = m }, label = { Text(com.travelmate.app.logic.LiveShare.label(m)) })
+                        }
+                    }
+                    Button(onClick = {
+                        if (!loc.granted.value) loc.request()
+                        else { askNotify(); val ok = com.travelmate.app.track.LiveShareService.start(ctx, minutes); until = com.travelmate.app.track.LiveShareService.until(ctx); msg = if (ok) "Trail started." else "Android did not allow it. Check that location is on for Travel Buddy." }
+                    }, modifier = Modifier.fillMaxWidth()) { Text(if (loc.granted.value) "Start keeping my trail" else "Allow location, then start") }
+                    LocationDeniedNote(loc, "The trail needs your position")
                 }
             }
         }

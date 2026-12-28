@@ -23,6 +23,7 @@ object PrivateNotif {
     const val TEXT_GETREADY_DONE = "Downloads finished"
     const val TEXT_WAYBACK = "A location alert"
     const val TEXT_FREEUP = "A storage suggestion"
+    const val TEXT_TRAIL = "Your trail is on"
 
     /** Channel ids made before this change keep their old lock-screen setting on Android 8+, so they are replaced by new ids. */
     const val SUFFIX = "_p"

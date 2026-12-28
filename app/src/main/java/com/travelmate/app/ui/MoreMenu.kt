@@ -6,6 +6,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Badge
+import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.Explore
+import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material.icons.filled.Flight
@@ -130,6 +133,9 @@ object MoreMenuData {
             MoreItem("Privacy", "Privacy and storage", "What is protected and what takes space", PageIcons.Privacy),
         ),
         "Travel tools" to listOf(
+            MoreItem("ShowLocal", "Show this to a local", "Big full-screen cards: allergies, address, help, in the local language", Icons.Filled.Translate),
+            MoreItem("Compass", "Compass", "North, south, east and west, with no internet", Icons.Filled.Explore),
+            MoreItem("TravelTools", "Converter, tip, sun times, torch", "Small tools that work offline", Icons.Filled.Build),
             MoreItem("Offline", "Offline Center", "Everything downloaded, its size, and what to get for your trip", Icons.Filled.CloudDownload),
             MoreItem("Languages", "Language packs", "Download languages so translation works offline", PageIcons.Languages),
             MoreItem("Essentials", "Country essentials", "Plugs, driving side, tipping, dialling", PageIcons.Essentials),
