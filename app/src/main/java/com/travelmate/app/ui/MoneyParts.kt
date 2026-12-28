@@ -185,7 +185,7 @@ fun BudgetDialog(heading: String, home: String, current: Double?, onSave: (Doubl
 /** Today and the trip (or folder) total in the home currency: the two numbers a traveller wants while adding an expense. Tap for the full overview. */
 @Composable
 fun MoneyTotalsStrip(o: MoneyOverview.Overview, home: String, scopeLabel: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val big = MaterialTheme.typography.titleLarge.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.SansSerif)
+    val big = MaterialTheme.typography.headlineSmall.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.SansSerif)
     AppCard(modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
             Column {

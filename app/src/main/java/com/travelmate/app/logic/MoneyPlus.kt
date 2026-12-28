@@ -302,6 +302,9 @@ object ChartData {
 object QuickAdd {
     data class Suggestion(val title: String, val category: String, val payment: String)
 
+    /** Shown before there is any history, so the first expenses are one tap and an amount. The category is guessed from the word. */
+    val STARTERS: List<Suggestion> = listOf("Food", "Taxi", "Coffee", "Tickets", "Shopping", "Water").map { Suggestion(it, "", "") }
+
     /** The most recent distinct titles (ignoring case), newest first, never settlements. */
     fun recent(expenses: List<Expense>, max: Int = 6): List<Suggestion> {
         val seen = HashSet<String>(); val out = ArrayList<Suggestion>()

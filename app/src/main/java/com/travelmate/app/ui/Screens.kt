@@ -260,23 +260,26 @@ fun ExpensesScreen(
 
     LazyColumn(verticalArrangement = Arrangement.spacedBy(com.travelmate.app.ui.theme.Space.Between)) {
         item {
-            // one switch for the five things you can do here (only the chosen one is gold)
-            val modes = listOf("Add" to "Add", "History" to "History", "Settle" to "Who pays", "Summary" to "Summary", "Report" to "Report")
-            // two choices do the daily job (add, look back); the other three live under More, and the switch shows which of them is open
+            // The tabs above (Expenses, Split, Currency) are the only row of tabs. Here is just a light line: the page you are on, History, and More.
             var moreMenu by remember { mutableStateOf(false) }
-            val inMore = mode != "Add" && mode != "History"
-            androidx.compose.foundation.layout.Box(Modifier.padding(top = 4.dp)) {
-                com.travelmate.app.ui.theme.SegmentedTabs(
-                    listOf("Add", "History", if (inMore) modes.first { it.first == mode }.second else "More"),
-                    when { mode == "Add" -> 0; mode == "History" -> 1; else -> 2 },
-                ) { i -> when (i) { 0 -> mode = "Add"; 1 -> mode = "History"; else -> moreMenu = true } }
-                androidx.compose.material3.DropdownMenu(moreMenu, { moreMenu = false }) {
-                    modes.filter { it.first != "Add" && it.first != "History" }.forEach { (key, label) ->
-                        androidx.compose.material3.DropdownMenuItem(text = { Text(label) }, onClick = { mode = key; moreMenu = false })
+            val labels = mapOf("Add" to "Add an expense", "History" to "History", "Settle" to "Who pays whom", "Summary" to "Summary", "Report" to "Report")
+            Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                if (mode == "Add") Text("Add an expense", style = MaterialTheme.typography.titleMedium)
+                else TextButton(onClick = { mode = "Add" }, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) { Text("\u2039 Add an expense") }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (mode != "History") TextButton(onClick = { mode = "History" }, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) { Text("History") }
+                    androidx.compose.foundation.layout.Box {
+                        TextButton(onClick = { moreMenu = true }, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) { Text("More \u25BE") }
+                        androidx.compose.material3.DropdownMenu(moreMenu, { moreMenu = false }) {
+                            listOf("Settle", "Summary", "Report").filter { it != mode }.forEach { key ->
+                                androidx.compose.material3.DropdownMenuItem(text = { Text(labels.getValue(key)) }, onClick = { mode = key; moreMenu = false })
+                            }
+                            if (groupDb != null) androidx.compose.material3.DropdownMenuItem(text = { Text("Insights: charts by category") }, onClick = { moreMenu = false; onOpen("Money", "Insights") })
+                        }
                     }
-                    if (groupDb != null) androidx.compose.material3.DropdownMenuItem(text = { Text("Insights: charts by category") }, onClick = { moreMenu = false; onOpen("Money", "Insights") })
                 }
             }
+            if (mode != "Add") Text(labels[mode] ?: mode, style = MaterialTheme.typography.titleMedium)
         }
         item {
             val sc = selected
@@ -361,6 +364,12 @@ fun ExpensesScreen(
             androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(curChips, key = { "cur-$it" }) { c -> androidx.compose.material3.FilterChip(selected = currency == c, onClick = { currency = c }, label = { Text(c) }) }
             }
+            // what the typed amount is worth at home, as you type, so the Currency tab is rarely needed
+            val typedMinor = Splitter.parseMinor(amount)
+            if (typedMinor != null && typedMinor > 0 && !currency.equals(home, true)) {
+                val worth = com.travelmate.app.logic.CurrencyLogic.convert(typedMinor / 100.0, currency, home, rates)
+                if (worth != null) Text("\u2248 ${com.travelmate.app.logic.CurrencyLogic.format(worth, home)} $home", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+            }
             com.travelmate.app.ui.AmountKeypad(amount, { amount = it })
             // Save is also the keyboard's Done key, so amount, what for, Done is the whole job
             val doSave: () -> Unit = doSave@{
@@ -419,9 +428,9 @@ fun ExpensesScreen(
             OutlinedTextField(title, { title = it }, label = { Text("What for (optional)") }, singleLine = true, keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Done), keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { doSave() }), modifier = Modifier.fillMaxWidth().focusRequester(whatFor))
             androidx.compose.runtime.LaunchedEffect(Unit) { if (ExpenseBus.focusAdd) { ExpenseBus.focusAdd = false; runCatching { whatFor.requestFocus() } } }
             androidx.compose.runtime.LaunchedEffect(title, amount) { if (title.isNotEmpty() || amount.isNotEmpty()) savedMsg = "" }
-            val ideas = remember(allItems, title) { if (title.isBlank()) com.travelmate.app.logic.QuickAdd.recent(allItems) else com.travelmate.app.logic.QuickAdd.matching(allItems, title) }
+            val ideas = remember(allItems, title) { if (title.isBlank()) com.travelmate.app.logic.QuickAdd.recent(allItems).ifEmpty { com.travelmate.app.logic.QuickAdd.STARTERS } else com.travelmate.app.logic.QuickAdd.matching(allItems, title) }
             if (ideas.isNotEmpty()) {
-                Text(if (title.isBlank()) "Recent" else "Did you mean", style = MaterialTheme.typography.labelMedium)
+                Text(if (title.isBlank()) "Tap one, then the amount" else "Did you mean", style = MaterialTheme.typography.labelMedium)
                 androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(ideas, key = { "idea-${it.title}" }) { s ->
                         androidx.compose.material3.FilterChip(selected = false, onClick = {
