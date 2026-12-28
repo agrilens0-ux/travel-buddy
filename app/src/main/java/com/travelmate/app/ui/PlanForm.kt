@@ -124,8 +124,10 @@ internal fun PlanForm(
 
         Text("Day", style = MaterialTheme.typography.labelLarge)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.S)) {
-            val shown = if (d.day in chipDays) chipDays else (chipDays + d.day).sorted()
-            shown.take(21).forEach { day ->
+            // the next four days are one tap; any other day is "Other date" (14 chips used to fill the screen)
+            val quickDays = chipDays.take(4)
+            val shown = if (d.day in quickDays) quickDays else (quickDays + d.day).sorted()
+            shown.forEach { day ->
                 FilterChip(selected = d.day == day, onClick = { d.day = day }, modifier = Modifier.touchTarget(),
                     label = { Text("${day.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault())} ${day.dayOfMonth}") })
             }
@@ -139,17 +141,6 @@ internal fun PlanForm(
         }
         val shownZone = zones.firstOrNull { it.id == d.zoneId } ?: zones.first()
         HintText("Times are on the clock of ${if (shownZone.id == dest.id && zones.size > 1) "your destination" else "your phone"} (${shownZone.id.substringAfter('/').replace('_', ' ')}).")
-        if (zones.size > 1) {
-            Text("These times are in", style = MaterialTheme.typography.labelLarge)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.S)) {
-                zones.forEach { z ->
-                    FilterChip(selected = d.zoneId == z.id, onClick = { d.zoneId = z.id }, modifier = Modifier.touchTarget(),
-                        label = { Text((if (z.id == dest.id) "Destination: " else "Phone: ") + z.id.substringAfter('/').replace('_', ' ') + " (" + PlanLogic.offsetText(z, java.time.Instant.now()) + ")") })
-                }
-            }
-            HintText("Reminders fire at the right moment whichever clock you pick.")
-        }
-
         // the rest is folded away: repeat, reminders, leave alert, booking, files, notes (nothing removed)
         val hasMore = PlanLogic.hasMoreOptions(d.repeat != RepeatKind.NONE, d.leads, d.confirmation, d.docIds.isNotEmpty() || d.files.isNotEmpty(), d.notes, d.leaveAlert)
         var moreOpen by remember(d) { mutableStateOf(d.editingId != null && (hasMore || d.place != null)) }
@@ -160,6 +151,17 @@ internal fun PlanForm(
             "leave alert".takeIf { d.leaveAlert }, "booking".takeIf { d.confirmation.isNotBlank() || d.docIds.isNotEmpty() || d.files.isNotEmpty() }, "notes".takeIf { d.notes.isNotBlank() },
         ).joinToString(", "))
         if (moreOpen) {
+        // which clock the times are on is rarely changed, so it lives here (the line above the time fields still names the clock in use)
+        if (zones.size > 1) {
+            Text("These times are in", style = MaterialTheme.typography.labelLarge)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.S)) {
+                zones.forEach { z ->
+                    FilterChip(selected = d.zoneId == z.id, onClick = { d.zoneId = z.id }, modifier = Modifier.touchTarget(),
+                        label = { Text((if (z.id == dest.id) "Destination: " else "Phone: ") + z.id.substringAfter('/').replace('_', ' ') + " (" + PlanLogic.offsetText(z, java.time.Instant.now()) + ")") })
+                }
+            }
+            HintText("Reminders fire at the right moment whichever clock you pick.")
+        }
         Text("Type", style = MaterialTheme.typography.labelLarge)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.S)) {
             PlanType.entries.forEach { t ->
