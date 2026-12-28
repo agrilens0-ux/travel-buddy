@@ -16,6 +16,7 @@ Nothing below was run on a real phone. Everything marked "tested" was tested on 
 | A6 | Release signing key | Release builds sign with `keystore.properties` (not in git). A Play bundle build now **fails** without it. | Keep `travelbuddy-release.jks` and its password backed up in two places (see `docs/SIGNING.md`). Losing it means no future updates. Use Play App Signing. |
 | A7 | Store accounts and listings | Not started. | Google Play Console and Apple Developer accounts, app name, description (say **English only**), screenshots, icon, category, content rating, support email. |
 | A8 | Decide the default lock delay for iPhone | Android now defaults to 2 minutes (user can pick 30 s to 15 min). iPhone is 30 s with no setting. | Decide whether iPhone should match (see `docs/IOS-CATCHUP-SIMPLIFY.md`). |
+| A9 | Native-speaker review of the curated phrases | The 80 phrasebook sentences have hand-written Japanese in `logic/CuratedPhrases.kt` (the machine translator got "table for two" and "the bill" wrong). It was written by the assistant and not yet checked by a native speaker. Other languages still use the machine translator. | Have a Japanese speaker check the 80 lines, then add the next languages (Spanish, French, German, Italian, Thai, Korean, Chinese) the same way: one table each, the test checks all 80 are present. |
 
 ## B. Needs real devices (not possible on this PC)
 

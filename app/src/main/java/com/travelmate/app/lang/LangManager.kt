@@ -66,6 +66,8 @@ class LangManager(private val context: Context) {
 
     /** Translates fully on the phone. Both packs must already be downloaded; this never downloads anything. */
     suspend fun translate(text: String, from: String, to: String): String {
+        // fixed travel sentences come from reviewed text, not from the machine translator (see CuratedPhrases)
+        if (from == LangData.BASE) com.travelmate.app.logic.CuratedPhrases.lookup(to, text)?.let { return it }
         val options = TranslatorOptions.Builder().setSourceLanguage(from).setTargetLanguage(to).build()
         val translator = Translation.getClient(options)
         return try {
