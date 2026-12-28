@@ -30,7 +30,7 @@ object CuratedPhrases {
         text.lowercase().replace(Regex("""[\s]+"""), " ").trim().trimEnd('.', '!', '?', ',', ' ')
             .replace(Regex("""[,]"""), "")
 
-    private fun table(vararg pairs: Pair<String, String>): Map<String, String> = pairs.associate { key(it.first) to it.second }
+    internal fun table(vararg pairs: Pair<String, String>): Map<String, String> = pairs.associate { key(it.first) to it.second }
 
     private val ja = table(
         // Basics
@@ -123,5 +123,5 @@ object CuratedPhrases {
         "That works for us" to "それで問題ありません。",
     )
 
-    private val tables: Map<String, Map<String, String>> = mapOf("ja" to ja)
+    private val tables: Map<String, Map<String, String>> = mapOf("ja" to ja) + CuratedMore.tables
 }

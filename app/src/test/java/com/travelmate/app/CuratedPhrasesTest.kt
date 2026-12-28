@@ -29,7 +29,7 @@ class CuratedPhrasesTest {
 
     @Test fun otherSentencesAndLanguagesFallBackToTheTranslator() {
         assertNull(CuratedPhrases.lookup("ja", "My flight leaves at seven thirty"))
-        assertNull(CuratedPhrases.lookup("fr", "Hello"))
+        assertNull(CuratedPhrases.lookup("xx", "Hello"))
         assertNotNull(CuratedPhrases.lookup("ja", "Hello"))
         assertTrue("ja" in CuratedPhrases.languages)
     }
@@ -38,6 +38,19 @@ class CuratedPhrasesTest {
         PhrasebookData.all().forEach { p ->
             val t = CuratedPhrases.lookup("ja", p)!!
             assertTrue("$p -> $t", t.isNotBlank() && t.lowercase() != p.lowercase())
+        }
+    }
+
+    @Test fun everyCuratedLanguageCoversAllEightySentences() {
+        val expected = setOf("ja", "es", "fr", "de", "it", "pt", "zh", "ko")
+        assertEquals(expected, CuratedPhrases.languages)
+        expected.forEach { l ->
+            assertEquals("missing in $l", emptyList<String>(), CuratedPhrases.missing(l))
+            PhrasebookData.all().forEach { p ->
+                val t = CuratedPhrases.lookup(l, p)!!
+                assertTrue("$l: $p -> $t", t.isNotBlank() && !t.contains("$"))
+                if (p.split(" ").size >= 3) assertTrue("$l unchanged: $p", t.lowercase() != p.lowercase())
+            }
         }
     }
 }

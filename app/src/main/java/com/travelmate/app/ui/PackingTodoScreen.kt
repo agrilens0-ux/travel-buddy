@@ -163,7 +163,7 @@ fun PackingScreen(db: AppDb) {
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(newText, { newText = it.take(80) }, label = { Text(if (kind == Packing.PACK) "Add your own item" else "Add your own task") }, modifier = Modifier.weight(1f), singleLine = true)
-                    TextButton(enabled = newText.isNotBlank(), onClick = { val k0 = kind; scope.launch { addItem(PackPlan.G_MINE, newText.trim(), PackMeta(), k0); newText = ""; tick++ } }, modifier = Modifier.touchTarget()) { Text("Add") }
+                    TextButton(enabled = newText.isNotBlank(), onClick = { val k0 = kind; scope.launch { addItem(PackPlan.G_MINE, newText.trim(), PackMeta(), k0); newText = ""; msg = ""; tick++ } }, modifier = Modifier.touchTarget()) { Text("Add") }
                 }
                 if (msg.isNotEmpty()) Text(msg, style = MaterialTheme.typography.bodySmall)
             }

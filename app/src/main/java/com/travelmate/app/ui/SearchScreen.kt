@@ -60,7 +60,7 @@ fun SearchScreen(db: AppDb, onOpen: (String, String) -> Unit, includeTrips: Bool
         if (!wantData || all != null) return@LaunchedEffect
         all = withContext(Dispatchers.IO) {
             buildList {
-                db.expenses().all().first().forEach { add(SearchItem("Expense", it.title, "${it.amountMinor / 100.0} ${it.currency}, paid by ${it.paidBy}", Target.EXPENSES)) }
+                db.expenses().all().first().forEach { add(SearchItem("Expense", it.title, "${com.travelmate.app.logic.Splitter.format(it.amountMinor)} ${it.currency}, paid by ${it.paidBy}", Target.EXPENSES)) }
                 db.events().all().first().forEach { add(SearchItem("Plan", it.title, fmt.format(Date(it.timeMillis)) + if (it.notes.isNotBlank()) " · " + it.notes.take(80) else "", Target.PLAN)) }
                 db.documents().all().first().forEach { add(SearchItem("Document", it.title, it.type + if (it.holder.isNotBlank()) " · " + it.holder else "", Target.DOCS)) }
                 db.clients().all().first().forEach { add(SearchItem("Client", it.name, listOf(it.company, it.role, it.tags).filter(String::isNotBlank).joinToString(" · "), Target.CLIENTS)) }
