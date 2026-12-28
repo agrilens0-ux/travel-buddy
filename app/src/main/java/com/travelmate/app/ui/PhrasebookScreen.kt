@@ -58,7 +58,7 @@ fun PhrasebookScreen(lang: LangManager, showHeader: Boolean = true, onNeedPack: 
     // open on a tab that has something in it: Saved only when a phrase is saved
     var category by remember { mutableStateOf(com.travelmate.app.logic.PhrasebookStart.category(startCategory, favs.size, own.size, PhrasebookData.categories.keys.first())) }
     var draft by remember { mutableStateOf("") }
-    var big by remember { mutableStateOf<String?>(null) }
+    var big by remember { mutableStateOf<Pair<String, String>?>(null) }   // local text, English
     var message by remember { mutableStateOf("") }
     val cache = remember { mutableStateMapOf<String, String>() }
     val speak = rememberSpeaker()
@@ -83,11 +83,7 @@ fun PhrasebookScreen(lang: LangManager, showHeader: Boolean = true, onNeedPack: 
         }
     }
 
-    if (big != null) AlertDialog(
-        onDismissRequest = { big = null },
-        confirmButton = { TextButton(onClick = { big = null }) { Text("Close") } },
-        text = { Text(big!!, fontSize = 38.sp, lineHeight = 46.sp) },
-    )
+    big?.let { b -> ShowLocalFullScreen(b.first, b.second, onClose = { big = null }, langCode = active) }
 
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (showHeader) com.travelmate.app.ui.theme.ScreenHeader("Phrases", "Ready-made phrases and your own, in their language", com.travelmate.app.ui.theme.PageIcons.Phrases)
@@ -131,7 +127,7 @@ fun PhrasebookScreen(lang: LangManager, showHeader: Boolean = true, onNeedPack: 
                     Text(p, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         IconButton(enabled = local != null, onClick = { speak(local!!, active)?.let { message = it } }) { Icon(Icons.AutoMirrored.Filled.VolumeUp, "Speak") }
-                        IconButton(enabled = local != null, onClick = { big = local }) { Icon(Icons.Filled.Fullscreen, "Show full screen") }
+                        TextButton(enabled = local != null, onClick = { big = local!! to p }) { Icon(Icons.Filled.Fullscreen, null); Text("Show") }
                         IconButton(onClick = {
                             favs = if (p in favs) favs - p else favs + p
                             prefs.edit().putStringSet(FAV, favs).apply()
