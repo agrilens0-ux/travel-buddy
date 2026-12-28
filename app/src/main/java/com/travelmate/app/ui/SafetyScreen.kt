@@ -117,14 +117,16 @@ fun SafetyScreen(db: AppDb, lang: LangManager, pins: PinStore, country: String?,
         },
     )
 
+    var restoreErr by remember { mutableStateOf("") }          // shown inside the dialog: the page behind it is covered
     if (pendingRestore != null) AlertDialog(
-        onDismissRequest = { pendingRestore = null; restorePass = "" },
+        onDismissRequest = { pendingRestore = null; restorePass = ""; restoreErr = "" },
         title = { Text("Restore backup") },
         text = {
             Column {
                 Text("This REPLACES all expenses, schedule items, passwords and contacts in the app with the backup.")
-                OutlinedTextField(restorePass, { restorePass = it }, label = { Text("Backup password") },
+                OutlinedTextField(restorePass, { restorePass = it; restoreErr = "" }, label = { Text("Backup password") },
                     visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
+                if (restoreErr.isNotEmpty()) Text(restoreErr, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             }
         },
         confirmButton = {
@@ -135,14 +137,14 @@ fun SafetyScreen(db: AppDb, lang: LangManager, pins: PinStore, country: String?,
                     backupMsg = try {
                         val n = Backup.restore(db, blob, restorePass.toCharArray(), DocStore(ctx, decoy = false), ctx)
                         ModeBus.mode.value = TripState(ctx).mode          // a restored travel mode (and its text size) shows at once
-                        pendingRestore = null; restorePass = ""
+                        pendingRestore = null; restorePass = ""; restoreErr = ""
                         "Restored $n items."
-                    } catch (e: BackupException) { e.message ?: "Restore failed." }
-                    catch (e: Exception) { "Restore failed: ${e.message}" }
+                    } catch (e: BackupException) { (e.message ?: "Restore failed.").also { restoreErr = it } }
+                    catch (e: Exception) { "Restore failed: ${e.message}".also { restoreErr = it } }
                 }
             }) { Text("Replace my data") }
         },
-        dismissButton = { TextButton(onClick = { pendingRestore = null; restorePass = "" }) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = { pendingRestore = null; restorePass = ""; restoreErr = "" }) { Text("Cancel") } },
     )
 
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
