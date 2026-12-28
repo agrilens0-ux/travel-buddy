@@ -97,6 +97,10 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_back_info" />
         </receiver>
+        <receiver android:name=".widget.QuickWidget" android:exported="false" android:label="Quick buttons: SOS, Plan, Show, Compass">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_quick_info" />
+        </receiver>
         <receiver android:name=".widget.CurrencyWidget" android:exported="false" android:label="Currency">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_currency_info" />

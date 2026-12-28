@@ -30,6 +30,20 @@ class BackWidget : AppWidgetProvider() {
     }
 }
 
+/** Four buttons: SOS, Plan, Show this to a local, Compass. It shows no private data; each button opens the app (after the lock screen) on that page. */
+class QuickWidget : AppWidgetProvider() {
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        ids.forEach { id ->
+            val v = RemoteViews(context.packageName, R.layout.widget_quick)
+            v.setOnClickPendingIntent(R.id.q_sos, open(context, "More", "SOS", 11))
+            v.setOnClickPendingIntent(R.id.q_plan, open(context, "Trip", "Plan", 12))
+            v.setOnClickPendingIntent(R.id.q_show, open(context, "More", "ShowLocal", 13))
+            v.setOnClickPendingIntent(R.id.q_compass, open(context, "More", "Compass", 14))
+            manager.updateAppWidget(id, v)
+        }
+    }
+}
+
 /** Your first saved currency pair (or home/local if none is saved), from the rates already on the phone. Nothing is downloaded by the widget. */
 class CurrencyWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
