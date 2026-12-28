@@ -470,7 +470,7 @@ class MainActivity : FragmentActivity() {
                 }
                 if (!keyboardOpen) com.travelmate.app.ui.CapFontScale(1.1f) { NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                     groups.forEachIndexed { i, gr ->
-                        NavigationBarItem(selected = g == i, onClick = { g = i; s = 0; setStack(emptyList()) }, icon = { Icon(gr.icon, gr.name) }, label = { Text(gr.name, maxLines = 1, softWrap = false, fontSize = 11.sp) })
+                        NavigationBarItem(selected = g == i, onClick = { g = i; s = 0; setStack(emptyList()) }, icon = { if (!decoy && gr.name == NavData.EXPLORE) com.travelmate.app.ui.LiveCompassIcon(androidx.compose.material3.LocalContentColor.current) else Icon(gr.icon, gr.name) }, label = { Text(gr.name, maxLines = 1, softWrap = false, fontSize = 11.sp) })
                     }
                 } }
             },
