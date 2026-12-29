@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -230,7 +232,8 @@ class MainActivity : FragmentActivity() {
             }
         }
         Column(
-            Modifier.fillMaxSize().padding(32.dp),
+            // scrolls and lifts above the keyboard: on a small phone, in landscape or with large text the Unlock button must never be hidden (audit UX-012)
+            Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState()).imePadding().padding(32.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -241,6 +244,9 @@ class MainActivity : FragmentActivity() {
                 OutlinedTextField(
                     pin, { pin = it.filter(Char::isDigit).take(12) }, label = { Text("PIN") },
                     visualTransformation = PasswordVisualTransformation(), singleLine = true,
+                    // a number keypad with a Done key that unlocks (audit UX-035), instead of a full text keyboard with no way to submit
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.NumberPassword, imeAction = androidx.compose.ui.text.input.ImeAction.Done),
+                    keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { if (waitMs <= 0L && pin.isNotEmpty()) { val p = pin; pin = ""; submitPin(p) } }),
                     modifier = Modifier.padding(top = 20.dp), enabled = waitMs <= 0L,
                 )
                 Button(onClick = { val p = pin; pin = ""; submitPin(p) }, Modifier.padding(top = 12.dp), enabled = waitMs <= 0L) { Text("Unlock") }
@@ -266,7 +272,7 @@ class MainActivity : FragmentActivity() {
     @Composable
     private fun RecoveryScreen(reason: String, retry: () -> Unit) {
         var confirm by remember { mutableStateOf(false) }
-        Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
+        Column(Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState()).imePadding().padding(24.dp), verticalArrangement = Arrangement.Center) {
             Text("Your data could not be opened", style = MaterialTheme.typography.headlineSmall)
             Text(reason, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyMedium)
             Text("This can happen after restoring the phone or resetting its security. Nothing has been deleted. If you have a backup file, you can restore it afterwards in Menu > Backup and security.", Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyMedium)
