@@ -93,18 +93,22 @@ fun SafetyScreen(db: AppDb, lang: LangManager, pins: PinStore, country: String?,
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         if (uri != null) scope.launch {
             backupMsg = runCatching {
-                val bytes = Backup.export(db, backupPass.toCharArray(), DocStore(ctx, decoy = false), ctx)
-                ctx.contentResolver.openOutputStream(uri)!!.use { it.write(bytes) }
+                // reading every photo, encrypting and writing the file take seconds: never on the main thread (it freezes the screen, and Android can stop the app)
+                val bytes = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    Backup.export(db, backupPass.toCharArray(), DocStore(ctx, decoy = false), ctx).also { b -> ctx.contentResolver.openOutputStream(uri)!!.use { it.write(b) } }
+                }
                 com.travelmate.app.backup.BackupInfo.mark(ctx)
                 backupPass = ""
                 "Backup saved (${bytes.size / 1024} KB). Keep the password safe: without it the file cannot be opened."
-            }.getOrElse { "Backup failed: ${it.message}" }
+            }.getOrElse { if (it is OutOfMemoryError) "Not enough memory to make the backup. Close other apps, or free some space, and try again." else "Backup failed: ${it.message}" }
         }
     }
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) runCatching {
-            pendingRestore = ctx.contentResolver.openInputStream(uri)!!.use { it.readBytes() }
-        }.onFailure { backupMsg = "Could not read that file." }
+        if (uri != null) scope.launch {
+            runCatching {
+                pendingRestore = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { ctx.contentResolver.openInputStream(uri)!!.use { it.readBytes() } }
+            }.onFailure { backupMsg = if (it is OutOfMemoryError) "That file is too big to open on this phone." else "Could not read that file." }
+        }
     }
 
     if (helpText != null) AlertDialog(
@@ -143,13 +147,17 @@ fun SafetyScreen(db: AppDb, lang: LangManager, pins: PinStore, country: String?,
             TextButton(onClick = {
                 val blob = pendingRestore!!
                 scope.launch {
-                    com.travelmate.app.backup.Snapshots.take(ctx, db)      // a way back if this was the wrong file
                     backupMsg = try {
-                        val n = Backup.restore(db, blob, restorePass.toCharArray(), DocStore(ctx, decoy = false), ctx)
+                        // the safety copy and the restore itself decrypt and rebuild everything: off the main thread
+                        val n = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                            com.travelmate.app.backup.Snapshots.take(ctx, db)      // a way back if this was the wrong file
+                            Backup.restore(db, blob, restorePass.toCharArray(), DocStore(ctx, decoy = false), ctx)
+                        }
                         ModeBus.mode.value = TripState(ctx).mode          // a restored travel mode (and its text size) shows at once
                         pendingRestore = null; restorePass = ""; restoreErr = ""
                         "Restored $n items."
                     } catch (e: BackupException) { (e.message ?: "Restore failed.").also { restoreErr = it } }
+                    catch (e: OutOfMemoryError) { "Not enough memory to restore this backup. Close other apps and try again. Your current data was not changed.".also { restoreErr = it } }
                     catch (e: Exception) { "Restore failed: ${e.message}".also { restoreErr = it } }
                 }
             }) { Text("Replace my data") }
@@ -273,7 +281,7 @@ fun SafetyScreen(db: AppDb, lang: LangManager, pins: PinStore, country: String?,
                 com.travelmate.app.ui.theme.HintText("A copy is saved automatically about once a week (when you open the app) and before any restore. The last ${com.travelmate.app.backup.Snapshots.KEEP} are kept. " +
                     "They can undo a mistake, but they stay on this phone, so they do not replace a backup file.")
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { scope.launch { snapMsg = if (com.travelmate.app.backup.Snapshots.take(ctx, db)) "Saved." else "Could not save a copy."; snaps = com.travelmate.app.backup.Snapshots.list(ctx) } }) { Text("Save a copy now") }
+                    Button(onClick = { scope.launch { snapMsg = if (kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.travelmate.app.backup.Snapshots.take(ctx, db) }) "Saved." else "Could not save a copy."; snaps = com.travelmate.app.backup.Snapshots.list(ctx) } }) { Text("Save a copy now") }
                 }
                 snaps.forEach { s ->
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
@@ -288,7 +296,7 @@ fun SafetyScreen(db: AppDb, lang: LangManager, pins: PinStore, country: String?,
                         onDismissRequest = { confirm = null },
                         title = { Text("Go back to this copy?") },
                         text = { Text("This replaces what is in the app now with the copy from ${fmt.format(java.util.Date(s.at))}. A copy of what you have now is saved first.") },
-                        confirmButton = { TextButton(onClick = { confirm = null; scope.launch { snapMsg = runCatching { "Restored ${com.travelmate.app.backup.Snapshots.restore(ctx, db, s).also { ModeBus.mode.value = TripState(ctx).mode }} items." }.getOrElse { "Could not restore: ${it.message}" }; snaps = com.travelmate.app.backup.Snapshots.list(ctx) } }) { Text("Replace my data") } },
+                        confirmButton = { TextButton(onClick = { confirm = null; scope.launch { snapMsg = runCatching { "Restored ${kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.travelmate.app.backup.Snapshots.restore(ctx, db, s) }.also { ModeBus.mode.value = TripState(ctx).mode }} items." }.getOrElse { if (it is OutOfMemoryError) "Not enough memory to restore this copy. Your current data was not changed." else "Could not restore: ${it.message}" }; snaps = com.travelmate.app.backup.Snapshots.list(ctx) } }) { Text("Replace my data") } },
                         dismissButton = { TextButton(onClick = { confirm = null }) { Text("Cancel") } },
                     )
                 }
