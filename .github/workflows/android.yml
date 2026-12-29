@@ -21,7 +21,7 @@ jobs:
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
       - name: Unit tests and debug build
         run: ./gradlew --no-daemon testDebugUnitTest assembleDebug
-      - name: Release build with the code shrinker (no signing key in CI: signed with the debug key)
+      - name: "Release build with the code shrinker (no signing key in CI, so it is signed with the debug key)"
         run: ./gradlew --no-daemon assembleRelease
       - name: Upload test reports
         if: always()
