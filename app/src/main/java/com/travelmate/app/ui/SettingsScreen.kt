@@ -79,9 +79,8 @@ fun SettingsScreen(settings: AiSettings, gateway: AiGateway) {
 
         item {
             AppCard {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                    Text("Turn on the AI assistant", style = MaterialTheme.typography.titleSmall)
-                    Switch(enabled, { enabled = it; settings.enabled = it })
+                SwitchRow(enabled, { enabled = it; settings.enabled = it }) {
+                    Text("Turn on the AI assistant", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
                 }
             }
         }
@@ -199,13 +198,12 @@ fun SettingsScreen(settings: AiSettings, gateway: AiGateway) {
         if (more) item {
             var economy by remember { mutableStateOf(settings.economy) }
             AppCard(title = "Use as little as possible") {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                SwitchRow(economy, { economy = it; settings.economy = it; tick++ }) {
                     Column(Modifier.weight(1f)) {
                         Text("Economy mode", style = MaterialTheme.typography.titleSmall)
                         Text("Short answers, the lowest thinking effort, the cheapest model until you pick another, and every answer remembered so asking again is free and works offline.",
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    Switch(economy, { economy = it; settings.economy = it; tick++ })
                 }
             }
         }

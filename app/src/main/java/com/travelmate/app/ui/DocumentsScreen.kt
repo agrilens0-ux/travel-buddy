@@ -458,14 +458,8 @@ private fun WalletBody(db: AppDb, store: DocStore, decoy: Boolean, lock: DocLock
         item { TextButton(onClick = { showOptions = !showOptions }, modifier = Modifier.touchTarget()) { Text(if (showOptions) "Hide options" else "Options: privacy and lock") } }
         if (showOptions) item {
             AppCard(title = "Privacy and lock") {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("Ask before opening the wallet", Modifier.weight(1f))
-                    Switch(lockWallet, { lockWallet = it; lock.lockWallet = it })
-                }
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("Ask before showing, copying or editing a number", Modifier.weight(1f))
-                    Switch(lockReveal, { lockReveal = it; lock.lockReveal = it })
-                }
+                SwitchRow(lockWallet, { lockWallet = it; lock.lockWallet = it }) { Text("Ask before opening the wallet", Modifier.weight(1f)) }
+                SwitchRow(lockReveal, { lockReveal = it; lock.lockReveal = it }) { Text("Ask before showing, copying or editing a number", Modifier.weight(1f)) }
                 HintText(
                     (if (canAuth) "Uses your fingerprint, face or phone screen lock." else "This phone has no fingerprint, face or screen lock set up, so the app cannot ask. Set one in phone Settings.") +
                         " Numbers show only the last 4 characters and hide again after ${DocFields.REVEAL_MS / 1000} seconds. Documents and numbers are never sent to any online service or AI; they are in your encrypted backup and stay available offline.",

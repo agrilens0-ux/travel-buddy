@@ -160,12 +160,11 @@ fun SosScreen(db: AppDb, country: String?, onOpen: (String, String) -> Unit, dec
             var featureOn by remember { mutableStateOf(com.travelmate.app.docs.CheckIn.enabled(ctx)) }
             var repeatOn by remember { mutableStateOf(com.travelmate.app.docs.CheckIn.repeat(ctx)) }
             AppCard(title = "Safety check-in") {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (featureOn) "On" else "Off", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                    androidx.compose.material3.Switch(checked = featureOn, onCheckedChange = { v ->
-                        featureOn = v; com.travelmate.app.docs.CheckIn.setEnabled(ctx, v)       // switching off also ends a running check-in
-                        if (!v) checkIn = null
-                    })
+                SwitchRow(featureOn, { v ->
+                    featureOn = v; com.travelmate.app.docs.CheckIn.setEnabled(ctx, v)       // switching off also ends a running check-in
+                    if (!v) checkIn = null
+                }) {
+                    Text(if (featureOn) "Safety check-in: on" else "Safety check-in: off", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
                 }
                 if (!featureOn) {
                     Text("Switched off. No check-in can run and no reminder will show. Switch it on when you go somewhere alone.", style = MaterialTheme.typography.bodyMedium)
@@ -271,9 +270,8 @@ fun SosScreen(db: AppDb, country: String?, onOpen: (String, String) -> Unit, dec
         if (more) item {
             var lostOn by remember { mutableStateOf(prepPrefs.getBoolean("show", true)) }
             AppCard(title = "If my phone is lost or stolen") {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (lostOn) "Showing the steps" else "Hidden", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                    androidx.compose.material3.Switch(checked = lostOn, onCheckedChange = { lostOn = it; prepPrefs.edit().putBoolean("show", it).apply() })
+                SwitchRow(lostOn, { lostOn = it; prepPrefs.edit().putBoolean("show", it).apply() }) {
+                    Text(if (lostOn) "Lost-phone steps: showing" else "Lost-phone steps: hidden", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
                 }
                 if (lostOn) com.travelmate.app.logic.CheckInLogic.lostPhoneSteps.forEachIndexed { i, s -> Text("${i + 1}. $s", style = MaterialTheme.typography.bodyMedium) }
                 else Text("Hidden to keep this page short. Switch it on to read what to do if the phone is lost.", style = MaterialTheme.typography.bodyMedium)

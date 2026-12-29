@@ -198,12 +198,11 @@ fun OfflineCenterScreen(db: AppDb, lang: LangManager, maps: MapOffline, onOpen: 
                     LinearProgressIndicator(progress = { OfflineLogic.usedFraction(used, free) }, modifier = Modifier.fillMaxWidth())
                     HintText("Sizes are read from the phone's storage. Your trips, documents and expenses are not counted here.")
                 }
-                Row(Modifier.fillMaxWidth().touchTarget(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.M)) {
+                SwitchRow(wifiOnly, { wifiOnly = it; OfflinePrefs.setWifiOnly(ctx, it) }, Modifier.touchTarget()) {
                     Column(Modifier.weight(1f)) {
                         Text("Wi-Fi only", style = MaterialTheme.typography.titleSmall)
                         Text("Download only on Wi-Fi, never on mobile data", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    Switch(checked = wifiOnly, onCheckedChange = { wifiOnly = it; OfflinePrefs.setWifiOnly(ctx, it) })
                 }
                 if (status.isNotEmpty()) Text(status, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
             }

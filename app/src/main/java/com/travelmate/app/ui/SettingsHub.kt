@@ -90,12 +90,11 @@ fun SettingsHubScreen(onOpenPage: (String) -> Unit) {
                 OutlinedButton(onClick = {
                     Launch.start(ctx, Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, ctx.packageName), "Open Settings, Apps, Travel Buddy, Notifications yourself.")
                 }, modifier = Modifier.touchTarget()) { Text("Open the phone's notification settings") }
-                Row(Modifier.fillMaxWidth().touchTarget(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.M)) {
+                SwitchRow(backupRemind, { backupRemind = it; BackupInfo.setRemindersOn(ctx, it) }, Modifier.touchTarget()) {
                     Column(Modifier.weight(1f)) {
                         Text("Remind me to back up", style = MaterialTheme.typography.titleSmall)
                         Text("A quiet nudge when your last backup is old", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    Switch(checked = backupRemind, onCheckedChange = { backupRemind = it; BackupInfo.setRemindersOn(ctx, it) })
                 }
                 HintText("Plan reminders and the safety check-in are set where you create them (Trip, Plan and SOS).")
             }
@@ -104,12 +103,11 @@ fun SettingsHubScreen(onOpenPage: (String) -> Unit) {
         item {
             AppCard(title = "Home-screen widget") {
                 var showPlan by remember { mutableStateOf(com.travelmate.app.widget.WidgetPrefs.showPlan(ctx)) }
-                Row(Modifier.fillMaxWidth().touchTarget(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.M)) {
+                SwitchRow(showPlan, { showPlan = it; com.travelmate.app.widget.WidgetPrefs.setShowPlan(ctx, it) }, Modifier.touchTarget()) {
                     Column(Modifier.weight(1f)) {
                         Text("Show my next plan on the widget", style = MaterialTheme.typography.titleSmall)
                         Text("Off: the \"Next plan\" widget shows no details", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    Switch(checked = showPlan, onCheckedChange = { showPlan = it; com.travelmate.app.widget.WidgetPrefs.setShowPlan(ctx, it) })
                 }
                 HintText("When on, anyone who sees your home screen can read the title and time of your next plan item, even with the phone locked. Add the widget from the home screen: long-press, Widgets, Travel Buddy.")
             }
@@ -133,17 +131,16 @@ fun SettingsHubScreen(onOpenPage: (String) -> Unit) {
 
         item {
             AppCard(title = "Text size") {
-                Row(Modifier.fillMaxWidth().touchTarget(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.M)) {
+                SwitchRow(senior, { on ->
+                    val prefs = ctx.getSharedPreferences("tm_trip", android.content.Context.MODE_PRIVATE)
+                    if (on) { prefs.edit().putString("mode_before_senior", trip.mode.name).apply(); trip.mode = TravelMode.SENIOR }
+                    else trip.mode = TravelMode.from(prefs.getString("mode_before_senior", null)).takeIf { it != TravelMode.SENIOR } ?: TravelMode.HOLIDAY
+                    senior = on
+                }, Modifier.touchTarget()) {
                     Column(Modifier.weight(1f)) {
                         Text("Larger text (Senior and accessible)", style = MaterialTheme.typography.titleSmall)
                         Text("Bigger text everywhere and the simplest shortcuts on Home", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    Switch(checked = senior, onCheckedChange = { on ->
-                        val prefs = ctx.getSharedPreferences("tm_trip", android.content.Context.MODE_PRIVATE)
-                        if (on) { prefs.edit().putString("mode_before_senior", trip.mode.name).apply(); trip.mode = TravelMode.SENIOR }
-                        else trip.mode = TravelMode.from(prefs.getString("mode_before_senior", null)).takeIf { it != TravelMode.SENIOR } ?: TravelMode.HOLIDAY
-                        senior = on
-                    })
                 }
                 HintText("Other trip kinds follow your phone's own text size (Android Settings, Display).")
             }

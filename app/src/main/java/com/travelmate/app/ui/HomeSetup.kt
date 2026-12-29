@@ -164,6 +164,26 @@ fun CapFontScale(max: Float, content: @androidx.compose.runtime.Composable () ->
     )
 }
 
+/**
+ * A settings row with a switch: the whole row is ONE switch for the screen reader ("Remind me to back up, switch, on") and the whole row is the
+ * tap target, not just the small switch. Put the texts in [content]; the switch is added at the end. (Audit UX-039.)
+ */
+@androidx.compose.runtime.Composable
+fun SwitchRow(
+    checked: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,
+    content: @androidx.compose.runtime.Composable androidx.compose.foundation.layout.RowScope.() -> Unit,
+) {
+    Row(
+        modifier.fillMaxWidth().toggleable(value = checked, enabled = enabled, role = androidx.compose.ui.semantics.Role.Switch, onValueChange = onChange)
+            .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp),
+    ) {
+        content()
+        androidx.compose.material3.Switch(checked = checked, onCheckedChange = null, enabled = enabled)
+    }
+}
+
 /** A tick box with its sentence: tapping anywhere on the line toggles it (the box alone is a small target, hard for big fingers and for Senior mode). */
 @androidx.compose.runtime.Composable
 fun LabeledCheck(checked: Boolean, onChange: (Boolean) -> Unit, label: String, style: androidx.compose.ui.text.TextStyle = MaterialTheme.typography.bodyMedium, modifier: Modifier = Modifier) {

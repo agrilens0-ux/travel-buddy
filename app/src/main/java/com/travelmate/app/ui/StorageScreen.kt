@@ -157,12 +157,11 @@ fun StorageScreen(pins: PinStore, ai: AiSettings) {
             var saver by remember { mutableStateOf(com.travelmate.app.docs.DataSaver.on(ctx)) }
             val used = remember(refresh) { com.travelmate.app.docs.DataSaver.bytesSinceBoot(ctx) }
             AppCard(title = "Internet use") {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                SwitchRow(saver, { saver = it; com.travelmate.app.docs.DataSaver.set(ctx, it) }) {
                     androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
                         Text("Data saver", style = MaterialTheme.typography.titleSmall)
                         Text("Downloads and background updates wait for Wi-Fi. The app also remembers what it learns (rates, answers, maps) so it needs the internet less.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    androidx.compose.material3.Switch(saver, { saver = it; com.travelmate.app.docs.DataSaver.set(ctx, it) })
                 }
                 Text(if (used < 0) "Internet use is not reported by this phone." else "Used since the phone last restarted: ${StorageLogic.mb(used)} (all of this app's traffic).", style = MaterialTheme.typography.bodyMedium)
                 Text("Nothing is sent in the background except a small daily exchange-rate update.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

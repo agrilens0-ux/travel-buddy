@@ -135,12 +135,11 @@ fun GetReadyPanel(maps: MapOffline, onOpen: (String, String) -> Unit) {
                     }
                 }
                 Block {
-                    Row(Modifier.fillMaxWidth().touchTarget(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.M)) {
+                    SwitchRow(wifiOnly, { wifiOnly = it; OfflinePrefs.setWifiOnly(ctx, it) }, Modifier.touchTarget()) {
                         Column(Modifier.weight(1f)) {
                             Text("Wi-Fi only", style = MaterialTheme.typography.titleSmall)
                             Text("Never use mobile data for this", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        Switch(checked = wifiOnly, onCheckedChange = { wifiOnly = it; OfflinePrefs.setWifiOnly(ctx, it) })
                     }
                 }
                 if (GetReady.needsWork(missing) || missing.any { it.kind == GetReady.Kind.SPEECH }) Block {

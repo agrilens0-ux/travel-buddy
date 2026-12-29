@@ -199,9 +199,8 @@ fun SafetyScreen(db: AppDb, lang: LangManager, pins: PinStore, country: String?,
                         "(USB stick, another device). If your phone is lost, restore it on a new phone. Nothing is sent online.",
                 )
                 var remind by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(com.travelmate.app.backup.BackupInfo.remindersOn(ctx)) }
-                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                SwitchRow(remind, { remind = it; com.travelmate.app.backup.BackupInfo.setRemindersOn(ctx, it) }) {
                     Text("Remind me to back up (after a week with no backup, then every two weeks)", style = androidx.compose.material3.MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                    androidx.compose.material3.Switch(checked = remind, onCheckedChange = { remind = it; com.travelmate.app.backup.BackupInfo.setRemindersOn(ctx, it) })
                 }
                 OutlinedTextField(backupPass, { backupPass = it }, label = { Text("Backup password (min ${BackupCrypto.MIN_PASSWORD} characters)") },
                     visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
