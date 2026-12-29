@@ -103,6 +103,12 @@ object Capabilities {
         )
     }
 
+    /** The lowest priority that earns a place on Home. Lower ones (save your hotel, download a language) are already shown by the readiness chips and "Ready to go". */
+    const val HOME_MIN_PRIORITY = 75
+
+    /** The one line Home may show right now, or null: low battery, a plan about to start, or being offline with no saved map. */
+    fun homeLine(c: TravelContext): Suggestion? = suggestions(c, 10).firstOrNull { it.priority >= HOME_MIN_PRIORITY }
+
     /** The few things worth telling the traveller right now, most important first (at most [limit]). */
     fun suggestions(c: TravelContext, limit: Int = 3): List<Suggestion> {
         val out = ArrayList<Suggestion>()

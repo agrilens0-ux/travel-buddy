@@ -668,6 +668,8 @@ fun HomeScreen(
         }
 
         } }
+        // one line when something needs attention now (low battery, a plan about to start, offline with no map); nothing most of the time
+        if (maps != null && ai != null) item(key = "home-suggestion") { HomeSuggestion(rememberTravelContext(db, lang, maps, rates, ai, country), onOpen) }
         order.forEach { renderCard(it) }
         // the cards most travellers do not need every day wait here, one tap away; nothing is removed
         if (moreCards.isNotEmpty()) {
