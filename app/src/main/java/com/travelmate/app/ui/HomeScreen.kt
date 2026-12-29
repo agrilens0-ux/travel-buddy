@@ -377,16 +377,12 @@ fun HomeScreen(
                             )
                         }
                     }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(com.travelmate.app.ui.theme.Space.S)) {
-                        val hz = homeZoneNow
-                        // the gap sits under HERE ("you are 1 h 30 min ahead of home"); under HOME the date there
-                        MiniClock("HERE · ${com.travelmate.app.logic.HomeClock.city(here.id)}", com.travelmate.app.logic.HomeClock.time(nowI, here, h24),
-                            if (homeSavedNow && hz != null) com.travelmate.app.logic.HomeClock.difference(nowI, here, hz) else com.travelmate.app.logic.HomeClock.day(nowI, here), Modifier.weight(1f))
-                        if (homeSavedNow && hz != null) MiniClock(
-                            "HOME · ${com.travelmate.app.logic.HomeClock.city(hz.id)}", com.travelmate.app.logic.HomeClock.time(nowI, hz, h24),
-                            com.travelmate.app.logic.HomeClock.day(nowI, hz), Modifier.weight(1f),
-                        ) { showHomeSetup = true }
-                        else androidx.compose.material3.TextButton(onClick = { showHomeSetup = true }, Modifier.weight(1f)) { Text("+ Add home time", style = MaterialTheme.typography.labelLarge) }          // a quiet link, not a half-width tile that asks on every launch
+                    // the two clocks as one quiet line (was two tiles): where you are, and home if saved
+                    val hz = homeZoneNow
+                    Row(Modifier.fillMaxWidth().androidx_clickable { showHomeSetup = true }.defaultMinSize(minHeight = 48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(com.travelmate.app.ui.theme.Space.M)) {
+                        Text(com.travelmate.app.logic.HomeClock.city(here.id) + " " + com.travelmate.app.logic.HomeClock.time(nowI, here, h24), style = MaterialTheme.typography.titleMedium, color = androidx.compose.ui.graphics.Color.White)
+                        if (homeSavedNow && hz != null) Text("Home " + com.travelmate.app.logic.HomeClock.time(nowI, hz, h24), style = MaterialTheme.typography.bodyMedium, color = androidx.compose.ui.graphics.Color(0xCCFFFFFF))
+                        else Text("+ Add home time", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                     }
                 }
             }
