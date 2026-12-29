@@ -24,6 +24,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.drawText
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.compose.ui.platform.LocalLifecycleOwner
@@ -70,17 +72,31 @@ fun LiveCompassIcon(tint: Color, modifier: Modifier = Modifier) {
         onDispose { owner.lifecycle.removeObserver(obs); stop() }
     }
 
-    // the dial turns the opposite way to the phone, so the red tip keeps pointing at north
-    Canvas(modifier.size(24.dp).semantics { contentDescription = "Explore" }) {
+    // the dial turns the opposite way to the phone, so the red tip keeps pointing at north; a tiny N and S ride on the ring and stay upright
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val nStyle = androidx.compose.ui.text.TextStyle(fontSize = 7.sp, color = Color(0xFFE53935), fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+    val sStyle = androidx.compose.ui.text.TextStyle(fontSize = 7.sp, color = tint, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+    Canvas(modifier.size(28.dp).semantics { contentDescription = "Explore" }) {
         val c = Offset(size.width / 2, size.height / 2)
-        val rad = size.minDimension / 2 - 1.5.dp.toPx()
-        drawCircle(tint, radius = rad, center = c, style = Stroke(width = 2.dp.toPx()))
-        val len = rad * 0.8f; val half = rad * 0.28f
+        val rad = size.minDimension / 2 - 5.5.dp.toPx()          // the ring is a little smaller so the letters fit around it
+        drawCircle(tint, radius = rad, center = c, style = Stroke(width = 1.6.dp.toPx()))
+        val len = rad * 0.85f; val half = rad * 0.3f
         val north = Path().apply { moveTo(c.x, c.y - len); lineTo(c.x - half, c.y); lineTo(c.x + half, c.y); close() }
         val south = Path().apply { moveTo(c.x, c.y + len); lineTo(c.x - half, c.y); lineTo(c.x + half, c.y); close() }
         rotate(-heading, pivot = c) {
             drawPath(south, tint.copy(alpha = 0.55f))
             drawPath(north, Color(0xFFE53935))
         }
+        // letters: placed where north and south are now, drawn upright
+        val a = Math.toRadians((-heading).toDouble())
+        val lr = rad + 3.6.dp.toPx()
+        fun letter(text: String, style: androidx.compose.ui.text.TextStyle, sign: Float) {
+            val m = measurer.measure(text, style)
+            val x = c.x + sign * (lr * Math.sin(a)).toFloat() - m.size.width / 2f
+            val y = c.y - sign * (lr * Math.cos(a)).toFloat() - m.size.height / 2f
+            drawText(m, topLeft = Offset(x, y))
+        }
+        letter("N", nStyle, 1f)
+        letter("S", sStyle, -1f)
     }
 }
