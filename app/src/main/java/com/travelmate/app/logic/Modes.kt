@@ -94,6 +94,10 @@ object SosLogic {
         return "I need help.$who My location: https://www.openstreetmap.org/?mlat=$l&mlon=$o#map=17/$l/$o ($l, $o$acc)$old. Sent from Travel Buddy."
     }
 
+    /** The same call for help when the phone has no GPS position (indoors, airplane mode, location off): better a message without a position than none. */
+    fun smsBodyNoPosition(name: String = ""): String =
+        "I need help." + (if (name.isBlank()) "" else " This is $name.") + " My phone could not find my GPS position, so I cannot send where I am. Please call me. Sent from Travel Buddy."
+
     fun smsTarget(phone: String): String = "smsto:" + phone.filter { it.isDigit() || it == '+' }
 
     /** The medical card as plain lines, skipping empty fields. Used for the screen and for sharing with a doctor. */

@@ -107,13 +107,15 @@ fun SosScreen(db: AppDb, country: String?, onOpen: (String, String) -> Unit, dec
             AppCard(title = "Tell someone where I am") {
                 val f = fix
                 if (!loc.granted.value) { Text("Allow location so I can write your position in the message. It stays on the phone until you send it.", style = MaterialTheme.typography.bodyMedium); Button(onClick = loc.request) { Text("Allow location") }; LocationDeniedNote(loc, "I can only add your position with it") }
-                else if (f == null) Text("Looking for your position…", style = MaterialTheme.typography.bodyMedium)
-                else if (contacts.isEmpty()) {
+                // never a dead end: with no GPS fix (indoors, airplane mode, location denied) the message can still be sent, just without a position
+                if (loc.granted.value && f == null) Text("Still looking for your position. You can text now without it, or wait a moment.", style = MaterialTheme.typography.bodyMedium)
+                if (contacts.isEmpty()) {
                     Text("Add a trusted contact first, in Menu > Backup and security. Then one tap here opens a text message to them with your location.", style = MaterialTheme.typography.bodyMedium)
                     TextButton(onClick = { onOpen("More", "Safety") }) { Text("Add a contact") }
                 } else {
-                    val age = ((System.currentTimeMillis() - f.timeMillis) / 60_000L).coerceAtLeast(0)
-                    val body = if (crumbs.size >= 2 && !decoy) com.travelmate.app.logic.LiveShare.updateBody(f.lat, f.lon, f.accuracyM, age, saved?.fullName.orEmpty(), crumbs.size, emergency = true)
+                    val age = f?.let { ((System.currentTimeMillis() - it.timeMillis) / 60_000L).coerceAtLeast(0) } ?: 0L
+                    val body = if (f == null) SosLogic.smsBodyNoPosition(saved?.fullName.orEmpty())
+                    else if (crumbs.size >= 2 && !decoy) com.travelmate.app.logic.LiveShare.updateBody(f.lat, f.lon, f.accuracyM, age, saved?.fullName.orEmpty(), crumbs.size, emergency = true)
                     else SosLogic.smsBody(f.lat, f.lon, f.accuracyM, age, saved?.fullName.orEmpty())
                     Text(if (Launch.hasTelephony(ctx)) "The message opens in your messages app. You press send. I cannot see whether it was delivered, and it needs a SIM with signal or credit." else "This phone has no SIM or phone function, so it cannot send a text. The button offers other apps (email, chat) instead.", style = MaterialTheme.typography.bodySmall)
                     contacts.forEach { c ->
@@ -126,7 +128,8 @@ fun SosScreen(db: AppDb, country: String?, onOpen: (String, String) -> Unit, dec
         // ---- keep my trail: a visible, time-limited background trail, started only by this tap; the update message is still sent by the user ----
         if (!decoy) item {
             val trail = crumbs
-            var until by remember { mutableStateOf(com.travelmate.app.track.LiveShareService.until(ctx)) }
+            // an end time saved in the settings is not proof that the trail is recording: the service must be alive too (a reboot or force-stop ends it)
+            var until by remember { mutableStateOf(com.travelmate.app.track.LiveShareService.until(ctx).takeIf { com.travelmate.app.track.LiveShareService.running } ?: 0L) }
             var minutes by remember { mutableStateOf(com.travelmate.app.logic.LiveShare.DEFAULT_MIN) }
             val on = com.travelmate.app.logic.LiveShare.active(until, nowTick)
             AppCard(title = "Keep my trail") {

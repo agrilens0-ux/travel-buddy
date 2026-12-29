@@ -58,6 +58,7 @@ fun SafetyScreen(db: AppDb, lang: LangManager, pins: PinStore, country: String?,
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val contacts by db.contacts().all().collectAsState(initial = emptyList())
+    var deleteContact by remember { mutableStateOf<com.travelmate.app.data.EmergencyContact?>(null) }          // one tap must never remove the person SOS texts
     val numbers = EmergencyData.forCountry(country)
     var packs by remember { mutableStateOf(setOf<String>()) }
     var helpText by remember { mutableStateOf<Pair<String, String>?>(null) }
@@ -118,6 +119,15 @@ fun SafetyScreen(db: AppDb, lang: LangManager, pins: PinStore, country: String?,
     )
 
     var restoreErr by remember { mutableStateOf("") }          // shown inside the dialog: the page behind it is covered
+    deleteContact?.let { c ->
+        AlertDialog(
+            onDismissRequest = { deleteContact = null }, title = { Text("Remove ${c.name}?") },
+            text = { Text("They will no longer appear in SOS, \"Tell someone where I am\" or the safety check-in. This cannot be undone.") },
+            confirmButton = { TextButton(onClick = { scope.launch { db.contacts().delete(c) }; deleteContact = null }) { Text("Remove", color = MaterialTheme.colorScheme.error) } },
+            dismissButton = { TextButton(onClick = { deleteContact = null }) { Text("Keep") } },
+        )
+    }
+
     if (pendingRestore != null) AlertDialog(
         onDismissRequest = { pendingRestore = null; restorePass = ""; restoreErr = "" },
         title = { Text("Restore backup") },
@@ -247,7 +257,7 @@ fun SafetyScreen(db: AppDb, lang: LangManager, pins: PinStore, country: String?,
                         if (c.note.isNotEmpty()) Text(c.note, style = MaterialTheme.typography.bodySmall)
                     }
                     if (c.phone.isNotEmpty()) TextButton(onClick = { dial(ctx, c.phone) }) { Text("Call") }
-                    TextButton(onClick = { scope.launch { db.contacts().delete(c) } }) { Text("Delete") }
+                    TextButton(onClick = { deleteContact = c }) { Text("Delete") }
                 }
             }
         }

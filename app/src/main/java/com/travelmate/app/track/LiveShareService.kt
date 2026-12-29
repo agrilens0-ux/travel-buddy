@@ -54,9 +54,10 @@ class LiveShareService : Service() {
             if (Build.VERSION.SDK_INT >= 29) ServiceCompat.startForeground(this, ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION) else startForeground(ID, n)
         } catch (e: Exception) {
             // Android refused (no location permission, or a start from the background): nothing is recorded
-            clear(this); stopSelf(); return START_NOT_STICKY
+            clear(this); running = false; stopSelf(); return START_NOT_STICKY
         }
         if (!LiveShare.active(until, System.currentTimeMillis())) { endNow(); return START_NOT_STICKY }
+        running = true
         listen()
         handler.removeCallbacksAndMessages(null)
         handler.postDelayed({ endNow() }, (until - System.currentTimeMillis()).coerceAtLeast(1_000L))
@@ -97,6 +98,7 @@ class LiveShareService : Service() {
     }
 
     private fun endNow() {
+        running = false
         handler.removeCallbacksAndMessages(null)
         listener?.let { l -> runCatching { lm?.removeUpdates(l) } }; listener = null
         clear(this)
@@ -105,6 +107,7 @@ class LiveShareService : Service() {
     }
 
     override fun onDestroy() {
+        running = false
         handler.removeCallbacksAndMessages(null)
         listener?.let { l -> runCatching { lm?.removeUpdates(l) } }; listener = null
         scope.cancel()
@@ -120,7 +123,10 @@ class LiveShareService : Service() {
 
         /** When the trail ends (epoch millis), or 0 when it is off. */
         fun until(ctx: Context): Long = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong(KEY_UNTIL, 0L)
-        fun isOn(ctx: Context, now: Long = System.currentTimeMillis()) = LiveShare.active(until(ctx), now)
+        /** True while the trail is really recording: the end time has not passed AND the service is alive. A saved end time alone is not proof (the service dies with a reboot or a force-stop). */
+        @Volatile var running = false
+            private set
+        fun isOn(ctx: Context, now: Long = System.currentTimeMillis()) = LiveShare.active(until(ctx), now) && running
         private fun clear(ctx: Context) { ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(KEY_UNTIL).apply() }
 
         /** Starts the trail for [minutes]. Call only from a tap while the app is visible. Returns false when Android would not allow it. */
@@ -128,8 +134,8 @@ class LiveShareService : Service() {
             if (ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) return false
             val until = System.currentTimeMillis() + LiveShare.clampMinutes(minutes) * 60_000L
             ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putLong(KEY_UNTIL, until).apply()
-            return try { ContextCompat.startForegroundService(ctx, Intent(ctx, LiveShareService::class.java)); true }
-            catch (e: Exception) { clear(ctx); false }
+            return try { ContextCompat.startForegroundService(ctx, Intent(ctx, LiveShareService::class.java)); running = true; true }
+            catch (e: Exception) { clear(ctx); running = false; false }
         }
 
         fun stop(ctx: Context) {

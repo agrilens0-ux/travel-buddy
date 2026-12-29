@@ -746,6 +746,16 @@ fun VaultScreen(dao: VaultDao) {
     var secret by remember { mutableStateOf("") }
     var shown by remember { mutableStateOf(setOf<Long>()) }
     var adding by remember { mutableStateOf(false) }
+    var deleteAsk by remember { mutableStateOf<com.travelmate.app.data.VaultItem?>(null) }          // one tap must never erase a saved password
+
+    deleteAsk?.let { v ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { deleteAsk = null }, title = { Text("Delete \"${v.title}\"?") },
+            text = { Text("The saved password is removed from this phone. This cannot be undone.") },
+            confirmButton = { TextButton(onClick = { scope.launch { dao.delete(v) }; deleteAsk = null }) { Text("Delete", color = MaterialTheme.colorScheme.error) } },
+            dismissButton = { TextButton(onClick = { deleteAsk = null }) { Text("Keep it") } },
+        )
+    }
 
     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
@@ -781,7 +791,7 @@ fun VaultScreen(dao: VaultDao) {
                     }
                     val vctx = androidx.compose.ui.platform.LocalContext.current
                     TextButton(onClick = { ClipboardGuard.copySecret(vctx, v.title, v.secret) }) { Text("Copy") }
-                    TextButton(onClick = { scope.launch { dao.delete(v) } }) { Text("Delete") }
+                    TextButton(onClick = { deleteAsk = v }) { Text("Delete") }
                 }
             }
         }
