@@ -73,7 +73,7 @@ fun DirectionsCard(pins: List<Pin>, route: Route?, onRoute: (Route?) -> Unit, on
     var mode by remember { mutableStateOf(Routing.WALK) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }
-    var following by remember { mutableStateOf(false) }
+    var following by remember { mutableStateOf(com.travelmate.app.track.GuidanceService.running) }          // coming back while the phone is guiding in the background
     var voice by remember { mutableStateOf(true) }
     var showSteps by remember { mutableStateOf(false) }
     var moreDir by remember { mutableStateOf(false) }
@@ -122,7 +122,7 @@ fun DirectionsCard(pins: List<Pin>, route: Route?, onRoute: (Route?) -> Unit, on
     var note by remember { mutableStateOf("") }
     LaunchedEffect(fix, following) { if (following) fix?.let { watch.update(it.point, System.currentTimeMillis()) } }
     LaunchedEffect(following) {
-        if (!following) { watch.reset(); saving = false; return@LaunchedEffect }
+        if (!following) { watch.reset(); saving = false; com.travelmate.app.track.GuidanceService.stop(ctx); return@LaunchedEffect }
         note = ""
         // start the stillness clock from where you are right now (the position from before, if no new one arrives while you stand still)
         watch.reset(); fix?.let { watch.update(it.point, System.currentTimeMillis()) }
@@ -145,7 +145,7 @@ fun DirectionsCard(pins: List<Pin>, route: Route?, onRoute: (Route?) -> Unit, on
     var spokenNear by remember { mutableStateOf(-1) }
     LaunchedEffect(progress?.stepIndex, progress?.toNextM?.let { it < 40 }) {
         val p = progress ?: return@LaunchedEffect
-        if (!voice || route == null) return@LaunchedEffect
+        if (!voice || route == null || com.travelmate.app.track.GuidanceService.running) return@LaunchedEffect          // the background guide is speaking: do not say it twice
         val text = route.steps.getOrNull(p.stepIndex)?.text ?: return@LaunchedEffect
         if (p.arrived) { speak("You have arrived", "en"); return@LaunchedEffect }
         if (p.toNextM < 40 && spokenNear != p.stepIndex) { spokenNear = p.stepIndex; speak(text, "en") }
@@ -193,9 +193,9 @@ fun DirectionsCard(pins: List<Pin>, route: Route?, onRoute: (Route?) -> Unit, on
             }
             if (!following && route.steps.isNotEmpty()) Text("First: ${route.steps.first().text}", style = MaterialTheme.typography.bodyMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (following) Button(onClick = { following = false }, modifier = Modifier.touchTarget()) { Text("Stop following") }
-                else Button(onClick = { if (Where.hasPermission(ctx)) { following = true; spokenStep = -1; spokenNear = -1 } else live.request() }, modifier = Modifier.touchTarget()) { Text("Start following me") }
-                TextButton(onClick = { RouteStore.save(ctx, null); onRoute(null); following = false; dest = null }, modifier = Modifier.touchTarget()) { Text("Clear route") }
+                if (following) Button(onClick = { following = false; com.travelmate.app.track.GuidanceService.stop(ctx) }, modifier = Modifier.touchTarget()) { Text("Stop following") }
+                else Button(onClick = { if (Where.hasPermission(ctx)) { following = true; spokenStep = -1; spokenNear = -1; if (voice) com.travelmate.app.track.GuidanceService.start(ctx) } else live.request() }, modifier = Modifier.touchTarget()) { Text("Start following me") }
+                TextButton(onClick = { RouteStore.save(ctx, null); onRoute(null); following = false; dest = null; com.travelmate.app.track.GuidanceService.stop(ctx) }, modifier = Modifier.touchTarget()) { Text("Clear route") }
             }
             TextButton(onClick = { moreDir = !moreDir }) { Text(if (moreDir) "Hide voice and steps" else "Voice and all steps") }
             if (moreDir) {
