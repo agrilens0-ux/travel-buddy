@@ -119,6 +119,10 @@ fun ShowLocalScreen() {
     var chosen by remember { mutableStateOf("") }
     var address by remember { mutableStateOf("") }
     var typed by remember { mutableStateOf("") }
+    // the lost-child card: kept on the phone so it is ready when needed (wiped by "Erase all data": tm_childcard)
+    val childPrefs = remember { ctx.getSharedPreferences("tm_childcard", android.content.Context.MODE_PRIVATE) }
+    var childName by remember { mutableStateOf(childPrefs.getString("name", "").orEmpty()) }
+    var parentPhone by remember { mutableStateOf(childPrefs.getString("phone", "").orEmpty()) }
     var shown by remember { mutableStateOf<Shown?>(null) }
     val machine = remember { mutableStateMapOf<String, String>() }
     val hotel = remember { trip?.let { runCatching { TripReadyStore(ctx).hotelLocal(it.id).text }.getOrDefault("") }.orEmpty() }
@@ -176,6 +180,19 @@ fun ShowLocalScreen() {
                 OutlinedTextField(address, { address = it }, label = { Text("Paste or type the address") }, modifier = Modifier.fillMaxWidth())
                 if (hotel.isNotBlank()) OutlinedButton(onClick = { address = hotel }) { Text("Use my hotel address") }
                 Button(enabled = address.isNotBlank(), onClick = { pending = ShowCards.ADDRESS_ENGLISH to address.trim() }) { Text("Show") }
+            }
+        }
+        section("Airport and immigration", ShowCards.IMMIGRATION)
+        item {
+            Text("If a child is lost", style = MaterialTheme.typography.titleMedium)
+            AppCard {
+                Text("A card to show to helpers: your child's name, your phone and where you stay, in big text.", style = MaterialTheme.typography.bodySmall)
+                OutlinedTextField(childName, { childName = it.take(40) }, label = { Text("Child's name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(parentPhone, { parentPhone = it.take(30) }, label = { Text("Parent's phone (with country code)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                Button(enabled = childName.isNotBlank() && parentPhone.isNotBlank(), onClick = {
+                    childPrefs.edit().putString("name", childName.trim()).putString("phone", parentPhone.trim()).apply()
+                    pending = ShowCards.CHILD_ENGLISH to ("Name: ${childName.trim()}\nParent: ${parentPhone.trim()}" + if (hotel.isNotBlank()) "\nHotel: $hotel" else "")
+                }) { Text("Show") }
             }
         }
         section("Emergency", ShowCards.EMERGENCY)
