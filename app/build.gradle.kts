@@ -34,7 +34,7 @@ android {
     defaultConfig {
         applicationId = "com.travelbuddy.app"          // the public app id: it can never change once the app is published or installed by real users
         minSdk = 26
-        targetSdk = 35          // Play minimum. Android 15 enforces edge-to-edge: re-check every screen's top and bottom padding after raising this
+        targetSdk = 36          // Play requires 36 for new apps and updates since 2026-08-31 (audit CMP-001). Android 15+ enforces edge-to-edge; 16 adds predictive back by default and ignores orientation locks on large screens
         versionCode = (project.findProperty("tmVersionCode") as String?)?.toInt() ?: 35      // raise with every build you hand out, so a newer APK always installs over an older one
         versionName = "0.23.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -47,6 +47,10 @@ android {
             else -> listOf("arm64-v8a")
         }
         ndk { abiFilters += abis }
+        // "Clearer listening" downloads a native engine library (a .so) from GitHub while the app runs. Google Play forbids downloading executable code,
+        // so a build made for Play (an app bundle, or -PplayBuild) switches the feature off. APKs handed out directly keep it (audit CMP-003).
+        val playBuild = project.hasProperty("playBuild") || gradle.startParameter.taskNames.any { it.contains("bundle", ignoreCase = true) }
+        buildConfigField("boolean", "CLEARER_LISTENING", (!playBuild).toString())
         resourceConfigurations += "en"        // the app's own text is English only; this drops the translations bundled inside libraries (~1 MB)
     }
 
@@ -128,7 +132,7 @@ dependencies {
     implementation("androidx.room:room-runtime:2.6.1")
     implementation("androidx.room:room-ktx:2.6.1")
     ksp("androidx.room:room-compiler:2.6.1")
-    implementation("net.zetetic:sqlcipher-android:4.5.6@aar")
+    implementation("net.zetetic:sqlcipher-android:4.19.1@aar")
     implementation("androidx.sqlite:sqlite:2.4.0")
 
     // on-device translation: only the small language file is downloaded, text never leaves the phone
@@ -144,10 +148,10 @@ dependencies {
     implementation("com.google.android.gms:play-services-mlkit-text-recognition-devanagari:16.0.1")
 
     // live camera translate: CameraX (preview + frame analysis + still capture) and ML Kit language identification (small bundled model, on the phone)
-    implementation("androidx.camera:camera-core:1.3.4")
-    implementation("androidx.camera:camera-camera2:1.3.4")
-    implementation("androidx.camera:camera-lifecycle:1.3.4")
-    implementation("androidx.camera:camera-view:1.3.4")
+    implementation("androidx.camera:camera-core:1.4.2")
+    implementation("androidx.camera:camera-camera2:1.4.2")
+    implementation("androidx.camera:camera-lifecycle:1.4.2")
+    implementation("androidx.camera:camera-view:1.4.2")
     implementation("com.google.mlkit:language-id:17.0.6")
     implementation("androidx.exifinterface:exifinterface:1.3.7")      // already inside the app through CameraX; named here because the gallery loader reads the photo's rotation
 

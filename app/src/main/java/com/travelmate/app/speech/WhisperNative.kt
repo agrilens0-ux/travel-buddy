@@ -49,7 +49,8 @@ object WhisperNative {
         return libs.firstOrNull { it.abi == abi }
     }
 
-    fun isSupported() = lib() != null
+    /** False in a build made for Google Play, which may not download native code (see build.gradle.kts, CLEARER_LISTENING). */
+    fun isSupported() = com.travelmate.app.BuildConfig.CLEARER_LISTENING && lib() != null
 
     /** What switching the feature on adds to the phone, in whole MB (1 MB = 1,000,000 bytes), from the real file sizes. */
     fun installedMb(l: Lib? = lib()): Int = if (l == null) 0 else ((l.bytes + 500_000) / 1_000_000).toInt()
