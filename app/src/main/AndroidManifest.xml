@@ -66,6 +66,7 @@
             android:exported="true"
             android:theme="@style/Theme.TravelMate.Starting"
             android:windowSoftInputMode="adjustResize">
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
             <!-- A trip sent by a travel agent, friend or family: a travelbuddy://trip?code=... link, or a shared trip file (asks nothing until it is opened). -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />

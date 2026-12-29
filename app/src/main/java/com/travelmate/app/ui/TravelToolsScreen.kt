@@ -111,7 +111,11 @@ private fun TipTool() {
     var percent by remember { mutableStateOf("10") }
     var people by remember { mutableStateOf("1") }
     var roundUp by remember { mutableStateOf(false) }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    // what is usual where the trip is, from the bundled country notes (a custom, not a rule: always say so)
+    val custom = remember { runCatching { com.travelmate.app.data.TripStore(ctx).active()?.country }.getOrNull()?.lowercase()?.let { com.travelmate.app.logic.Essentials.byCountry[it]?.tipping } }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (custom != null) Text("Where your trip is: $custom.", style = MaterialTheme.typography.bodySmall)
         OutlinedTextField(bill, { bill = it.take(12) }, singleLine = true, modifier = Modifier.fillMaxWidth(), label = { Text("Bill") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(percent, { percent = it.take(5) }, singleLine = true, modifier = Modifier.weight(1f), label = { Text("Tip %") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))

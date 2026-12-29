@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Long-press the app icon: the same four places as the home-screen widget. The app still asks for the PIN before it opens them. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="sos" android:enabled="true" android:shortcutShortLabel="@string/shortcut_sos_short" android:shortcutLongLabel="@string/shortcut_sos_long">
+        <intent android:action="com.travelmate.app.OPEN" android:targetPackage="com.travelbuddy.app" android:targetClass="com.travelmate.app.MainActivity">
+            <extra android:name="tm_group" android:value="More" />
+            <extra android:name="tm_sub" android:value="SOS" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="show" android:enabled="true" android:shortcutShortLabel="@string/shortcut_show_short" android:shortcutLongLabel="@string/shortcut_show_long">
+        <intent android:action="com.travelmate.app.OPEN" android:targetPackage="com.travelbuddy.app" android:targetClass="com.travelmate.app.MainActivity">
+            <extra android:name="tm_group" android:value="More" />
+            <extra android:name="tm_sub" android:value="ShowLocal" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="compass" android:enabled="true" android:shortcutShortLabel="@string/shortcut_compass_short" android:shortcutLongLabel="@string/shortcut_compass_long">
+        <intent android:action="com.travelmate.app.OPEN" android:targetPackage="com.travelbuddy.app" android:targetClass="com.travelmate.app.MainActivity">
+            <extra android:name="tm_group" android:value="More" />
+            <extra android:name="tm_sub" android:value="Compass" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="back" android:enabled="true" android:shortcutShortLabel="@string/shortcut_back_short" android:shortcutLongLabel="@string/shortcut_back_long">
+        <intent android:action="com.travelmate.app.OPEN" android:targetPackage="com.travelbuddy.app" android:targetClass="com.travelmate.app.MainActivity">
+            <extra android:name="tm_group" android:value="Trip" />
+            <extra android:name="tm_sub" android:value="Back" />
+        </intent>
+    </shortcut>
+</shortcuts>

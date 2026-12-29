@@ -16,6 +16,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -83,6 +84,8 @@ fun NotesScreen() {
     if (writing) {
         var title by remember { mutableStateOf("") }
         var body by remember { mutableStateOf("") }
+        // dictate the note instead of typing (the phone's own speech window, so the microphone indicator is always visible)
+        val dictate = rememberVoiceInput(prompt = "Say your note", onResult = { heard -> body = (if (body.isBlank()) heard else body.trimEnd() + " " + heard).take(NotesLogic.MAX_BODY) }, onError = { message = it })
         AlertDialog(
             onDismissRequest = { writing = false },
             title = { Text("New note") },
@@ -90,6 +93,7 @@ fun NotesScreen() {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(title, { title = it.take(NotesLogic.MAX_TITLE) }, label = { Text("Title (optional)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     OutlinedTextField(body, { body = it.take(NotesLogic.MAX_BODY) }, label = { Text("Note") }, minLines = 4, modifier = Modifier.fillMaxWidth())
+                    TextButton(onClick = dictate) { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.Mic, null); Text("  Speak the note") }
                 }
             },
             confirmButton = { TextButton(enabled = body.isNotBlank(), onClick = { store.add(title, body, NoteKind.MANUAL); if (!store.lastWriteOk) message = com.travelmate.app.data.SafeFile.NO_SPACE_MESSAGE; bump++; writing = false }) { Text("Save") } },

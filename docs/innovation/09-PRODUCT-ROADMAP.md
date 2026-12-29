@@ -26,6 +26,10 @@ Quick wins that improve what exists. All offline, no new permissions.
 - F46 finish the accessibility pass.
 - **Exit criteria:** all unit tests and CI pass; each new item has tests; real-phone tester feedback collected.
 
+**Release 1 progress (2026-12-30, owner approved starting here):**
+- Done and tested: F40 Home attention line; F12 hand-written phrases without a download plus Hindi, Thai, Vietnamese (unreviewed); F11 immigration cards; F57 emergency-call script cards; F22 lost-child card; F38 Speak a note; F26 tipping custom note on the tip tool; F47 long-press app shortcuts (SOS, Show a local, Compass, Way back).
+- Not done yet: F25 daily allowance on Home (partly exists), F19 low-battery page (the Home line covers the first step), F39 assistant improvements (touches shared iPhone vectors, needs care), F49 pickup card line, F15 (already hands off to other map apps), Quick Settings tile, F46 accessibility finish (about 16 switches).
+
 ## Release 2: first public release (about 6 to 10 weeks after the Phase 0 items)
 The "make the first hour and the first emergency easy" release.
 - F01 entry check (with official links, no visa decisions).

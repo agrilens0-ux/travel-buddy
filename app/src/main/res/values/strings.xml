@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shortcut_sos_short">SOS</string>
+    <string name="shortcut_sos_long">SOS: emergency help</string>
+    <string name="shortcut_show_short">Show a local</string>
+    <string name="shortcut_show_long">Show this to a local</string>
+    <string name="shortcut_compass_short">Compass</string>
+    <string name="shortcut_compass_long">Compass</string>
+    <string name="shortcut_back_short">Way back</string>
+    <string name="shortcut_back_long">Take me back to my hotel</string>
+</resources>
