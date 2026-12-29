@@ -153,7 +153,7 @@ object WhisperModels {
 /** The user's choices for High accuracy listening. Off by default; the existing engines stay the default and the fallback. */
 object WhisperPrefs {
     private fun p(ctx: Context) = ctx.applicationContext.getSharedPreferences("tm_speech", Context.MODE_PRIVATE)
-    fun enabled(ctx: Context) = p(ctx).getBoolean("whisper_on", false)
+    fun enabled(ctx: Context) = com.travelmate.app.BuildConfig.CLEARER_LISTENING && p(ctx).getBoolean("whisper_on", false)
     fun setEnabled(ctx: Context, on: Boolean) { p(ctx).edit().putBoolean("whisper_on", on).apply() }
     fun model(ctx: Context): String = p(ctx).getString("whisper_model", "small") ?: "small"
     fun setModel(ctx: Context, id: String) { p(ctx).edit().putString("whisper_model", id).apply() }

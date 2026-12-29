@@ -30,6 +30,7 @@ import kotlinx.coroutines.launch
 /** The "Clearer listening" (Whisper) block: switch, model choice, download with progress, delete. */
 @Composable
 fun WhisperSettings(mobileData: Boolean, inCard: Boolean = true, onChange: () -> Unit = {}, onStatus: (String) -> Unit) {
+    if (!com.travelmate.app.BuildConfig.CLEARER_LISTENING) return          // not in a Google Play build (it would download native code)
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val scope = rememberCoroutineScope()
     var on by remember { mutableStateOf(WhisperPrefs.enabled(ctx)) }
