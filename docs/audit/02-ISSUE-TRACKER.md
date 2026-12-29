@@ -6,9 +6,9 @@ Every finding of every severity, with evidence, is in the detail reports listed 
 ## P0: critical (release blockers for Google Play)
 | ID | Finding | Status |
 |---|---|---|
-| CMP-001 | Target SDK 35 is below the current Play requirement (36, since 2026-08-31). Verified against Google's own page on 2026-12-29. Raising it needs newer AGP/Kotlin than the pinned 8.5.2/Gradle 8.7. | OWNER DECISION (toolchain upgrade plan) |
-| CMP-002 | `libsqlcipher.so` and a CameraX library are 4 KB aligned; Play stops accepting such updates on 2027-02-01. Upgrading SQLCipher touches the encrypted database. | OWNER DECISION (needs upgrade test on a real encrypted DB) |
-| CMP-003 | The optional "Clearer listening" feature downloads a native `.so` from GitHub at run time, which Play policy forbids. | OWNER DECISION (remove from Play build, bundle it, or direct-APK only) |
+| CMP-001 | Target SDK 35 is below the current Play requirement (36, since 2026-08-31). Verified against Google's own page on 2026-12-29. Raising it needs newer AGP/Kotlin than the pinned 8.5.2/Gradle 8.7. | FIXED on branch `play-readiness-sdk36` (`6f3b1ce`): `targetSdk = 36`. It did not need the big AGP/Kotlin upgrade (targetSdk is only a number; the old toolchain still builds). Builds, 1,283 tests pass. Android 16 behaviour changes still to be checked screen by screen on a device. The toolchain upgrade (RLS-001) is separate and optional. |
+| CMP-002 | `libsqlcipher.so` and a CameraX library are 4 KB aligned; Play stops accepting such updates on 2027-02-01. Upgrading SQLCipher touches the encrypted database. | FIXED on branch `play-readiness-sdk36` (`09ef2fb`): SQLCipher 4.5.6 to 4.19.1 and CameraX 1.3.4 to 1.4.2. ELF check of the built APK: 11 of 11 native libraries 16 KB aligned (before: 2 of 10 not). Upgrade test on the emulator: installed the 4.5.6 build, saved 3 expenses, installed the new build over it, all data intact, no crash. Not tested: real 16 KB-page device, Android 15+ 16 KB emulator image. |
+| CMP-003 | The optional "Clearer listening" feature downloads a native `.so` from GitHub at run time, which Play policy forbids. | FIXED on branch `play-readiness-sdk36` (`6f3b1ce`): `BuildConfig.CLEARER_LISTENING` is false in a build made for Google Play (an app bundle task, or `-PplayBuild`); the settings block, engine support check and the preference are switched off. Direct APKs keep it. First app bundle built (`bundleDebug`, 63.5 MB). |
 
 ## P1: high
 | ID | Finding | Status |
