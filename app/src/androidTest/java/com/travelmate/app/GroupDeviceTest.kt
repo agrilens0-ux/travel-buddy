@@ -148,7 +148,7 @@ class GroupDeviceTest {
         Backup.restore(dbs[1], file, pass, null, ctx)
         assertEquals("my unique ID is the same on the new phone", pa.userId, newPhone.profile()!!.userId)
         assertEquals(before, newPhone.state(g.groupId))
-        val restored = dbs[1].groups().group(g.groupId)!!; assertEquals(g.keyB64, restored.keyB64); assertEquals(g.nextSeq + 2, restored.nextSeq)   // the counter carries on: new entries never reuse an ID
+        val restored = dbs[1].groups().group(g.groupId)!!; assertEquals(g.keyB64, restored.keyB64); assertTrue(restored.nextSeq >= g.nextSeq + 2)   // the counter carries on (and is lifted on restore): new entries never reuse an ID
         val more = newPhone.addExpense(g.groupId, "Lunch", 10_000, "USD", "", pa.userId, listOf(pa.userId), now)
         assertFalse(before.expenses.containsKey(more.id))
 

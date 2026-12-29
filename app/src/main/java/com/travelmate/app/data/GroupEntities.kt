@@ -48,6 +48,11 @@ interface GroupDao {
     @Query("SELECT * FROM tgroup WHERE groupId = :id") suspend fun group(id: String): TravelGroup?
     @Query("SELECT * FROM tgroup WHERE groupId = :id") fun groupFlow(id: String): Flow<TravelGroup?>
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun putGroup(g: TravelGroup)
+    // Small targeted updates: writing back a whole row that was read earlier could undo a counter change made in between (e.g. by a sync thread).
+    @Query("UPDATE tgroup SET lastExportAt = :t WHERE groupId = :id") suspend fun setLastExport(id: String, t: Long)
+    @Query("UPDATE tgroup SET lastImportAt = :t WHERE groupId = :id") suspend fun setLastImport(id: String, t: Long)
+    @Query("UPDATE tgroup SET sharePhone = :v WHERE groupId = :id") suspend fun setSharePhone(id: String, v: Boolean)
+    @Query("UPDATE tgroup SET nextSeq = :n WHERE groupId = :id AND nextSeq < :n") suspend fun raiseNextSeq(id: String, n: Long)
 
     @Query("SELECT * FROM gmember WHERE groupId = :id") fun members(id: String): Flow<List<GroupMemberRow>>
     @Query("SELECT * FROM gmember WHERE groupId = :id") suspend fun membersNow(id: String): List<GroupMemberRow>

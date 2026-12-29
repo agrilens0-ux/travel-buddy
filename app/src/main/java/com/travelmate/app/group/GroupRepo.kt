@@ -88,7 +88,7 @@ class GroupRepo(private val db: AppDb, private val clock: () -> Long = { System.
         val inv = GroupInvite.decode(inviteText) ?: return JoinOutcome.Failed("That does not look like a Travel Buddy group invitation.")
         dao.group(inv.groupId)?.let { return JoinOutcome.AlreadyIn(it) }
         val now = clock()
-        val g = TravelGroup(inv.groupId, inv.name, inv.key, inv.leaderId, inv.maxMembers, now, 1L, false, 0L, 0L)
+        val g = TravelGroup(inv.groupId, inv.name, inv.key, inv.leaderId, inv.maxMembers, now, GroupIds.seedSeq(now), false, 0L, 0L)          // not 1: see seedSeq
         db.withTransaction {
             dao.putGroup(g)
             // the leader is known from the invitation (their own update will bring their real details); I add myself
@@ -110,8 +110,11 @@ class GroupRepo(private val db: AppDb, private val clock: () -> Long = { System.
 
     // ---------------- my own changes ----------------
     private suspend fun nextId(g: TravelGroup, me: Profile): Pair<String, TravelGroup> {
-        val fresh = g.copy(nextSeq = g.nextSeq + 1); dao.putGroup(fresh)
-        return GroupIds.itemId(me.userId, g.nextSeq) to fresh
+        // read the counter fresh (not the copy the caller read earlier) and keep it above every id of mine already in the group
+        val cur = dao.group(g.groupId) ?: g
+        val seq = GroupIds.nextSeqAfter(dao.expensesNow(g.groupId).map { it.id } + dao.noticesNow(g.groupId).map { it.id }, me.userId, cur.nextSeq)
+        dao.raiseNextSeq(g.groupId, seq + 1)
+        return GroupIds.itemId(me.userId, seq) to cur.copy(nextSeq = seq + 1)
     }
 
     suspend fun addExpense(groupId: String, title: String, amountMinor: Long, currency: String, category: String, payerId: String, sharedWith: List<String>, dateMillis: Long): GExpense {
@@ -149,7 +152,7 @@ class GroupRepo(private val db: AppDb, private val clock: () -> Long = { System.
     suspend fun updateMe(groupId: String, family: String, sharePhone: Boolean) {
         val me = need(dao.profileNow()); val g = dao.group(groupId) ?: return
         db.withTransaction {
-            val g2 = g.copy(sharePhone = sharePhone); dao.putGroup(g2)
+            dao.setSharePhone(groupId, sharePhone)
             val have = dao.membersNow(groupId).firstOrNull { it.userId == me.userId } ?: newMemberRow(groupId, me.userId, me.name, clock())
             val phone = if (sharePhone && me.phone.isNotBlank()) me.phone else null
             dao.putMembers(listOf(have.copy(name = me.name, family = GroupSanitize.text(family, 30), phone = phone, updatedAt = maxOf(clock(), have.updatedAt + 1))))
@@ -212,7 +215,7 @@ class GroupRepo(private val db: AppDb, private val clock: () -> Long = { System.
         val key = GroupIds.keyBytes(g.keyB64) ?: throw GroupException("This group's key is damaged.")
         val now = clock()
         val blob = GroupCrypto.encrypt(GroupPacket.encode(meta(g), me.userId, state(groupId), now), g.groupId, key)
-        dao.putGroup(g.copy(lastExportAt = now))
+        dao.setLastExport(groupId, now)
         return blob
     }
 
@@ -220,6 +223,7 @@ class GroupRepo(private val db: AppDb, private val clock: () -> Long = { System.
     suspend fun import(blob: ByteArray): ImportOutcome {
         val gid = GroupCrypto.peekGroup(blob) ?: throw GroupException("This is not a Travel Buddy group file.")
         val g = dao.group(gid) ?: throw GroupException("This file is for a group you have not joined yet. Ask the group leader for the invitation first.")
+        val me = dao.profileNow()
         val key = GroupIds.keyBytes(g.keyB64) ?: throw GroupException("This group's key is damaged.")
         val packet = GroupPacket.decode(GroupCrypto.decrypt(blob, key))
         if (packet.groupId != gid) throw GroupException("The file does not match its group.")
@@ -234,7 +238,9 @@ class GroupRepo(private val db: AppDb, private val clock: () -> Long = { System.
             })
             dao.putExpenses(r.state.expenses.values.filter { local.expenses[it.id] != it }.map { it.toRow(gid) })
             dao.putNotices(r.state.notices.values.filter { local.notices[it.id] != it }.map { it.toRow(gid) })
-            dao.putGroup((dao.group(gid) ?: g).copy(lastImportAt = now))
+            dao.setLastImport(gid, now)
+            // my own items that friends hold (after a re-join or a restore) must never be given out again
+            me?.let { dao.raiseNextSeq(gid, GroupIds.nextSeqAfter(r.state.expenses.keys + r.state.notices.keys, it.userId, 1L)) }
             ImportOutcome(g.name, r.newMembers, r.newExpenses, r.changedExpenses, r.newNotices, r.rejected + packet.skipped)
         }
     }

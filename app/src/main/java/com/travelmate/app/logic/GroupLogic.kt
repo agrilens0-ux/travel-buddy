@@ -37,6 +37,20 @@ object GroupIds {
     fun validItem(s: String) = itemRx.matches(s)
     fun ownerOfItem(s: String) = s.substringBefore('/')
 
+    /** The counter part of an item id ("TM-.../17" gives 17), or 0 when it is not an id. */
+    fun seqOf(s: String): Long = s.substringAfter('/', "").toLongOrNull() ?: 0L
+
+    /**
+     * Where this phone's own counter starts in a group it has just joined (or been restored into). It must be higher than anything this person
+     * made there before on ANY phone, or a new expense would get the id of an old one and silently replace it for everybody. Seconds since
+     * 1 Jan 2026 never repeat and stay within the 9 digits the shared file format allows, until about 2057.
+     */
+    fun seedSeq(nowMs: Long): Long = ((nowMs / 1000L) - 1_767_225_600L).coerceIn(1L, 999_999_000L)
+
+    /** One above the highest counter [userId] has used among [ids], never lower than [current]. */
+    fun nextSeqAfter(ids: Collection<String>, userId: String, current: Long): Long =
+        maxOf(current, (ids.filter { ownerOfItem(it) == userId }.maxOfOrNull { seqOf(it) } ?: 0L) + 1L)
+
     fun keyBytes(key: String): ByteArray? = runCatching { Base64.getUrlDecoder().decode(key) }.getOrNull()?.takeIf { it.size == 32 }
 }
 

@@ -227,7 +227,7 @@ object Backup {
         val gProfile = j.optJSONObject("profile")?.let { com.travelmate.app.data.Profile(1, it.getString("userId"), it.getString("name"), it.optString("phone"), it.optString("email")) }
         val gGroups = (j.optJSONArray("groups") ?: JSONArray()).mapObjects {
             com.travelmate.app.data.TravelGroup(it.getString("groupId"), it.getString("name"), it.getString("key"), it.getString("leaderId"), it.getInt("max"), it.getLong("createdAt"),
-                it.getLong("nextSeq"), it.optBoolean("sharePhone"), it.optLong("lastImportAt"), it.optLong("lastExportAt"))
+                maxOf(it.getLong("nextSeq"), com.travelmate.app.logic.GroupIds.seedSeq(System.currentTimeMillis())), it.optBoolean("sharePhone"), it.optLong("lastImportAt"), it.optLong("lastExportAt"))          // lifted: items made after this copy was taken live on friends' phones
         }
         val gMembers = (j.optJSONArray("gmembers") ?: JSONArray()).mapObjects {
             com.travelmate.app.data.GroupMemberRow(it.getString("g"), it.getString("u"), it.getString("n"), it.optString("f"), if (it.isNull("p")) null else it.getString("p"), it.getLong("j"), it.getLong("t"),

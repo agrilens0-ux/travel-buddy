@@ -47,8 +47,10 @@ object Snapshots {
 
     /** Puts the snapshot back, replacing current data. A snapshot of the current data is taken first. */
     suspend fun restore(c: Context, db: AppDb, item: Item): Int {
+        // read the chosen copy BEFORE taking the new one: taking it removes the oldest copy beyond KEEP, which could be this very file
+        val bytes = item.file.readBytes()
         take(c, db)
-        val b = ByteBuffer.wrap(item.file.readBytes())
+        val b = ByteBuffer.wrap(bytes)
         val sealed = ByteArray(b.int).also { b.get(it) }
         val blob = ByteArray(b.remaining()).also { b.get(it) }
         val pw = String(DbKey.open(sealed)).toCharArray()
