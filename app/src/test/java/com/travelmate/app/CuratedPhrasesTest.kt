@@ -41,8 +41,16 @@ class CuratedPhrasesTest {
         }
     }
 
+    @Test fun choicesListDownloadedPacksFirstThenTheHandWrittenLanguages() {
+        val c = CuratedPhrases.choices(listOf("ja", "ar"))
+        assertEquals(listOf("ar", "ja"), c.take(2))                                  // downloaded first, even a language with no hand-written table
+        assertEquals(c.size, c.distinct().size)                                      // no language twice
+        assertTrue(c.containsAll(CuratedPhrases.languages))                          // every hand-written language is offered with no download
+        assertEquals(CuratedPhrases.languages.size, CuratedPhrases.choices(emptyList()).size)
+    }
+
     @Test fun everyCuratedLanguageCoversAllEightySentences() {
-        val expected = setOf("ja", "es", "fr", "de", "it", "pt", "zh", "ko")
+        val expected = setOf("ja", "es", "fr", "de", "it", "pt", "zh", "ko", "hi", "th", "vi")
         assertEquals(expected, CuratedPhrases.languages)
         expected.forEach { l ->
             assertEquals("missing in $l", emptyList<String>(), CuratedPhrases.missing(l))

@@ -20,6 +20,9 @@ object CuratedPhrases {
 
     fun lookup(lang: String, english: String): String? = tables[lang]?.get(key(english))
 
+    /** The languages to offer for the phrase lists: the downloaded packs first, then every language that has hand-written phrases (these need no download). */
+    fun choices(downloaded: Collection<String>): List<String> = downloaded.distinct().sorted() + languages.filter { it !in downloaded }.sortedBy { com.travelmate.app.lang.LangData.name(it) }
+
     /** What a table must contain: every phrasebook sentence, normalised. Used by the tests. */
     fun missing(lang: String): List<String> {
         val t = tables[lang] ?: return PhrasebookData.all()

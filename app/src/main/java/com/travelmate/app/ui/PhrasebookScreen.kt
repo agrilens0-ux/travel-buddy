@@ -52,6 +52,7 @@ fun PhrasebookScreen(lang: LangManager, showHeader: Boolean = true, onNeedPack: 
     val ctx = LocalContext.current
     val prefs = remember { ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE) }
     var packs by remember { mutableStateOf(listOf<String>()) }
+    var loaded by remember { mutableStateOf(false) }
     var chosen by remember { mutableStateOf("") }
     var favs by remember { mutableStateOf(prefs.getStringSet(FAV, emptySet()).orEmpty()) }
     var own by remember { mutableStateOf(PhrasebookData.parseOwn(prefs.getString(OWN_KEY, ""))) }
@@ -63,8 +64,10 @@ fun PhrasebookScreen(lang: LangManager, showHeader: Boolean = true, onNeedPack: 
     val cache = remember { mutableStateMapOf<String, String>() }
     val speak = rememberSpeaker()
 
-    LaunchedEffect(Unit) { packs = runCatching { lang.downloaded().sorted() }.getOrDefault(emptyList()) }
-    val active = if (chosen in packs) chosen else packs.firstOrNull().orEmpty()
+    LaunchedEffect(Unit) { packs = runCatching { lang.downloaded().sorted() }.getOrDefault(emptyList()); loaded = true }
+    // downloaded packs first, then the languages with hand-written phrases, which need no download (audit OFF-008)
+    val choices = if (loaded) com.travelmate.app.logic.CuratedPhrases.choices(packs) else emptyList()
+    val active = if (chosen in choices) chosen else choices.firstOrNull().orEmpty()
 
     val phrases = when (category) {
         PhrasebookData.FAVOURITES -> (PhrasebookData.all() + own).distinct().filter { it in favs }
@@ -79,7 +82,7 @@ fun PhrasebookScreen(lang: LangManager, showHeader: Boolean = true, onNeedPack: 
             val key = "$active|$p"
             if (key !in cache) cache[key] = runCatching { lang.translate(p, "en", active) }
                 .map { r -> if (active != "en" && PhrasebookData.looksUntranslated(p, r)) "(no offline translation for this phrase yet)" else r }
-                .getOrDefault("(could not translate)")
+                .getOrDefault(if (active !in packs) "(download this language to translate your own phrases)" else "(could not translate)")
         }
     }
 
@@ -87,7 +90,8 @@ fun PhrasebookScreen(lang: LangManager, showHeader: Boolean = true, onNeedPack: 
 
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (showHeader) com.travelmate.app.ui.theme.ScreenHeader("Phrases", "Ready-made phrases and your own, in their language", com.travelmate.app.ui.theme.PageIcons.Phrases)
-        if (packs.isEmpty()) {
+        if (!loaded) return@Column
+        if (choices.isEmpty()) {
             AppCard(title = "Phrasebook") {
                 Text("80 travel phrases, ready in the language you choose", style = MaterialTheme.typography.titleMedium)
                 Text("Greetings, food, transport, hotel, shopping, health, emergency and business, plus phrases of your own. Download a language once and it all works with no internet.", style = MaterialTheme.typography.bodyMedium)
@@ -97,8 +101,9 @@ fun PhrasebookScreen(lang: LangManager, showHeader: Boolean = true, onNeedPack: 
         }
 
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(packs) { code -> FilterChip(selected = code == active, onClick = { chosen = code }, label = { Text(LangData.name(code)) }) }
+            items(choices) { code -> FilterChip(selected = code == active, onClick = { chosen = code }, label = { Text(LangData.name(code)) }) }
         }
+        if (active.isNotEmpty() && active !in packs) Text("Hand-written phrases that work with no download. They have not been checked by a native speaker yet. Download the language to translate your own phrases too.", style = MaterialTheme.typography.bodySmall)
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(listOf(PhrasebookData.FAVOURITES, PhrasebookData.OWN) + PhrasebookData.categories.keys.toList()) { c ->
                 FilterChip(selected = category == c, onClick = { category = c }, label = { Text(c) })

@@ -273,7 +273,7 @@ private fun KitSayView(db: AppDb, store: KitStore, lang: LangManager, country: S
     val cache = remember { mutableStateMapOf<String, String>() }
     val tripCountry = remember { runCatching { TripStore(ctx, decoy).active()?.country }.getOrNull()?.takeIf { it.isNotBlank() } }
     LaunchedEffect(Unit) { packs = runCatching { lang.downloaded().sorted() }.getOrDefault(emptyList()); src = KitSync.source(ctx, db, store, decoy) }
-    val list = packs
+    val list = packs?.let { com.travelmate.app.logic.CuratedPhrases.choices(it) }          // downloaded packs first, then the hand-written languages (no download needed)
     val local = (tripCountry ?: country)?.let { LangData.suggest(it).firstOrNull() }
     val active = when { list == null -> ""; chosen in list -> chosen; local != null && local in list -> local; else -> list.firstOrNull().orEmpty() }
     val phone = src.contacts.firstOrNull { it.second.isNotBlank() }?.second.orEmpty()
