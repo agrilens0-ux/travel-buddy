@@ -1,0 +1,48 @@
+# 02. Issue tracker (critical and high findings)
+
+Status values: FIXED (code changed, tests pass, committed), OPEN (confirmed, not yet fixed), OWNER DECISION (needs the owner, a lawyer, or an architecture decision), NOT VERIFIED (reported by an audit agent, not yet confirmed by me).
+Every finding of every severity, with evidence, is in the detail reports listed at the end. Findings below marked "verified by me" were re-read in the code by the lead engineer after the agent reported them.
+
+## P0: critical (release blockers for Google Play)
+| ID | Finding | Status |
+|---|---|---|
+| CMP-001 | Target SDK 35 is below the current Play requirement (36, since 2026-08-31). Verified against Google's own page on 2026-12-29. Raising it needs newer AGP/Kotlin than the pinned 8.5.2/Gradle 8.7. | OWNER DECISION (toolchain upgrade plan) |
+| CMP-002 | `libsqlcipher.so` and a CameraX library are 4 KB aligned; Play stops accepting such updates on 2027-02-01. Upgrading SQLCipher touches the encrypted database. | OWNER DECISION (needs upgrade test on a real encrypted DB) |
+| CMP-003 | The optional "Clearer listening" feature downloads a native `.so` from GitHub at run time, which Play policy forbids. | OWNER DECISION (remove from Play build, bundle it, or direct-APK only) |
+
+## P1: high
+| ID | Finding | Status |
+|---|---|---|
+| REL-001 | Group item counter restarts at 1 after a rejoin or backup restore; a new expense can silently replace an old one for everybody. Verified by me. | FIXED `64fd1a8` (counter seeded from time, lifted on restore and import, never below own highest id; 3 new tests). iPhone has the same weakness: see PAR notes. |
+| REL-002 | `export`/`updateMe` write back a stale group row and could reset the counter. | FIXED `64fd1a8` (targeted updates) |
+| REL-013 | "Keep my trail" shows ON after the service died. | FIXED `5bba2a1` (needs the service alive) |
+| REL-023 | Manual backup, restore and safety copy run on the main thread with every photo in memory (ANR and out-of-memory risk). | OPEN |
+| OFF-001 | SOS "Tell someone where I am" had no way to text without a GPS fix (dead end indoors or in airplane mode). Verified by me. | FIXED `5bba2a1` (text without position; 1 new test) |
+| UX-032 | One-tap delete of a saved password and of an emergency contact, no confirmation. Verified by me (the document "Delete for good" is the second step in the Trash, so it is lower risk than reported). | FIXED `5bba2a1` |
+| UX-039 | About 25 settings switches are not merged with their labels; TalkBack reads only "Switch". | OPEN |
+| UX-012 | The PIN lock screen does not scroll (small phone, large text, landscape, keyboard). | OPEN, NOT TESTED on screen |
+| SEC-001 | Notes, conversations, trip plans, imported trips, receipts and many settings are plain files; policy and in-app text say "encrypted". Verified by me for notes and conversations. | OWNER DECISION: encrypt them (recommended) or correct the wording. |
+| PRV-001 | Policy and manifest comment say position "stays on the phone"; in fact coordinates go to the routing service (6 decimals) and to Overpass servers (5 decimals). | OPEN: policy text and in-app wording to be corrected (owner approves legal text). |
+| PRV-002 | Policy omits many destinations the app contacts (about 20 price sites, ML Kit/Google model downloads, GitHub, Hugging Face, OpenFreeMap, holiday API, AI photos/voice). | OPEN: same. A full endpoint table is in `03b-PRIVACY.md`. |
+| TST-001 | No Android CI: the 1,274 unit tests only run when someone runs Gradle by hand. | OPEN |
+| TST-002 | `Snapshots` (weekly safety copy) had no test; restoring the oldest copy deleted it first. | PARTLY FIXED `64fd1a8` (bug fixed); a test is still to be written. |
+| CMP-004 | No `onTimeout` handler for dataSync foreground services (6-hour limit at target 35+). | OPEN |
+| CMP-005, CMP-006, CMP-012, CMP-021, RLS-003 | Play foreground-service declarations and demo videos; privacy policy placeholders; 12-tester closed test for new personal accounts; Apple export compliance; Play App Signing continuity. | OWNER ACTION |
+| CMP-020 | iOS items needing a Mac. | BLOCKED (no Mac) |
+| LIC-001 | routing.openstreetmap.de is a demo server (reasonable non-commercial use, 1 request per second). | OWNER DECISION |
+| LIC-002 | Open-Meteo free tier is non-commercial; no visible credit next to the forecast. | OWNER DECISION |
+| LIC-003 | Live price comparison reads third-party sites; CREDITS.md says it shows none of their prices. | OWNER DECISION (lawyer) |
+| RLS-001 | Toolchain (AGP 8.5.2, Kotlin 2.0.20, Gradle 8.7) is older than the SDK it must target. | OWNER DECISION (links to CMP-001) |
+| RLS-002 | No Android App Bundle has ever been built; Play needs one. | OPEN |
+| RLS-004 | Room `exportSchema=false`, no migration tests for 13 hand-written migrations. | OPEN |
+
+## Counts (agent-reported, 254 findings)
+| Severity | Count |
+|---|---|
+| P0 | 3 |
+| P1 | 26 |
+| P2 | 86 |
+| P3 | 139 |
+
+## Detail reports
+Security `03a`, privacy `03b`, offline `04`, reliability and money `02a`, UI/UX `05`, code quality `02b`, performance `06`, tests `07`, parity `08`, real-device plan `09`, release readiness `10`.

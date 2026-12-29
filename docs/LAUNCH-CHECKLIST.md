@@ -46,7 +46,7 @@ Test on at least: one cheap Android phone (3 to 4 GB RAM), one recent Pixel or S
 ## C. Engineering state
 
 Done and verified by unit tests (1,231 pass, 0 fail) and/or the emulator:
-- Target SDK 35 (Play requirement), edge-to-edge insets handled, release signing guard.
+- Target SDK 35, edge-to-edge insets handled, release signing guard. **CORRECTION 2026-12-29: Google Play now requires target SDK 36 for new apps and updates (since 2026-08-31), and 16 KB native-library alignment from 2027-02-01. See docs/audit/10-RELEASE-READINESS.md (CMP-001, CMP-002, CMP-003).**
 - First-run flow, four tabs, simplified Home, Translate, Money, Menu, Maps, Nearby, group join, lock delay choice.
 - Credits page lists every bundled library and data service.
 - Money: 3-decimal currencies (KWD, BHD, OMR) are refused with a clear message (amounts are kept to 2 decimals; documented in `docs/KNOWN-LIMITS.md`).
