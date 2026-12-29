@@ -40,6 +40,7 @@ import com.travelmate.app.logic.Geo
 import com.travelmate.app.logic.Guidance
 import com.travelmate.app.logic.LatLon
 import com.travelmate.app.logic.Route
+import com.travelmate.app.logic.RouteLibrary
 import com.travelmate.app.logic.Routing
 import com.travelmate.app.logic.RoutingException
 import com.travelmate.app.ui.theme.AppCard
@@ -60,6 +61,13 @@ object RouteStore {
     fun save(c: Context, r: Route?) { prefs(c).edit().apply { if (r == null) remove("route") else putString("route", Routing.encode(r)) }.apply() }
 }
 
+/** Routes asked for ahead of time (see [RouteLibrary]): kept on the phone and wiped by "erase all data" (tm_routes). */
+object RouteLibraryStore {
+    private fun prefs(c: Context) = c.applicationContext.getSharedPreferences("tm_routes", Context.MODE_PRIVATE)
+    fun load(c: Context): List<RouteLibrary.Entry> = RouteLibrary.decode(prefs(c).getString("lib", null))
+    fun save(c: Context, e: List<RouteLibrary.Entry>) { prefs(c).edit().putString("lib", RouteLibrary.encode(e)).apply() }
+}
+
 /**
  * Directions on the Maps page: pick where to go, get a route (once, online), see it on the map, and let the phone's GPS follow you along it
  * with the next turn and the distance to it, optionally spoken. After the route is saved it works with no internet.
@@ -78,10 +86,23 @@ fun DirectionsCard(pins: List<Pin>, route: Route?, onRoute: (Route?) -> Unit, on
     var showSteps by remember { mutableStateOf(false) }
     var moreDir by remember { mutableStateOf(false) }
     val speak = rememberSpeaker()
+    var libNote by remember { mutableStateOf("") }
+    var libCount by remember { mutableStateOf(RouteLibraryStore.load(ctx).size) }
+    var aheadBusy by remember { mutableStateOf(false) }
+
+    /** True when a route for this trip was saved ahead of time, so it works with no internet. */
+    fun hasSaved(to: RouteRequest, m: String): Boolean =
+        Where.lastKnown(ctx)?.point?.let { RouteLibrary.find(RouteLibraryStore.load(ctx), it, LatLon(to.lat, to.lon), m) != null } == true
 
     fun fetch(to: RouteRequest, m: String) {
         val from = Where.lastKnown(ctx)?.point
         if (from == null) { error = "Your position is not known yet. Allow location, then wait a moment outdoors."; return }
+        // a route saved ahead of time answers at once, with or without internet
+        RouteLibrary.find(RouteLibraryStore.load(ctx), from, LatLon(to.lat, to.lon), m)?.let { saved ->
+            RouteStore.save(ctx, saved); onRoute(saved); following = false; error = ""; libNote = "This route was saved ahead of time, so it needs no internet."; return
+        }
+        if (!online) { error = "No internet right now, and no route to ${to.name} was saved ahead. Use \"Save routes between my places\" when you have signal."; return }
+        libNote = ""
         busy = true; error = ""
         scope.launch {
             try {
@@ -91,6 +112,7 @@ fun DirectionsCard(pins: List<Pin>, route: Route?, onRoute: (Route?) -> Unit, on
                     Routing.parse(resp.body, to.name, m, System.currentTimeMillis())
                 }
                 RouteStore.save(ctx, r); onRoute(r); following = false
+                RouteLibraryStore.save(ctx, RouteLibrary.add(RouteLibraryStore.load(ctx), RouteLibrary.Entry(r, from))); libCount = RouteLibraryStore.load(ctx).size
             } catch (e: RoutingException) { error = e.message ?: "No route found." }
             catch (e: com.travelmate.app.ai.AiException) { error = "No internet right now. A route can only be asked for when you are online; a saved one still works." }
             busy = false
@@ -105,7 +127,7 @@ fun DirectionsCard(pins: List<Pin>, route: Route?, onRoute: (Route?) -> Unit, on
         dest = req
         val here = Where.lastKnown(ctx)?.point
         mode = if (here != null) Routing.defaultMode(Geo.distanceKm(here.lat, here.lon, req.lat, req.lon) * 1000.0) else Routing.WALK
-        if (online) fetch(req, mode) else error = "No internet right now, so a new route cannot be asked for."
+        fetch(req, mode)
     }
 
     // while following: live position, screen kept on, map follows you
@@ -161,13 +183,43 @@ fun DirectionsCard(pins: List<Pin>, route: Route?, onRoute: (Route?) -> Unit, on
                     FilterChip(selected = dest?.name == p.name, onClick = { dest = RouteRequest(p.name, p.lat, p.lon) }, label = { Text((if (p.home) "★ " else "") + p.name, maxLines = 1) })
                 }
             }
+            if (pins.isNotEmpty()) {
+                OutlinedButton(enabled = !aheadBusy && !busy && online, modifier = Modifier.fillMaxWidth().touchTarget(), onClick = {
+                    val hotel = pins.firstOrNull { it.home } ?: pins.firstOrNull { it.kind == "hotel" }
+                    val here = Where.lastKnown(ctx)?.point
+                    val jobs = RouteLibrary.plan(pins.map { it.name to LatLon(it.lat, it.lon) }, hotel?.let { it.name to LatLon(it.lat, it.lon) }, here)
+                    if (jobs.isEmpty()) { libNote = RouteLibrary.doneText(0, 0); return@OutlinedButton }
+                    aheadBusy = true; error = ""; libNote = RouteLibrary.progressText(0, jobs.size)
+                    scope.launch {
+                        var saved = 0
+                        for ((i, j) in jobs.withIndex()) {
+                            val m = Routing.defaultMode(Geo.distanceKm(j.from.lat, j.from.lon, j.to.lat, j.to.lon) * 1000.0)
+                            try {
+                                val r = withContext(Dispatchers.IO) {
+                                    val resp = Http.call("GET", Routing.url(m, j.from, j.to), mapOf("User-Agent" to "TravelMate/0.8 (Android; directions)"), null, 20_000)
+                                    if (resp.status == 429 || resp.status >= 500) throw RoutingException("busy")
+                                    Routing.parse(resp.body, j.toName, m, System.currentTimeMillis())
+                                }
+                                RouteLibraryStore.save(ctx, RouteLibrary.add(RouteLibraryStore.load(ctx), RouteLibrary.Entry(r, j.from))); saved++
+                            } catch (e: RoutingException) { if (e.message == "busy") break }
+                            catch (e: com.travelmate.app.ai.AiException) { break }
+                            libNote = RouteLibrary.progressText(i + 1, jobs.size); libCount = RouteLibraryStore.load(ctx).size
+                            kotlinx.coroutines.delay(1_000)          // the free routing service is shared: one request a second
+                        }
+                        libNote = RouteLibrary.doneText(saved, jobs.size); libCount = RouteLibraryStore.load(ctx).size; aheadBusy = false
+                    }
+                }) { Icon(Icons.Filled.Directions, null); Text(if (aheadBusy) "  Saving routes…" else "  Save routes between my places (for no signal)") }
+                if (libCount > 0) HintText("$libCount saved route${if (libCount == 1) "" else "s"} on this phone. They work with no internet when you set off from near where they start.")
+            }
             dest?.let { d ->
                 Text("To: ${d.name}", style = MaterialTheme.typography.titleSmall)
                 ModeChips(mode) { mode = it }
-                Button(enabled = !busy && online, modifier = Modifier.fillMaxWidth().touchTarget(), onClick = { fetch(d, mode) }) {
+                val saved = hasSaved(d, mode)
+                Button(enabled = !busy && (online || saved), modifier = Modifier.fillMaxWidth().touchTarget(), onClick = { fetch(d, mode) }) {
                     Icon(Icons.Filled.Directions, null); Text(if (busy) "  Finding the route…" else "  Directions")
                 }
-                if (!online) Text("Offline: a new route needs internet.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                if (!online && !saved) Text("Offline: a new route needs internet.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                if (saved) Text("A route to here is saved on the phone, so it works with no internet.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                 HintText("Distance and time are an estimate. Only your start and end points go to the free OpenStreetMap router.")
             }
         } else {
@@ -210,6 +262,7 @@ fun DirectionsCard(pins: List<Pin>, route: Route?, onRoute: (Route?) -> Unit, on
             }
             HintText("Saved on this phone, so it keeps working with no signal. New routes need internet.")
         }
+        if (libNote.isNotEmpty()) Text(libNote, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
         if (note.isNotEmpty()) Text(note, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
         if (following && saving) Text("Battery is low, so the screen is allowed to turn off. Directions are still spoken.", style = MaterialTheme.typography.bodySmall)
         if (error.isNotEmpty()) Text(error, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
