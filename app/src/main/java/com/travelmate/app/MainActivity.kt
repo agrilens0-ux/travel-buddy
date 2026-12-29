@@ -484,11 +484,12 @@ class MainActivity : FragmentActivity() {
             Column(Modifier.padding(pad).padding(horizontal = Space.Screen).fillMaxSize()) {
                 val online by com.travelmate.app.ui.rememberOnline()
                 if (!online) androidx.compose.material3.Surface(
-                    color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.small,
-                    modifier = Modifier.fillMaxWidth().padding(bottom = Space.S),
+                    color = MaterialTheme.colorScheme.secondaryContainer, shape = androidx.compose.foundation.shape.RoundedCornerShape(50),
+                    modifier = Modifier.padding(bottom = Space.S),
                 ) {
+                    // a small chip, not a full-width box: the reassurance stays, the page gets its space back
                     Text(
-                        "Offline. Your data, saved languages, maps, phrases, answers and reminders all still work.",
+                        "Offline: saved data and maps still work",
                         Modifier.padding(horizontal = Space.M, vertical = Space.S), style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSecondaryContainer,
                     )

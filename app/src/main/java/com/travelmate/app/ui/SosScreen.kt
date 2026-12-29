@@ -93,8 +93,9 @@ fun SosScreen(db: AppDb, country: String?, onOpen: (String, String) -> Unit, dec
             numbers.forEach { n ->
                 Button(
                     onClick = { msg = Launch.dial(ctx, n.number) ?: "" },
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
-                ) { Icon(Icons.Filled.Call, null); Text("  Call ${n.label}: ${n.number}") }
+                    modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 64.dp).padding(bottom = 6.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = com.travelmate.app.ui.theme.Brand.Emergency, contentColor = androidx.compose.ui.graphics.Color.White),
+                ) { Icon(Icons.Filled.Call, null); Text("  Call ${n.label}: ${n.number}", style = MaterialTheme.typography.titleMedium) }
             }
         }
 

@@ -38,6 +38,8 @@ object Brand {
     val GoldBright = Color(0xFFFAECC8)
     val Ivory = Color(0xFFF4F2EC)
     val Card = Color(0xFF121217)
+    /** Emergency red for the call buttons: white text on it is 5.0:1. Used only for emergencies. */
+    val Emergency = Color(0xFFD92D20)
     /** Hero panels: a warm dark bronze fading to obsidian. */
     val HeroGradient: List<Color> get() = listOf(Color(0xFF3A2F14), Color(0xFF1B160C), Color(0xFF0B0B0E))
     /** Gold surfaces (the main button, the AI card). */
@@ -63,7 +65,7 @@ private val BrandColors = darkColorScheme(
     surface = Brand.Card, onSurface = Brand.Ivory,
     surfaceVariant = Color(0xFF1D1D25), onSurfaceVariant = Color(0xFFC9C3B3),
     surfaceContainer = Color(0xFF16161C), surfaceContainerHigh = Color(0xFF1D1D25),
-    error = Color(0xFFFF8A80), onError = Color(0xFF2B0A07), outline = Color(0xFF4F4A3C), outlineVariant = Color(0xFF34312A),
+    error = Color(0xFFFF8A80), onError = Color(0xFF2B0A07), outline = Color(0xFF8C846A), outlineVariant = Color(0xFF34312A),
 )
 
 private fun appTypography(): Typography {
@@ -163,7 +165,8 @@ fun ScreenHeader(
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(title, style = MaterialTheme.typography.titleLarge, color = Color.White)
-            if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = Color(0xCCFFFFFF))
+            // with very large text the one-line purpose is dropped so the page content stays above the fold
+            if (subtitle != null && androidx.compose.ui.platform.LocalDensity.current.fontScale <= 1.3f) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = Color(0xCCFFFFFF))
         }
         trailing?.invoke()
     }
