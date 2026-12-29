@@ -76,7 +76,7 @@ android {
             signingConfig = if (hasReleaseKey) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
             // A Play Store bundle must never be debug-signed: stop the build instead of warning.
             if (!hasReleaseKey) gradle.taskGraph.whenReady {
-                if (allTasks.any { it.name.contains("bundleRelease", ignoreCase = true) })
+                if (allTasks.any { it.name == "bundleRelease" })          // exactly the bundle task: AGP has internal tasks such as bundleReleaseClassesToRuntimeJar that also contain the text
                     throw GradleException("bundleRelease needs the release key (keystore.properties or TB_STORE_FILE). Refusing to sign a Play bundle with the debug key.")
             }
             if (!hasReleaseKey) logger.warn("WARNING: no release key found (keystore.properties). This APK is signed with the debug key and must NOT be given to clients.")
