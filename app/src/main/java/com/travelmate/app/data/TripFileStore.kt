@@ -20,8 +20,9 @@ data class TripEntry(val trip: SharedTrip, val eventIds: List<Long>, val pinId: 
  * The trip file text is kept and read again every time, so a damaged file
  * simply stops showing.
  */
-class TripFileStore(private val dir: File) {
-    constructor(ctx: Context) : this(File(ctx.applicationContext.filesDir, "trips"))
+class TripFileStore(private val dir: File, private val key: (() -> ByteArray)? = null) {
+    /** On the phone each trip file is kept encrypted ([TextVault]): it holds booking numbers and phone numbers. Older plain files are read and sealed on first read. */
+    constructor(ctx: Context) : this(File(ctx.applicationContext.filesDir, "trips"), { DbKey.get(ctx.applicationContext, TextVault.KEY_ENTRY) })
 
     private fun fileFor(id: String): File {
         val h = MessageDigest.getInstance("SHA-256").digest(id.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }.take(24)
@@ -29,11 +30,13 @@ class TripFileStore(private val dir: File) {
     }
 
     private fun read(f: File): TripEntry? = try {
-        val o = JSONObject(f.readText(Charsets.UTF_8))
+        val raw = TextVault.read(f, key)
+        val o = JSONObject(raw.text ?: throw IllegalStateException("unreadable"))
         // A far-past "today" so a finished trip is still shown; only the shape matters here.
         val r = TripFile.read(o.getString("code"), LocalDate.of(2000, 1, 1))
         if (r !is TripCheck.Valid) null else {
             val ids = o.optJSONArray("events")?.let { a -> (0 until a.length()).map { a.getLong(it) } } ?: emptyList()
+            if (raw.wasPlain) SafeFile.writeTextAtomic(f, o.toString(), TextVault.writer(key))          // an older plain file is sealed now
             TripEntry(r.trip, ids, if (o.has("pin") && !o.isNull("pin")) o.getLong("pin") else null, o.optLong("at"))
         }
     } catch (e: Exception) { null }
@@ -50,7 +53,7 @@ class TripFileStore(private val dir: File) {
         val o = JSONObject().put("code", e.trip.packageText).put("events", JSONArray(e.eventIds)).put("at", e.importedAt)
         if (e.pinId != null) o.put("pin", e.pinId)
         val f = fileFor(e.trip.id)
-        return SafeFile.writeTextAtomic(f, o.toString())            // false when the phone is full; the saved trip is then untouched
+        return SafeFile.writeTextAtomic(f, o.toString(), TextVault.writer(key))            // false when the phone is full; the saved trip is then untouched
     }
 
     /** Removes the trip's file. Returns what was saved so the caller can clean up its Plan items. */

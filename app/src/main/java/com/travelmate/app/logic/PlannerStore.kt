@@ -44,11 +44,18 @@ object PlannerStore {
 }
 
 /** Reads and writes the saved plans in the app's private folder. */
-class PlannerFile(private val file: java.io.File) {
-    fun load(): List<SavedPlan> = runCatching { if (file.exists()) PlannerStore.decode(file.readText()) else emptyList() }.getOrDefault(emptyList())
+class PlannerFile(private val file: java.io.File, private val key: (() -> ByteArray)? = null) {
+    /** With a [key] (on the phone) the file is kept encrypted; an older plain file is read once and sealed on the next load. */
+    fun load(): List<SavedPlan> = runCatching {
+        if (!file.exists()) return@runCatching emptyList<SavedPlan>()
+        val r = com.travelmate.app.data.TextVault.read(file, key)
+        val list = PlannerStore.decode(r.text ?: return@runCatching emptyList())
+        if (r.wasPlain && list.isNotEmpty()) runCatching { save(list) }
+        list
+    }.getOrDefault(emptyList())
     fun save(list: List<SavedPlan>) {
         // temporary file then rename: a full phone never damages the plans already saved (the caller shows the message)
-        if (!com.travelmate.app.data.SafeFile.writeTextAtomic(file, PlannerStore.encode(list))) throw java.io.IOException("not saved")
+        if (!com.travelmate.app.data.SafeFile.writeTextAtomic(file, PlannerStore.encode(list), com.travelmate.app.data.TextVault.writer(key))) throw java.io.IOException("not saved")
     }
 }
 

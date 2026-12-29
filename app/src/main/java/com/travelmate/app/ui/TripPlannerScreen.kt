@@ -83,7 +83,7 @@ fun TripPlannerScreen(
     val scope = rememberCoroutineScope()
     val online by rememberOnline()
     val stays by db.stays().all().collectAsState(initial = emptyList())
-    val file = remember { PlannerFile(java.io.File(ctx.filesDir, "trip_plans.json")) }
+    val file = remember { PlannerFile(java.io.File(ctx.filesDir, "trip_plans.json")) { com.travelmate.app.data.DbKey.get(ctx.applicationContext, com.travelmate.app.data.TextVault.KEY_ENTRY) } }
     var saved by remember { mutableStateOf(file.load()) }
     val provider = settings.provider
     val aiReady = settings.enabled && settings.hasKey(provider)

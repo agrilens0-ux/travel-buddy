@@ -59,8 +59,9 @@ object NotesLogic {
 }
 
 /** Notes kept in one private file inside the app (nothing leaves the phone unless you share a note or make a backup). */
-class NotesStore(private val file: File, private val writer: (File, String) -> Unit = { f, t -> f.writeText(t) }) {
-    constructor(ctx: Context) : this(File(ctx.applicationContext.filesDir, "notes.json"))
+class NotesStore(private val file: File, private val writer: (File, String) -> Unit = { f, t -> f.writeText(t) }, private val key: (() -> ByteArray)? = null) {
+    /** On the phone the file is kept encrypted ([TextVault]); an older plain file is read once and sealed on the next save. */
+    constructor(ctx: Context) : this(File(ctx.applicationContext.filesDir, "notes.json"), { f, t -> f.writeText(t) }, { DbKey.get(ctx.applicationContext, TextVault.KEY_ENTRY) })
 
     private val lock = Any()
 
@@ -81,13 +82,18 @@ class NotesStore(private val file: File, private val writer: (File, String) -> U
     fun toJson(): JSONArray = NotesLogic.toJson(list())
     fun replaceFromJson(a: JSONArray): Boolean = synchronized(lock) { write(NotesLogic.fromJson(a)) }
 
-    private fun read(): List<Note> =
-        if (!file.exists()) emptyList() else runCatching { NotesLogic.fromJson(JSONArray(file.readText())) }.getOrDefault(emptyList())
+    private fun read(): List<Note> {
+        if (!file.exists()) return emptyList()
+        val r = runCatching { TextVault.read(file, key) }.getOrNull() ?: return emptyList()
+        val list = runCatching { NotesLogic.fromJson(JSONArray(r.text ?: return emptyList())) }.getOrDefault(emptyList())
+        if (r.wasPlain && list.isNotEmpty()) write(list)          // an older plain file is sealed now
+        return list
+    }
 
     /** False when the last save did not work (phone full). The notes already saved are then still intact. */
     @Volatile var lastWriteOk = true
         private set
 
     // write to a temporary file first, so a crash or a full phone half-way never destroys the notes already saved
-    private fun write(list: List<Note>): Boolean = SafeFile.writeTextAtomic(file, NotesLogic.toJson(list).toString(), writer).also { lastWriteOk = it }
+    private fun write(list: List<Note>): Boolean = SafeFile.writeTextAtomic(file, NotesLogic.toJson(list).toString(), TextVault.writer(key, writer)).also { lastWriteOk = it }
 }

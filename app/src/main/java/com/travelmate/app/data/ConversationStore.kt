@@ -59,8 +59,9 @@ object ConvLogic {
  * Finished Speak and Talk conversations, in one private file inside the app. Like the live conversation text, they follow the
  * "delete saved text after N days" choice and "Clear all". Audio is never stored.
  */
-class ConversationStore(private val file: File, private val writer: (File, String) -> Unit = { f, t -> f.writeText(t) }) {
-    constructor(ctx: Context) : this(File(ctx.applicationContext.filesDir, "conversations.json"))
+class ConversationStore(private val file: File, private val writer: (File, String) -> Unit = { f, t -> f.writeText(t) }, private val key: (() -> ByteArray)? = null) {
+    /** On the phone the file is kept encrypted ([TextVault]); an older plain file is read once and sealed on the next save. */
+    constructor(ctx: Context) : this(File(ctx.applicationContext.filesDir, "conversations.json"), { f, t -> f.writeText(t) }, { DbKey.get(ctx.applicationContext, TextVault.KEY_ENTRY) })
 
     private val lock = Any()
 
@@ -78,12 +79,17 @@ class ConversationStore(private val file: File, private val writer: (File, Strin
 
     fun purgeOlderThan(before: Long): Boolean = synchronized(lock) { val l = read(); val kept = ConvLogic.purge(l, before); if (kept.size != l.size) write(kept) else true }
 
-    private fun read(): List<PastConversation> =
-        if (!file.exists()) emptyList() else runCatching { ConvLogic.fromJson(JSONArray(file.readText())) }.getOrDefault(emptyList())
+    private fun read(): List<PastConversation> {
+        if (!file.exists()) return emptyList()
+        val r = runCatching { TextVault.read(file, key) }.getOrNull() ?: return emptyList()
+        val list = runCatching { ConvLogic.fromJson(JSONArray(r.text ?: return emptyList())) }.getOrDefault(emptyList())
+        if (r.wasPlain && list.isNotEmpty()) write(list)          // an older plain file is sealed now
+        return list
+    }
 
     /** False when the last save did not work (phone full). The conversations already saved are then still intact. */
     @Volatile var lastWriteOk = true
         private set
 
-    private fun write(list: List<PastConversation>): Boolean = SafeFile.writeTextAtomic(file, ConvLogic.toJson(list).toString(), writer).also { lastWriteOk = it }
+    private fun write(list: List<PastConversation>): Boolean = SafeFile.writeTextAtomic(file, ConvLogic.toJson(list).toString(), TextVault.writer(key, writer)).also { lastWriteOk = it }
 }

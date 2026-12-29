@@ -245,6 +245,7 @@ abstract class AppDb : RoomDatabase() {
             com.travelmate.app.money.ReceiptStore.deleteAll(app)      // receipt photos kept with expenses go too
             DocStore(app, decoy = false).deleteAll()      // document photos go too, and their key is forgotten
             DbKey.forget(app, DocStore.REAL_KEY)
+            DbKey.forget(app, TextVault.KEY_ENTRY)      // the key of the encrypted notes, conversations, trips and plans goes with them
             com.travelmate.app.ai.AiSettings(app).wipe()      // the API key and AI settings go too
             // trip details (country, mode, budget, hotel-related prefs) and saved holiday lists go too
             WipeList.prefs.forEach { app.getSharedPreferences(it, Context.MODE_PRIVATE).edit().clear().commit() }

@@ -31,8 +31,10 @@ internal object WipeList {
     )
 
     /** Files and folders in the app's private files folder that are deleted on wipe. */
-    val files = listOf("conversations.json", "notes.json", "trip_plans.json", "last_crash.txt", "compare_live")      // compare_live: the last live price results (routes and dates)
+    val files = listOf("conversations.json", "notes.json", "trip_plans.json", "last_crash.txt", "compare_live",
+        // where you stayed: the saved map areas (names, boxes and their tiles live in ONE database, so they go together) and the places found around them
+        "area_places", "mbgl-offline.db", "mbgl-offline.db-journal", "mbgl-offline.db-wal", "mbgl-offline.db-shm")      // compare_live: the last live price results (routes and dates)
 
     /** Folders in files/ erased by their own store (snapshots, receipts, docs, trips, pickup) or kept on purpose (downloaded language, speech and map data). */
-    val keptFiles = setOf("snapshots", "receipts", "docs", "docs_decoy", "trips", "pickup", "vosk", "whisper", "whisper-engine", "area_places")
+    val keptFiles = setOf("snapshots", "receipts", "docs", "docs_decoy", "trips", "pickup", "vosk", "whisper", "whisper-engine")
 }
