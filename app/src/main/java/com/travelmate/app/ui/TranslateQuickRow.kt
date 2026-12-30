@@ -120,18 +120,15 @@ private fun FirstPairPrompt(lang: LangManager, tripCountry: String?) {
     }
     if (asking) {
         val choices = rememberLangChoices(lang)
-        AlertDialog(
-            onDismissRequest = { finish() },
-            title = { Text("Which language will you hear most?") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(Space.S)) {
-                    LangDropdown(pick, LangChoices(choices.all.filter { it != LangData.BASE }, choices.packs), { pick = it }, Modifier.fillMaxWidth())
-                    Text("You can change it any time on each page.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            },
-            confirmButton = { TextButton(onClick = { apply(pick) }) { Text("Use it") } },
-            dismissButton = { TextButton(onClick = { finish() }) { Text("Skip") } },
-        )
+        // an inline card (not a dialog on top of the page): the page behind stays visible and nothing is blocked
+        com.travelmate.app.ui.theme.AppCard(title = "Which language will you hear most?") {
+            LangDropdown(pick, LangChoices(choices.all.filter { it != LangData.BASE }, choices.packs), { pick = it }, Modifier.fillMaxWidth())
+            Text("You can change it any time on each page.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                TextButton(onClick = { finish() }) { Text("Skip") }
+                TextButton(onClick = { apply(pick) }) { Text("Use it") }
+            }
+        }
     }
 }
 

@@ -89,6 +89,7 @@ fun HotelBackSection(lang: LangManager, country: String?, pins: List<Pin>, fix: 
     var request by remember { mutableStateOf("Please take me to this address.") }
     var mapSaved by remember { mutableStateOf(false) }
     var placesOnly by remember { mutableStateOf(false) }
+    var more by remember { mutableStateOf(false) }       // secondary tools stay folded: the page leads with the address, the distance and one big button
     val code = remember(trip?.country, country) { HotelBack.localLanguage(trip?.country?.ifBlank { null } ?: country.orEmpty()) }
 
     LaunchedEffect(pin?.id) {
@@ -127,7 +128,7 @@ fun HotelBackSection(lang: LangManager, country: String?, pins: List<Pin>, fix: 
         Button(enabled = name.isNotBlank() || address.isNotBlank() || local.text.isNotBlank(), onClick = { save(); taxi = true }, modifier = Modifier.fillMaxWidth().touchTarget()) { Text("Show to taxi driver (full screen)") }
 
         // the offline location pin: coordinates are text, so they work with no signal
-        if (pin != null) {
+        if (pin != null && more) {
             val at = LatLon(pin.lat, pin.lon)
             Text("Offline location pin: ${Nav.decimal(at)}", style = MaterialTheme.typography.bodySmall)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -138,11 +139,12 @@ fun HotelBackSection(lang: LangManager, country: String?, pins: List<Pin>, fix: 
 
         // honest status: map pictures versus turn-by-turn
         Text(HotelBack.mapStatus(mapSaved, placesOnly), style = MaterialTheme.typography.bodySmall, color = if (mapSaved) BrandNow.gold else MaterialTheme.colorScheme.error)
-        Text(HotelBack.NAV_STATUS, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (!mapSaved) OutlinedButton(onClick = { onOpen("Trip", "Maps") }, modifier = Modifier.touchTarget()) { Text("Save map area") }
+        if (!mapSaved) OutlinedButton(onClick = { onOpen("Trip", "Maps") }, modifier = Modifier.touchTarget()) { Text("Save map area") }
+        if (more) {
+            Text(HotelBack.NAV_STATUS, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             OutlinedButton(onClick = { msg = Directions.getOfflineApp(ctx) ?: "" }, modifier = Modifier.touchTarget()) { Text("Get Organic Maps") }
         }
+        TextButton(onClick = { more = !more }, modifier = Modifier.touchTarget()) { Text(if (more) "Show less" else "More: offline pin, sharing, offline navigation app") }
 
         OutlinedButton(onClick = { editing = !editing }, modifier = Modifier.touchTarget()) { Text(if (editing) "Close editing" else "Edit hotel details") }
         if (editing) {

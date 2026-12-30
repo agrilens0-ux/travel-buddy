@@ -181,7 +181,8 @@ fun CompareScreen(db: AppDb, decoy: Boolean) {
                     if (q.checkIn != null && q.checkOut != null && q.checkOut.isAfter(q.checkIn)) HintText("${CompareLinks.nights(q)} night${if (CompareLinks.nights(q) == 1) "" else "s"}")
                     Stepper("Guests", q.adults, 1..CompareLinks.MAX_ADULTS) { update(q.copy(adults = it)) }
                 }
-                if (problems.isNotEmpty()) problems.forEach { Text(it.message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+                // guidance, not an error: nothing is wrong before the boxes are filled, so one calm line instead of red messages
+                if (problems.isNotEmpty()) Text("To see the sites: " + problems.joinToString(" ") { it.message }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 else HintText("Ready. Tap Open websites yourself to see prices.")
             }
         }

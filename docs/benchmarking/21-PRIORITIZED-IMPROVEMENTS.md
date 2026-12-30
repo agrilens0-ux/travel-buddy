@@ -54,3 +54,11 @@ Every item is original (no copied designs). Effort: S under 1 day, M 1 to 3 days
 | 9 Offline map-app hand-off | Already present (Maps hands off to other apps); no change | code |
 | Cards 5 to 8, 10 to 12 | Not started | |
 Real-phone, TalkBack and timed tests are still pending (stage 0 of doc 22).
+
+### Update: cards 5 to 7 (2026-12-30)
+| Card | Status | Evidence |
+|---|---|---|
+| 5 Inline language card | **Done in code** (the "Which language will you hear most?" dialog became an inline card with Use it and Skip; same rules for when it is asked). **Not seen on screen**: the test install had already passed the one-time question, so the card could not be triggered without a data wipe | build and 1,299 tests; no screenshot |
+| 6 Compare validation | **Done**: three red messages replaced by one calm line "To see the sites: ..." | `docs/design/screens/after-benchmark-p2/sheet.png` |
+| 7 Take me back | **Done**: the page now leads with the address, distance, the taxi button and the map status; offline pin, sharing, and the offline navigation note and app link are under one "More" toggle | same screenshot |
+Cards 8 (booking text parser), 10 (real-phone round), 11 (raw switches, one button set) and 12 (reduced motion) are still open.
