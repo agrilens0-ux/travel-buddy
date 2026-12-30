@@ -170,9 +170,8 @@ private fun ConsentDialog(settings: LiveSettings, onDismiss: () -> Unit, onAccep
             Text("The app opens these websites inside the app on this phone and reads the prices you would see. Nothing is sent to us.")
             Text("Some sites may refuse; then open their link.")
             Text("Uses about 15 to 30 MB: Wi-Fi recommended.")
-            Row(Modifier.fillMaxWidth().touchTarget(), verticalAlignment = Alignment.CenterVertically) {
+            SwitchRow(mobile, { mobile = it }, Modifier.touchTarget()) {
                 Text("Use mobile data", Modifier.weight(1f))
-                Switch(mobile, { mobile = it })
             }
             HintText(if (mobile) "Mobile data is allowed." else "Wi-Fi only (default). A search waits for Wi-Fi.")
         }
@@ -375,13 +374,11 @@ private fun SourcesDialog(mgr: SearchManager, q: CompareQuery, links: List<Compa
     var notify by remember { mutableStateOf(mgr.settings.notifyWhenDone()) }
     AlertDialog(onDismissRequest = onClose, title = { Text("Sources") }, text = {
         Column(Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Space.S)) {
-            Row(Modifier.fillMaxWidth().touchTarget(), verticalAlignment = Alignment.CenterVertically) {
+            SwitchRow(mobile, { mobile = it; mgr.settings.setMobileDataAllowed(it) }, Modifier.touchTarget()) {
                 Column(Modifier.weight(1f)) { Text("Use mobile data"); HintText(if (mobile) "Allowed. A search uses about 15 to 30 MB." else "Off: searches wait for Wi-Fi.") }
-                Switch(mobile, { mobile = it; mgr.settings.setMobileDataAllowed(it) })
             }
-            Row(Modifier.fillMaxWidth().touchTarget(), verticalAlignment = Alignment.CenterVertically) {
+            SwitchRow(notify, { notify = it; mgr.settings.setNotifyWhenDone(it) }, Modifier.touchTarget()) {
                 Column(Modifier.weight(1f)) { Text("Tell me when a search is done"); HintText("A plain note, only when the app is in the background. No route or price in it.") }
-                Switch(notify, { notify = it; mgr.settings.setNotifyWhenDone(it) })
             }
             Text(if (q.kind == CompareKind.FLIGHTS) "Flight sites" else "Hotel sites", style = MaterialTheme.typography.titleSmall)
             LiveSources.of(q.kind).forEach { src ->

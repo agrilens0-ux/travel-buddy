@@ -121,9 +121,8 @@ private fun TipTool() {
             OutlinedTextField(percent, { percent = it.take(5) }, singleLine = true, modifier = Modifier.weight(1f), label = { Text("Tip %") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
             OutlinedTextField(people, { people = it.filter(Char::isDigit).take(3) }, singleLine = true, modifier = Modifier.weight(1f), label = { Text("People") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
         }
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+        com.travelmate.app.ui.SwitchRow(roundUp, { roundUp = it }) {
             Text("Round the total up to a whole number", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-            Switch(roundUp, { roundUp = it })
         }
         val b = UnitConv.parse(bill); val pc = UnitConv.parse(percent); val n = people.toIntOrNull()
         val r = if (b != null && pc != null && n != null) TipHelper.calc(b, pc, n, roundUp) else null

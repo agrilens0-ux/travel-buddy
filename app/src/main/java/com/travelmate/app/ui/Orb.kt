@@ -32,8 +32,12 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun ListeningOrb(level: Float, modifier: Modifier = Modifier, diameter: Dp = 76.dp) {
     val color = MaterialTheme.colorScheme.primary
-    val t = rememberInfiniteTransition(label = "orb")
-    val phase by t.animateFloat(0f, 1f, infiniteRepeatable(tween(1800, easing = LinearEasing), RepeatMode.Restart), label = "phase")
+    // with "remove animations" on, the ripple stands still (the orb still swells with the voice level)
+    val phase = if (rememberReduceMotion()) 0.5f else {
+        val t = rememberInfiniteTransition(label = "orb")
+        val p by t.animateFloat(0f, 1f, infiniteRepeatable(tween(1800, easing = LinearEasing), RepeatMode.Restart), label = "phase")
+        p
+    }
     val smooth by animateFloatAsState(level, tween(140), label = "level")
     Canvas(modifier.size(diameter)) {
         val c = Offset(size.width / 2, size.height / 2)

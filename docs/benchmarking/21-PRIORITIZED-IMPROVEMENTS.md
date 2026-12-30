@@ -62,3 +62,11 @@ Real-phone, TalkBack and timed tests are still pending (stage 0 of doc 22).
 | 6 Compare validation | **Done**: three red messages replaced by one calm line "To see the sites: ..." | `docs/design/screens/after-benchmark-p2/sheet.png` |
 | 7 Take me back | **Done**: the page now leads with the address, distance, the taxi button and the map status; offline pin, sharing, and the offline navigation note and app link are under one "More" toggle | same screenshot |
 Cards 8 (booking text parser), 10 (real-phone round), 11 (raw switches, one button set) and 12 (reduced motion) are still open.
+
+### Update: cards 8, 11, 12 (2026-12-30, final round)
+| Card | Status | Evidence |
+|---|---|---|
+| 8 Booking text parser | **Done**: "Paste a booking confirmation to fill this in" on New activity; uses the existing on-phone `DocParser` (text only, nothing sent); fills title, reference, day and notes, all still editable | emulator: a pasted hotel confirmation produced the title "Hotel booking" and the day Fri 12 (12 Mar 2027); screenshot `after-benchmark-p2/plan-paste-fill.png` |
+| 11 Raw switches | **Mostly done**: 24 labelled one-tap switch rows; 2 raw switches remain (a per-site switch in live comparison, and the ready-check tick that already has a spoken label). A single button style was **not** done | code count |
+| 12 Reduced motion | **Done for the one looping animation** (the listening orb ripple stands still when the phone's remove-animations setting is on); the short camera tracking tween was left | code; not tested with the setting on |
+Final rating: `25-FINAL-APP-RATING.md` (74 of 100, self-assessed). Final release build: 68,270,144 bytes, 0 native libraries misaligned, launched and unlocked on the emulator with no crash (the release build blocks screenshots by design, so its screens could not be captured).

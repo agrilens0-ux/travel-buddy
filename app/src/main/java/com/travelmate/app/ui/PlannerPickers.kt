@@ -125,9 +125,8 @@ internal fun BudgetPick(text: String, perPerson: Boolean, unit: String, onText: 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(text, { onText(it.filter { c -> c.isDigit() }.take(9)) }, label = { Text("Amount in $unit (optional)") }, singleLine = true,
                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number))
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                com.travelmate.app.ui.SwitchRow(perPerson, onPer) {
                     Text(if (perPerson) "Per person" else "Total for everyone", modifier = Modifier.weight(1f))
-                    Switch(checked = perPerson, onCheckedChange = onPer)
                 }
                 Text("Used only to compare with the estimate. Leave empty to skip.", style = MaterialTheme.typography.bodySmall)
             }

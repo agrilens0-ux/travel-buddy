@@ -303,12 +303,11 @@ fun PlanScreen(db: AppDb, remind: Boolean, onOpen: (String, String) -> Unit = { 
             }
         } else {
             if (active != null) item {
-                Row(Modifier.fillMaxWidth().touchTarget(), verticalAlignment = Alignment.CenterVertically) {
+                com.travelmate.app.ui.SwitchRow(allMine, { allMine = it }, Modifier.touchTarget()) {
                     Column(Modifier.weight(1f)) {
                         Text("All my plan", style = MaterialTheme.typography.titleSmall)
                         HintText(if (showAll) "Showing every item, whatever trip it belongs to." else "Showing only ${active.name}. Switch on to see everything.")
                     }
-                    Switch(checked = allMine, onCheckedChange = { allMine = it })
                 }
             }
             if (zonesDiffer) item {

@@ -206,12 +206,11 @@ fun TakeMeBackScreen(db: AppDb, lang: com.travelmate.app.lang.LangManager, count
             // breadcrumb trail
             if (more) item {
                 AppCard(title = "Steps I walked") {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    com.travelmate.app.ui.SwitchRow(recording, { st = st.copy(recording = it) }) {
                         Column(Modifier.weight(1f)) {
                             Text("Leave breadcrumbs while I walk", style = MaterialTheme.typography.titleSmall)
                             Text("Records points only while this screen is open and only when you have moved. Stays on the phone.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        Switch(recording, { st = st.copy(recording = it) })
                     }
                     Text(if (trail.isEmpty()) "No trail yet." else "${trail.size} points, about ${Geo.format(Trail.length(trail) / 1000)} walked.", style = MaterialTheme.typography.bodyMedium)
                     if (trail.isNotEmpty()) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

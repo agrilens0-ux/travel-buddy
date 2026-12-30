@@ -23,6 +23,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.Button
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -121,6 +122,24 @@ internal fun PlanForm(
 
     AppCard(title = if (d.editingId == null) "New activity" else "Edit activity") {
         OutlinedTextField(d.title, { d.title = it; if (!d.typeChosen && d.editingId == null) d.type = PlanType.guess(it) }, label = { Text("What") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        // paste a booking confirmation (text only, read on the phone, nothing sent): fills the title, reference, day and notes you can still edit
+        if (d.editingId == null) {
+            var pasteOpen by remember { mutableStateOf(false) }
+            var pasted by remember { mutableStateOf("") }
+            TextButton(onClick = { pasteOpen = !pasteOpen }, modifier = Modifier.touchTarget()) { Text(if (pasteOpen) "Hide" else "Paste a booking confirmation to fill this in") }
+            if (pasteOpen) {
+                OutlinedTextField(pasted, { pasted = it.take(4000) }, label = { Text("Paste the confirmation text here") }, minLines = 3, modifier = Modifier.fillMaxWidth())
+                Button(enabled = pasted.isNotBlank(), onClick = {
+                    val r = com.travelmate.app.logic.DocParser.parse(listOf(pasted))
+                    r.title?.let { if (d.title.isBlank()) d.title = it }
+                    r.reference?.let { d.confirmation = it }
+                    r.dateIso?.let { iso -> runCatching { d.day = LocalDate.parse(iso) } }
+                    if (r.notes.isNotBlank() && d.notes.isBlank()) d.notes = r.notes.take(300)
+                    if (!d.typeChosen) d.type = PlanType.guess(d.title)
+                    pasteOpen = false; pasted = ""
+                }, modifier = Modifier.touchTarget()) { Text("Fill the form") }
+            }
+        }
 
         Text("Day", style = MaterialTheme.typography.labelLarge)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.S)) {
@@ -238,9 +257,8 @@ internal fun PlanForm(
 
         if (remind) {
             val can = d.place?.lat != null && hotel != null && hotel.lat != null
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().touchTarget()) {
+            com.travelmate.app.ui.SwitchRow(d.leaveAlert && can, { d.leaveAlert = it }, Modifier.touchTarget(), enabled = can) {
                 Text("Remind me when to leave (an estimate)", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                Switch(checked = d.leaveAlert && can, onCheckedChange = { d.leaveAlert = it }, enabled = can)
             }
             HintText(if (can) "Worked out from your hotel to this place, using your saved route when it fits. No live traffic." else "Needs a hotel place and a saved place with a position.")
         }

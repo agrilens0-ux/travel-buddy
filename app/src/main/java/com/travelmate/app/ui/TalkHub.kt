@@ -343,14 +343,9 @@ fun LiveListenScreen(
                         shape = androidx.compose.foundation.shape.RoundedCornerShape(50), color = BrandNow.obsidian.copy(alpha = 0.5f),
                         border = BorderStroke(1.dp, BrandNow.gold.copy(alpha = 0.3f)), modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Row(Modifier.padding(horizontal = Space.L, vertical = Space.S), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S)) {
+                        com.travelmate.app.ui.SwitchRow(autoOn, { autoOn = it; prefs.edit().putBoolean("speak.auto", it).apply() }, Modifier.padding(horizontal = Space.L, vertical = Space.S), enabled = !running) {
                             Icon(Icons.Filled.Bolt, null, tint = BrandNow.gold)
                             Text("Auto Detect Language", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                            Switch(
-                                checked = autoOn, enabled = !running,
-                                onCheckedChange = { autoOn = it; prefs.edit().putBoolean("speak.auto", it).apply() },
-                                colors = SwitchDefaults.colors(checkedTrackColor = BrandNow.gold, checkedThumbColor = BrandNow.obsidian),
-                            )
                         }
                     }
                     val hint = AutoDetect.hint(autoState, detected.takeIf { it.isNotEmpty() }?.let { LangData.name(it) })

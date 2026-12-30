@@ -153,13 +153,12 @@ private fun KitCardView(db: AppDb, store: KitStore, decoy: Boolean, onOpen: (Str
         item { ScreenHeader("My emergency card", "What a doctor or helper may need", com.travelmate.app.ui.theme.PageIcons.Sos) }
         item {
             AppCard(title = "Show on the lock screen") {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (on) "On" else "Off", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                    Switch(checked = on, enabled = !decoy, onCheckedChange = { v ->
+                com.travelmate.app.ui.SwitchRow(on, enabled = !decoy, onChange = { v ->
                         on = v; save(newOn = v)
                         if (v && android.os.Build.VERSION.SDK_INT >= 33 && androidx.core.content.ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) askNotif.launch(android.Manifest.permission.POST_NOTIFICATIONS)
                         msg = if (v) "A notification now says \"Tap for emergency information\". It appears on the lock screen." else "Switched off. The copy was removed."
-                    })
+                    }) {
+                    Text(if (on) "Show my emergency card on the lock screen: on" else "Show my emergency card on the lock screen: off", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                 }
                 Text("Off by default. When it is on, a quiet notification stays on the lock screen. Anyone holding the phone can tap it and read the fields you tick below, without your PIN. That can save time in an emergency, but a stranger can read it too. Tick only what you are happy for a stranger to read. Nothing leaves the phone. The notification itself shows no details.", style = MaterialTheme.typography.bodyMedium)
                 if (decoy) HintText("Not available here.")
@@ -250,9 +249,8 @@ private fun KitWhereView(db: AppDb, store: KitStore, decoy: Boolean, onOpen: (St
         }
         item {
             AppCard(title = "Remember my last position") {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (remember) "On" else "Off", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                    Switch(checked = remember, enabled = !decoy, onCheckedChange = { remember = it; store.rememberFix = it; if (it) live?.let { p -> store.saveFix(p) } })
+                com.travelmate.app.ui.SwitchRow(remember, enabled = !decoy, onChange = { remember = it; store.rememberFix = it; if (it) live?.let { p -> store.saveFix(p) } }) {
+                    Text(if (remember) "Remember my last position: on" else "Remember my last position: off", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
                 }
                 Text("Off by default. When on, the phone keeps ONE position on this phone, the last good one, saved only while this app has your position open. It lets the text say \"last known place, 2 h ago\" if GPS cannot find you. No history, no tracking in the background. Switching off deletes it.", style = MaterialTheme.typography.bodySmall)
             }
