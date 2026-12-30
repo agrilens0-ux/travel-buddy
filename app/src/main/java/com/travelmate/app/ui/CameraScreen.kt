@@ -574,7 +574,7 @@ private fun RoundAction(icon: androidx.compose.ui.graphics.vector.ImageVector, l
         Box(
             Modifier.size(56.dp).clip(CircleShape).background(if (on) BrandNow.gold else Color(0xAA000000)).border(1.5.dp, BrandNow.gold, CircleShape).clickable(onClick = onClick),
             contentAlignment = Alignment.Center,
-        ) { Icon(icon, label, tint = if (on) Color(0xFF1A1405) else BrandNow.gold, modifier = Modifier.size(26.dp)) }
+        ) { Icon(icon, label, tint = if (on) BrandNow.onGold else BrandNow.gold, modifier = Modifier.size(26.dp)) }
         Text(if (on && label == "Scan") "Scanning" else label, color = Color.White, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Medium)
     }
 }

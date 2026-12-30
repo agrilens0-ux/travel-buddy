@@ -274,7 +274,7 @@ fun TalkPage(
                 Button(
                     onClick = { if (missing.isEmpty()) fullScreen = true else message = "Download ${missing.joinToString(" and ") { LangData.name(it) }} first." },
                     modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 56.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = BrandNow.gold, contentColor = Color(0xFF1A1405)),
+                    colors = ButtonDefaults.buttonColors(containerColor = BrandNow.gold, contentColor = BrandNow.onGold),
                 ) { Icon(Icons.Filled.PlayArrow, null); Text("  Start Conversation", style = MaterialTheme.typography.titleMedium) }
 
                 // only a problem is shown up front; the full checklist is one tap away

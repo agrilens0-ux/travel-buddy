@@ -135,7 +135,7 @@ fun WhisperTopIcon() {
         ) {
             Text(
                 if (state == "DOWNLOADING" && pct != null) "$pct%" else "HQ", fontSize = 9.sp, fontWeight = FontWeight.Bold, maxLines = 1,
-                color = if (state == "ON") Color(0xFF1A1405) else MaterialTheme.colorScheme.onSurfaceVariant,
+                color = if (state == "ON") BrandNow.onGold else MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 3.dp, vertical = 1.dp),
             )
         }

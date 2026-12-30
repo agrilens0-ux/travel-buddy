@@ -69,6 +69,21 @@ fun SettingsHubScreen(onOpenPage: (String) -> Unit) {
         }
 
         item {
+            AppCard(title = "Appearance") {
+                val look = com.travelmate.app.ui.theme.ThemePrefs.current
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(com.travelmate.app.ui.theme.ThemePrefs.Look.DARK to "Dark", com.travelmate.app.ui.theme.ThemePrefs.Look.LIGHT to "Light", com.travelmate.app.ui.theme.ThemePrefs.Look.SYSTEM to "Auto").forEach { (l, name) ->
+                        androidx.compose.material3.FilterChip(
+                            modifier = Modifier.weight(1f).touchTarget(), selected = look == l,
+                            onClick = { com.travelmate.app.ui.theme.ThemePrefs.set(ctx, l) }, label = { Text(name, maxLines = 1) },
+                        )
+                    }
+                }
+                HintText("Dark is easiest on the eyes at night and on battery; Light is easier to read in bright sun; Auto follows your phone's own setting.")
+            }
+        }
+
+        item {
             AppCard(title = "Home country and currency") {
                 @Suppress("UNUSED_VARIABLE") val refresh = tick      // read so the card redraws after the dialog saves
                 val home = if (trip.homeCountry.isBlank()) "Not set" else LangData.countryName(trip.homeCountry)
@@ -149,7 +164,7 @@ fun SettingsHubScreen(onOpenPage: (String) -> Unit) {
         if (more) item {
             AppCard(title = "App language") {
                 Text("English", style = MaterialTheme.typography.titleSmall)
-                HintText("Travel Buddy is in English only today. Appearance is fixed: black and gold. Translation between other languages is separate, see Language packs.")
+                HintText("Travel Buddy is in English only today. Translation between other languages is separate, see Language packs.")
             }
         }
 

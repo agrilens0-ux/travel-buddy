@@ -39,7 +39,7 @@ fun ListeningQuality(onChange: () -> Unit = {}) {
     var help by remember { mutableStateOf(ListenPrefs.helpWithGemini(ctx)) }
     var ask by remember { mutableStateOf<String?>(null) }           // which choice is waiting for the notice: "engine" or "help"
     val geminiReady = remember(mode, engine, help) { ListenPrefs.geminiReady(ctx) }
-    val gold = SegmentedButtonDefaults.colors(activeContainerColor = BrandNow.gold, activeContentColor = Color(0xFF1A1405))
+    val gold = SegmentedButtonDefaults.colors(activeContainerColor = BrandNow.gold, activeContentColor = BrandNow.onGold)
 
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text("Listening", style = MaterialTheme.typography.titleSmall)

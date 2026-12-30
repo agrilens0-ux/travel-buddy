@@ -349,8 +349,8 @@ fun PlanScreen(db: AppDb, remind: Boolean, onOpen: (String, String) -> Unit = { 
                                         .clickable(role = Role.Tab) { selDay = day; openKey = null }.padding(horizontal = Space.M, vertical = Space.S),
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                 ) {
-                                    Text(if (n > 0) "Day $n" else day.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()), color = if (on) Color(0xFF1A1405) else BrandNow.goldBright, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
-                                    Text(if (n > 0) "${day.dayOfMonth} ${day.month.getDisplayName(TextStyle.SHORT, Locale.getDefault())}" else "${day.dayOfMonth} ${day.month.getDisplayName(TextStyle.SHORT, Locale.getDefault())}", color = if (on) Color(0xFF1A1405) else MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                                    Text(if (n > 0) "Day $n" else day.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()), color = if (on) BrandNow.onGold else BrandNow.goldBright, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
+                                    Text(if (n > 0) "${day.dayOfMonth} ${day.month.getDisplayName(TextStyle.SHORT, Locale.getDefault())}" else "${day.dayOfMonth} ${day.month.getDisplayName(TextStyle.SHORT, Locale.getDefault())}", color = if (on) BrandNow.onGold else MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                                 }
                             }
                         }

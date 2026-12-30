@@ -125,8 +125,17 @@ class MainActivity : FragmentActivity() {
         com.travelmate.app.ui.OpenRequest.take(intent)
         com.travelmate.app.ui.TripLink.take(this, intent)
 
+        com.travelmate.app.ui.theme.ThemePrefs.load(this)
         setContent {
-            TravelTheme(dark = !(BuildConfig.DEBUG && intent?.getBooleanExtra("debug_light", false) == true)) {
+            val systemDark = androidx.compose.foundation.isSystemInDarkTheme()
+            val dark = !(BuildConfig.DEBUG && intent?.getBooleanExtra("debug_light", false) == true) && com.travelmate.app.ui.theme.ThemePrefs.isDark(com.travelmate.app.ui.theme.ThemePrefs.current, systemDark)
+            // dark icons in the status and navigation bars when the page is light, so the clock and battery stay readable
+            val barView = androidx.compose.ui.platform.LocalView.current
+            androidx.compose.runtime.SideEffect {
+                val c = androidx.core.view.WindowCompat.getInsetsController(window, barView)
+                c.isAppearanceLightStatusBars = !dark; c.isAppearanceLightNavigationBars = !dark
+            }
+            TravelTheme(dark = dark) {
                 // Target SDK 35 draws apps edge to edge: keep every screen clear of the status bar, the navigation bar, a camera cut-out and the keyboard,
                 // while the background colour still fills the space behind the bars.
                 androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {

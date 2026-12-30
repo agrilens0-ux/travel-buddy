@@ -400,8 +400,8 @@ private fun DaysBlock(t: Trip, events: List<com.travelmate.app.data.Event>, toda
                         .clickable(role = Role.Tab) { sel = day.number - 1 }.padding(horizontal = Space.M, vertical = Space.S),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Text("Day ${day.number}", color = if (on) Color(0xFF1A1405) else BrandNow.goldBright, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
-                    day.date?.let { Text(it.format(dayFmt) + if (isToday) " *" else "", color = if (on) Color(0xFF1A1405) else MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall) }
+                    Text("Day ${day.number}", color = if (on) BrandNow.onGold else BrandNow.goldBright, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
+                    day.date?.let { Text(it.format(dayFmt) + if (isToday) " *" else "", color = if (on) BrandNow.onGold else MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall) }
                 }
             }
         }

@@ -87,13 +87,15 @@ internal val LightBrandColors = lightColorScheme(
 
 
 /** The few brand colours that must flip between the dark and the light look (accent text, ink, page). */
-class BrandPalette(val gold: Color, val goldBright: Color, val ivory: Color, val obsidian: Color)
-internal val DarkPalette = BrandPalette(Brand.Gold, Brand.GoldBright, Brand.Ivory, Brand.Obsidian)
-internal val LightPalette = BrandPalette(Color(0xFF8A6410), Color(0xFF5E4408), Color(0xFF14161A), Color(0xFFFAFAF7))
+class BrandPalette(val gold: Color, val goldBright: Color, val ivory: Color, val obsidian: Color, val onGold: Color)
+internal val DarkPalette = BrandPalette(Brand.Gold, Brand.GoldBright, Brand.Ivory, Brand.Obsidian, Color(0xFF1A1405))
+internal val LightPalette = BrandPalette(Color(0xFF8A6410), Color(0xFF5E4408), Color(0xFF14161A), Color(0xFFFAFAF7), Color.White)
 val LocalBrand = androidx.compose.runtime.staticCompositionLocalOf { DarkPalette }
 
 /** Use these (not `Brand.Gold` and friends) for anything drawn on a page or card, so it follows the dark or light look. */
 object BrandNow {
+    /** Ink for text and icons drawn on a flat theme-gold surface (dark ink on bright gold, white on deep brass). */
+    val onGold: Color @Composable @androidx.compose.runtime.ReadOnlyComposable get() = LocalBrand.current.onGold
     val gold: Color @Composable @androidx.compose.runtime.ReadOnlyComposable get() = LocalBrand.current.gold
     val goldBright: Color @Composable @androidx.compose.runtime.ReadOnlyComposable get() = LocalBrand.current.goldBright
     val ivory: Color @Composable @androidx.compose.runtime.ReadOnlyComposable get() = LocalBrand.current.ivory

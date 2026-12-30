@@ -301,9 +301,9 @@ fun ChatPage(
             ) { Box(contentAlignment = Alignment.Center) {
                 // like a messaging app: an empty box shows a microphone, typing turns it into send
                 when {
-                    dictating -> Icon(Icons.Filled.Stop, "Stop listening", tint = Color(0xFF1A1405))
-                    input.isBlank() -> Icon(Icons.Filled.Mic, "Talk instead of typing", tint = Color(0xFF1A1405))
-                    else -> Icon(Icons.AutoMirrored.Filled.Send, "Translate and send", tint = Color(0xFF1A1405))
+                    dictating -> Icon(Icons.Filled.Stop, "Stop listening", tint = BrandNow.onGold)
+                    input.isBlank() -> Icon(Icons.Filled.Mic, "Talk instead of typing", tint = BrandNow.onGold)
+                    else -> Icon(Icons.AutoMirrored.Filled.Send, "Translate and send", tint = BrandNow.onGold)
                 }
             } }
         }
@@ -332,7 +332,7 @@ fun ChatBubble(text: String, caption: String, gold: Boolean, onSpeak: () -> Unit
             shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp, bottomStart = if (gold) 20.dp else 4.dp, bottomEnd = if (gold) 4.dp else 20.dp),
             modifier = Modifier.widthIn(max = 310.dp),
         ) {
-            val ink = if (gold) Color(0xFF1A1405) else MaterialTheme.colorScheme.onSurface
+            val ink = if (gold) BrandNow.onGold else MaterialTheme.colorScheme.onSurface
             val soft = if (gold) Color(0xFF3A2F12) else MaterialTheme.colorScheme.onSurfaceVariant
             Row(Modifier.padding(start = 14.dp, top = 10.dp, bottom = 8.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f, fill = false)) {

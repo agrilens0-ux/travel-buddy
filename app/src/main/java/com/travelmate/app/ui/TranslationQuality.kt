@@ -41,7 +41,7 @@ fun TranslationQuality(onChange: () -> Unit = {}) {
     var needKey by remember { mutableStateOf(false) }
     val ai = remember { AiSettings(ctx) }
     val ready = ai.enabled && ai.hasKey()
-    val gold = SegmentedButtonDefaults.colors(activeContainerColor = BrandNow.gold, activeContentColor = Color(0xFF1A1405))
+    val gold = SegmentedButtonDefaults.colors(activeContainerColor = BrandNow.gold, activeContentColor = BrandNow.onGold)
     fun choose(m: TransMode) {
         when {
             m == TransMode.OFFLINE -> { mode = m; TransPrefs.setMode(ctx, m); onChange() }
