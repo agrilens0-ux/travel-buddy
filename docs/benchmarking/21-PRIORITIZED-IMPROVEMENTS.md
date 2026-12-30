@@ -42,3 +42,15 @@ Every item is original (no copied designs). Effort: S under 1 day, M 1 to 3 days
 **Top 5 flagship differentiators:** (1) Take me back with no signal, (2) Show this to a local cards, (3) the offline readiness check, (4) the whole-app private offline design, (5) emergency mode combining SOS, medical card and local phrases in one big screen. All are candidates, not proven uniques.
 
 **Features and patterns to avoid:** forced accounts; engagement streaks and nagging (Duolingo-style growth tactics noted as a warning in research F); advertising; hidden auto-renewing trials (top complaint, doc 05); dark patterns in permission prompts; background location; automatic SMS; vague safety promises; copying competitor screens or wording; adding a tab; hiding emergency features; adding AI that sends data without a visible button.
+
+---
+## Implementation status (2026-12-30, after the owner said "proceed with your recommendation")
+| Card | Status | Evidence |
+|---|---|---|
+| 1 Search coverage | **Done**: 14 more pages searchable (Show this to a local, Compass, Emergency kit, Passwords, Privacy, Offline Center, All settings, Appearance, AI settings, Help, Destination facts, Travel tools, My travels, My details) with plain synonyms; the Home shortcut editor catalogue is unchanged (39) | 3 new unit tests (1,299 total, 0 failures); emulator: typing "privacy" shows "Privacy and storage" |
+| 2 Menu sections | **Done** (owner approved navigation change by approving the recommendation): the hidden "More:" link is gone; all pages are listed under their headings | screenshot `docs/design/screens/after-benchmark-p1/sheet.png` |
+| 3 SOS primary row and Safety tools | **Done**: filled "Medical card and emergency kit" button (56 dp) and a "Safety tools" heading; the check-in link now reads "More safety tools: check-in, lost passport, lost phone" | same screenshot |
+| 4 Who owes and Report | **Done**: visible Report button on Money; one-line "Who owes: A pays B ..." (appears when there is a debt, uses the existing `Splitter.settle`) | Report seen on emulator; the who-owes line needs expense data and was **not seen on screen** (logic reused, no new maths) |
+| 9 Offline map-app hand-off | Already present (Maps hands off to other apps); no change | code |
+| Cards 5 to 8, 10 to 12 | Not started | |
+Real-phone, TalkBack and timed tests are still pending (stage 0 of doc 22).

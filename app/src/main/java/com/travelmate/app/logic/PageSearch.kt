@@ -22,7 +22,27 @@ object PageSearch {
         "compare" to "flight flights hotel hotels price prices cheap booking fares", "weather" to "forecast rain temperature hot cold sun",
         "trips" to "trip saved import share", "newtrip" to "new trip add create start", "languages" to "download language pack offline",
         "backup" to "restore export save copy", "expenses" to "report csv spending list total",
+        // pages from the Menu (not Home tiles): found by name or by what people call them
+        "showlocal" to "show local card allergy allergic medical airport immigration customs child lost translate big", "compass" to "north south east west direction heading",
+        "kit" to "emergency medical card blood group allergies lost passport phone wallet lock screen", "vault" to "password passwords login pin code safe secret",
+        "privacy" to "storage space protected encryption data delete wipe erase decoy lock", "offline" to "downloaded size storage free up space maps languages center",
+        "allsettings" to "settings options preferences text size language lock notifications home country units", "appearance" to "theme dark light mode night day look colour color",
+        "ai" to "assistant key provider gemini claude", "help" to "support how to guide about terms credits report problem", "intel" to "holidays facts local source",
+        "tools" to "converter tip rounding sunrise sunset torch flashlight calculator", "travels" to "schengen days abroad countries stays visa 90 180", "mydetails" to "name phone email profile me",
     )
+
+    /** Menu pages that are not Home tiles. They are searchable here but are never offered in the Home shortcut editor. */
+    private val menuPages: List<Shortcut> = listOf(
+        Shortcut("showlocal", "Show this to a local", "More", "ShowLocal"), Shortcut("compass", "Compass", "More", "Compass"),
+        Shortcut("kit", "Emergency kit and medical card", "More", "Kit"), Shortcut("vault", "Passwords", "More", "Vault"),
+        Shortcut("privacy", "Privacy and storage", "More", "Privacy"), Shortcut("offline", "Offline Center", "More", "Offline"),
+        Shortcut("allsettings", "All settings", "More", "AllSettings"), Shortcut("appearance", "Appearance: dark or light", "More", "AllSettings"),
+        Shortcut("ai", "AI settings", "More", "Settings"), Shortcut("help", "Help and support", "More", "Help"),
+        Shortcut("intel", "Destination facts", "More", "Intel"), Shortcut("tools", "Travel tools", "More", "TravelTools"),
+        Shortcut("travels", "My travels and Schengen days", "More", "Travels"), Shortcut("mydetails", "My details", "More", "MyDetails"),
+    )
+    /** Every page the search can open. */
+    val searchable: List<Shortcut> get() = Shortcuts.all + menuPages
 
     /** The pages that match [query] (at least two letters), best first, at most [limit]. Every word typed must match the start of a word of the page name or its extra words. */
     fun find(query: String, limit: Int = 6): List<Shortcut> {
@@ -31,7 +51,7 @@ object PageSearch {
         fun tokens(s: String) = s.lowercase().split(Regex("""[^a-z0-9]+""")).filter { it.isNotEmpty() }
         val typed = tokens(q)   // punctuation such as "go?" is ignored
         if (typed.isEmpty()) return emptyList()
-        return Shortcuts.all.mapNotNull { s ->
+        return searchable.mapNotNull { s ->
             val name = tokens(s.label)
             val extra = tokens(words[s.key].orEmpty())
             if (!typed.all { t -> name.any { it.startsWith(t) } || extra.any { it.startsWith(t) } }) return@mapNotNull null

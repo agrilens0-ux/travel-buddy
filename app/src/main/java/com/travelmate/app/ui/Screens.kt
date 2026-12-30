@@ -268,10 +268,11 @@ fun ExpensesScreen(
                 else TextButton(onClick = { mode = "Add" }, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) { Text("\u2039 Add an expense") }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (mode != "History") TextButton(onClick = { mode = "History" }, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) { Text("History", maxLines = 1, softWrap = false) }
+                    if (mode != "Report") TextButton(onClick = { mode = "Report" }, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) { Text("Report", maxLines = 1, softWrap = false) }
                     androidx.compose.foundation.layout.Box {
                         TextButton(onClick = { moreMenu = true }, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) { Text("More \u25BE", maxLines = 1, softWrap = false) }
                         androidx.compose.material3.DropdownMenu(moreMenu, { moreMenu = false }) {
-                            listOf("Settle", "Summary", "Report").filter { it != mode }.forEach { key ->
+                            listOf("Settle", "Summary").filter { it != mode }.forEach { key ->
                                 androidx.compose.material3.DropdownMenuItem(text = { Text(labels.getValue(key)) }, onClick = { mode = key; moreMenu = false })
                             }
                             if (groupDb != null) androidx.compose.material3.DropdownMenuItem(text = { Text("Insights: charts by category") }, onClick = { moreMenu = false; onOpen("Money", "Insights") })
@@ -280,6 +281,16 @@ fun ExpensesScreen(
                 }
             }
             if (mode != "Add") Text(labels[mode] ?: mode, style = MaterialTheme.typography.titleMedium)
+            // who owes whom, in one line (before: Expenses, More, Who pays whom): tap to see the full list
+            if (mode == "Add") {
+                val owing = remember(items) { Splitter.settle(items) }
+                if (owing.isNotEmpty()) {
+                    val first = owing.first()
+                    TextButton(onClick = { mode = "Settle" }, modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)) {
+                        Text("Who owes: ${first.from} pays ${first.to} ${Splitter.format(first.amountMinor)} ${first.currency}" + (if (owing.size > 1) " and ${owing.size - 1} more" else "") + "  ›", maxLines = 2)
+                    }
+                }
+            }
         }
         item {
             val sc = selected

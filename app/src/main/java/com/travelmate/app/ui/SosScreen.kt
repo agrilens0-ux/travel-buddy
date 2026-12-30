@@ -16,6 +16,7 @@ import androidx.compose.material.icons.filled.Sms
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material.icons.filled.MedicalServices
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -100,8 +101,12 @@ fun SosScreen(db: AppDb, country: String?, onOpen: (String, String) -> Unit, dec
         }
 
         item {
-            OutlinedButton(onClick = { onOpen("More", "Kit") }, modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp)) { Text("Emergency kit: card, location, phrases, lost items") }
+            // the medical card and the emergency kit are as important as the call button: a full-size filled button, not a quiet outline
+            androidx.compose.material3.FilledTonalButton(onClick = { onOpen("More", "Kit") }, modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 56.dp)) {
+                Icon(androidx.compose.material.icons.Icons.Filled.MedicalServices, null); Text("  Medical card and emergency kit", style = MaterialTheme.typography.titleMedium)
+            }
         }
+        item { com.travelmate.app.ui.theme.SectionTitle("Safety tools") }
 
         // ---- tell someone where you are ----
         item {
@@ -257,7 +262,7 @@ fun SosScreen(db: AppDb, country: String?, onOpen: (String, String) -> Unit, dec
         }
 
         // ---- more: lost passport, lost phone ----
-        if (!more) item { TextButton(onClick = { more = true }, modifier = Modifier.fillMaxWidth()) { Text("More: check-in, lost passport, lost phone") } }
+        if (!more) item { TextButton(onClick = { more = true }, modifier = Modifier.fillMaxWidth()) { Text("More safety tools: check-in, lost passport, lost phone") } }
         if (more) item {
             AppCard(title = "If you lose your passport") {
                 SosLogic.lostPassportSteps.forEachIndexed { i, s -> Text("${i + 1}. $s", style = MaterialTheme.typography.bodyMedium) }
