@@ -56,6 +56,7 @@ import com.travelmate.app.logic.Nav
 import com.travelmate.app.logic.PickupLayout
 import com.travelmate.app.ui.theme.AppCard
 import com.travelmate.app.ui.theme.Brand
+import com.travelmate.app.ui.theme.BrandNow
 import com.travelmate.app.ui.theme.HintText
 import com.travelmate.app.ui.theme.touchTarget
 import kotlinx.coroutines.Dispatchers
@@ -102,7 +103,7 @@ fun HotelBackSection(lang: LangManager, country: String?, pins: List<Pin>, fix: 
 
     AppCard(title = "My hotel") {
         if (pin == null && name.isBlank() && address.isBlank()) HintText("No hotel saved yet. Add the name and address below, and save the place on the map, so this page can bring you back.")
-        if (name.isNotBlank()) Text(name, style = MaterialTheme.typography.titleLarge, color = Brand.Gold)
+        if (name.isNotBlank()) Text(name, style = MaterialTheme.typography.titleLarge, color = BrandNow.gold)
         Text(if (address.isBlank()) "Address in English: not added yet" else "Address (English): $address", style = MaterialTheme.typography.bodyMedium)
         if (local.text.isNotBlank()) {
             Text("Address (local language): ${local.text}", style = MaterialTheme.typography.bodyMedium)
@@ -136,7 +137,7 @@ fun HotelBackSection(lang: LangManager, country: String?, pins: List<Pin>, fix: 
         }
 
         // honest status: map pictures versus turn-by-turn
-        Text(HotelBack.mapStatus(mapSaved, placesOnly), style = MaterialTheme.typography.bodySmall, color = if (mapSaved) Brand.Gold else MaterialTheme.colorScheme.error)
+        Text(HotelBack.mapStatus(mapSaved, placesOnly), style = MaterialTheme.typography.bodySmall, color = if (mapSaved) BrandNow.gold else MaterialTheme.colorScheme.error)
         Text(HotelBack.NAV_STATUS, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (!mapSaved) OutlinedButton(onClick = { onOpen("Trip", "Maps") }, modifier = Modifier.touchTarget()) { Text("Save map area") }

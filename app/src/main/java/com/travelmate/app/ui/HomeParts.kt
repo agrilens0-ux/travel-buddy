@@ -79,6 +79,7 @@ import com.travelmate.app.logic.Shortcuts
 import com.travelmate.app.logic.TravelMode
 import com.travelmate.app.ui.theme.AppCard
 import com.travelmate.app.ui.theme.Brand
+import com.travelmate.app.ui.theme.BrandNow
 import com.travelmate.app.ui.theme.NavRow
 import com.travelmate.app.ui.theme.PageIcons
 import com.travelmate.app.ui.theme.Space
@@ -133,8 +134,8 @@ private fun ShortcutTile(s: Shortcut, modifier: Modifier, onClick: () -> Unit) {
     ) {
         CapFontScale(1.15f) {
             Column(Modifier.fillMaxWidth().padding(vertical = Space.M, horizontal = Space.Xs), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.S)) {
-                Box(Modifier.size(40.dp).clip(CircleShape).background(Brush.linearGradient(listOf(Brand.Gold.copy(alpha = 0.22f), Brand.Gold.copy(alpha = 0.08f)))), contentAlignment = Alignment.Center) {
-                    Icon(shortcutIcon(s.icon), null, tint = Brand.Gold, modifier = Modifier.size(22.dp))
+                Box(Modifier.size(40.dp).clip(CircleShape).background(Brush.linearGradient(listOf(BrandNow.gold.copy(alpha = 0.22f), BrandNow.gold.copy(alpha = 0.08f)))), contentAlignment = Alignment.Center) {
+                    Icon(shortcutIcon(s.icon), null, tint = BrandNow.gold, modifier = Modifier.size(22.dp))
                 }
                 Text(s.label, style = MaterialTheme.typography.labelMedium, fontSize = 12.sp, lineHeight = 14.sp, color = MaterialTheme.colorScheme.onSecondaryContainer, maxLines = 2, minLines = 2, textAlign = TextAlign.Center)
             }
@@ -156,7 +157,7 @@ fun EditShortcutsDialog(start: List<String>, mostUsed: Boolean, mode: TravelMode
                 keys.forEachIndexed { i, k ->
                     val s = Shortcuts.find(k) ?: return@forEachIndexed
                     Row(Modifier.fillMaxWidth().defaultMinSize(minHeight = Space.MinTouch), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(shortcutIcon(s.icon), null, tint = Brand.Gold, modifier = Modifier.size(22.dp))
+                        Icon(shortcutIcon(s.icon), null, tint = BrandNow.gold, modifier = Modifier.size(22.dp))
                         Text(s.label, Modifier.weight(1f).padding(start = Space.S), style = MaterialTheme.typography.bodyMedium, maxLines = 1)
                         IconButton(onClick = { keys = Shortcuts.move(keys, i, -1) }, enabled = i > 0, modifier = Modifier.size(Space.MinTouch)) { Icon(Icons.Filled.ArrowUpward, "Move ${s.label} up") }
                         IconButton(onClick = { keys = Shortcuts.move(keys, i, 1) }, enabled = i < keys.lastIndex, modifier = Modifier.size(Space.MinTouch)) { Icon(Icons.Filled.ArrowDownward, "Move ${s.label} down") }
@@ -184,7 +185,7 @@ fun EditShortcutsDialog(start: List<String>, mostUsed: Boolean, mode: TravelMode
 @Composable
 fun ReadyRow(item: HomePlan.ReadyItem, onFix: () -> Unit) {
     Row(Modifier.fillMaxWidth().defaultMinSize(minHeight = Space.MinTouch), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S)) {
-        Icon(if (item.ok) Icons.Filled.Check else Icons.Filled.Warning, if (item.ok) "Done" else "Needs attention", tint = if (item.ok) Brand.Gold else MaterialTheme.colorScheme.error, modifier = Modifier.size(20.dp))
+        Icon(if (item.ok) Icons.Filled.Check else Icons.Filled.Warning, if (item.ok) "Done" else "Needs attention", tint = if (item.ok) BrandNow.gold else MaterialTheme.colorScheme.error, modifier = Modifier.size(20.dp))
         Text(item.text, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = if (item.ok) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
         if (!item.ok && item.fixLabel != null) OutlinedButton(onClick = onFix, modifier = Modifier.defaultMinSize(minHeight = Space.MinTouch), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = Space.M)) {
             CapFontScale(1.15f) { Text(item.fixLabel, style = MaterialTheme.typography.labelMedium, maxLines = 2, textAlign = TextAlign.Center) }

@@ -98,6 +98,7 @@ import com.travelmate.app.maps.MapOffline
 import com.travelmate.app.maps.SavedArea
 import com.travelmate.app.ui.theme.AppCard
 import com.travelmate.app.ui.theme.Brand
+import com.travelmate.app.ui.theme.BrandNow
 import com.travelmate.app.ui.theme.HintText
 import com.travelmate.app.ui.theme.PageIcons
 import com.travelmate.app.ui.theme.ScreenHeader
@@ -507,7 +508,7 @@ fun MapScreen(maps: MapOffline, country: String?, pinDao: PinDao, onTakeMeBack: 
                 // online / offline status chip (details open on tap)
                 Surface(
                     modifier = Modifier.align(Alignment.TopStart).padding(Space.S).clickable(role = Role.Button) { statusOpen = !statusOpen },
-                    shape = RoundedCornerShape50, color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f), border = BorderStroke(1.dp, Brand.Gold.copy(alpha = 0.4f)),
+                    shape = RoundedCornerShape50, color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f), border = BorderStroke(1.dp, BrandNow.gold.copy(alpha = 0.4f)),
                 ) {
                     Row(Modifier.padding(horizontal = Space.M, vertical = Space.S), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Box(Modifier.size(10.dp).clip(CircleShape).background(if (online) Green else MaterialTheme.colorScheme.error))
@@ -556,7 +557,7 @@ fun MapScreen(maps: MapOffline, country: String?, pinDao: PinDao, onTakeMeBack: 
                     Surface(
                         // leaves the zoom buttons on the right free (the card used to sit on top of them)
                         Modifier.align(Alignment.BottomStart).padding(start = Space.S, bottom = Space.S, end = 76.dp).fillMaxWidth(),
-                        shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f), border = BorderStroke(1.dp, Brand.Gold.copy(alpha = 0.4f)),
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f), border = BorderStroke(1.dp, BrandNow.gold.copy(alpha = 0.4f)),
                     ) {
                         Column(Modifier.padding(Space.M), verticalArrangement = Arrangement.spacedBy(Space.Xs)) {
                             Text(com.travelmate.app.logic.OfflineCoverage.message(savedBoxes.isNotEmpty()), style = MaterialTheme.typography.bodySmall)
@@ -749,7 +750,7 @@ private val RoundedCornerShape50 = androidx.compose.foundation.shape.RoundedCorn
 private fun MapFab(icon: ImageVector, description: String, onClick: () -> Unit) {
     Surface(
         modifier = Modifier.size(Space.MinTouch).clickable(role = Role.Button, onClickLabel = description, onClick = onClick),
-        shape = CircleShape, color = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f), border = BorderStroke(1.dp, Brand.Gold.copy(alpha = 0.5f)), shadowElevation = 4.dp,
+        shape = CircleShape, color = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f), border = BorderStroke(1.dp, BrandNow.gold.copy(alpha = 0.5f)), shadowElevation = 4.dp,
     ) { Box(contentAlignment = Alignment.Center) { Icon(icon, description, tint = MaterialTheme.colorScheme.primary) } }
 }
 
@@ -760,7 +761,7 @@ private fun MapTile(icon: ImageVector, label: String, selected: Boolean, modifie
         modifier = modifier.fillMaxWidth().defaultMinSize(minHeight = 76.dp).clip(MaterialTheme.shapes.large).clickable(role = Role.Button, onClick = onClick),
         shape = MaterialTheme.shapes.large,
         color = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.18f) else MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, Brand.Gold.copy(alpha = if (selected) 0.8f else 0.3f)),
+        border = BorderStroke(1.dp, BrandNow.gold.copy(alpha = if (selected) 0.8f else 0.3f)),
     ) {
         Column(Modifier.padding(vertical = Space.M, horizontal = Space.Xs), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.Xs)) {
             Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(26.dp))

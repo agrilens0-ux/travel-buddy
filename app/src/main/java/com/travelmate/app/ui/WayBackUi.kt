@@ -55,6 +55,7 @@ import com.travelmate.app.logic.WayBack
 import com.travelmate.app.maps.MAP_LAYERS
 import com.travelmate.app.maps.MapOffline
 import com.travelmate.app.ui.theme.Brand
+import com.travelmate.app.ui.theme.BrandNow
 import com.travelmate.app.ui.theme.Space
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -122,7 +123,7 @@ fun WayBackBanner(db: AppDb, online: Boolean, onOpen: () -> Unit) {
     }
     val d = distance ?: return
     Surface(
-        color = MaterialTheme.colorScheme.surface, shape = MaterialTheme.shapes.small, border = BorderStroke(1.dp, Brand.Gold),
+        color = MaterialTheme.colorScheme.surface, shape = MaterialTheme.shapes.small, border = BorderStroke(1.dp, BrandNow.gold),
         modifier = Modifier.fillMaxWidth().padding(bottom = Space.S),
     ) {
         Row(Modifier.padding(horizontal = Space.M, vertical = Space.S), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S)) {
@@ -251,7 +252,7 @@ fun WayBackScreen(db: AppDb, maps: MapOffline, onDone: () -> Unit) {
             // distance and direction on top of the map
             Surface(
                 modifier = Modifier.align(Alignment.TopStart).padding(Space.S), shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f), border = BorderStroke(1.dp, Brand.Gold.copy(alpha = 0.6f)),
+                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f), border = BorderStroke(1.dp, BrandNow.gold.copy(alpha = 0.6f)),
             ) {
                 Row(Modifier.padding(Space.M), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.M)) {
                     if (here != null && h != null && dist != null && !arrived) {
@@ -293,7 +294,7 @@ fun WayBackScreen(db: AppDb, maps: MapOffline, onDone: () -> Unit) {
 /** When no map can be drawn at all (offline and no map saved), the same facts on a plain dark background: hotel, you, and the trail. */
 @Composable
 private fun PlainWayBack(here: LatLon?, hotel: LatLon?, trail: List<LatLon>, modifier: Modifier) {
-    val gold = Brand.Gold
+    val gold = BrandNow.gold
     Box(modifier.background(Color(0xFF121212))) {
         Canvas(Modifier.fillMaxSize()) {
             val centre = hotel ?: here ?: return@Canvas

@@ -90,6 +90,7 @@ import com.travelmate.app.speech.PushToTalk
 import com.travelmate.app.talk.ChatLive
 import com.travelmate.app.talk.ConvState
 import com.travelmate.app.ui.theme.Brand
+import com.travelmate.app.ui.theme.BrandNow
 import com.travelmate.app.ui.theme.Space
 import java.text.DateFormat
 import java.util.Date
@@ -213,7 +214,7 @@ fun ChatPage(
 
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(Space.S)) {
         // ----- header: the language pair and the trash -----
-        Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, Brand.Gold.copy(alpha = 0.25f))) {
+        Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, BrandNow.gold.copy(alpha = 0.25f))) {
             Row(Modifier.fillMaxWidth().padding(horizontal = Space.S, vertical = Space.S), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.weight(1f)) { LangPairRow(pair, choices, enabled = !dictating) }
                 IconButton(enabled = chatLines.isNotEmpty(), onClick = { confirmDelete = true }, modifier = Modifier.size(Space.MinTouch)) {
@@ -295,7 +296,7 @@ fun ChatPage(
                 placeholder = { Text("Type a message…") }, leadingIcon = { Icon(Icons.Filled.Keyboard, null) },
             )
             Surface(
-                onClick = { if (input.isBlank() || dictating) dictate() else say(input) }, enabled = input.isBlank() || dictating || !working, shape = CircleShape, color = Brand.Gold,
+                onClick = { if (input.isBlank() || dictating) dictate() else say(input) }, enabled = input.isBlank() || dictating || !working, shape = CircleShape, color = BrandNow.gold,
                 modifier = Modifier.size(52.dp),
             ) { Box(contentAlignment = Alignment.Center) {
                 // like a messaging app: an empty box shows a microphone, typing turns it into send
@@ -311,13 +312,13 @@ fun ChatPage(
 
 @Composable
 private fun ChatActionBox(modifier: Modifier, content: @Composable () -> Unit) {
-    Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, Brand.Gold.copy(alpha = 0.25f)), modifier = modifier) { content() }
+    Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, BrandNow.gold.copy(alpha = 0.25f)), modifier = modifier) { content() }
 }
 
 @Composable
 private fun ChatActionLabel(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, enabled: Boolean) {
     Column(Modifier.fillMaxWidth().defaultMinSize(minHeight = 56.dp).padding(vertical = Space.S), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        Icon(icon, null, tint = if (enabled) Brand.Gold else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f))
+        Icon(icon, null, tint = if (enabled) BrandNow.gold else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f))
         Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 1, color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f))
     }
 }
@@ -327,7 +328,7 @@ private fun ChatActionLabel(icon: androidx.compose.ui.graphics.vector.ImageVecto
 fun ChatBubble(text: String, caption: String, gold: Boolean, onSpeak: () -> Unit, extra: String? = null, onFull: (() -> Unit)? = null) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = if (gold) Arrangement.End else Arrangement.Start) {
         Surface(
-            color = if (gold) Brand.Gold else MaterialTheme.colorScheme.surfaceVariant,
+            color = if (gold) BrandNow.gold else MaterialTheme.colorScheme.surfaceVariant,
             shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp, bottomStart = if (gold) 20.dp else 4.dp, bottomEnd = if (gold) 4.dp else 20.dp),
             modifier = Modifier.widthIn(max = 310.dp),
         ) {

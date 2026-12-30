@@ -68,6 +68,54 @@ private val BrandColors = darkColorScheme(
     error = Color(0xFFFF8A80), onError = Color(0xFF2B0A07), outline = Color(0xFF8C846A), outlineVariant = Color(0xFF34312A),
 )
 
+/**
+ * The light look (warm white, ink text, deep brass instead of bright gold, which would be too faint on white).
+ * Step 1 of the light-theme plan: defined and tested, but the app still starts in the dark look until every screen is converted.
+ */
+internal val LightBrandColors = lightColorScheme(
+    primary = Color(0xFF8A6410), onPrimary = Color.White,
+    primaryContainer = Color(0xFFF3E7C6), onPrimaryContainer = Color(0xFF3B2B05),
+    secondary = Color(0xFF6B5A2E), onSecondary = Color.White,
+    secondaryContainer = Color(0xFFEFE8D6), onSecondaryContainer = Color(0xFF2C2410),
+    tertiary = Color(0xFF7A5C00), onTertiary = Color.White,
+    background = Color(0xFFFAFAF7), onBackground = Color(0xFF14161A),
+    surface = Color(0xFFFFFFFF), onSurface = Color(0xFF14161A),
+    surfaceVariant = Color(0xFFEFEEE8), onSurfaceVariant = Color(0xFF4F545C),
+    surfaceContainer = Color(0xFFF4F3EE), surfaceContainerHigh = Color(0xFFEFEEE8),
+    error = Color(0xFFB3261E), onError = Color.White, outline = Color(0xFF7A7566), outlineVariant = Color(0xFFD6D2C4),
+)
+
+
+/** The few brand colours that must flip between the dark and the light look (accent text, ink, page). */
+class BrandPalette(val gold: Color, val goldBright: Color, val ivory: Color, val obsidian: Color)
+internal val DarkPalette = BrandPalette(Brand.Gold, Brand.GoldBright, Brand.Ivory, Brand.Obsidian)
+internal val LightPalette = BrandPalette(Color(0xFF8A6410), Color(0xFF5E4408), Color(0xFF14161A), Color(0xFFFAFAF7))
+val LocalBrand = androidx.compose.runtime.staticCompositionLocalOf { DarkPalette }
+
+/** Use these (not `Brand.Gold` and friends) for anything drawn on a page or card, so it follows the dark or light look. */
+object BrandNow {
+    val gold: Color @Composable @androidx.compose.runtime.ReadOnlyComposable get() = LocalBrand.current.gold
+    val goldBright: Color @Composable @androidx.compose.runtime.ReadOnlyComposable get() = LocalBrand.current.goldBright
+    val ivory: Color @Composable @androidx.compose.runtime.ReadOnlyComposable get() = LocalBrand.current.ivory
+    val obsidian: Color @Composable @androidx.compose.runtime.ReadOnlyComposable get() = LocalBrand.current.obsidian
+}
+
+
+/** Re-themes what is inside to the dark look: for panels that are always dark (the bronze hero cards), also in the light look. */
+@Composable
+fun DarkScope(content: @Composable () -> Unit) {
+    MaterialTheme(colorScheme = BrandColors, typography = MaterialTheme.typography, shapes = MaterialTheme.shapes) {
+        androidx.compose.runtime.CompositionLocalProvider(
+            LocalBrand provides DarkPalette,
+            androidx.compose.material3.LocalContentColor provides BrandColors.onSurface,
+            content = content,
+        )
+    }
+}
+
+/** The dark scheme, exposed for tests. */
+internal val DarkBrandColors get() = BrandColors
+
 private fun appTypography(): Typography {
     val d = Brand.Display
     return Typography(
@@ -90,14 +138,14 @@ private val AppShapes = Shapes(
     large = RoundedCornerShape(24.dp),
 )
 
-/** Always the dark gold look, whatever the phone's own light or dark setting is. */
+/** The dark gold look by default. `dark = false` gives the light look (not offered to users yet; see docs/design). */
 @Composable
-fun TravelTheme(content: @Composable () -> Unit) {
+fun TravelTheme(dark: Boolean = true, content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = BrandColors,
+        colorScheme = if (dark) BrandColors else LightBrandColors,
         typography = remember { appTypography() },
         shapes = AppShapes,
-        content = content,
+        content = { androidx.compose.runtime.CompositionLocalProvider(LocalBrand provides (if (dark) DarkPalette else LightPalette), content = content) },
     )
 }
 

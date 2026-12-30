@@ -101,6 +101,7 @@ import com.travelmate.app.ocr.Ocr
 import com.travelmate.app.ocr.StillScan
 import com.travelmate.app.ui.theme.AppCard
 import com.travelmate.app.ui.theme.Brand
+import com.travelmate.app.ui.theme.BrandNow
 import com.travelmate.app.ui.theme.Space
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -358,7 +359,7 @@ fun CameraScreen(lang: LangManager, onNeedPack: () -> Unit = {}, rates: com.trav
             // ---- camera card ----
             Box(
                 Modifier.fillMaxWidth().aspectRatio(0.78f).clip(RoundedCornerShape(Space.Corner))
-                    .border(1.dp, Brand.Gold.copy(alpha = 0.45f), RoundedCornerShape(Space.Corner)).background(Color.Black),
+                    .border(1.dp, BrandNow.gold.copy(alpha = 0.45f), RoundedCornerShape(Space.Corner)).background(Color.Black),
             ) {
                 val bmp = still
                 if (bmp != null) Image(bmp.asImageBitmap(), "Captured picture", Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
@@ -377,19 +378,19 @@ fun CameraScreen(lang: LangManager, onNeedPack: () -> Unit = {}, rates: com.trav
                 // top: language pill + flash
                 Row(Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(Space.M), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S)) {
                     Row(
-                        Modifier.weight(1f).clip(RoundedCornerShape(50)).background(Color(0xAA000000)).border(1.dp, Brand.Gold.copy(alpha = 0.5f), RoundedCornerShape(50)).padding(horizontal = Space.S, vertical = 2.dp),
+                        Modifier.weight(1f).clip(RoundedCornerShape(50)).background(Color(0xAA000000)).border(1.dp, BrandNow.gold.copy(alpha = 0.5f), RoundedCornerShape(50)).padding(horizontal = Space.S, vertical = 2.dp),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
                         LangChip(if (from == CameraLang.AUTO) (detected?.let { "Auto: " + LangData.name(it) } ?: "Auto detect") else LangData.name(from), Modifier.weight(1f)) { picker = true }
                         Box(Modifier.minimumInteractiveComponentSize().size(40.dp).clip(CircleShape).clickable(role = androidx.compose.ui.semantics.Role.Button) {
                             if (from == CameraLang.AUTO) { val d = detected; if (d == null) message = "Point at some text first so the language is known, or choose a language." else { val old = to; setFrom(old); setTo(d) } }
                             else { val a = from; setFrom(to); setTo(a) }
-                        }, contentAlignment = Alignment.Center) { Icon(Icons.Filled.SwapHoriz, "Swap languages", tint = Brand.Gold) }
+                        }, contentAlignment = Alignment.Center) { Icon(Icons.Filled.SwapHoriz, "Swap languages", tint = BrandNow.gold) }
                         LangChip(dstName, Modifier.weight(1f)) { picker = false }
                     }
                     if (camera?.cameraInfo?.hasFlashUnit() == true && still == null) Box(
                         Modifier.minimumInteractiveComponentSize().size(44.dp).clip(CircleShape).background(Color(0xAA000000)).clickable(role = androidx.compose.ui.semantics.Role.Button) { torch = !torch }, contentAlignment = Alignment.Center,
-                    ) { Icon(if (torch) Icons.Filled.FlashOn else Icons.Filled.FlashOff, if (torch) "Flash on" else "Flash off", tint = if (torch) Brand.Gold else Color.White) }
+                    ) { Icon(if (torch) Icons.Filled.FlashOn else Icons.Filled.FlashOff, if (torch) "Flash on" else "Flash off", tint = if (torch) BrandNow.gold else Color.White) }
                 }
 
                 // "Translated successfully"
@@ -440,7 +441,7 @@ fun CameraScreen(lang: LangManager, onNeedPack: () -> Unit = {}, rates: com.trav
                 )
                 else {
                     ResultRow(dstName, translatedText.ifEmpty { "…" }, "Copy", Icons.Filled.ContentCopy, { speak(translatedText, to)?.let { message = it } }) { copy(translatedText) }
-                    androidx.compose.material3.HorizontalDivider(color = Brand.Gold.copy(alpha = 0.3f))
+                    androidx.compose.material3.HorizontalDivider(color = BrandNow.gold.copy(alpha = 0.3f))
                     ResultRow(srcName, originalText, "Share", Icons.Filled.Share, { source?.let { c -> speak(originalText, c)?.let { message = it } } }) { share(if (translatedText.isEmpty()) originalText else "$originalText\n\n$translatedText") }
                 }
             }
@@ -478,11 +479,11 @@ fun CameraScreen(lang: LangManager, onNeedPack: () -> Unit = {}, rates: com.trav
         // ---- translation history (camera notes) ----
         item {
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(Space.Corner)).border(1.dp, Brand.Gold.copy(alpha = 0.35f), RoundedCornerShape(Space.Corner))
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(Space.Corner)).border(1.dp, BrandNow.gold.copy(alpha = 0.35f), RoundedCornerShape(Space.Corner))
                     .clickable { showHistory = !showHistory }.padding(horizontal = Space.L, vertical = Space.M).defaultMinTouch(),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.M),
             ) {
-                Icon(Icons.Filled.History, null, tint = Brand.Gold)
+                Icon(Icons.Filled.History, null, tint = BrandNow.gold)
                 Text("Translation History", Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
                 Icon(if (showHistory) Icons.Filled.KeyboardArrowDown else Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -571,9 +572,9 @@ private fun LangChip(text: String, modifier: Modifier, onClick: () -> Unit) {
 private fun RoundAction(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, on: Boolean, onClick: () -> Unit) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.Xs)) {
         Box(
-            Modifier.size(56.dp).clip(CircleShape).background(if (on) Brand.Gold else Color(0xAA000000)).border(1.5.dp, Brand.Gold, CircleShape).clickable(onClick = onClick),
+            Modifier.size(56.dp).clip(CircleShape).background(if (on) BrandNow.gold else Color(0xAA000000)).border(1.5.dp, BrandNow.gold, CircleShape).clickable(onClick = onClick),
             contentAlignment = Alignment.Center,
-        ) { Icon(icon, label, tint = if (on) Color(0xFF1A1405) else Brand.Gold, modifier = Modifier.size(26.dp)) }
+        ) { Icon(icon, label, tint = if (on) Color(0xFF1A1405) else BrandNow.gold, modifier = Modifier.size(26.dp)) }
         Text(if (on && label == "Scan") "Scanning" else label, color = Color.White, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Medium)
     }
 }
@@ -581,7 +582,7 @@ private fun RoundAction(icon: androidx.compose.ui.graphics.vector.ImageVector, l
 @Composable
 private fun CaptureButton(label: String, enabled: Boolean = true, onClick: () -> Unit) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.Xs)) {
-        Box(Modifier.size(80.dp).clip(CircleShape).border(2.dp, Brand.Gold, CircleShape).padding(6.dp).clip(CircleShape)
+        Box(Modifier.size(80.dp).clip(CircleShape).border(2.dp, BrandNow.gold, CircleShape).padding(6.dp).clip(CircleShape)
             .background(Brush.linearGradient(Brand.GoldGradient)).clickable(enabled = enabled, onClick = onClick), contentAlignment = Alignment.Center) {
             Icon(Icons.Filled.CameraAlt, label, tint = Color(0xFF1A1405), modifier = Modifier.size(32.dp))
         }
@@ -592,16 +593,16 @@ private fun CaptureButton(label: String, enabled: Boolean = true, onClick: () ->
 @Composable
 private fun ResultRow(label: String, text: String, actionLabel: String, actionIcon: androidx.compose.ui.graphics.vector.ImageVector, onSpeak: () -> Unit, onAction: () -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.M), verticalAlignment = Alignment.Top) {
-        Box(Modifier.size(width = 3.dp, height = 44.dp).background(Brand.Gold))
+        Box(Modifier.size(width = 3.dp, height = 44.dp).background(BrandNow.gold))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.Xs)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S)) {
-                Text(label, color = Brand.Gold, style = MaterialTheme.typography.titleSmall)
-                Icon(Icons.AutoMirrored.Filled.VolumeUp, "Play $label", tint = Brand.Gold, modifier = Modifier.minimumInteractiveComponentSize().size(22.dp).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onSpeak))
+                Text(label, color = BrandNow.gold, style = MaterialTheme.typography.titleSmall)
+                Icon(Icons.AutoMirrored.Filled.VolumeUp, "Play $label", tint = BrandNow.gold, modifier = Modifier.minimumInteractiveComponentSize().size(22.dp).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onSpeak))
             }
             Text(text, style = MaterialTheme.typography.bodyLarge, maxLines = 8, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
-        OutlinedButton(onClick = onAction, border = BorderStroke(1.dp, Brand.Gold), shape = RoundedCornerShape(50)) {
-            Icon(actionIcon, null, tint = Brand.Gold, modifier = Modifier.size(16.dp)); Text(" $actionLabel", color = Brand.Gold)
+        OutlinedButton(onClick = onAction, border = BorderStroke(1.dp, BrandNow.gold), shape = RoundedCornerShape(50)) {
+            Icon(actionIcon, null, tint = BrandNow.gold, modifier = Modifier.size(16.dp)); Text(" $actionLabel", color = BrandNow.gold)
         }
     }
 }

@@ -49,6 +49,7 @@ import com.travelmate.app.logic.TripPurpose
 import com.travelmate.app.logic.WeatherLogic
 import com.travelmate.app.ui.theme.AppCard
 import com.travelmate.app.ui.theme.Brand
+import com.travelmate.app.ui.theme.BrandNow
 import com.travelmate.app.ui.theme.HintText
 import com.travelmate.app.ui.theme.Space
 import com.travelmate.app.ui.theme.touchTarget
@@ -121,7 +122,7 @@ fun PackingScreen(db: AppDb) {
                     FilterChip(selected = kind == Packing.HOME, onClick = { kind = Packing.HOME; msg = "" }, label = { Text("Before you leave") }, modifier = Modifier.touchTarget())
                 }
                 Text(if (total == 0) (if (kind == Packing.PACK) "No list yet" else "No tasks yet") else "$done of $total ticked", style = MaterialTheme.typography.titleSmall)
-                if (total > 0) LinearProgressIndicator(progress = { done / total.toFloat() }, modifier = Modifier.fillMaxWidth(), color = Brand.Gold)
+                if (total > 0) LinearProgressIndicator(progress = { done / total.toFloat() }, modifier = Modifier.fillMaxWidth(), color = BrandNow.gold)
                 if (kind == Packing.PACK) {
                     val days = trip.dayCount
                     HintText("Suggested from " + listOfNotNull(
@@ -179,8 +180,8 @@ fun PackingScreen(db: AppDb) {
                     OutlinedTextField(checkedLimit, { checkedLimit = it.take(5) }, label = { Text("Checked limit (kg)") }, modifier = Modifier.weight(1f), singleLine = true, keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = KeyboardType.Decimal))
                 }
                 val cl = cabinLimit.replace(',', '.').toDoubleOrNull(); val kl = checkedLimit.replace(',', '.').toDoubleOrNull()
-                PackPlan.limitText(t.cabinG, cl)?.let { Text("Cabin: $it", style = MaterialTheme.typography.bodyMedium, color = if (it.contains("OVER")) MaterialTheme.colorScheme.error else Brand.Gold) }
-                PackPlan.limitText(t.checkedG, kl)?.let { Text("Checked: $it", style = MaterialTheme.typography.bodyMedium, color = if (it.contains("OVER")) MaterialTheme.colorScheme.error else Brand.Gold) }
+                PackPlan.limitText(t.cabinG, cl)?.let { Text("Cabin: $it", style = MaterialTheme.typography.bodyMedium, color = if (it.contains("OVER")) MaterialTheme.colorScheme.error else BrandNow.gold) }
+                PackPlan.limitText(t.checkedG, kl)?.let { Text("Checked: $it", style = MaterialTheme.typography.bodyMedium, color = if (it.contains("OVER")) MaterialTheme.colorScheme.error else BrandNow.gold) }
                 TextButton(onClick = { ready.setLimits(trip.id, cl, kl); msg = "Limits saved." }, modifier = Modifier.touchTarget()) { Text("Save limits") }
                 HintText("Type the allowance on YOUR ticket: it differs by airline and fare, so the app does not assume one.")
             }

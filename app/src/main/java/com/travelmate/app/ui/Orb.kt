@@ -56,7 +56,7 @@ fun MicOrb(
     levels: List<Float>, listening: Boolean, level: Float, onClick: () -> Unit, description: String,
     modifier: Modifier = Modifier, diameter: Dp = 112.dp,
 ) {
-    val gold = com.travelmate.app.ui.theme.Brand.Gold
+    val gold = com.travelmate.app.ui.theme.BrandNow.gold
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         val recent = if (listening) levels.takeLast(14) else emptyList()
         val padded = List(14 - recent.size) { 0f } + recent                 // newest last = nearest the orb on the left side
@@ -64,7 +64,7 @@ fun MicOrb(
         Box(Modifier.size(diameter * 1.5f), contentAlignment = Alignment.Center) {
             if (listening) ListeningOrb(level, diameter = diameter * 1.5f)
             androidx.compose.material3.Surface(
-                onClick = onClick, shape = androidx.compose.foundation.shape.CircleShape, color = com.travelmate.app.ui.theme.Brand.Obsidian,
+                onClick = onClick, shape = androidx.compose.foundation.shape.CircleShape, color = com.travelmate.app.ui.theme.BrandNow.obsidian,
                 border = androidx.compose.foundation.BorderStroke(3.dp, gold),
                 modifier = Modifier.size(diameter).semantics { contentDescription = description },
             ) {

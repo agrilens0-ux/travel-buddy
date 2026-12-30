@@ -84,6 +84,7 @@ import com.travelmate.app.money.RateStore
 import com.travelmate.app.speech.VoskModels
 import com.travelmate.app.ui.theme.AppCard
 import com.travelmate.app.ui.theme.Brand
+import com.travelmate.app.ui.theme.BrandNow
 import com.travelmate.app.ui.theme.HintText
 import com.travelmate.app.ui.theme.NavRow
 import com.travelmate.app.ui.theme.Space
@@ -245,19 +246,19 @@ private fun Switcher(active: Trip, live: List<Trip>, today: LocalDate, onPick: (
     var open by remember { mutableStateOf(false) }
     Box {
         Row(
-            Modifier.touchTarget().clip(RoundedCornerShape(50)).border(1.dp, Brand.Gold.copy(alpha = 0.5f), RoundedCornerShape(50))
+            Modifier.touchTarget().clip(RoundedCornerShape(50)).border(1.dp, BrandNow.gold.copy(alpha = 0.5f), RoundedCornerShape(50))
                 .clickable(role = Role.Button) { open = true }.padding(horizontal = Space.L, vertical = Space.S),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S),
         ) {
-            Icon(Icons.Filled.Luggage, null, tint = Brand.Gold, modifier = Modifier.size(20.dp))
+            Icon(Icons.Filled.Luggage, null, tint = BrandNow.gold, modifier = Modifier.size(20.dp))
             Text(active.name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f, fill = false))
-            Icon(Icons.Filled.ArrowDropDown, "Switch trip", tint = Brand.Gold)
+            Icon(Icons.Filled.ArrowDropDown, "Switch trip", tint = BrandNow.gold)
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             TripMath.sorted(live, today).forEach { t ->
                 DropdownMenuItem(
                     text = { Column { Text(t.name, fontWeight = if (t.id == active.id) FontWeight.Bold else FontWeight.Normal); Text(TripMath.statusText(t, today), style = MaterialTheme.typography.bodySmall) } },
-                    trailingIcon = { if (t.id == active.id) Icon(Icons.Filled.Check, null, tint = Brand.Gold) },
+                    trailingIcon = { if (t.id == active.id) Icon(Icons.Filled.Check, null, tint = BrandNow.gold) },
                     onClick = { open = false; onPick(t) },
                 )
             }
@@ -268,35 +269,38 @@ private fun Switcher(active: Trip, live: List<Trip>, today: LocalDate, onPick: (
 }
 
 @Composable
-private fun Hero(t: Trip, today: LocalDate, summary: com.travelmate.app.logic.ReadySummary?, onEdit: () -> Unit, onChecklist: () -> Unit) {
+private fun Hero(t: Trip, today: LocalDate, summary: com.travelmate.app.logic.ReadySummary?, onEdit: () -> Unit, onChecklist: () -> Unit) = com.travelmate.app.ui.theme.DarkScope { HeroInner(t, today, summary, onEdit, onChecklist) }
+
+@Composable
+private fun HeroInner(t: Trip, today: LocalDate, summary: com.travelmate.app.logic.ReadySummary?, onEdit: () -> Unit, onChecklist: () -> Unit) {
     val shape = RoundedCornerShape(Space.Corner)
-    Box(Modifier.fillMaxWidth().clip(shape).background(Brush.linearGradient(Brand.HeroGradient)).border(1.dp, Brand.Gold.copy(alpha = 0.5f), shape).padding(Space.L)) {
+    Box(Modifier.fillMaxWidth().clip(shape).background(Brush.linearGradient(Brand.HeroGradient)).border(1.dp, BrandNow.gold.copy(alpha = 0.5f), shape).padding(Space.L)) {
         Column(verticalArrangement = Arrangement.spacedBy(Space.S)) {
-            Text(if (t.hasDates) "${if (com.travelmate.app.logic.TripPhase.of(t, today) == com.travelmate.app.logic.TripPhase.AFTER) "FINISHED TRIP" else "ACTIVE TRIP"}  ·  ${TripMath.statusText(t, today).uppercase()}" else "ACTIVE TRIP", color = Brand.Gold, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.5.sp, modifier = Modifier.padding(end = 48.dp))
+            Text(if (t.hasDates) "${if (com.travelmate.app.logic.TripPhase.of(t, today) == com.travelmate.app.logic.TripPhase.AFTER) "FINISHED TRIP" else "ACTIVE TRIP"}  ·  ${TripMath.statusText(t, today).uppercase()}" else "ACTIVE TRIP", color = BrandNow.gold, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.5.sp, modifier = Modifier.padding(end = 48.dp))
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S), modifier = Modifier.padding(end = 40.dp)) {
                 ArrivalLogic.flag(t.country).takeIf { it.isNotEmpty() }?.let { Text(it, fontSize = 28.sp) }
-                Text(t.name, color = Brand.GoldBright, fontFamily = Brand.Display, fontSize = 26.sp, fontWeight = FontWeight.SemiBold)
+                Text(t.name, color = BrandNow.goldBright, fontFamily = Brand.Display, fontSize = 26.sp, fontWeight = FontWeight.SemiBold)
             }
             HeroLine(Icons.Filled.CalendarMonth, "${TripMath.rangeText(t)}${if (t.hasDates) " · ${t.dayCount} day${if (t.dayCount == 1) "" else "s"}" else ""}")
             if (t.cities.isNotEmpty()) HeroLine(Icons.Filled.Place, TripMath.citiesLine(t))
             HeroLine(Icons.Filled.Group, if (t.travellers.isNotEmpty()) t.travellers.joinToString(", ") else "${t.adults} adult${if (t.adults == 1) "" else "s"}" + if (t.children > 0) ", ${t.children} child${if (t.children == 1) "" else "ren"}" else "")
             if (com.travelmate.app.logic.TripPhase.of(t, today) != com.travelmate.app.logic.TripPhase.AFTER) Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color(0x66000000)).border(1.dp, Brand.Gold.copy(alpha = 0.25f), RoundedCornerShape(20.dp)).padding(Space.M),
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color(0x66000000)).border(1.dp, BrandNow.gold.copy(alpha = 0.25f), RoundedCornerShape(20.dp)).padding(Space.M),
                 verticalArrangement = Arrangement.spacedBy(Space.S),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Trip readiness", color = Brand.Gold, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                    Text(summary?.let { "${it.percent}%" } ?: "...", color = Brand.Gold, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Text("Trip readiness", color = BrandNow.gold, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    Text(summary?.let { "${it.percent}%" } ?: "...", color = BrandNow.gold, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 }
                 LinearProgressIndicator(
                     progress = { (summary?.percent ?: 0) / 100f }, modifier = Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(5.dp)),
-                    color = Brand.Gold, trackColor = Color(0x33FFFFFF),
+                    color = BrandNow.gold, trackColor = Color(0x33FFFFFF),
                 )
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S)) {
-                    Text(summary?.let { "${it.done} of ${it.total} checks ready" } ?: "Checking...", color = Brand.Ivory, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
-                    OutlinedButton(onClick = onChecklist, border = BorderStroke(1.dp, Brand.Gold), modifier = Modifier.defaultMinSize(minHeight = Space.MinTouch)) {
-                        Text("View checklist", color = Brand.GoldBright, maxLines = 1)
-                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = Brand.GoldBright)
+                    Text(summary?.let { "${it.done} of ${it.total} checks ready" } ?: "Checking...", color = BrandNow.ivory, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                    OutlinedButton(onClick = onChecklist, border = BorderStroke(1.dp, BrandNow.gold), modifier = Modifier.defaultMinSize(minHeight = Space.MinTouch)) {
+                        Text("View checklist", color = BrandNow.goldBright, maxLines = 1)
+                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = BrandNow.goldBright)
                     }
                 }
             }
@@ -304,15 +308,15 @@ private fun Hero(t: Trip, today: LocalDate, summary: com.travelmate.app.logic.Re
         Box(
             Modifier.align(Alignment.TopEnd).size(Space.MinTouch).clip(RoundedCornerShape(50)).background(Color(0x55000000)).clickable(role = Role.Button, onClick = onEdit),
             contentAlignment = Alignment.Center,
-        ) { Icon(Icons.Filled.Edit, "Edit this trip", tint = Brand.GoldBright, modifier = Modifier.size(22.dp)) }
+        ) { Icon(Icons.Filled.Edit, "Edit this trip", tint = BrandNow.goldBright, modifier = Modifier.size(22.dp)) }
     }
 }
 
 @Composable
 private fun HeroLine(icon: ImageVector, text: String) {
     Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(Space.S)) {
-        Icon(icon, null, tint = Brand.Gold, modifier = Modifier.size(20.dp).padding(top = 2.dp))
-        Text(text, color = Brand.Ivory, style = MaterialTheme.typography.bodyMedium)
+        Icon(icon, null, tint = BrandNow.gold, modifier = Modifier.size(20.dp).padding(top = 2.dp))
+        Text(text, color = BrandNow.ivory, style = MaterialTheme.typography.bodyMedium)
     }
 }
 
@@ -335,11 +339,11 @@ private class Tile(val icon: ImageVector, val title: String, val sub: String, va
 private fun TileBox(t: Tile, modifier: Modifier) {
     val shape = RoundedCornerShape(20.dp)
     Column(
-        modifier.defaultMinSize(minHeight = 96.dp).clip(shape).background(MaterialTheme.colorScheme.surface).border(1.dp, Brand.Gold.copy(alpha = 0.4f), shape)
+        modifier.defaultMinSize(minHeight = 96.dp).clip(shape).background(MaterialTheme.colorScheme.surface).border(1.dp, BrandNow.gold.copy(alpha = 0.4f), shape)
             .clickable(role = Role.Button, onClick = t.onClick).padding(Space.M),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        Icon(t.icon, null, tint = Brand.Gold, modifier = Modifier.size(28.dp))
+        Icon(t.icon, null, tint = BrandNow.gold, modifier = Modifier.size(28.dp))
         Text(t.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 2)
         Text(t.sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
     }
@@ -357,9 +361,9 @@ private fun BackRow(onBack: () -> Unit, onWayBack: () -> Unit) {
 private fun NextCard(next: com.travelmate.app.logic.NextActivity?, onOpen: () -> Unit, title: String = "Next scheduled activity", zone: java.time.ZoneId = java.time.ZoneId.systemDefault()) {
     AppCard(accent = Color(0xFF17140D)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S)) {
-            Icon(Icons.Filled.CalendarMonth, null, tint = Brand.Gold)
-            Text(title, style = MaterialTheme.typography.titleSmall, color = Brand.Gold, modifier = Modifier.weight(1f))
-            if (next != null) Text(next.whenText, style = MaterialTheme.typography.labelLarge, color = Brand.GoldBright, modifier = Modifier.clip(RoundedCornerShape(50)).background(Color(0x33D8B768)).padding(horizontal = Space.M, vertical = Space.Xs))
+            Icon(Icons.Filled.CalendarMonth, null, tint = BrandNow.gold)
+            Text(title, style = MaterialTheme.typography.titleSmall, color = BrandNow.gold, modifier = Modifier.weight(1f))
+            if (next != null) Text(next.whenText, style = MaterialTheme.typography.labelLarge, color = BrandNow.goldBright, modifier = Modifier.clip(RoundedCornerShape(50)).background(Color(0x33D8B768)).padding(horizontal = Space.M, vertical = Space.Xs))
         }
         if (next == null) {
             HintText("Nothing is planned yet. Add flights, hotel check-in and meetings to My plan and the next one shows here.")
@@ -373,7 +377,7 @@ private fun NextCard(next: com.travelmate.app.logic.NextActivity?, onOpen: () ->
                     Text(at.format(longFmt), style = MaterialTheme.typography.bodyMedium)
                     Text(at.format(timeFmt) + (if (away) " (" + zone.id.substringAfter('/').replace('_', ' ') + " time)" else "") + (next.event.placeName?.takeIf { it.isNotBlank() }?.let { "  ·  $it" } ?: ""), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Open", tint = Brand.Gold)
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Open", tint = BrandNow.gold)
             }
         }
     }
@@ -392,11 +396,11 @@ private fun DaysBlock(t: Trip, events: List<com.travelmate.app.data.Event>, toda
                 val isToday = day.date == today
                 Column(
                     Modifier.defaultMinSize(minWidth = 64.dp, minHeight = Space.MinTouch).clip(RoundedCornerShape(18.dp))
-                        .background(if (on) Brand.Gold else Color.Transparent).border(1.dp, if (on) Brand.Gold else Brand.Gold.copy(alpha = 0.4f), RoundedCornerShape(18.dp))
+                        .background(if (on) BrandNow.gold else Color.Transparent).border(1.dp, if (on) BrandNow.gold else BrandNow.gold.copy(alpha = 0.4f), RoundedCornerShape(18.dp))
                         .clickable(role = Role.Tab) { sel = day.number - 1 }.padding(horizontal = Space.M, vertical = Space.S),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Text("Day ${day.number}", color = if (on) Color(0xFF1A1405) else Brand.GoldBright, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
+                    Text("Day ${day.number}", color = if (on) Color(0xFF1A1405) else BrandNow.goldBright, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
                     day.date?.let { Text(it.format(dayFmt) + if (isToday) " *" else "", color = if (on) Color(0xFF1A1405) else MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall) }
                 }
             }
@@ -404,18 +408,18 @@ private fun DaysBlock(t: Trip, events: List<com.travelmate.app.data.Event>, toda
         if (d.date == null) {
             HintText("This trip has no dates yet, so Plan items cannot be placed on a day. Add the dates with the pencil on the trip card.")
         } else {
-            Text(d.date.format(longFmt) + if (d.date == today) "  ·  Today" else "", style = MaterialTheme.typography.titleSmall, color = Brand.Gold)
+            Text(d.date.format(longFmt) + if (d.date == today) "  ·  Today" else "", style = MaterialTheme.typography.titleSmall, color = BrandNow.gold)
             val list = TripMath.eventsOnDay(events, d.date, t.zone)
             if (list.isEmpty()) {
                 HintText("Nothing planned for this day.")
                 OutlinedButton(onClick = onAdd, modifier = Modifier.touchTarget()) { Text("Add to my plan") }
             } else list.forEachIndexed { i, e ->
                 Row(Modifier.fillMaxWidth().padding(top = Space.Xs), horizontalArrangement = Arrangement.spacedBy(Space.M), verticalAlignment = Alignment.Top) {
-                    Box(Modifier.size(28.dp).clip(RoundedCornerShape(50)).border(1.dp, Brand.Gold, RoundedCornerShape(50)), contentAlignment = Alignment.Center) { Text("${i + 1}", color = Brand.Gold, fontSize = 13.sp) }
+                    Box(Modifier.size(28.dp).clip(RoundedCornerShape(50)).border(1.dp, BrandNow.gold, RoundedCornerShape(50)), contentAlignment = Alignment.Center) { Text("${i + 1}", color = BrandNow.gold, fontSize = 13.sp) }
                     Column(Modifier.weight(1f)) {
                         Row(horizontalArrangement = Arrangement.spacedBy(Space.S), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Filled.Schedule, null, tint = Brand.Gold, modifier = Modifier.size(16.dp))
-                            Text(Instant.ofEpochMilli(e.timeMillis).atZone(t.zone).format(timeFmt), color = Brand.Gold, fontWeight = FontWeight.SemiBold)
+                            Icon(Icons.Filled.Schedule, null, tint = BrandNow.gold, modifier = Modifier.size(16.dp))
+                            Text(Instant.ofEpochMilli(e.timeMillis).atZone(t.zone).format(timeFmt), color = BrandNow.gold, fontWeight = FontWeight.SemiBold)
                         }
                         Text(e.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
                         (e.placeName?.takeIf { it.isNotBlank() } ?: e.notes.lineSequence().firstOrNull { it.isNotBlank() })?.let {
@@ -431,7 +435,7 @@ private fun DaysBlock(t: Trip, events: List<com.travelmate.app.data.Event>, toda
 @Composable
 private fun EmptyState(hasTrips: Boolean, onStart: () -> Unit, onImport: () -> Unit) {
     AppCard(title = if (hasTrips) "No active trip" else "Your trip, in one place") {
-        Icon(Icons.Filled.Luggage, null, tint = Brand.Gold, modifier = Modifier.size(40.dp))
+        Icon(Icons.Filled.Luggage, null, tint = BrandNow.gold, modifier = Modifier.size(40.dp))
         Text(
             if (hasTrips) "All your trips are archived. Start a new one, or open My trips and bring one back."
             else "Start a trip and your plan, documents, packing list, hotel and expenses all follow it. Or import a trip somebody sent you.",

@@ -51,6 +51,7 @@ import com.travelmate.app.maps.MapOffline
 import com.travelmate.app.money.RateStore
 import com.travelmate.app.ui.theme.AppCard
 import com.travelmate.app.ui.theme.Brand
+import com.travelmate.app.ui.theme.BrandNow
 import com.travelmate.app.ui.theme.HintText
 import com.travelmate.app.ui.theme.Space
 import com.travelmate.app.ui.theme.touchTarget
@@ -108,10 +109,10 @@ fun ReadinessScreen(lang: LangManager, maps: MapOffline, rates: RateStore, count
                 val where = trip.country.takeIf { it.isNotBlank() }?.let { LangData.countryName(it) } ?: "your trip"
                 AppCard(title = "Ready for $where") {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("${s.percent}%", style = MaterialTheme.typography.displaySmall, color = Brand.Gold)
+                        Text("${s.percent}%", style = MaterialTheme.typography.displaySmall, color = BrandNow.gold)
                         Text(ReadyGo.checksText(s) + " done", style = MaterialTheme.typography.titleSmall)
                     }
-                    LinearProgressIndicator(progress = { s.percent / 100f }, modifier = Modifier.fillMaxWidth().height(10.dp), color = Brand.Gold)
+                    LinearProgressIndicator(progress = { s.percent / 100f }, modifier = Modifier.fillMaxWidth().height(10.dp), color = BrandNow.gold)
                     HintText("The same number is on the Trip page. Checks marked Automatic are read from this phone. The others are ticks you set yourself.")
                 }
             }
@@ -124,7 +125,7 @@ fun ReadinessScreen(lang: LangManager, maps: MapOffline, rates: RateStore, count
                     val gs = ReadyGo.groupSummary(list, g)
                     AppCard(title = g) {
                         Text(ReadyGo.checksText(gs), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        LinearProgressIndicator(progress = { if (gs.total == 0) 0f else gs.done / gs.total.toFloat() }, modifier = Modifier.fillMaxWidth().height(6.dp), color = Brand.Gold)
+                        LinearProgressIndicator(progress = { if (gs.total == 0) 0f else gs.done / gs.total.toFloat() }, modifier = Modifier.fillMaxWidth().height(6.dp), color = BrandNow.gold)
                         inGroup.forEach { c -> CheckRow(c, c.key in manual, onTick = { on -> scope.launch { withContext(Dispatchers.IO) { ready.setTick(trip.id, c.key, on) }; tick++ } }, onFix = {
                             val fix = ReadyGo.fixFor(c.key)
                             if (fix != null) {
@@ -152,11 +153,11 @@ private fun CheckRow(c: ReadyCheck, ticked: Boolean, onTick: (Boolean) -> Unit, 
     val byDocument = manual && c.ok && !ticked
     Row(Modifier.fillMaxWidth().padding(top = Space.S), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Icon(if (c.ok) Icons.Filled.CheckCircle else Icons.Filled.ErrorOutline, if (c.ok) "Done" else "Not done",
-            tint = if (c.ok) Brand.Gold else MaterialTheme.colorScheme.error, modifier = Modifier.size(24.dp))
+            tint = if (c.ok) BrandNow.gold else MaterialTheme.colorScheme.error, modifier = Modifier.size(24.dp))
         Column(Modifier.weight(1f)) {
             Text(c.title, style = MaterialTheme.typography.titleSmall)
             Text(c.detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(if (manual && !byDocument) "You tick this" else "Automatic", style = MaterialTheme.typography.labelSmall, color = Brand.Gold)
+            Text(if (manual && !byDocument) "You tick this" else "Automatic", style = MaterialTheme.typography.labelSmall, color = BrandNow.gold)
             if (!c.ok && !manual && ReadyGo.fixFor(c.key) != null) FilledTonalButton(onClick = onFix, modifier = Modifier.padding(top = 6.dp).touchTarget()) { Text("Fix this") }
             if (!c.ok && manual && ReadyGo.fixFor(c.key) != null) androidx.compose.material3.TextButton(onClick = onFix, modifier = Modifier.touchTarget()) { Text("Open Documents") }
         }

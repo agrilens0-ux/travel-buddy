@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.sp
 import com.travelmate.app.speech.WhisperModels
 import com.travelmate.app.speech.WhisperPrefs
 import com.travelmate.app.ui.theme.Brand
+import com.travelmate.app.ui.theme.BrandNow
 import com.travelmate.app.ui.theme.Space
 
 /**
@@ -79,8 +80,8 @@ fun AppTopBar(
                         Modifier.padding(start = Space.S).defaultMinSize(minHeight = Space.MinTouch).clickable(role = Role.Button, onClick = onAsk).padding(horizontal = Space.S),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(Icons.Filled.Psychology, null, tint = Brand.Gold, modifier = Modifier.size(22.dp))
-                        Text(" Ask", style = MaterialTheme.typography.titleSmall, color = Brand.Gold)
+                        Icon(Icons.Filled.Psychology, null, tint = BrandNow.gold, modifier = Modifier.size(22.dp))
+                        Text(" Ask", style = MaterialTheme.typography.titleSmall, color = BrandNow.gold)
                     }
                 }
             }
@@ -121,15 +122,15 @@ fun WhisperTopIcon() {
     }
     val pct = progress.values.firstOrNull()?.takeIf { it >= 0 }
     val label = when (state) { "ON" -> "Clearer listening is on"; "DOWNLOADING" -> "Clearer listening is downloading${pct?.let { " $it percent" } ?: ""}"; else -> "Clearer listening is off" }
-    val tint = if (state == "ON") Brand.Gold else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+    val tint = if (state == "ON") BrandNow.gold else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
     Box(Modifier.size(Space.MinTouch).clickable(role = Role.Button) { open = true }.semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
         Icon(Icons.Filled.Mic, null, tint = tint, modifier = Modifier.padding(end = 8.dp, bottom = 4.dp).size(26.dp))
         if (state == "DOWNLOADING") {
-            if (pct != null) CircularProgressIndicator(progress = { pct / 100f }, Modifier.size(38.dp), color = Brand.Gold, strokeWidth = 2.dp)
-            else CircularProgressIndicator(Modifier.size(38.dp), color = Brand.Gold, strokeWidth = 2.dp)
+            if (pct != null) CircularProgressIndicator(progress = { pct / 100f }, Modifier.size(38.dp), color = BrandNow.gold, strokeWidth = 2.dp)
+            else CircularProgressIndicator(Modifier.size(38.dp), color = BrandNow.gold, strokeWidth = 2.dp)
         }
         Surface(
-            shape = RoundedCornerShape(6.dp), color = if (state == "ON") Brand.Gold else MaterialTheme.colorScheme.surfaceVariant,
+            shape = RoundedCornerShape(6.dp), color = if (state == "ON") BrandNow.gold else MaterialTheme.colorScheme.surfaceVariant,
             modifier = Modifier.align(Alignment.BottomEnd).padding(end = 2.dp, bottom = 8.dp),
         ) {
             Text(

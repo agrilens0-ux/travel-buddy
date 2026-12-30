@@ -96,6 +96,7 @@ import com.travelmate.app.logic.Trip
 import com.travelmate.app.logic.TripMath
 import com.travelmate.app.ui.theme.AppCard
 import com.travelmate.app.ui.theme.Brand
+import com.travelmate.app.ui.theme.BrandNow
 import com.travelmate.app.ui.theme.HintText
 import com.travelmate.app.ui.theme.SegmentedTabs
 import com.travelmate.app.ui.theme.Space
@@ -344,11 +345,11 @@ fun PlanScreen(db: AppDb, remind: Boolean, onOpen: (String, String) -> Unit = { 
                                 val n = tripDays.indexOf(day).let { if (it >= 0) it + 1 else 0 }
                                 Column(
                                     Modifier.defaultMinSize(minWidth = 64.dp, minHeight = Space.MinTouch).clip(RoundedCornerShape(18.dp))
-                                        .background(if (on) Brand.Gold else Color.Transparent).border(1.dp, if (on) Brand.Gold else Brand.Gold.copy(alpha = 0.4f), RoundedCornerShape(18.dp))
+                                        .background(if (on) BrandNow.gold else Color.Transparent).border(1.dp, if (on) BrandNow.gold else BrandNow.gold.copy(alpha = 0.4f), RoundedCornerShape(18.dp))
                                         .clickable(role = Role.Tab) { selDay = day; openKey = null }.padding(horizontal = Space.M, vertical = Space.S),
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                 ) {
-                                    Text(if (n > 0) "Day $n" else day.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()), color = if (on) Color(0xFF1A1405) else Brand.GoldBright, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
+                                    Text(if (n > 0) "Day $n" else day.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()), color = if (on) Color(0xFF1A1405) else BrandNow.goldBright, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
                                     Text(if (n > 0) "${day.dayOfMonth} ${day.month.getDisplayName(TextStyle.SHORT, Locale.getDefault())}" else "${day.dayOfMonth} ${day.month.getDisplayName(TextStyle.SHORT, Locale.getDefault())}", color = if (on) Color(0xFF1A1405) else MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                                 }
                             }
@@ -358,7 +359,7 @@ fun PlanScreen(db: AppDb, remind: Boolean, onOpen: (String, String) -> Unit = { 
                         val n = tripDays.indexOf(selDay)
                         Text(
                             (if (n >= 0) "Day ${n + 1} - " else "") + "${selDay.dayOfMonth} ${selDay.month.getDisplayName(TextStyle.FULL, Locale.getDefault())} ${selDay.year} (${selDay.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault())})",
-                            style = MaterialTheme.typography.titleMedium, color = Brand.Gold, fontWeight = FontWeight.SemiBold,
+                            style = MaterialTheme.typography.titleMedium, color = BrandNow.gold, fontWeight = FontWeight.SemiBold,
                         )
                     }
                     if (dayOccs.isEmpty()) item { AppCard { HintText(if (scoped.isEmpty()) "Nothing planned yet. Add a flight, a hotel check-in, a meeting or a dinner." else "Nothing planned for this day.") } }
@@ -367,9 +368,9 @@ fun PlanScreen(db: AppDb, remind: Boolean, onOpen: (String, String) -> Unit = { 
                 1 -> {
                     item {
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                            IconButton(onClick = { selDay = selDay.minusDays(7) }, Modifier.size(Space.MinTouch)) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Previous week", tint = Brand.Gold) }
-                            Text("${week.first().dayOfMonth} ${week.first().month.getDisplayName(TextStyle.SHORT, Locale.getDefault())} - ${week.last().dayOfMonth} ${week.last().month.getDisplayName(TextStyle.SHORT, Locale.getDefault())} ${week.last().year}", style = MaterialTheme.typography.titleSmall, color = Brand.Gold, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                            IconButton(onClick = { selDay = selDay.plusDays(7) }, Modifier.size(Space.MinTouch)) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Next week", tint = Brand.Gold) }
+                            IconButton(onClick = { selDay = selDay.minusDays(7) }, Modifier.size(Space.MinTouch)) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Previous week", tint = BrandNow.gold) }
+                            Text("${week.first().dayOfMonth} ${week.first().month.getDisplayName(TextStyle.SHORT, Locale.getDefault())} - ${week.last().dayOfMonth} ${week.last().month.getDisplayName(TextStyle.SHORT, Locale.getDefault())} ${week.last().year}", style = MaterialTheme.typography.titleSmall, color = BrandNow.gold, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                            IconButton(onClick = { selDay = selDay.plusDays(7) }, Modifier.size(Space.MinTouch)) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Next week", tint = BrandNow.gold) }
                         }
                     }
                     val byDay = PlanLogic.groupByDay(weekOccs, viewZone)
@@ -377,13 +378,13 @@ fun PlanScreen(db: AppDb, remind: Boolean, onOpen: (String, String) -> Unit = { 
                         val list = byDay[day].orEmpty()
                         AppCard(accent = if (day == today) Color(0xFF17140D) else null) {
                             Row(Modifier.fillMaxWidth().touchTarget().clickable(role = Role.Button) { selDay = day; view = 0 }, verticalAlignment = Alignment.CenterVertically) {
-                                Text(dayTitle(day), style = MaterialTheme.typography.titleSmall, color = Brand.Gold, modifier = Modifier.weight(1f))
+                                Text(dayTitle(day), style = MaterialTheme.typography.titleSmall, color = BrandNow.gold, modifier = Modifier.weight(1f))
                                 Text(if (list.isEmpty()) "Free" else "${list.size}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             list.forEach { o ->
                                 val st = PlanLogic.statusOf(o, now)
                                 Row(Modifier.fillMaxWidth().touchTarget().alpha(if (st == PlanStatus.UPCOMING) 1f else 0.5f).clickable(role = Role.Button) { selDay = day; view = 0; openKey = o.key }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S)) {
-                                    Icon(planIcon(o.extra.typeFor(o.event)), null, tint = Brand.Gold, modifier = Modifier.size(20.dp))
+                                    Icon(planIcon(o.extra.typeFor(o.event)), null, tint = BrandNow.gold, modifier = Modifier.size(20.dp))
                                     Column(Modifier.weight(1f)) {
                                         Text(o.event.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium, textDecoration = if (st == PlanStatus.CANCELLED) TextDecoration.LineThrough else null)
                                         Text(range(o), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -397,7 +398,7 @@ fun PlanScreen(db: AppDb, remind: Boolean, onOpen: (String, String) -> Unit = { 
                     val grouped = PlanLogic.groupByDay(agendaOccs, viewZone)
                     if (grouped.isEmpty()) item { AppCard { HintText(if (scoped.isEmpty()) "Nothing planned yet." else "Nothing coming up. Turn on earlier items to look back.") } }
                     grouped.forEach { (day, list) ->
-                        item(key = "ah$day") { Text(dayTitle(day), style = MaterialTheme.typography.titleSmall, color = Brand.Gold, modifier = Modifier.padding(top = Space.S)) }
+                        item(key = "ah$day") { Text(dayTitle(day), style = MaterialTheme.typography.titleSmall, color = BrandNow.gold, modifier = Modifier.padding(top = Space.S)) }
                         itemsIndexed(list, numbered = false) { i, o -> PlanRow(o, i + 1, openKey == o.key, now, range(o), viewZone, phone, hotelPin, savedRoute, docs, remind, onToggle = { openKey = if (openKey == o.key) null else o.key }, onOpen = onOpen, onEdit = { openEdit(o) }, onStatus = { s -> setX(o, o.extra.copy(status = s)) }, onSkip = { setX(o, o.extra.copy(skipDays = o.extra.skipDays + Instant.ofEpochMilli(o.startMillis).atZone(o.extra.zone).toLocalDate().toEpochDay())) }, onDelete = { confirmDelete = o }, onMsg = { msg = it }) }
                     }
                     item { TextButton(onClick = { showPast = !showPast }, modifier = Modifier.touchTarget()) { Text(if (showPast) "Hide earlier items" else "Show earlier items") } }
@@ -464,17 +465,17 @@ private fun PlanRow(
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).alpha(if (dim) 0.55f else 1f), horizontalArrangement = Arrangement.spacedBy(Space.S)) {
         Box(Modifier.width(48.dp).fillMaxHeight(), contentAlignment = Alignment.TopCenter) {
             Canvas(Modifier.width(48.dp).fillMaxHeight()) { drawLine(lineColor, Offset(size.width / 2, 0f), Offset(size.width / 2, size.height), strokeWidth = 3f) }
-            Box(Modifier.size(44.dp).clip(RoundedCornerShape(50)).background(Color(0xFF17140D)).border(1.5.dp, Brand.Gold, RoundedCornerShape(50)), contentAlignment = Alignment.Center) {
-                Icon(planIcon(type), type.label, tint = Brand.Gold, modifier = Modifier.size(22.dp))
+            Box(Modifier.size(44.dp).clip(RoundedCornerShape(50)).background(Color(0xFF17140D)).border(1.5.dp, BrandNow.gold, RoundedCornerShape(50)), contentAlignment = Alignment.Center) {
+                Icon(planIcon(type), type.label, tint = BrandNow.gold, modifier = Modifier.size(22.dp))
             }
-            Box(Modifier.align(Alignment.TopEnd).size(18.dp).clip(RoundedCornerShape(50)).background(Brand.Gold), contentAlignment = Alignment.Center) {
+            Box(Modifier.align(Alignment.TopEnd).size(18.dp).clip(RoundedCornerShape(50)).background(BrandNow.gold), contentAlignment = Alignment.Center) {
                 Text("$number", color = Color(0xFF1A1405), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
             }
         }
         AppCard(Modifier.weight(1f).padding(bottom = Space.S)) {
             Column(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onToggle), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S)) {
-                    Text(rangeText, style = MaterialTheme.typography.labelLarge, color = Brand.Gold, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    Text(rangeText, style = MaterialTheme.typography.labelLarge, color = BrandNow.gold, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                     if (st != PlanStatus.UPCOMING) Text(if (st == PlanStatus.CANCELLED) "Cancelled" else "Done", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Text(e.title, style = MaterialTheme.typography.titleMedium, textDecoration = if (st == PlanStatus.CANCELLED) TextDecoration.LineThrough else null)
@@ -535,10 +536,10 @@ private fun PlanRow(
 @Composable
 private fun Chip(icon: ImageVector, text: String) {
     Row(
-        Modifier.clip(RoundedCornerShape(50)).border(BorderStroke(1.dp, Brand.Gold.copy(alpha = 0.5f)), RoundedCornerShape(50)).padding(horizontal = Space.M, vertical = Space.Xs),
+        Modifier.clip(RoundedCornerShape(50)).border(BorderStroke(1.dp, BrandNow.gold.copy(alpha = 0.5f)), RoundedCornerShape(50)).padding(horizontal = Space.M, vertical = Space.Xs),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.Xs),
     ) {
-        Icon(icon, null, tint = Brand.Gold, modifier = Modifier.size(14.dp))
-        Text(text, style = MaterialTheme.typography.labelSmall, color = Brand.GoldBright)
+        Icon(icon, null, tint = BrandNow.gold, modifier = Modifier.size(14.dp))
+        Text(text, style = MaterialTheme.typography.labelSmall, color = BrandNow.goldBright)
     }
 }

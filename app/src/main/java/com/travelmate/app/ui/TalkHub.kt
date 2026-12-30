@@ -78,6 +78,7 @@ import com.travelmate.app.speech.ListenPrefs
 import com.travelmate.app.talk.ConvState
 import com.travelmate.app.talk.ConversationService
 import com.travelmate.app.ui.theme.Brand
+import com.travelmate.app.ui.theme.BrandNow
 import com.travelmate.app.ui.theme.Space
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -239,10 +240,10 @@ fun LiveListenScreen(
         }
         // ---------- the hero card: mic orb, languages, result, actions, auto detect ----------
         Surface(
-            shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, Brand.Gold.copy(alpha = 0.3f)),
+            shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, BrandNow.gold.copy(alpha = 0.3f)),
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Column(
+            com.travelmate.app.ui.theme.DarkScope { Column(
                 Modifier.background(Brush.verticalGradient(Brand.HeroGradient)).padding(Space.L),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.M),
             ) {
@@ -290,12 +291,12 @@ fun LiveListenScreen(
                 Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f), modifier = Modifier.fillMaxWidth()) {
                     Row(Modifier.padding(Space.M), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S)) {
                         IconButton(enabled = shown != null && shown.translated.isNotBlank(), onClick = { speak(shown!!.translated, dir.second)?.let { message = it } }, modifier = Modifier.size(Space.MinTouch)) {
-                            Icon(Icons.AutoMirrored.Filled.VolumeUp, "Play the translation", tint = if (shown != null) Brand.Gold else MaterialTheme.colorScheme.onSurfaceVariant)
+                            Icon(Icons.AutoMirrored.Filled.VolumeUp, "Play the translation", tint = if (shown != null) BrandNow.gold else MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.Xs)) {
                             if (shown == null) Text("Your translation will appear here", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             else {
-                                if (shown.live) Text("Live, still listening…", style = MaterialTheme.typography.labelSmall, color = Brand.Gold)
+                                if (shown.live) Text("Live, still listening…", style = MaterialTheme.typography.labelSmall, color = BrandNow.gold)
                                 Text(shown.translated.ifBlank { "…" }, style = MaterialTheme.typography.titleLarge, color = if (shown.live) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f) else MaterialTheme.colorScheme.onSurface)
                                 if (shown.original.isNotBlank()) Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(shown.original, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f, fill = false))
@@ -307,7 +308,7 @@ fun LiveListenScreen(
                         }
                     }
                 }
-                if (detected.isNotEmpty() && autoState == AutoDetect.State.ACTIVE) Text("Detected: ${LangData.name(detected)}", style = MaterialTheme.typography.labelMedium, color = Brand.Gold)
+                if (detected.isNotEmpty() && autoState == AutoDetect.State.ACTIVE) Text("Detected: ${LangData.name(detected)}", style = MaterialTheme.typography.labelMedium, color = BrandNow.gold)
 
                 // ----- Play / Copy / Share / Save -----
                 val result = if (shown?.live == false) shown else newest?.let { LiveText.Shown(it.original, it.english, false) }
@@ -339,16 +340,16 @@ fun LiveListenScreen(
 
                     // ----- Auto Detect Language -----
                     Surface(
-                        shape = androidx.compose.foundation.shape.RoundedCornerShape(50), color = Brand.Obsidian.copy(alpha = 0.5f),
-                        border = BorderStroke(1.dp, Brand.Gold.copy(alpha = 0.3f)), modifier = Modifier.fillMaxWidth(),
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(50), color = BrandNow.obsidian.copy(alpha = 0.5f),
+                        border = BorderStroke(1.dp, BrandNow.gold.copy(alpha = 0.3f)), modifier = Modifier.fillMaxWidth(),
                     ) {
                         Row(Modifier.padding(horizontal = Space.L, vertical = Space.S), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S)) {
-                            Icon(Icons.Filled.Bolt, null, tint = Brand.Gold)
+                            Icon(Icons.Filled.Bolt, null, tint = BrandNow.gold)
                             Text("Auto Detect Language", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
                             Switch(
                                 checked = autoOn, enabled = !running,
                                 onCheckedChange = { autoOn = it; prefs.edit().putBoolean("speak.auto", it).apply() },
-                                colors = SwitchDefaults.colors(checkedTrackColor = Brand.Gold, checkedThumbColor = Brand.Obsidian),
+                                colors = SwitchDefaults.colors(checkedTrackColor = BrandNow.gold, checkedThumbColor = BrandNow.obsidian),
                             )
                         }
                     }
@@ -358,7 +359,7 @@ fun LiveListenScreen(
                         if (autoState == AutoDetect.State.NEEDS_ENGINE) TextButton(onClick = { showListening = true }) { Text("Choose clearer listening") }
                     }
                 }
-            }
+            } }
         }
 
         // ---------- plain messages ----------

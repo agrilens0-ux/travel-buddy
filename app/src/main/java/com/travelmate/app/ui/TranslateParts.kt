@@ -60,6 +60,7 @@ import com.travelmate.app.lang.Translations
 import com.travelmate.app.logic.LangPick
 import com.travelmate.app.logic.Sos
 import com.travelmate.app.ui.theme.Brand
+import com.travelmate.app.ui.theme.BrandNow
 import com.travelmate.app.ui.theme.Space
 
 /**
@@ -115,12 +116,12 @@ fun LangDropdown(code: String, choices: LangChoices, onPick: (String) -> Unit, m
     Box(modifier) {
         Surface(
             onClick = { open = true }, enabled = enabled, shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceVariant,
-            border = BorderStroke(1.dp, Brand.Gold.copy(alpha = if (choices.ready(code)) 0.45f else 0.2f)),
+            border = BorderStroke(1.dp, BrandNow.gold.copy(alpha = if (choices.ready(code)) 0.45f else 0.2f)),
             modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = Space.MinTouch),
         ) {
             Row(Modifier.padding(horizontal = Space.M, vertical = Space.S), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
                 Text(LangData.name(code), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                Icon(Icons.Filled.KeyboardArrowDown, "Change language", tint = Brand.Gold)
+                Icon(Icons.Filled.KeyboardArrowDown, "Change language", tint = BrandNow.gold)
             }
         }
     }
@@ -146,9 +147,9 @@ private fun LangPickerDialog(current: String, choices: LangChoices, ctx: Context
                             Modifier.fillMaxWidth().defaultMinSize(minHeight = Space.MinTouch).clickable { onPick(c) }.padding(vertical = Space.S, horizontal = Space.Xs),
                             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S),
                         ) {
-                            Text(LangData.name(c), style = MaterialTheme.typography.titleSmall, color = if (c == current) Brand.Gold else MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+                            Text(LangData.name(c), style = MaterialTheme.typography.titleSmall, color = if (c == current) BrandNow.gold else MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
                             if (query.isBlank() && c in recent) Text("Recent", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text(if (choices.ready(c)) "Works offline" else "Needs download", style = MaterialTheme.typography.labelSmall, color = if (choices.ready(c)) Brand.Gold else MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(if (choices.ready(c)) "Works offline" else "Needs download", style = MaterialTheme.typography.labelSmall, color = if (choices.ready(c)) BrandNow.gold else MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
@@ -164,14 +165,14 @@ fun LangPairRow(pair: LangPair, choices: LangChoices, modifier: Modifier = Modif
     Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S)) {
             LangDropdown(pair.from, choices, pair::pickFrom, Modifier.weight(1f), enabled)
-            IconButton(onClick = pair::swap, enabled = enabled, modifier = Modifier.size(Space.MinTouch)) { Icon(Icons.Filled.SwapHoriz, "Swap the two languages", tint = Brand.Gold) }
+            IconButton(onClick = pair::swap, enabled = enabled, modifier = Modifier.size(Space.MinTouch)) { Icon(Icons.Filled.SwapHoriz, "Swap the two languages", tint = BrandNow.gold) }
             LangDropdown(pair.to, choices, pair::pickTo, Modifier.weight(1f), enabled)
         }
         val need = choices.missing(pair.from, pair.to)
         // before the packs are read the line stays quiet instead of flashing "needs download"
         if (choices.loaded) Text(
             if (need.isEmpty()) "Works offline" else "Needs download: " + need.joinToString(" and ") { LangData.name(it) },
-            style = MaterialTheme.typography.labelSmall, color = if (need.isEmpty()) Brand.Gold else MaterialTheme.colorScheme.error,
+            style = MaterialTheme.typography.labelSmall, color = if (need.isEmpty()) BrandNow.gold else MaterialTheme.colorScheme.error,
         )
     }
 }
@@ -182,10 +183,10 @@ fun RoundAction(icon: ImageVector, label: String, onClick: () -> Unit, modifier:
     Column(modifier.defaultMinSize(minHeight = Space.MinTouch), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.Xs)) {
         Surface(
             onClick = onClick, enabled = enabled, shape = CircleShape, color = MaterialTheme.colorScheme.surfaceVariant,
-            border = BorderStroke(1.dp, Brand.Gold.copy(alpha = if (enabled) 0.5f else 0.15f)),
+            border = BorderStroke(1.dp, BrandNow.gold.copy(alpha = if (enabled) 0.5f else 0.15f)),
             modifier = Modifier.size(52.dp).semantics { contentDescription = label },
         ) {
-            Box(contentAlignment = Alignment.Center) { Icon(icon, null, tint = if (enabled) Brand.Gold else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f), modifier = Modifier.size(24.dp)) }
+            Box(contentAlignment = Alignment.Center) { Icon(icon, null, tint = if (enabled) BrandNow.gold else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f), modifier = Modifier.size(24.dp)) }
         }
         Text(label, style = MaterialTheme.typography.labelMedium, maxLines = 1, color = MaterialTheme.colorScheme.onSurface)
     }
@@ -272,15 +273,15 @@ fun SosSheet(lang: LangManager, choices: LangChoices, initialTo: String, onNeedP
         if (message.isNotEmpty()) Text(message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.S)) {
             items(Sos.rows(out, ready), key = { it.english }) { r ->
-                Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, Brand.Gold.copy(alpha = 0.2f))) {
+                Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, BrandNow.gold.copy(alpha = 0.2f))) {
                     Row(Modifier.fillMaxWidth().padding(Space.M), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(Sos.bigText(r), fontSize = 26.sp, lineHeight = 32.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                             if (r.translated != null) Text(r.english, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         if (r.translated != null) {
-                            IconButton(onClick = { val was = ChatUi.slow; ChatUi.slow = false; speak(r.translated, to)?.let { message = it }; ChatUi.slow = was }, Modifier.size(Space.MinTouch)) { Icon(Icons.AutoMirrored.Filled.VolumeUp, "Say it aloud", tint = Brand.Gold) }
-                            IconButton(onClick = { val was = ChatUi.slow; ChatUi.slow = true; speak(r.translated, to)?.let { message = it }; ChatUi.slow = was }, Modifier.size(Space.MinTouch)) { Icon(Icons.Filled.SlowMotionVideo, "Say it slowly", tint = Brand.Gold) }
+                            IconButton(onClick = { val was = ChatUi.slow; ChatUi.slow = false; speak(r.translated, to)?.let { message = it }; ChatUi.slow = was }, Modifier.size(Space.MinTouch)) { Icon(Icons.AutoMirrored.Filled.VolumeUp, "Say it aloud", tint = BrandNow.gold) }
+                            IconButton(onClick = { val was = ChatUi.slow; ChatUi.slow = true; speak(r.translated, to)?.let { message = it }; ChatUi.slow = was }, Modifier.size(Space.MinTouch)) { Icon(Icons.Filled.SlowMotionVideo, "Say it slowly", tint = BrandNow.gold) }
                         }
                     }
                 }

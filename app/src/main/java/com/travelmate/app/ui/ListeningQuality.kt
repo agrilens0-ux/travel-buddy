@@ -24,6 +24,7 @@ import com.travelmate.app.ai.GeminiListen
 import com.travelmate.app.logic.ListenChoice
 import com.travelmate.app.speech.ListenPrefs
 import com.travelmate.app.ui.theme.Brand
+import com.travelmate.app.ui.theme.BrandNow
 import com.travelmate.app.ui.theme.HintText
 
 /**
@@ -38,7 +39,7 @@ fun ListeningQuality(onChange: () -> Unit = {}) {
     var help by remember { mutableStateOf(ListenPrefs.helpWithGemini(ctx)) }
     var ask by remember { mutableStateOf<String?>(null) }           // which choice is waiting for the notice: "engine" or "help"
     val geminiReady = remember(mode, engine, help) { ListenPrefs.geminiReady(ctx) }
-    val gold = SegmentedButtonDefaults.colors(activeContainerColor = Brand.Gold, activeContentColor = Color(0xFF1A1405))
+    val gold = SegmentedButtonDefaults.colors(activeContainerColor = BrandNow.gold, activeContentColor = Color(0xFF1A1405))
 
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text("Listening", style = MaterialTheme.typography.titleSmall)

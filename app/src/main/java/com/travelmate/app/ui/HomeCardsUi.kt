@@ -50,44 +50,48 @@ import com.travelmate.app.logic.ReadySummary
 import com.travelmate.app.logic.Trip
 import com.travelmate.app.ui.theme.AppCard
 import com.travelmate.app.ui.theme.Brand
+import com.travelmate.app.ui.theme.BrandNow
 import com.travelmate.app.ui.theme.Space
 import java.time.LocalDate
 
 /** The trip hero on Home: the active trip (name, "Day N of M" or a countdown, readiness) or a friendly "Start a trip" invitation. */
 @Composable
-fun HomeTripHero(trip: Trip?, today: LocalDate, summary: ReadySummary?, flag: String, onOpenTrip: () -> Unit, onStart: () -> Unit, onPrimary: () -> Unit = onOpenTrip) {
+fun HomeTripHero(trip: Trip?, today: LocalDate, summary: ReadySummary?, flag: String, onOpenTrip: () -> Unit, onStart: () -> Unit, onPrimary: () -> Unit = onOpenTrip) = com.travelmate.app.ui.theme.DarkScope { HomeTripHeroInner(trip, today, summary, flag, onOpenTrip, onStart, onPrimary) }
+
+@Composable
+fun HomeTripHeroInner(trip: Trip?, today: LocalDate, summary: ReadySummary?, flag: String, onOpenTrip: () -> Unit, onStart: () -> Unit, onPrimary: () -> Unit) {
     val shape = RoundedCornerShape(Space.Corner)
-    val base = Modifier.fillMaxWidth().clip(shape).background(Brush.linearGradient(Brand.HeroGradient)).border(1.dp, Brand.Gold.copy(alpha = 0.5f), shape)
+    val base = Modifier.fillMaxWidth().clip(shape).background(Brush.linearGradient(Brand.HeroGradient)).border(1.dp, BrandNow.gold.copy(alpha = 0.5f), shape)
     if (trip == null) {
         Column(base.padding(Space.L), verticalArrangement = Arrangement.spacedBy(Space.S)) {
-            Text("NO TRIP YET", color = Brand.Gold, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.5.sp)
-            Text("Where to next?", color = Brand.GoldBright, fontFamily = Brand.Display, fontSize = 26.sp, fontWeight = FontWeight.SemiBold)
-            Text("Add where you are going and when. Home then shows your day and your plan.", color = Brand.Ivory, style = MaterialTheme.typography.bodyMedium)
+            Text("NO TRIP YET", color = BrandNow.gold, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.5.sp)
+            Text("Where to next?", color = BrandNow.goldBright, fontFamily = Brand.Display, fontSize = 26.sp, fontWeight = FontWeight.SemiBold)
+            Text("Add where you are going and when. Home then shows your day and your plan.", color = BrandNow.ivory, style = MaterialTheme.typography.bodyMedium)
             GoldAction("Start a trip", onStart)
         }
         return
     }
     Column(base.clickable(role = Role.Button, onClick = onOpenTrip).padding(Space.L), verticalArrangement = Arrangement.spacedBy(Space.S)) {
-        Text("MY TRIP", color = Brand.Gold, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.5.sp)
+        Text("MY TRIP", color = BrandNow.gold, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.5.sp)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S)) {
             if (flag.isNotEmpty()) Text(flag, fontSize = 26.sp)
-            Text(trip.name, Modifier.weight(1f), color = Brand.GoldBright, fontFamily = Brand.Display, fontSize = 26.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
+            Text(trip.name, Modifier.weight(1f), color = BrandNow.goldBright, fontFamily = Brand.Display, fontSize = 26.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
         }
-        Text(HomeCards.tripLine(trip, today), color = Brand.Ivory, style = MaterialTheme.typography.titleMedium)
+        Text(HomeCards.tripLine(trip, today), color = BrandNow.ivory, style = MaterialTheme.typography.titleMedium)
         val phase = com.travelmate.app.logic.TripPhase.of(trip, today)
         // once the trip is over the readiness bar means nothing
         if (phase != com.travelmate.app.logic.TripPhase.AFTER) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.M)) {
             LinearProgressIndicator(
                 progress = { (summary?.percent ?: 0) / 100f }, modifier = Modifier.weight(1f).height(8.dp).clip(RoundedCornerShape(4.dp)),
-                color = Brand.Gold, trackColor = androidx.compose.ui.graphics.Color(0x33FFFFFF),
+                color = BrandNow.gold, trackColor = androidx.compose.ui.graphics.Color(0x33FFFFFF),
             )
-            Text(summary?.takeIf { it.total > 0 }?.let { "Ready ${it.percent}%" } ?: "Checking…", color = Brand.Gold, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+            Text(summary?.takeIf { it.total > 0 }?.let { "Ready ${it.percent}%" } ?: "Checking…", color = BrandNow.gold, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
         }
         // the ONE gold button of Home: what to do now. Same rule as the Trip tab.
         val label = HomeCards.primaryLabel(phase, summary)
         if (label != null) GoldAction(label, onPrimary)
         // the Trip tab is now this page: say so, so nobody has to guess that the card opens it
-        Text("Open my trip: plan, documents, packing  ›", color = Brand.Gold, style = MaterialTheme.typography.labelLarge)
+        Text("Open my trip: plan, documents, packing  ›", color = BrandNow.gold, style = MaterialTheme.typography.labelLarge)
     }
 }
 
@@ -108,7 +112,7 @@ fun HomeTodayCard(
     onOpenPlan: () -> Unit, onStart: () -> Unit,
 ) {
     AppCard(title = "Today") {
-        if (weather.isNotBlank()) Text(weather, style = MaterialTheme.typography.bodyMedium, color = Brand.Gold)
+        if (weather.isNotBlank()) Text(weather, style = MaterialTheme.typography.bodyMedium, color = BrandNow.gold)
         if (zoneNote.isNotBlank()) Text(zoneNote, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         when {
             items == null -> Text("Loading your plan…", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -148,7 +152,7 @@ fun HomeMoneyCard(line: String, fraction: Float?, hasExpenses: Boolean, onOpenMo
             OutlinedButton(onClick = onAdd, Modifier.defaultMinSize(minHeight = Space.MinTouch)) { Text("Add an expense") }
         } else {
             Text(line, style = MaterialTheme.typography.titleSmall)
-            if (fraction != null) LinearProgressIndicator(progress = { fraction }, modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)), color = if (fraction >= 1f) MaterialTheme.colorScheme.error else Brand.Gold, trackColor = androidx.compose.ui.graphics.Color(0x33FFFFFF))
+            if (fraction != null) LinearProgressIndicator(progress = { fraction }, modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)), color = if (fraction >= 1f) MaterialTheme.colorScheme.error else BrandNow.gold, trackColor = androidx.compose.ui.graphics.Color(0x33FFFFFF))
             Row(horizontalArrangement = Arrangement.spacedBy(Space.S)) {
                 OutlinedButton(onClick = onAdd, Modifier.defaultMinSize(minHeight = Space.MinTouch)) { Text("Add an expense") }
                 TextButton(onClick = onOpenMoney, Modifier.defaultMinSize(minHeight = Space.MinTouch)) { Text("Open Money") }
@@ -176,8 +180,8 @@ fun HomeOfflineChips(chips: List<OfflineChip>) {
                 AssistChip(
                     onClick = c.onFix, modifier = Modifier.weight(1f).defaultMinSize(minHeight = Space.MinTouch),
                     label = { CapFontScale(1.15f) { Text(c.label, maxLines = 2, style = MaterialTheme.typography.labelMedium) } },
-                    leadingIcon = { Icon(if (c.ok) Icons.Filled.Check else Icons.Filled.Warning, null, tint = if (c.ok) Brand.Gold else MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp)) },
-                    border = BorderStroke(1.dp, if (c.ok) Brand.Gold.copy(alpha = 0.5f) else MaterialTheme.colorScheme.error.copy(alpha = 0.6f)),
+                    leadingIcon = { Icon(if (c.ok) Icons.Filled.Check else Icons.Filled.Warning, null, tint = if (c.ok) BrandNow.gold else MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp)) },
+                    border = BorderStroke(1.dp, if (c.ok) BrandNow.gold.copy(alpha = 0.5f) else MaterialTheme.colorScheme.error.copy(alpha = 0.6f)),
                 )
             }
         }

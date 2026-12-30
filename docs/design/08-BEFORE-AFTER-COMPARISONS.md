@@ -21,3 +21,10 @@ Verified: build on Gradle 8.7, 1,289 unit tests pass (0 failures, 2 skipped), em
 
 ## Slice 2 (implemented, emulator-checked, not pushed)
 Home greeting card: the two clock tiles became one line ("Kolkata 4:32 AM", plus "Home <time>" or "+ Add home time"), so the trip card and shortcuts rise higher. Evidence: `screens/after-slice2/01-Home.png` vs `screens/before/01-Home.png`. 1,289 unit tests pass. The first capture attempt showed the loading screen and then the launcher on a slow cold start; a plain relaunch showed the page correctly and no crash was logged. The rest of Home (one "Next" card, four big actions) is NOT done yet.
+
+## Light theme, steps 1 and 2 (implemented, emulator-checked, NOT offered to users, not pushed)
+- Step 1: light colour scheme (warm white, ink text, deep brass `#8A6410`) defined next to the dark one, plus `ThemeContrastTest` (dark and light text pairs at least 4.5:1, outlines at least 3:1). The app still starts dark.
+- Step 2: the 4 brand colours that must flip (gold, bright gold, ivory, obsidian) now come from `BrandNow` and follow the theme in 21 files; the bronze hero cards are always dark (`DarkScope`) so their text keeps its contrast. A debug-only switch (`--ez debug_light true`, debug builds only) shows the light look for testing.
+- Evidence: `screens/light-step2/` (12 screens in light), `screens/dark-regression/` (Home and Speak unchanged in dark). 1,292 unit tests pass.
+- Known open items before the setting can be shown to users: selected segmented buttons (dark text on brass, about 3.4:1, too low, seen on All settings and Backup), about 100 hard-coded colour literals in 28 files not yet reviewed, the other 40+ screens not yet looked at in light, TalkBack and real-phone checks not done.
+- Cold start on this emulator takes about 25 to 30 seconds ("Opening your data..."); real-phone speed is unknown and should be measured.

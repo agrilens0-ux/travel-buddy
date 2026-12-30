@@ -25,6 +25,7 @@ import com.travelmate.app.lang.Translations
 import com.travelmate.app.logic.TransMode
 import com.travelmate.app.logic.Translation
 import com.travelmate.app.ui.theme.Brand
+import com.travelmate.app.ui.theme.BrandNow
 import com.travelmate.app.ui.theme.HintText
 
 /**
@@ -40,7 +41,7 @@ fun TranslationQuality(onChange: () -> Unit = {}) {
     var needKey by remember { mutableStateOf(false) }
     val ai = remember { AiSettings(ctx) }
     val ready = ai.enabled && ai.hasKey()
-    val gold = SegmentedButtonDefaults.colors(activeContainerColor = Brand.Gold, activeContentColor = Color(0xFF1A1405))
+    val gold = SegmentedButtonDefaults.colors(activeContainerColor = BrandNow.gold, activeContentColor = Color(0xFF1A1405))
     fun choose(m: TransMode) {
         when {
             m == TransMode.OFFLINE -> { mode = m; TransPrefs.setMode(ctx, m); onChange() }
@@ -90,7 +91,7 @@ fun TranslationQuality(onChange: () -> Unit = {}) {
 fun TranslationBadge(t: Translation?) {
     val ctx = LocalContext.current
     val label = t?.let { Translations.badge(it, remember { AiSettings(ctx).provider.label }) }.orEmpty()
-    if (label.isNotEmpty()) Text(label, style = MaterialTheme.typography.labelSmall, color = if (t?.isAi == true) Brand.Gold else MaterialTheme.colorScheme.onSurfaceVariant)
+    if (label.isNotEmpty()) Text(label, style = MaterialTheme.typography.labelSmall, color = if (t?.isAi == true) BrandNow.gold else MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 /** "Open in Google Translate": the user's own tap. Opens the app, or the web page, or says nothing can. */

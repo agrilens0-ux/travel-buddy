@@ -66,6 +66,7 @@ import com.travelmate.app.logic.compare.CompareLinks
 import com.travelmate.app.logic.compare.CompareQuery
 import com.travelmate.app.ui.theme.AppCard
 import com.travelmate.app.ui.theme.Brand
+import com.travelmate.app.ui.theme.BrandNow
 import com.travelmate.app.ui.theme.HintText
 import com.travelmate.app.ui.theme.Space
 import com.travelmate.app.ui.theme.touchTarget
@@ -206,7 +207,7 @@ private fun SitesBlock(s: LiveState, q: CompareQuery, links: List<CompareLink>, 
     Column(verticalArrangement = Arrangement.spacedBy(Space.Xs)) {
         s.sites.forEach { site ->
             Row(Modifier.fillMaxWidth().defaultMinSize(minHeight = 40.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S)) {
-                val (glyph, col) = when (site.status) { SiteStatus.OK -> "✓" to Color(0xFF4CAF50); SiteStatus.RUNNING -> "…" to Brand.Gold; SiteStatus.QUEUED -> "·" to Color(0xFF8A8A8A); SiteStatus.BLOCKED, SiteStatus.FAILED -> "✗" to Color(0xFFE5484D); else -> "–" to Color(0xFFB0893A) }
+                val (glyph, col) = when (site.status) { SiteStatus.OK -> "✓" to Color(0xFF4CAF50); SiteStatus.RUNNING -> "…" to BrandNow.gold; SiteStatus.QUEUED -> "·" to Color(0xFF8A8A8A); SiteStatus.BLOCKED, SiteStatus.FAILED -> "✗" to Color(0xFFE5484D); else -> "–" to Color(0xFFB0893A) }
                 Text(glyph, color = col, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, modifier = Modifier.defaultMinSize(minWidth = 20.dp))
                 Column(Modifier.weight(1f)) {
                     Text(site.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
@@ -331,7 +332,7 @@ private fun OpenButtons(sites: List<String>, links: List<CompareLink>) {
 
 @Composable
 private fun FlightCard(f: FlightMerged, links: List<CompareLink>) {
-    Column(Modifier.fillMaxWidth().border(BorderStroke(1.dp, Brand.Gold.copy(alpha = 0.25f)), RoundedCornerShape(16.dp)).padding(Space.M), verticalArrangement = Arrangement.spacedBy(Space.Xs)) {
+    Column(Modifier.fillMaxWidth().border(BorderStroke(1.dp, BrandNow.gold.copy(alpha = 0.25f)), RoundedCornerShape(16.dp)).padding(Space.M), verticalArrangement = Arrangement.spacedBy(Space.Xs)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(f.airline, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             Text(inr(f.priceNum), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
@@ -348,7 +349,7 @@ private fun FlightCard(f: FlightMerged, links: List<CompareLink>) {
 
 @Composable
 private fun HotelCard(h: HotelMerged, links: List<CompareLink>) {
-    Column(Modifier.fillMaxWidth().border(BorderStroke(1.dp, Brand.Gold.copy(alpha = 0.25f)), RoundedCornerShape(16.dp)).padding(Space.M), verticalArrangement = Arrangement.spacedBy(Space.Xs)) {
+    Column(Modifier.fillMaxWidth().border(BorderStroke(1.dp, BrandNow.gold.copy(alpha = 0.25f)), RoundedCornerShape(16.dp)).padding(Space.M), verticalArrangement = Arrangement.spacedBy(Space.Xs)) {
         Row(verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f)) {
                 Text(h.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
@@ -439,7 +440,7 @@ fun LiveProgressChip(onOpen: () -> Unit) {
     val state by remember { SearchManager.ensure(ctx).state }.collectAsState()
     if (!state.running) return
     Row(
-        Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp).clip(RoundedCornerShape(24.dp)).border(BorderStroke(1.dp, Brand.Gold.copy(alpha = 0.6f)), RoundedCornerShape(24.dp))
+        Modifier.fillMaxWidth().defaultMinSize(minHeight = 48.dp).clip(RoundedCornerShape(24.dp)).border(BorderStroke(1.dp, BrandNow.gold.copy(alpha = 0.6f)), RoundedCornerShape(24.dp))
             .clickable(role = Role.Button, onClick = onOpen).padding(horizontal = Space.L, vertical = Space.S),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.M),
     ) {

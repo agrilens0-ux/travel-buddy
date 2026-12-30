@@ -86,6 +86,7 @@ import com.travelmate.app.logic.SharedKind
 import com.travelmate.app.logic.SharedTrip
 import com.travelmate.app.ui.theme.AppCard
 import com.travelmate.app.ui.theme.Brand
+import com.travelmate.app.ui.theme.BrandNow
 import com.travelmate.app.ui.theme.HintText
 import com.travelmate.app.ui.theme.ScreenHeader
 import com.travelmate.app.ui.theme.SectionTitle
@@ -266,7 +267,7 @@ fun MyTripsScreen(
                 Button(onClick = { doImport(pasted) }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text(if (busy) "Importing..." else "Import my trip") }
             }
         }
-        message?.let { m -> item(key = "msg") { Text(m, style = MaterialTheme.typography.bodyMedium, color = Brand.Gold) } }
+        message?.let { m -> item(key = "msg") { Text(m, style = MaterialTheme.typography.bodyMedium, color = BrandNow.gold) } }
 
         if (trips.isEmpty() && f == null) item(key = "none") {
             AppCard(title = "No trip yet") {
@@ -461,9 +462,9 @@ private fun TripCard(
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S)) {
             com.travelmate.app.logic.ArrivalLogic.flag(t.country).takeIf { it.isNotEmpty() }?.let { Text(it, fontSize = 24.sp) }
             Text(t.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-            if (following) Text("Active", color = Brand.Gold, style = MaterialTheme.typography.labelLarge)
+            if (following) Text("Active", color = BrandNow.gold, style = MaterialTheme.typography.labelLarge)
         }
-        Text("${TripMath.rangeText(t)}  ·  ${TripMath.statusText(t, today)}", style = MaterialTheme.typography.bodyMedium, color = Brand.Gold)
+        Text("${TripMath.rangeText(t)}  ·  ${TripMath.statusText(t, today)}", style = MaterialTheme.typography.bodyMedium, color = BrandNow.gold)
         val sub = listOfNotNull(
             TripMath.citiesLine(t).ifEmpty { null },
             t.travellers.joinToString(", ").ifEmpty { null },
@@ -510,23 +511,23 @@ private fun ImportedDetails(trip: SharedTrip, today: LocalDate, ctx: Context, on
 @Composable
 private fun TripHeader(trip: SharedTrip, today: LocalDate) {
     val st = TripFile.status(trip, today)
-    Column(
+    com.travelmate.app.ui.theme.DarkScope { Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Brush.linearGradient(Brand.HeroGradient)).padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Icon(Icons.Filled.Flight, null, tint = Brand.Gold)
-            Text("My trip", color = Brand.Gold, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.5.sp)
+            Icon(Icons.Filled.Flight, null, tint = BrandNow.gold)
+            Text("My trip", color = BrandNow.gold, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.5.sp)
         }
-        Text(trip.title, color = Brand.GoldBright, fontFamily = Brand.Display, fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
-        Text("${trip.startDay.format(fullFmt)} to ${trip.endDay.format(fullFmt)}", color = Brand.Ivory)
+        Text(trip.title, color = BrandNow.goldBright, fontFamily = Brand.Display, fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
+        Text("${trip.startDay.format(fullFmt)} to ${trip.endDay.format(fullFmt)}", color = BrandNow.ivory)
         if (trip.client.isNotEmpty()) Text("Prepared for ${trip.client}", color = Color(0xCCFFFFFF), style = MaterialTheme.typography.bodySmall)
         if (trip.travellers.isNotEmpty()) Text(trip.travellers.joinToString(", "), color = Color(0xAAFFFFFF), style = MaterialTheme.typography.bodySmall)
-        Text(st.text, color = Brand.Gold, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        Text(st.text, color = BrandNow.gold, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         trip.hotel?.let { h ->
-            Text("Hotel: ${h.name}${if (h.address.isNotEmpty()) ", " + h.address else ""}", color = Brand.Ivory, style = MaterialTheme.typography.bodySmall)
+            Text("Hotel: ${h.name}${if (h.address.isNotEmpty()) ", " + h.address else ""}", color = BrandNow.ivory, style = MaterialTheme.typography.bodySmall)
         }
-    }
+    } }
 }
 
 @Composable
@@ -535,12 +536,12 @@ private fun DayCard(trip: SharedTrip, index: Int, isToday: Boolean, startOpen: B
     val day = trip.days[index]
     AppCard(
         title = null,
-        accent = if (isToday) Brand.Gold else null,
+        accent = if (isToday) BrandNow.gold else null,
         modifier = Modifier.clickable { open = !open },
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Day ${index + 1} · ${day.date.format(dayFmt)}${if (isToday) " · Today" else ""}", fontWeight = FontWeight.SemiBold, color = if (isToday) Brand.Gold else MaterialTheme.colorScheme.onSurface)
+                Text("Day ${index + 1} · ${day.date.format(dayFmt)}${if (isToday) " · Today" else ""}", fontWeight = FontWeight.SemiBold, color = if (isToday) BrandNow.gold else MaterialTheme.colorScheme.onSurface)
                 if (day.title.isNotEmpty()) Text(day.title, style = MaterialTheme.typography.bodyMedium)
             }
             Text(if (open) "Hide" else "${day.items.size} items", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -555,12 +556,12 @@ private fun DayCard(trip: SharedTrip, index: Int, isToday: Boolean, startOpen: B
 @Composable
 private fun ItemRow(trip: SharedTrip, item: SharedItem, ctx: Context) {
     Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Icon(iconFor(item.kind), item.kind.label, tint = Brand.Gold, modifier = Modifier.padding(top = 2.dp))
+        Icon(iconFor(item.kind), item.kind.label, tint = BrandNow.gold, modifier = Modifier.padding(top = 2.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text("${item.time?.toString() ?: "Any time"}  ${item.title}", fontWeight = FontWeight.Medium)
             if (item.place.isNotEmpty()) Text(item.place, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (item.confirmation.isNotEmpty()) {
-                Text("Confirmation: ${item.confirmation} (tap to copy)", style = MaterialTheme.typography.bodySmall, color = Brand.Gold,
+                Text("Confirmation: ${item.confirmation} (tap to copy)", style = MaterialTheme.typography.bodySmall, color = BrandNow.gold,
                     modifier = Modifier.clickable { copyText(ctx, "Confirmation", item.confirmation) })
             }
             if (item.notes.isNotEmpty()) Text(item.notes, style = MaterialTheme.typography.bodySmall)
@@ -593,7 +594,7 @@ private fun ContactsCard(trip: SharedTrip, ctx: Context) {
 @Composable
 private fun ContactRow(ctx: Context, c: SharedContact) {
     Column(Modifier.fillMaxWidth().padding(top = 8.dp)) {
-        Text(c.role.ifEmpty { "Contact" }, style = MaterialTheme.typography.labelMedium, color = Brand.Gold)
+        Text(c.role.ifEmpty { "Contact" }, style = MaterialTheme.typography.labelMedium, color = BrandNow.gold)
         Text(c.name.ifEmpty { c.phone }, fontWeight = FontWeight.Medium)
         if (c.phone.isNotEmpty()) {
             Text(c.phone, style = MaterialTheme.typography.bodySmall)

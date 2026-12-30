@@ -84,6 +84,7 @@ import com.travelmate.app.speech.PushToTalk
 import com.travelmate.app.talk.ConvState
 import com.travelmate.app.talk.TalkChat
 import com.travelmate.app.ui.theme.Brand
+import com.travelmate.app.ui.theme.BrandNow
 import com.travelmate.app.ui.theme.Space
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -230,13 +231,13 @@ fun TalkPage(
             Button(onClick = onNeedPack) { Text("Download " + missing.joinToString(" and ") { LangData.name(it) }) }
         }
         // ---------- Talk to someone ----------
-        Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, Brand.Gold.copy(alpha = 0.3f)), modifier = Modifier.fillMaxWidth()) {
-            Column(
+        Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, BrandNow.gold.copy(alpha = 0.3f)), modifier = Modifier.fillMaxWidth()) {
+            com.travelmate.app.ui.theme.DarkScope { Column(
                 Modifier.background(Brush.verticalGradient(Brand.HeroGradient)).padding(Space.L),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.M),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S)) {
-                    Icon(Icons.Filled.Groups, null, tint = Brand.Gold)
+                    Icon(Icons.Filled.Groups, null, tint = BrandNow.gold)
                     Text("Talk to someone", style = MaterialTheme.typography.titleLarge)
                 }
                 Text("Tap a mic and speak, the translation is shown and spoken", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
@@ -247,7 +248,7 @@ fun TalkPage(
                         Text("(You)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     IconButton(onClick = pair::swap, enabled = who == null, modifier = Modifier.padding(top = 40.dp).size(Space.MinTouch)) {
-                        Icon(Icons.Filled.SwapHoriz, "Swap the two languages", tint = Brand.Gold)
+                        Icon(Icons.Filled.SwapHoriz, "Swap the two languages", tint = BrandNow.gold)
                     }
                     Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.S)) {
                         TalkMic("Talk as the other person", gold = false, active = who == Who.OTHER, enabled = who == null || who == Who.OTHER, onClick = { tap(Who.OTHER) })
@@ -261,11 +262,11 @@ fun TalkPage(
                     Column(Modifier.padding(Space.M), verticalArrangement = Arrangement.spacedBy(Space.Xs)) {
                         Text(
                             when { who == Who.YOU -> "Listening to you (${LangData.name(pair.from)})… tap again when done"; who == Who.OTHER -> "Listening to the other person (${LangData.name(pair.to)})… tap again when done"; working -> "Translating…"; else -> "Heard" },
-                            style = MaterialTheme.typography.labelMedium, color = Brand.Gold,
+                            style = MaterialTheme.typography.labelMedium, color = BrandNow.gold,
                         )
                         if (caption.isNotBlank()) Text(caption, style = MaterialTheme.typography.titleMedium)
                         else if (who != null) Text("Speak now…", style = MaterialTheme.typography.bodyMedium)
-                        if (liveTr.isNotBlank() && who != null) Text(liveTr, style = MaterialTheme.typography.titleMedium, color = Brand.Gold)
+                        if (liveTr.isNotBlank() && who != null) Text(liveTr, style = MaterialTheme.typography.titleMedium, color = BrandNow.gold)
                         if (engineNote.isNotEmpty() && who != null) Text(engineNote, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
@@ -273,7 +274,7 @@ fun TalkPage(
                 Button(
                     onClick = { if (missing.isEmpty()) fullScreen = true else message = "Download ${missing.joinToString(" and ") { LangData.name(it) }} first." },
                     modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 56.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Brand.Gold, contentColor = Color(0xFF1A1405)),
+                    colors = ButtonDefaults.buttonColors(containerColor = BrandNow.gold, contentColor = Color(0xFF1A1405)),
                 ) { Icon(Icons.Filled.PlayArrow, null); Text("  Start Conversation", style = MaterialTheme.typography.titleMedium) }
 
                 // only a problem is shown up front; the full checklist is one tap away
@@ -281,7 +282,7 @@ fun TalkPage(
                 if (voiceProblem) Text("No ${listOfNotNull(pair.from.takeIf { fromReady == false }, pair.to.takeIf { toReady == false }).joinToString(" or ") { LangData.name(it) }} voice on this phone, so translations are shown but not spoken.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
                 TextButton(onClick = { showChecks = !showChecks }, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) { Text(if (showChecks) "Hide checks" else "Check voices and offline use") }
-                if (showChecks) Surface(shape = MaterialTheme.shapes.medium, color = Brand.Obsidian.copy(alpha = 0.45f), border = BorderStroke(1.dp, Brand.Gold.copy(alpha = 0.2f)), modifier = Modifier.fillMaxWidth()) {
+                if (showChecks) Surface(shape = MaterialTheme.shapes.medium, color = BrandNow.obsidian.copy(alpha = 0.45f), border = BorderStroke(1.dp, BrandNow.gold.copy(alpha = 0.2f)), modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(Space.M), verticalArrangement = Arrangement.spacedBy(Space.S)) {
                         CheckRow(true, "Translation as you speak", "The words appear and are translated while you talk, then the finished translation replaces them.")
                         val voiceOk = fromReady == true && toReady == true
@@ -295,7 +296,7 @@ fun TalkPage(
                     }
                 }
 
-            }
+            } }
         }
 
         // ---------- plain messages ----------
@@ -339,11 +340,11 @@ fun TalkPage(
 /** A big round microphone for one person: gold for You, grey for the other person. */
 @Composable
 private fun TalkMic(description: String, gold: Boolean, active: Boolean, enabled: Boolean, onClick: () -> Unit, size: Dp = 110.dp) {
-    val tone = if (gold) Brand.Gold else OtherGrey
+    val tone = if (gold) BrandNow.gold else OtherGrey
     Box(Modifier.size(size * 1.3f), contentAlignment = Alignment.Center) {
         if (active) { val level by ConvState.level.collectAsState(); ListeningOrb(level, diameter = size * 1.3f) }   // read here, so only the orb redraws with the sound level
         Surface(
-            onClick = onClick, enabled = enabled, shape = CircleShape, color = if (active) tone.copy(alpha = 0.25f) else Brand.Obsidian,
+            onClick = onClick, enabled = enabled, shape = CircleShape, color = if (active) tone.copy(alpha = 0.25f) else BrandNow.obsidian,
             border = BorderStroke(3.dp, if (enabled) tone else tone.copy(alpha = 0.35f)),
             modifier = Modifier.size(size).semantics { contentDescription = if (active) "$description, listening, tap to finish" else description },
         ) {
@@ -355,7 +356,7 @@ private fun TalkMic(description: String, gold: Boolean, active: Boolean, enabled
 @Composable
 private fun CheckRow(ok: Boolean, title: String, detail: String) {
     Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(Space.S)) {
-        Icon(if (ok) Icons.Filled.CheckCircle else Icons.Filled.Cancel, null, tint = if (ok) Brand.Gold else MaterialTheme.colorScheme.error, modifier = Modifier.size(22.dp))
+        Icon(if (ok) Icons.Filled.CheckCircle else Icons.Filled.Cancel, null, tint = if (ok) BrandNow.gold else MaterialTheme.colorScheme.error, modifier = Modifier.size(22.dp))
         Column {
             Text(title, style = MaterialTheme.typography.titleSmall)
             Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -373,7 +374,7 @@ private fun ConversationMode(
     onTap: (Who) -> Unit, onSpeak: (String, String) -> Unit, onEnd: () -> Unit, onClose: () -> Unit,
 ) {
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize(), color = Brand.Obsidian) {
+        Surface(Modifier.fillMaxSize(), color = BrandNow.obsidian) {
             Column(Modifier.fillMaxSize().padding(horizontal = Space.Screen, vertical = Space.S), verticalArrangement = Arrangement.spacedBy(Space.S)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.S)) {
                     Text("${LangData.name(pair.from)} ⇄ ${LangData.name(pair.to)}", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f), maxLines = 1)
@@ -387,15 +388,15 @@ private fun ConversationMode(
                         val toCode = if (l.mine) pair.to else pair.from
                         Column(Modifier.fillMaxWidth().clickableSpeak { onSpeak(l.translated, toCode) }, verticalArrangement = Arrangement.spacedBy(Space.Xs)) {
                             Text(l.translated, fontSize = if (i == 0) 40.sp else 26.sp, lineHeight = if (i == 0) 48.sp else 32.sp,
-                                color = if (l.mine) Brand.Gold else Brand.Ivory, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                                color = if (l.mine) BrandNow.gold else BrandNow.ivory, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                             Text("${if (l.mine) "You" else "Other person"}: ${l.spoken}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                     if (who != null || working || caption.isNotBlank()) item(key = "live") {
                         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.Xs)) {
-                            Text(if (who != null) "Listening… tap the mic again when done" else if (working) "Translating…" else "", style = MaterialTheme.typography.labelMedium, color = Brand.Gold)
+                            Text(if (who != null) "Listening… tap the mic again when done" else if (working) "Translating…" else "", style = MaterialTheme.typography.labelMedium, color = BrandNow.gold)
                             if (caption.isNotBlank()) Text(caption, style = MaterialTheme.typography.titleMedium)
-                            if (liveTr.isNotBlank()) Text(liveTr, fontSize = 30.sp, lineHeight = 36.sp, color = Brand.Gold)
+                            if (liveTr.isNotBlank()) Text(liveTr, fontSize = 30.sp, lineHeight = 36.sp, color = BrandNow.gold)
                         }
                     }
                     if (lines.isEmpty() && who == null && !working) item(key = "hint") {

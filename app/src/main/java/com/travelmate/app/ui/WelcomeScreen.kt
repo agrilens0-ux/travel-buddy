@@ -95,7 +95,7 @@ fun WelcomeScreen(db: AppDb, onDone: () -> Unit) {
             }
             Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 48.dp, bottom = 64.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(com.travelmate.app.R.drawable.ic_buddy_mark), null, Modifier.size(84.dp))
-                Text("Welcome to Travel Buddy", color = com.travelmate.app.ui.theme.Brand.Ivory, fontFamily = com.travelmate.app.ui.theme.Brand.Display, fontSize = 36.sp, fontWeight = FontWeight.Bold, lineHeight = 40.sp)
+                Text("Welcome to Travel Buddy", color = com.travelmate.app.ui.theme.BrandNow.ivory, fontFamily = com.travelmate.app.ui.theme.Brand.Display, fontSize = 36.sp, fontWeight = FontWeight.Bold, lineHeight = 40.sp)
                 Text("Your travel helper that works with no signal.", color = Color(0xCCF4F2EC), fontSize = 15.sp)
             }
         }
@@ -167,10 +167,10 @@ fun WelcomeScreen(db: AppDb, onDone: () -> Unit) {
 private fun Perk(icon: ImageVector, title: String, line: String) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         Box(Modifier.size(40.dp).clip(CircleShape).background(Color(0x26D8B768)), contentAlignment = Alignment.Center) {
-            Icon(icon, null, tint = com.travelmate.app.ui.theme.Brand.Gold, modifier = Modifier.size(22.dp))
+            Icon(icon, null, tint = com.travelmate.app.ui.theme.BrandNow.gold, modifier = Modifier.size(22.dp))
         }
         Column {
-            Text(title, color = com.travelmate.app.ui.theme.Brand.Ivory, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+            Text(title, color = com.travelmate.app.ui.theme.BrandNow.ivory, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
             Text(line, color = Color(0xCCFFFFFF), fontSize = 13.sp)
         }
     }

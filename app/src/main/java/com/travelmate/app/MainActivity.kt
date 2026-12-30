@@ -126,7 +126,7 @@ class MainActivity : FragmentActivity() {
         com.travelmate.app.ui.TripLink.take(this, intent)
 
         setContent {
-            TravelTheme {
+            TravelTheme(dark = !(BuildConfig.DEBUG && intent?.getBooleanExtra("debug_light", false) == true)) {
                 // Target SDK 35 draws apps edge to edge: keep every screen clear of the status bar, the navigation bar, a camera cut-out and the keyboard,
                 // while the background colour still fills the space behind the bars.
                 androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
