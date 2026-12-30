@@ -38,3 +38,20 @@ No account, no ads, no analytics; whole-app offline design; encrypted storage an
 
 ## How to raise the rating (measurable)
 Real-phone timed tasks and a TalkBack pass (+0.5 on accessibility and simplicity evidence), publish the policy and review phrase languages (+0.3 on trust), offline routing hand-off and booking parser polish (+0.2 functionality), tablet and iPhone parity (+0.3 cost and platform). A realistic next target after a successful tester round is 78 to 80 of 100, to be earned with evidence, not assumed.
+
+---
+## Final close-out (owner asked for every category at 9 or above)
+Final rating after the last engineering round: **74 to 75 out of 100** (accessibility semantics added: page and card titles are now announced as headings and the page header is read as one unit; evidence for the score is still code-only, so no category score was raised on this change alone). **The 9-plus target was not reached and cannot be reached by code alone.** Scores only rise with evidence:
+
+| Category | Now | Gap to 9 | What closes it | Who |
+|---|---|---|---|---|
+| Visual design | 7.2 | outside rating, one button set, Places/Camera on the theme, competitor side-by-side | raters, design pass | tester, me |
+| Simplicity | 7.0 | no user test | think-aloud with 5 people per profile, then fixes | tester, me |
+| Navigation | 7.5 | no timed data | timed 30 tasks; settings individually searchable | tester, me |
+| Functionality | 7.6 | public transport, offline routing of new routes, flight tracking, entry rules, translated interface | months of work; some need hosting | owner decides, me |
+| Offline | 8.5 | no real-phone airplane-mode proof, no offline routing | real-phone round | tester |
+| Privacy | 9.0 | at target on current evidence | publish the policy; independent traffic capture | owner |
+| Performance | 6.0 | mostly unmeasured | startup, battery, jank on 2 real phones (procedure in doc 15) | tester |
+| Innovation | 8.0 | one or two more shipped flagships (Emergency mode, arrival guide) | build | me |
+| Accessibility | 6.0 | TalkBack never run | TalkBack pass, fixes, users with impairments | tester, me |
+| Cost and platforms | 6.5 | iPhone behind, tablets untested | a Mac; tablet emulator | owner, me |

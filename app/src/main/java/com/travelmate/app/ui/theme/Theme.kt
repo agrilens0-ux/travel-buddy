@@ -26,6 +26,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -182,7 +184,7 @@ fun AppCard(
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
     ) {
         Column(Modifier.padding(Space.Card), verticalArrangement = Arrangement.spacedBy(Space.S)) {
-            if (title != null) Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (title != null) Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             content()
         }
     }
@@ -205,7 +207,7 @@ fun ScreenHeader(
         start = androidx.compose.ui.geometry.Offset(0f, 0f), end = androidx.compose.ui.geometry.Offset(900f, 320f),
     )
     Row(
-        modifier.fillMaxWidth().padding(bottom = Space.Xs)
+        modifier.fillMaxWidth().padding(bottom = Space.Xs).semantics(mergeDescendants = true) { heading() }
             .clip(MaterialTheme.shapes.large).background(brush).androidx_border().padding(horizontal = Space.L, vertical = Space.M),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.M),
@@ -225,7 +227,7 @@ fun ScreenHeader(
 /** A heading between cards ("Countries", "History"), the same on every page. */
 @Composable
 fun SectionTitle(text: String, modifier: Modifier = Modifier) {
-    Text(text, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground, modifier = modifier.padding(top = Space.Xs))
+    Text(text, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground, modifier = modifier.padding(top = Space.Xs).semantics { heading() })
 }
 
 /** A short note in a quiet colour, for empty lists and hints. */
