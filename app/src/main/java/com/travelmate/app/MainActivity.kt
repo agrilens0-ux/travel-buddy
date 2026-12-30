@@ -54,6 +54,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
@@ -440,6 +442,9 @@ class MainActivity : FragmentActivity() {
         androidx.compose.runtime.CompositionLocalProvider(
             androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(baseDensity.density, baseDensity.fontScale * scale),
         ) {
+        // a phone held sideways has little height: the four tabs move to a slim bar on the left instead of eating the bottom
+        val cfg = androidx.compose.ui.platform.LocalConfiguration.current
+        val sideRail = cfg.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE && cfg.screenHeightDp < 500
         Scaffold(
             containerColor = MaterialTheme.colorScheme.background,
             topBar = {
@@ -483,14 +488,22 @@ class MainActivity : FragmentActivity() {
                     rootView.viewTreeObserver.addOnGlobalLayoutListener(l)
                     onDispose { runCatching { rootView.viewTreeObserver.removeOnGlobalLayoutListener(l) } }      // a dead observer (view already detached) must not crash
                 }
-                if (!keyboardOpen) com.travelmate.app.ui.CapFontScale(1.1f) { NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                if (!keyboardOpen && !sideRail) com.travelmate.app.ui.CapFontScale(1.1f) { NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                     groups.forEachIndexed { i, gr ->
                         NavigationBarItem(selected = g == i, onClick = { g = i; s = 0; setStack(emptyList()) }, icon = { if (!decoy && gr.name == NavData.EXPLORE) com.travelmate.app.ui.LiveCompassIcon(androidx.compose.material3.LocalContentColor.current) else Icon(gr.icon, gr.name) }, label = { Text(gr.name, maxLines = 1, softWrap = false, fontSize = 11.sp) })
                     }
                 } }
             },
         ) { pad ->
-            Column(Modifier.padding(pad).padding(horizontal = Space.Screen).fillMaxSize()) {
+            androidx.compose.foundation.layout.Row(Modifier.padding(pad).fillMaxSize()) {
+            if (sideRail) androidx.compose.material3.NavigationRail(containerColor = MaterialTheme.colorScheme.surface) {
+                groups.forEachIndexed { i, gr ->
+                    androidx.compose.material3.NavigationRailItem(selected = g == i, onClick = { g = i; s = 0; setStack(emptyList()) }, icon = { if (!decoy && gr.name == NavData.EXPLORE) com.travelmate.app.ui.LiveCompassIcon(androidx.compose.material3.LocalContentColor.current) else Icon(gr.icon, gr.name) }, label = { Text(gr.name, maxLines = 1, softWrap = false, fontSize = 11.sp) })
+                }
+            }
+            // on a wide screen (tablet, foldable, landscape) the page keeps a readable width, centred
+            androidx.compose.foundation.layout.Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.TopCenter) {
+            Column(Modifier.widthIn(max = 640.dp).padding(horizontal = Space.Screen).fillMaxSize()) {
                 val online by com.travelmate.app.ui.rememberOnline()
                 if (!online) androidx.compose.material3.Surface(
                     color = MaterialTheme.colorScheme.secondaryContainer, shape = androidx.compose.foundation.shape.RoundedCornerShape(50),
@@ -619,6 +632,7 @@ class MainActivity : FragmentActivity() {
                     }
                 }
             }
+            } }
         }
         }
     }

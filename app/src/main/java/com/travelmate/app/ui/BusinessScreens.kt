@@ -112,7 +112,7 @@ fun MeetingsScreen(db: AppDb, onOpen: (String, String) -> Unit) {
                 }
             }
         }
-        if (upcoming.isEmpty()) item { Text("No meetings yet. Type a title above and tap a time.", style = MaterialTheme.typography.bodyMedium) }
+        if (upcoming.isEmpty()) item { com.travelmate.app.ui.theme.EmptyState(com.travelmate.app.ui.theme.PageIcons.Meetings, "No meetings yet. Type a title above and tap a time.") }
         items(upcoming, key = { it.id }) { e ->
             AppCard(title = e.title) {
                 Text(fmt.format(Date(e.timeMillis)), style = MaterialTheme.typography.bodySmall)
@@ -226,7 +226,7 @@ fun ClientsScreen(db: AppDb) {
                 }
             }
         }
-        if (clients.isEmpty() && form == null) item { Text("No clients yet. Tap Scan a card to add the first one.", style = MaterialTheme.typography.bodyMedium) }
+        if (clients.isEmpty() && form == null) item { com.travelmate.app.ui.theme.EmptyState(com.travelmate.app.ui.theme.PageIcons.Clients, "No clients yet. Tap Scan a card to add the first one.") }
         else if (shown.isEmpty()) item { Text("No client matches.", style = MaterialTheme.typography.bodyMedium) }
         items(shown, key = { it.id }) { c ->
             AppCard(title = c.name) {

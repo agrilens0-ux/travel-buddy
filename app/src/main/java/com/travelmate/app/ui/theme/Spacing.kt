@@ -106,3 +106,13 @@ fun NavRow(icon: ImageVector, title: String, hint: String, modifier: Modifier = 
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
+
+/** A friendly empty page: an icon, one plain sentence, and (optionally) the one button that fills it. */
+@Composable
+fun EmptyState(icon: ImageVector, text: String, modifier: Modifier = Modifier, actionLabel: String? = null, onAction: (() -> Unit)? = null) {
+    Column(modifier.fillMaxWidth().padding(vertical = Space.L), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.S)) {
+        Icon(icon, null, Modifier.size(40.dp), tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f))
+        Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        if (actionLabel != null && onAction != null) androidx.compose.material3.OutlinedButton(onClick = onAction, modifier = Modifier.touchTarget()) { Text(actionLabel) }
+    }
+}

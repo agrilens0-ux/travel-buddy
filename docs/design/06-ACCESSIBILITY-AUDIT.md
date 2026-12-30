@@ -21,3 +21,7 @@ Date 2026-12-30. Emulator and code only. **TalkBack, Switch Access, colour-blind
 
 ## What any redesign must do
 Raise borders to 3:1; one meaning per colour; body text 16 sp minimum and nothing below 12 sp; 48 dp targets (56 primary, 64 SOS); labelled icons; one-tap labelled rows for every switch; honour reduce-motion; run TalkBack on a real phone before claiming any accessibility score.
+
+## Update after the redesign round (2026-12-30)
+Done: control outlines raised to about 4.7:1 (tested in `ThemeContrastTest`), light and dark text pairs tested at 4.5:1 or more, SOS white-on-red 5.0:1 (tested), keypad keys 52 dp with a spoken label on the backspace key, Close button on the Home attention row has a spoken label, large-text bug fixed ("More" split in two), subtitle dropped at large text, SOS buttons 64 dp.
+NOT done: 17 raw switches still without a labelled row, small text buttons not measured, **TalkBack never run**, reduce-motion not honoured, colour-blind and right-to-left not tested. Do not quote an accessibility score; it needs a real-phone TalkBack pass.

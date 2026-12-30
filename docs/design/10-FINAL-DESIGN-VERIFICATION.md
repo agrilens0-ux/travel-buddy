@@ -1,14 +1,29 @@
-# 10. Final design verification
+# 10. Final design verification (end of round 1, 2026-12-30)
 
-**Not applicable yet.** The project is at the end of Phase 2 (audit and three concepts). No redesign has been implemented, so there is nothing to verify.
+Direction chosen by the owner: hybrid (Concept C's simple structure and accessibility rules, Concept A's midnight and brass look as the dark theme). Dark stays the default; Light and Auto are options in Settings > Appearance.
 
-## What has been verified so far (documents only)
-- 54 screens captured on the emulator and viewed; 5 pages tested at 150 and 200 percent text; 2 to 4 pages in small and landscape windows (several frames came out blank and are marked not verified).
-- Text contrast computed from the real colour values.
-- Concept mock-ups rendered to PNG and viewed (all four screens in each concept).
+## What was verified
+| Check | Result | Evidence |
+|---|---|---|
+| Unit tests | 1,296 run, 0 failures, 2 skipped (7 new: contrast guards in both looks, theme preference) | Gradle 8.7, JDK 17 |
+| Debug build and release (R8) build | Both compile and package | local |
+| Dark look unchanged by the colour refactor | Home and Speak compared before and after | `screens/dark-regression/` |
+| Light look | 52 of 54 screens viewed in light, plus the setting changing live and surviving a restart | `screens/light-step2/`, `light-step3/`, `light-step5/` |
+| Landscape | Home, Expenses, SOS: side rail, centred column | `screens/after-landscape/` |
+| Small phone (720 x 1280, 320 dpi) | Home, Expenses, SOS | `screens/after-responsive/small/` |
+| Large text 200% | Home, Expenses, SOS; one real bug found and fixed ("More" split into "Mo / re") | `screens/after-responsive/font20b/` |
+| Privacy, encryption, PIN, wipe, shared iPhone contracts | Untouched (only a look-only preference was added and is kept on wipe by design) | `WipeCoverageTest` passes |
+| Before and after score | 67 before, 71 after on 15 screens; the 80 goal is NOT reached | `09-VISUAL-QUALITY-SCORECARD.md` |
 
-## What has NOT been verified
-Real phone, TalkBack, tablet, filled-data screens, widgets, notifications, lock screens, iPhone, bright-sun readability, any user opinion of the three concepts.
+## NOT verified (honest list)
+- Any real phone. TalkBack, switch access, colour-blind view, right-to-left.
+- Tablets, foldables, split screen (the width cap and rail are in the code, never seen on such a device).
+- Screens with real data (trip, expenses, plan, saved maps). Everything was captured in the empty-data state.
+- Documents (a protected screen), PIN lock screens, widgets, notifications, app shortcuts, the lock-screen emergency card, the iPhone app.
+- The release (R8) build was compiled but not installed and used this round.
+- Camera, Pickup card, Way-back map and the Places page keep their own dark or fixed colours in the light look (by design for photo or map screens, but not tuned).
+- Cold start on the emulator takes 25 to 30 seconds; real-phone speed is unknown.
+- The short dark flash at start-up in the light look.
 
-## Checklist for the implementation phase
-Build passes on Gradle 8.7 and JDK 17; 1,289 unit tests pass; CI green; before and after screenshots for every changed screen; re-score; font 200% and landscape and small-phone re-test; TalkBack pass on a real phone; no change to privacy, PIN, encryption or iPhone data contracts; owner approves before any push.
+## Left for later (not part of round 1)
+Speak first-run dialog to an inline card; Compare and Take me back restructure; remaining 17 raw switches; one button set; reduce-motion; Explore second tab row; tablet and TalkBack testing; scorecard re-run after those.

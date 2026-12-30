@@ -15,6 +15,6 @@ fun PlacesPage(thisMonth: Boolean, onMode: (Boolean) -> Unit, onOpenPlanner: (St
     // the request is used once, so the chip can be switched off afterwards
     LaunchedEffect(thisMonth) { if (thisMonth) onMode(false) }
     Box(Modifier.fillMaxSize()) {
-        DestinationsScreen(onOpenPlanner = onOpenPlanner, initialId = initialId, startThisMonth = thisMonth)
+        com.travelmate.app.ui.theme.DarkScope { DestinationsScreen(onOpenPlanner = onOpenPlanner, initialId = initialId, startThisMonth = thisMonth) }   // photo-led page with its own dark look, also in the light look
     }
 }

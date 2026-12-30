@@ -20,3 +20,14 @@ Screenshots: `screens/responsive/` (contact sheets `sheet-font15.png`, `sheet-fo
 - R2 (medium): content is one column of any width; on a tablet it would stretch edge to edge. Proposal: cap the column at about 600 dp and centre it.
 - R3 (medium): at large text the fixed header card plus banner leave little content. Proposal: compact header at large font scale.
 - R4 (unknown): small-screen Home and SOS must be re-captured.
+
+## Update after the redesign round (2026-12-30)
+| Condition | Result now |
+|---|---|
+| Landscape (Home, Expenses, SOS, phone 2400 x 1080) | The four tabs move to a slim left rail; the page keeps a centred column up to 640 dp; much more content visible. Verified on the emulator (`screens/after-landscape/`). |
+| Tablet, foldable, split screen | Same width cap and rail rules apply by code; **NOT tested** (no tablet or foldable emulator was run) |
+| Small phone 720 x 1280 at 320 dpi | Home, Expenses, SOS verified, no clipping (`screens/after-responsive/small/`) |
+| Font 200% | Home and Expenses verified: the clock parts stack, "More" and "History" no longer break mid-word, subtitle dropped (`after-responsive/font20b/`). A real bug (the word "More" split as "Mo / re") was found by this test and fixed. |
+| Right-to-left, notch devices | still NOT tested |
+
+R1 landscape: fixed. R2 width cap: implemented, tablet unverified. R3 large text: improved. R4 small phone: verified.

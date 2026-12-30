@@ -110,7 +110,7 @@ fun NotesScreen() {
         if (message.isNotEmpty()) Text(message, style = MaterialTheme.typography.bodySmall)
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (all.isEmpty()) item {
-                Text("No notes yet. Press End conversation in Speak or Talk, or Save to Notes in Camera, and they appear here.", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(8.dp))
+                com.travelmate.app.ui.theme.EmptyState(com.travelmate.app.ui.theme.PageIcons.Chat, "No notes yet. Press End conversation in Speak or Talk, or Save to Notes in Camera, and they appear here.")
             } else if (shown.isEmpty()) item { Text("Nothing matches.", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(8.dp)) }
             items(shown, key = { it.id }) { n ->
                 AppCard(Modifier.clickable { opened = n }) {

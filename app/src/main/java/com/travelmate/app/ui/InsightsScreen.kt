@@ -130,7 +130,7 @@ fun InsightsScreen(dao: ExpenseDao, rates: RateStore) {
         }
 
         if (expenses.isEmpty()) item {
-            AppCard { Text("No expenses yet. Add one in Money > Add and your charts will appear here.",style = MaterialTheme.typography.bodyMedium) }
+            AppCard { com.travelmate.app.ui.theme.EmptyState(com.travelmate.app.ui.theme.PageIcons.Insights, "No expenses yet. Add one in Money > Add and your charts will appear here.") }
         }
 
         if (expenses.isNotEmpty()) {

@@ -264,12 +264,12 @@ fun ExpensesScreen(
             var moreMenu by remember { mutableStateOf(false) }
             val labels = mapOf("Add" to "Add an expense", "History" to "History", "Settle" to "Who pays whom", "Summary" to "Summary", "Report" to "Report")
             Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                if (mode == "Add") Text("Add an expense", style = MaterialTheme.typography.titleMedium)
+                if (mode == "Add") Text("Add an expense", Modifier.weight(1f, fill = false), style = MaterialTheme.typography.titleMedium)
                 else TextButton(onClick = { mode = "Add" }, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) { Text("\u2039 Add an expense") }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (mode != "History") TextButton(onClick = { mode = "History" }, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) { Text("History") }
+                    if (mode != "History") TextButton(onClick = { mode = "History" }, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) { Text("History", maxLines = 1, softWrap = false) }
                     androidx.compose.foundation.layout.Box {
-                        TextButton(onClick = { moreMenu = true }, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) { Text("More \u25BE") }
+                        TextButton(onClick = { moreMenu = true }, modifier = Modifier.defaultMinSize(minHeight = 48.dp)) { Text("More \u25BE", maxLines = 1, softWrap = false) }
                         androidx.compose.material3.DropdownMenu(moreMenu, { moreMenu = false }) {
                             listOf("Settle", "Summary", "Report").filter { it != mode }.forEach { key ->
                                 androidx.compose.material3.DropdownMenuItem(text = { Text(labels.getValue(key)) }, onClick = { mode = key; moreMenu = false })
@@ -777,7 +777,7 @@ fun VaultScreen(dao: VaultDao) {
                 TextButton(onClick = { adding = false; title = ""; user = ""; secret = "" }) { Text("Cancel") }
             }
         }
-        if (items.isEmpty()) item { com.travelmate.app.ui.theme.HintText("No passwords yet. Tap Add a password to keep one here, encrypted on this phone.") }
+        if (items.isEmpty()) item { com.travelmate.app.ui.theme.EmptyState(com.travelmate.app.ui.theme.PageIcons.Vault, "No passwords yet. Tap Add a password to keep one here, encrypted on this phone.") }
         items(items, key = { it.id }) { v ->
             com.travelmate.app.ui.theme.AppCard {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {

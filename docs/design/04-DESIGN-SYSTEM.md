@@ -61,3 +61,7 @@ Today: dark only. Concept C needs a light theme and a "follow phone" setting; A 
 2. Rebuild the shared components (`AppCard`, `ScreenHeader`, buttons, `SwitchRow`, banner, empty state) on the tokens; this changes most screens at once at low risk.
 3. Move screens one by one; replace raw `Color(0x...)` and raw `Card(`; add content descriptions.
 4. Each step: build, unit tests (1,289), screenshot before and after, emulator check, fix, then the next step. Gradle stays 8.7, JDK 17.
+
+---
+## What is implemented (2026-12-30)
+Colour roles: dark and light `ColorScheme`, `BrandNow` accent colours that follow the theme, `onGold` ink, `Brand.Emergency` red, `DarkScope` for always-dark panels. Spacing tokens unchanged (`Space`). Components: `EmptyState`, `SegmentedTabs` (existing), `SwitchRow` (existing, 13 of 30 rows). Layout: landscape rail and 640 dp column. Setting: Appearance (Dark default, Light, Auto), stored in `tm_look`, kept on wipe. Tests: `ThemeContrastTest` (7 contrast guards), `ThemePrefsTest`. Not implemented from this document: the 32 and 48 dp spacing steps, a single button set, tabular figures, reduce-motion, the rest of the type scale.

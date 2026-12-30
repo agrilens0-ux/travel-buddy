@@ -31,3 +31,29 @@ Documents (secure screen, black), Group and Time (opened Home), all screens with
 
 ## Targets after the redesign (a goal, not a result)
 Average 80 or more on the same 15 screens, no screen under 70, accessibility column from 6 to 8 or more. These must be re-scored on the finished screens with the same method, with the TalkBack and real-phone columns filled in, before any claim is made.
+
+---
+
+# AFTER the first redesign round (2026-12-30)
+
+Same 15 screens, same method, same author, same neutral Interaction = 5 (still not tested on a device). Changes counted: Offline chip, red 64 dp SOS buttons, stronger outlines, one-line clocks, slim Home attention row, theme-aware colours with a light option, backspace icon and bigger keypad keys, empty states with icons, landscape side rail and readable-width cap, compact headers at large text. Screens that only gained the chip or the theme option moved by 1 to 3 points; the screens that were actually restructured (SOS, Home, Expenses) moved most.
+
+| Screen | Before | After | Main reasons |
+|---|---|---|---|
+| Welcome (first run) | 78 | **80** | light option, landscape and width handling |
+| Expenses | 73 | **78** | backspace icon, 52 dp keys, header no longer breaks at 200% text |
+| Compass | 72 | **75** | chip, spacing, landscape |
+| Menu | 73 | **75** | chip, landscape rail |
+| SOS | 63 | **75** | red 64 dp buttons, clearer hierarchy, usable in landscape |
+| Privacy and storage | 71 | **73** | chip, outlines |
+| Home | 65 | **73** | one-line clocks, slim attention row; trip card and all shortcuts on the first screen |
+| Show this to a local | 71 | **72** | chip, landscape |
+| Speak | 69 | **72** | chip, outlines (the first-run language dialog is unchanged) |
+| Ready to go? | 67 | **70** | chip, outlines |
+| All settings | 64 | **70** | Appearance card, stronger outlines (17 raw switches still unlabelled) |
+| Maps | 64 | **67** | chip |
+| Currency | 64 | **67** | chip, outlines |
+| Compare | 56 | **58** | chip only (still opens with three red errors) |
+| Take me back | 56 | **58** | chip only (still a wall of text) |
+
+**Average: 67 before, 71 after (+4).** The goal in the first scorecard was 80, which is **not reached**. Reasons: Interaction is held at 5 until a device test, accessibility cannot move far without a TalkBack pass (still 5 to 7 of 10), and Compare, Take me back and the Speak first-run dialog were not redesigned. Highest now: Welcome 80. Lowest: Compare and Take me back at 58.

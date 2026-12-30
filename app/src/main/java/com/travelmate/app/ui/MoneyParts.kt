@@ -19,6 +19,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material.icons.automirrored.filled.Backspace
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -63,8 +64,9 @@ fun AmountKeypad(text: String, onChange: (String) -> Unit, modifier: Modifier = 
         rows.forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.S)) {
                 row.forEach { k ->
-                    OutlinedButton(onClick = { onChange(Keypad.press(text, k, maxDecimals)) }, modifier = Modifier.weight(1f).heightIn(min = 44.dp)) {
-                        Text(if (k == "<") "Del" else k, style = MaterialTheme.typography.titleLarge.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.SansSerif), maxLines = 1)
+                    OutlinedButton(onClick = { onChange(Keypad.press(text, k, maxDecimals)) }, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) {
+                        if (k == "<") androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.AutoMirrored.Filled.Backspace, "Delete the last digit")
+                        else Text(k, style = MaterialTheme.typography.titleLarge.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.SansSerif), maxLines = 1)
                     }
                 }
             }

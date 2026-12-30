@@ -61,3 +61,7 @@ Text contrast, the gold and serif identity, the orb on Translate, the Money keyp
 
 ## Not judged
 TalkBack, real-device speed, bright-sun legibility, tablets, screens with real data (results, charts, maps), widgets, notifications, lock screens, iPhone.
+
+---
+## Status of the top problems after round 1 (2026-12-30)
+1. Home crowded: improved (73 from 65), not finished. 2. Offline box: fixed (chip). 3. Place lost on pushed pages: reviewed, left as is (Back returns to the right tab; titles are in the page header). 4. No landscape/tablet: landscape fixed, tablet untested. 5. Emergency does not look like emergency: fixed (red 64 dp). 6. Dark only: a Light option now exists (default stays Dark by the owner's decision). 7. Quiet inconsistency: partly (outlines, empty states, theme); text-only buttons and raw cards remain.

@@ -28,3 +28,12 @@ Widgets (Quick buttons, Next plan), app shortcuts, notifications and the lock-sc
 
 ## Never changed by the design work
 Features, encryption, PIN and recovery behaviour, wipe rules, shared iPhone data formats, phrase and money data, Gradle 8.7, JDK 17.
+
+---
+## Status at the end of round 1 (2026-12-30)
+- Wave 0 (foundation): done: colour roles and the light scheme, theme-aware brand colours, Offline chip, border contrast, compact header at large text, light option (Appearance setting, Dark stays the default). Not done: unified button set, the remaining 17 switches, reduce-motion.
+- Wave 1: Home (one-line clocks, slim attention row; kept the owner's configurable shortcut grid instead of fixed big buttons), SOS (red 64 dp buttons) done. Not done: inline language card instead of the first-run dialog on Speak; Menu "More" link; first-minute explanation of why a language is asked.
+- Wave 2: Money keypad (icon, bigger keys) and empty states with icons (Notes, Clients, Meetings, Insights, Passwords) done. Not done: Explore second-tab-row visibility, offline-map placeholder text.
+- Wave 3 (trip tools): chip and theme only. Compare still shows three errors before input; Take me back still long text.
+- Wave 4 (settings and help): Appearance card added; the rest unchanged.
+- Wave 5: landscape rail and width cap done; widgets, notifications and the lock-screen card were not changed or re-checked.

@@ -379,11 +379,15 @@ fun HomeScreen(
                     }
                     // the two clocks as one quiet line (was two tiles): where you are, and home if saved
                     val hz = homeZoneNow
-                    Row(Modifier.fillMaxWidth().androidx_clickable { showHomeSetup = true }.defaultMinSize(minHeight = 48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(com.travelmate.app.ui.theme.Space.M)) {
+                    val clockParts: @Composable () -> Unit = {
                         Text(com.travelmate.app.logic.HomeClock.city(here.id) + " " + com.travelmate.app.logic.HomeClock.time(nowI, here, h24), style = MaterialTheme.typography.titleMedium, color = androidx.compose.ui.graphics.Color.White)
                         if (homeSavedNow && hz != null) Text("Home " + com.travelmate.app.logic.HomeClock.time(nowI, hz, h24), style = MaterialTheme.typography.bodyMedium, color = androidx.compose.ui.graphics.Color(0xCCFFFFFF))
                         else Text("+ Add home time", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                     }
+                    // with very large text the two parts stack instead of breaking mid-phrase
+                    if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.3f)
+                        Column(Modifier.fillMaxWidth().androidx_clickable { showHomeSetup = true }.defaultMinSize(minHeight = 48.dp), verticalArrangement = Arrangement.spacedBy(com.travelmate.app.ui.theme.Space.Xs)) { clockParts() }
+                    else Row(Modifier.fillMaxWidth().androidx_clickable { showHomeSetup = true }.defaultMinSize(minHeight = 48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(com.travelmate.app.ui.theme.Space.M)) { clockParts() }
                 }
             }
         }
